@@ -1,0 +1,31 @@
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 65519  72.362896/s
+    checks_succeeded...: 99.99% 65518 out of 65519
+    checks_failed......: 0.00%  1 out of 65519
+
+    ✗ status 200
+      ↳  99% — ✓ 9054 / ✗ 1
+    ✓ course 200
+    ✓ courses 200
+
+    HTTP
+    http_req_duration..............: med=85.03ms p(95)=2.15s  p(99)=2.65s  max=4.33s 
+      { expected_response:true }...: med=85.2ms  p(95)=2.15s  p(99)=2.65s  max=4.33s 
+    http_req_failed................: 0.04%  27 out of 65625
+    http_reqs......................: 65625  72.479968/s
+
+    EXECUTION
+    iteration_duration.............: med=16.37s  p(95)=23.29s p(99)=26.67s max=30.85s
+    iterations.....................: 30069  33.209907/s
+    vus............................: 3      min=0           max=1200
+    vus_max........................: 1200   min=1200        max=1200
+
+    NETWORK
+    data_received..................: 46 MB  51 kB/s
+    data_sent......................: 3.6 MB 3.9 kB/s
+
+
+

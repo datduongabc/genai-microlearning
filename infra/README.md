@@ -51,6 +51,9 @@ PREFIX=$(terraform output -raw ssm_prefix)
 aws ssm put-parameter --overwrite --type SecureString --name "$PREFIX/openrouter-api-key" --value "..."
 #   tương tự: gemini-api-key (tùy chọn, nhánh dự phòng khi OpenRouter sập), typesafe-api-key, moodle-token
 aws ecs update-service --cluster "$(terraform output -raw cluster)" --service gateway --force-new-deployment
+#   api và worker khởi động cùng lúc với gateway, trước khi Service Connect biết gateway, nên chúng không gọi được
+#   http://gateway:4000 ("Connection error", mọi tài liệu tải lên đều lỗi) cho đến khi khởi động lại.
+for s in api worker; do aws ecs update-service --cluster "$(terraform output -raw cluster)" --service $s --force-new-deployment; done
 
 # 4. Migration, frontend, smoke test.
 SKIP_BUILD=1 ../scripts/deploy.sh
@@ -95,7 +98,9 @@ IMAGE_TAG=$TAG infra/scripts/tf.sh apply
 PREFIX=$(infra/scripts/tf.sh output -raw ssm_prefix)   # /microlearning-staging, khác của demo
 aws ssm put-parameter --overwrite --type SecureString --name "$PREFIX/openrouter-api-key" --value "..."
 #   tương tự: gemini-api-key, typesafe-api-key
-aws ecs update-service --cluster "$(infra/scripts/tf.sh output -raw cluster)" --service gateway --force-new-deployment
+for s in gateway api worker; do
+  aws ecs update-service --cluster "$(infra/scripts/tf.sh output -raw cluster)" --service $s --force-new-deployment
+done   # api và worker phải khởi động lại sau gateway, như ở demo
 SKIP_BUILD=1 infra/scripts/deploy.sh
 ```
 

@@ -1,0 +1,4 @@
+level        req/s  p50 ms  p95 ms  p99 ms  errors
+300 users     43.3      38      78     454   0.00%
+600 users     87.7      41      81     158   0.00%
+1200 users   146.0    1589    2393    2860   0.00%
