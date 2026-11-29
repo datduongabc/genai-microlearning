@@ -9,6 +9,7 @@ On a deployment, where registration is closed: API=https://<cloudfront>/api MODE
 EMAIL=... PASSWORD=... (an account the administrator made). Each chat row also carries the cited
 passages as `contexts` and whether the question's source chunk was cited, so chat_eval_ragas.py can
 judge the file.
+QUESTIONS=<file> picks the chat question set (default docs/measurements/chat-eval/questions.json).
 """
 
 import json
@@ -24,7 +25,7 @@ B = os.environ.get("API", "http://localhost:8000")
 REPO = Path(__file__).resolve().parents[2]
 ROOT = REPO / "docs/documents"
 SUBJECTS = sys.argv[2].split(",")
-QUESTIONS = json.loads((REPO / "docs/measurements/chat-eval/questions.json").read_text(encoding="utf-8"))
+QUESTIONS = json.loads(Path(os.environ.get("QUESTIONS") or REPO / "docs/measurements/chat-eval/questions.json").read_text(encoding="utf-8"))
 OUT = open(sys.argv[1], "a", encoding="utf-8")  # noqa: SIM115 -- appended to for the whole run
 MODEL = os.environ.get("MODEL", "gemini-flash")
 
@@ -47,13 +48,21 @@ email, pw = os.environ.get("EMAIL"), os.environ.get("PASSWORD")
 if not email:
     email, pw = f"measure-{secrets.token_hex(3)}@example.com", "Measure-pass-" + secrets.token_hex(4)
     c.post("/auth/register", json={"email": email, "name": "Measure", "password": pw}).raise_for_status()
-c.headers["Authorization"] = "Bearer " + c.post("/auth/login", json={"email": email, "password": pw}).json()["access_token"]
+
+
+def login() -> None:
+    # A whole run outlasts one access token, so each step signs in again.
+    c.headers["Authorization"] = "Bearer " + c.post("/auth/login", json={"email": email, "password": pw}).json()["access_token"]
+
+
+login()
 emit(event="account", email=email)
 
 for subject in SUBJECTS:
     cid = c.post("/courses", json={"name": f"Đo {subject}"}).json()["id"]
     docs = []
     for path in sorted((ROOT / subject).iterdir()):
+        login()
         data = path.read_bytes()
         t0 = time.time()
         up = c.post("/documents/uploads", params={"course_id": cid}, json={"filename": path.name, "size": len(data)})
@@ -70,6 +79,7 @@ for subject in SUBJECTS:
         emit(event="ingest", subject=subject, file=path.name, mb=round(len(data) / 2**20, 2), status=doc["status"],
              upload_s=round(t_sent - t0, 2), total_s=round(time.time() - t0, 1), document_id=up["document_id"])
 
+    login()
     passages = {}
     for document_id in docs:
         offset = 0
@@ -107,6 +117,7 @@ for subject in SUBJECTS:
 
     # Two modules: the first two files of the subject, in name order.
     for document_id in docs[:2]:
+        login()
         t0 = time.time()
         g = c.post("/modules/generate", params={"document_id": document_id}, json={"model_alias": MODEL})
         if g.status_code != 200:

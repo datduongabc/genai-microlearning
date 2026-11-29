@@ -1,0 +1,619 @@
+{
+  "pair_id": "d4beb240-b932-4f93-b190-58cfc5b61735",
+  "group": "rag_llm",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Quan điểm cơ bản của chủ nghĩa Mác – Lênin về giai cấp công nhân và sứ mệnh lịch sử thế giới",
+    "bloom_level": "analyze",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể phân tích mối liên hệ giữa đặc điểm, địa vị kinh tế của giai cấp công nhân và sứ mệnh lịch sử của giai cấp này theo quan điểm Mác – Lênin.",
+    "sub_objectives": [
+      "Phân tích mối liên hệ giữa lao động công nghiệp, vị trí của giai cấp công nhân trong nền đại công nghiệp và vai trò đại biểu cho phương thức sản xuất xã hội hóa.",
+      "So sánh lợi ích cơ bản và mối quan hệ với tư liệu sản xuất của giai cấp công nhân với giai cấp tư sản để phân tích cơ sở cho tính cách mạng của giai cấp công nhân.",
+      "Phân tích mối liên hệ giữa sứ mệnh lịch sử tổng quát của giai cấp công nhân và nội dung kinh tế về tư hữu, công hữu tư liệu sản xuất.",
+      "Phân tích vai trò của các điều kiện chủ quan trong việc thực hiện sứ mệnh lịch sử, chú ý vị trí của Đảng Cộng sản trong các điều kiện được nêu."
+    ],
+    "content_markdown": "## 1. Lao động công nghiệp, vị trí trong nền đại công nghiệp và vai trò đại biểu cho phương thức sản xuất xã hội hóa\n- Giai cấp công nhân hình thành, phát triển cùng nền công nghiệp hiện đại; lao động bằng phương thức công nghiệp ngày càng hiện đại và gắn với sản xuất vật chất hiện đại.     \n- Về địa vị kinh tế – xã hội, họ trực tiếp hoặc gián tiếp vận hành công cụ sản xuất có tính công nghiệp ngày càng hiện đại, có tính xã hội hóa cao.     \n- Vì gắn với nền đại công nghiệp và phương thức sản xuất có tính xã hội hóa ngày càng cao, giai cấp công nhân được xem là đại biểu cho phương thức sản xuất ấy; tài liệu cũng xác định họ là người đại biểu cho phương thức sản xuất mới và lực lượng sản xuất hiện đại.          \n- Mối liên hệ cốt lõi là: vị trí và hoạt động lao động của công nhân trong nền đại công nghiệp gắn họ với phương thức sản xuất xã hội hóa, từ đó tạo cơ sở cho vai trò lịch sử của giai cấp này.          \n\n## 2. Lợi ích cơ bản và quan hệ với tư liệu sản xuất của giai cấp công nhân, giai cấp tư sản; cơ sở cho tính cách mạng\n- Giai cấp công nhân không có hoặc về cơ bản không có tư liệu sản xuất, phải bán sức lao động và làm thuê; giai cấp tư sản bóc lột giá trị thặng dư từ lao động của họ.     \n- Do đó, lợi ích cơ bản của công nhân đối lập với lợi ích cơ bản của giai cấp tư sản; tài liệu mô tả lợi ích của hai giai cấp là trực tiếp đối kháng.          \n- Tài liệu gắn tính cách mạng triệt để của công nhân với việc họ không gắn với tư hữu: điều này được nêu là cơ sở để họ kiên định đấu tranh xóa bỏ chủ nghĩa tư bản và xây dựng xã hội mới.      \n- Công nhân còn có lợi ích căn bản thống nhất với toàn thể nhân dân lao động, nên có thể tập hợp, đoàn kết và lãnh đạo đông đảo quần chúng.      \n\n## 3. Sứ mệnh lịch sử tổng quát và nội dung kinh tế về tư hữu, công hữu tư liệu sản xuất\n- Sứ mệnh lịch sử tổng quát là thông qua chính đảng tiền phong, tổ chức và lãnh đạo nhân dân lao động đấu tranh xóa bỏ các chế độ người bóc lột người, xóa bỏ chủ nghĩa tư bản, giải phóng người lao động khỏi áp bức, bóc lột, nghèo nàn, lạc hậu và xây dựng xã hội cộng sản chủ nghĩa văn minh.      \n- Nội dung kinh tế được nêu cụ thể là xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất và xây dựng chế độ công hữu về tư liệu sản xuất.      \n- Như vậy, nội dung kinh tế về tư hữu và công hữu là một nội dung cụ thể của sứ mệnh tổng quát: nó gắn với mục tiêu xóa bỏ quan hệ bóc lột và xây dựng xã hội mới.      \n\n## 4. Vai trò của các điều kiện chủ quan và vị trí của Đảng Cộng sản\n- Các điều kiện chủ quan được tài liệu nêu gồm: sự phát triển của giai cấp công nhân, sự liên minh giai cấp, phong trào công nhân, chủ nghĩa Mác – Lênin và Đảng Cộng sản.      \n- Đảng Cộng sản được xác định là nhân tố chủ quan quan trọng nhất; đồng thời, sứ mệnh tổng quát được thực hiện thông qua chính đảng tiền phong, tổ chức và lãnh đạo nhân dân lao động đấu tranh.           \n- Vì vậy, trong các điều kiện chủ quan được liệt kê, Đảng giữ vị trí nổi bật nhất theo tài liệu; vai trò của Đảng gắn trực tiếp với việc tổ chức và lãnh đạo thực hiện sứ mệnh lịch sử.           ",
+    "slides": [
+      {
+        "title": "Lao động công nghiệp và địa vị kinh tế – xã hội",
+        "bullets": [
+          "Hình thành, phát triển cùng nền công nghiệp hiện đại",
+          "Trực tiếp hoặc gián tiếp vận hành công cụ sản xuất công nghiệp",
+          "Gắn với phương thức sản xuất ngày càng xã hội hóa"
+        ]
+      },
+      {
+        "title": "Từ vị trí sản xuất đến vai trò lịch sử",
+        "bullets": [
+          "Đại diện cho phương thức sản xuất mới và lực lượng sản xuất hiện đại",
+          "Vị trí trong đại công nghiệp tạo cơ sở cho vai trò lịch sử"
+        ]
+      },
+      {
+        "title": "Quan hệ với tư liệu sản xuất và lợi ích giai cấp",
+        "bullets": [
+          "Công nhân không có hoặc cơ bản không có tư liệu sản xuất; phải bán sức lao động",
+          "Giai cấp tư sản bóc lột giá trị thặng dư từ lao động của công nhân",
+          "Lợi ích cơ bản của hai giai cấp đối kháng trực tiếp"
+        ]
+      },
+      {
+        "title": "Cơ sở của tính cách mạng và khả năng tập hợp",
+        "bullets": [
+          "Không gắn với tư hữu là cơ sở cho tính cách mạng triệt để",
+          "Lợi ích căn bản thống nhất với nhân dân lao động",
+          "Có thể tập hợp, đoàn kết và lãnh đạo đông đảo quần chúng"
+        ]
+      },
+      {
+        "title": "Sứ mệnh lịch sử tổng quát",
+        "bullets": [
+          "Thông qua chính đảng tiền phong, tổ chức và lãnh đạo nhân dân lao động đấu tranh",
+          "Xóa bỏ các chế độ người bóc lột người và chủ nghĩa tư bản",
+          "Giải phóng người lao động, xây dựng xã hội cộng sản chủ nghĩa văn minh"
+        ]
+      },
+      {
+        "title": "Nội dung kinh tế của sứ mệnh lịch sử",
+        "bullets": [
+          "Xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất",
+          "Xây dựng chế độ công hữu về tư liệu sản xuất",
+          "Gắn với mục tiêu xóa bỏ quan hệ bóc lột và xây dựng xã hội mới"
+        ]
+      },
+      {
+        "title": "Điều kiện chủ quan và vai trò của Đảng",
+        "bullets": [
+          "Điều kiện chủ quan gồm: giai cấp công nhân, liên minh giai cấp, phong trào công nhân, chủ nghĩa Mác – Lênin và Đảng Cộng sản",
+          "Đảng Cộng sản là nhân tố chủ quan quan trọng nhất",
+          "Đảng tổ chức và lãnh đạo thực hiện sứ mệnh lịch sử"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Tại một nhà máy dệt giả định, công nhân trực tiếp vận hành dây chuyền sản xuất công nghiệp hiện đại. Họ không có tư liệu sản xuất và làm thuê cho chủ nhà máy; chủ nhà máy thu giá trị thặng dư từ lao động của họ. Hãy phân tích cơ sở cho tính cách mạng của giai cấp công nhân qua tình huống này.",
+        "analysis": "Bước 1: Xác định quan hệ với tư liệu sản xuất: công nhân không có tư liệu sản xuất, phải bán sức lao động và làm thuê; chủ nhà máy là người bóc lột giá trị thặng dư từ lao động của họ.\nBước 2: So sánh lợi ích cơ bản: lợi ích của công nhân đối lập trực tiếp với lợi ích của giai cấp tư sản trong tình huống này.\nBước 3: Liên hệ với tính cách mạng: vì công nhân không gắn với tư hữu, đây là cơ sở để họ kiên định đấu tranh xóa bỏ chủ nghĩa tư bản và xây dựng xã hội mới.\nKết luận: Quan hệ khác nhau với tư liệu sản xuất và lợi ích đối lập làm rõ cơ sở cho tính cách mạng triệt để của giai cấp công nhân."
+      },
+      {
+        "context": "Một nhóm học tập giả định đang phân tích các điều kiện chủ quan để giai cấp công nhân thực hiện sứ mệnh lịch sử. Nhóm liệt kê sự phát triển của giai cấp công nhân, sự liên minh giai cấp, phong trào công nhân, chủ nghĩa Mác – Lênin và Đảng Cộng sản, rồi cần xác định vị trí của Đảng trong danh sách đó.",
+        "analysis": "Bước 1: Đối chiếu danh sách với các điều kiện chủ quan được nêu: sự phát triển của giai cấp công nhân, sự liên minh giai cấp, phong trào công nhân, chủ nghĩa Mác – Lênin và Đảng Cộng sản đều là các điều kiện cần xét.\nBước 2: Xác định vị trí của Đảng: trong các điều kiện ấy, Đảng Cộng sản là nhân tố chủ quan quan trọng nhất.\nBước 3: Liên hệ vai trò của Đảng với sứ mệnh lịch sử: giai cấp công nhân thực hiện sứ mệnh tổng quát thông qua chính đảng tiền phong tổ chức và lãnh đạo nhân dân lao động đấu tranh.\nKết luận: Đảng Cộng sản giữ vị trí nổi bật nhất trong các điều kiện chủ quan được liệt kê, gắn trực tiếp với việc tổ chức và lãnh đạo thực hiện sứ mệnh lịch sử."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Một sơ đồ cần thể hiện mối liên hệ giữa lao động công nghiệp, vị trí của giai cấp công nhân trong nền đại công nghiệp và vai trò đại biểu cho phương thức sản xuất xã hội hóa. Cách diễn giải nào phù hợp nhất?",
+        "choices": [
+          "Vai trò đại biểu cho phương thức sản xuất xã hội hóa là một phẩm chất riêng; vị trí trong nền đại công nghiệp và lao động công nghiệp được mô tả độc lập.",
+          "Nền đại công nghiệp gắn với sự hình thành của họ; lao động công nghiệp đặt họ trong sản xuất hiện đại, qua đó họ đại biểu cho phương thức sản xuất ngày càng xã hội hóa.",
+          "Vì làm thuê và bị bóc lột giá trị thặng dư, họ đại biểu cho phương thức sản xuất xã hội hóa; lao động công nghiệp là đặc điểm đi kèm địa vị ấy.",
+          "Là sản phẩm của nền đại công nghiệp đồng nghĩa với lao động theo phương thức công nghiệp; hai đặc điểm ấy cùng diễn đạt một thuộc tính của giai cấp công nhân."
+        ],
+        "correct_index": 1,
+        "explanation": "“Nền đại công nghiệp gắn với sự hình thành của họ; lao động công nghiệp đặt họ trong sản xuất hiện đại, qua đó họ đại biểu cho phương thức sản xuất ngày càng xã hội hóa” phù hợp với S1, trong đó nguồn gốc hình thành, phương thức lao động và vai trò đại biểu được nối với nhau. “Là sản phẩm của nền đại công nghiệp đồng nghĩa với lao động theo phương thức công nghiệp; hai đặc điểm ấy cùng diễn đạt một thuộc tính của giai cấp công nhân” gộp nguồn gốc hình thành với phương thức lao động, vốn là các đặc điểm riêng có liên hệ. “Vì làm thuê và bị bóc lột giá trị thặng dư, họ đại biểu cho phương thức sản xuất xã hội hóa; lao động công nghiệp là đặc điểm đi kèm địa vị ấy” nhầm địa vị làm thuê, bị bóc lột với căn cứ về vị trí trong sản xuất hiện đại được nêu ở S1 và S3. “Vai trò đại biểu cho phương thức sản xuất xã hội hóa là một phẩm chất riêng; vị trí trong nền đại công nghiệp và lao động công nghiệp được mô tả độc lập” tách vai trò đại biểu khỏi mối liên hệ với nền công nghiệp hiện đại và lực lượng sản xuất hiện đại."
+      },
+      {
+        "stem": "Một lập luận cần làm rõ vì sao địa vị kinh tế và lợi ích của giai cấp công nhân tạo cơ sở cho tính cách mạng của họ. Phân tích nào thể hiện đúng mối liên hệ và sự đối lập giữa công nhân với tư sản theo quan điểm Mác – Lênin?",
+        "choices": [
+          "Công nhân thiếu tư liệu sản xuất nên tính cách mạng bắt nguồn từ mong muốn trở thành chủ sở hữu tư nhân; lợi ích của họ hướng tới mở rộng quan hệ tư hữu.",
+          "Công nhân và tư sản cùng tham gia sản xuất hiện đại nên lợi ích cơ bản tương đồng; tính cách mạng chủ yếu nhằm cải thiện vị trí của công nhân trong quan hệ ấy.",
+          "Kỷ luật lao động và tổ chức là cơ sở chính của tính cách mạng; quan hệ thiếu tư liệu sản xuất chỉ mô tả địa vị kinh tế của công nhân.",
+          "Công nhân không có tư liệu sản xuất, phải bán sức lao động và bị bóc lột; lợi ích cơ bản đối lập với tư sản, còn không gắn với tư hữu là cơ sở của tính cách mạng."
+        ],
+        "correct_index": 3,
+        "explanation": "“Công nhân không có tư liệu sản xuất, phải bán sức lao động và bị bóc lột; lợi ích cơ bản đối lập với tư sản, còn không gắn với tư hữu là cơ sở của tính cách mạng” phù hợp với S1 và S4: địa vị làm thuê, bị bóc lột gắn với lợi ích đối lập, còn việc không gắn với tư hữu là cơ sở cho cuộc đấu tranh cách mạng. “Công nhân và tư sản cùng tham gia sản xuất hiện đại nên lợi ích cơ bản tương đồng; tính cách mạng chủ yếu nhằm cải thiện vị trí của công nhân trong quan hệ ấy” bỏ qua sự đối lập lợi ích do quan hệ bóc lột được S1 nêu. “Công nhân thiếu tư liệu sản xuất nên tính cách mạng bắt nguồn từ mong muốn trở thành chủ sở hữu tư nhân; lợi ích của họ hướng tới mở rộng quan hệ tư hữu” trái với S4, vốn gắn tính cách mạng với việc công nhân không gắn với tư hữu. “Kỷ luật lao động và tổ chức là cơ sở chính của tính cách mạng; quan hệ thiếu tư liệu sản xuất chỉ mô tả địa vị kinh tế của công nhân” nhầm đặc điểm kỷ luật, tổ chức với cơ sở cách mạng mà S4 liên hệ với việc không gắn với tư hữu."
+      },
+      {
+        "stem": "Một nhóm học tập đối chiếu sứ mệnh lịch sử tổng quát của giai cấp công nhân với nội dung kinh tế của sứ mệnh ấy. Nhận định nào phân biệt đúng hai cấp độ và nêu được mối liên hệ giữa chúng?",
+        "choices": [
+          "Lao động công nghiệp và sản xuất xã hội hóa là nội dung kinh tế; chuyển từ tư hữu sang công hữu mô tả đặc điểm sản xuất.",
+          "Chuyển từ tư hữu sang công hữu tư liệu sản xuất là nội dung kinh tế cụ thể, gắn với sứ mệnh xóa bóc lột và xây dựng xã hội cộng sản.",
+          "Xóa bóc lột và xây dựng xã hội cộng sản là nội dung kinh tế cụ thể; chuyển từ tư hữu sang công hữu là mục tiêu bao quát.",
+          "Công nhân không có tư liệu sản xuất và phải bán sức lao động là nội dung kinh tế; chuyển sang công hữu mô tả địa vị hiện tại của họ."
+        ],
+        "correct_index": 1,
+        "explanation": "“Chuyển từ tư hữu sang công hữu tư liệu sản xuất là nội dung kinh tế cụ thể, gắn với sứ mệnh xóa bóc lột và xây dựng xã hội cộng sản” đúng vì S1 xác định việc xóa tư hữu và xây dựng công hữu là nội dung kinh tế trong sứ mệnh tổng quát. “Xóa bóc lột và xây dựng xã hội cộng sản là nội dung kinh tế cụ thể; chuyển từ tư hữu sang công hữu là mục tiêu bao quát” đảo lẫn cấp độ: S1 đặt việc chuyển đổi sở hữu ở phần nội dung kinh tế. “Công nhân không có tư liệu sản xuất và phải bán sức lao động là nội dung kinh tế; chuyển sang công hữu mô tả địa vị hiện tại của họ” nhầm địa vị kinh tế hiện tại được nêu ở S2 với nội dung kinh tế của sứ mệnh ở S1. “Lao động công nghiệp và sản xuất xã hội hóa là nội dung kinh tế; chuyển từ tư hữu sang công hữu mô tả đặc điểm sản xuất” nhầm các đặc điểm của giai cấp công nhân ở S2 với nội dung kinh tế được nêu ở S1."
+      }
+    ],
+    "practice": {
+      "stem": "Một nhóm đang lập sơ đồ khái niệm về mối liên hệ giữa đặc điểm, địa vị kinh tế, sứ mệnh và điều kiện thực hiện sứ mệnh của giai cấp công nhân. Sơ đồ nào phù hợp nhất với quan điểm trong tài liệu?",
+      "choices": [
+        "Lao động công nghiệp, sản xuất xã hội hóa và địa vị làm thuê, bị bóc lột gắn với lợi ích đối lập tư sản và sứ mệnh xóa bỏ chủ nghĩa tư bản, xây dựng xã hội cộng sản. Nội dung kinh tế là chuyển từ tư hữu sang công hữu; chính đảng lãnh đạo, còn Đảng Cộng sản là điều kiện chủ quan quan trọng nhất.",
+        "Địa vị làm thuê, bị bóc lột gắn với sứ mệnh của công nhân; sứ mệnh tổng quát được đồng nhất với việc xóa tư hữu và xây dựng công hữu. Mục tiêu giải phóng người lao động được xếp thành điều kiện chủ quan, cùng với sự phát triển giai cấp và liên minh.",
+        "Lao động công nghiệp, sản xuất xã hội hóa và địa vị làm thuê mô tả công nhân; việc cùng tham gia sản xuất hiện đại khiến lợi ích cơ bản của họ phù hợp với tư sản. Sứ mệnh là phối hợp hai giai cấp xây dựng xã hội mới; nội dung kinh tế hướng tới công hữu, do chính đảng lãnh đạo.",
+        "Đặc điểm sản xuất và địa vị làm thuê của công nhân gắn với sứ mệnh giải phóng, xây dựng xã hội mới; nội dung kinh tế hướng tới công hữu. Đảng Cộng sản là điều kiện chủ quan thứ yếu, còn sự phát triển giai cấp, liên minh và phong trào công nhân giữ vai trò quan trọng nhất."
+      ],
+      "correct_index": 0,
+      "explanation": "“Lao động công nghiệp, sản xuất xã hội hóa và địa vị làm thuê, bị bóc lột gắn với lợi ích đối lập tư sản và sứ mệnh xóa bỏ chủ nghĩa tư bản, xây dựng xã hội cộng sản. Nội dung kinh tế là chuyển từ tư hữu sang công hữu; chính đảng lãnh đạo, còn Đảng Cộng sản là điều kiện chủ quan quan trọng nhất” phù hợp với S1, S2 và S5: phương án liên hệ đặc điểm và địa vị kinh tế với sứ mệnh, phân biệt nội dung kinh tế, và nêu đúng vai trò của Đảng Cộng sản. “Lao động công nghiệp, sản xuất xã hội hóa và địa vị làm thuê mô tả công nhân; việc cùng tham gia sản xuất hiện đại khiến lợi ích cơ bản của họ phù hợp với tư sản. Sứ mệnh là phối hợp hai giai cấp xây dựng xã hội mới; nội dung kinh tế hướng tới công hữu, do chính đảng lãnh đạo” sai vì S1 nêu lợi ích cơ bản của công nhân đối lập với lợi ích cơ bản của giai cấp tư sản. “Địa vị làm thuê, bị bóc lột gắn với sứ mệnh của công nhân; sứ mệnh tổng quát được đồng nhất với việc xóa tư hữu và xây dựng công hữu. Mục tiêu giải phóng người lao động được xếp thành điều kiện chủ quan, cùng với sự phát triển giai cấp và liên minh” sai vì S2 trình bày sứ mệnh tổng quát rộng hơn nội dung kinh tế, còn S5 liệt kê các điều kiện chủ quan. “Đặc điểm sản xuất và địa vị làm thuê của công nhân gắn với sứ mệnh giải phóng, xây dựng xã hội mới; nội dung kinh tế hướng tới công hữu. Đảng Cộng sản là điều kiện chủ quan thứ yếu, còn sự phát triển giai cấp, liên minh và phong trào công nhân giữ vai trò quan trọng nhất” sai vì S5 xác định Đảng Cộng sản là nhân tố chủ quan quan trọng nhất."
+    },
+    "source_chunks": [
+      "Chapter2\nChương 2\nSỨ MỆNH LỊCH SỬ CỦA GIAI CẤP CÔNG NHÂN\n( Chương trình không chuyên)\nI. Quan điểm cơ bản của chủ nghĩa Mác - Lênin về giai cấp công nhân và sứ mệnh lịch sử thế giới của giai cấp công nhân\nII. Giai cấp công nhân và việc thực hiện sứ mệnh lịch sử của giai cấp công nhân hiện nay\nIII. Sứ mệnh lịch sử của giai cấp công nhân Việt Nam\nNỘI DUNG",
+      "Chapter2\nC.Mác\n&\nPh.Ăngghen\nVấn đề là ở chỗ tìm hiểu xem GCVS thực ra là gì, và phù hợp với sự tồn tại của bản thân nó, GCVS buộc phải làm gì về mặt lịch sử\nQuan điểm cơ bản của chủ nghĩa Mác - Lênin về giai cấp công nhân và sứ mệnh lịch sử thế giới của giai cấp công nhân \n 1. Khái niệm và đặc điểm của giai cấp công nhân\na. Khái niệm gccn\nGiai cấp vô sản\nGiai cấp vô sản hiện đại\nLao động làm thuê ở thế kỷ XIX\nGiai cấp công nhân hiện đại\nGiai cấp công nhân cơ khí\nC.Mác\n&\nPh.Ăngghen",
+      "Chapter2\nC.Mác\nPh.Ăngghen\nCông nhân khoáng sản\nC.Mác\nPh.Ăngghen\nCông nhân công trường",
+      "Chapter2\nC.Mác\nPh.Ăngghen\nCông nhân cơ khí\nРабо́чий класс\nРабо́чий класс —một g/c XH, tất cả những người làm thuê không có tư liệu SX, sống bằng việc bán sức lao động. \nTheo K. Marx, dấu hiệu cơ bản quy về g/c CN là g/c này tạo ra giá trị thặng dư, nói khác đi, mang đến lợi nhuận cho người chủ, bất kể lao động đó có phải là lao động chân tay không, còn nghề nghiệp có phải sản xuất vật chất không. Ví dụ, giáo viên hay bác sĩ nếu làm việc ở doanh nghiệp tư nhân thì có thể quy về g/c CN, và không quy về đó nếu làm việc không vì mục đích tạo ra lợi nhuận cho người chủ, chẳng hạn trong trường học thuộc Nhà nước (sở hữu Nhà nước).",
+      "Chapter2\nGCCN có hai tiêu chí cơ bản\nVề phương diện KT - XH\nVề phương diện CT - XH\nHọ là những người lao động trực tiếp hay gián tiếp vận hành các công cụ sản xuất có tính chất công nghiệp ngày càng hiện đại, tính xã hội hóa cao\nHọ là những người lao động không có hoặc về cơ bản không có tư liệu sản xuất, phải bán sức lao động, làm thuê cho nhà tư bản, bị nhà tư bản bóc lột giá trị thặng dư",
+      "Chapter2\nGiai cấp công nhân là một tập đoàn xã hội, hình thành và phát triển cùng với quá trình của nền công nghiệp hiện đại; họ lao động bằng phương thức công nghiệp ngày càng hiện đại và gắn liền với quá trình sản xuất vật chất hiện đại, là đại biểu cho phương thức sản xuất mang tính xã hội hóa ngày càng cao. Họ là người làm thuê do không có tư liệu sản xuất, buộc phải bán sức lao động để sống và bị giai cấp tư sản bóc lột giá trị thặng dư; vì vậy lợi ích cơ bản của họ đối lập với lợi ích cơ bản của giai cấp tư sản. Đó là giai cấp có sứ mệnh phủ định chế độ tư bản chủ nghĩa, xây dựng thành công chủ nghĩa xã hội và chủ nghĩa cộng sản trên toàn thế giới\nb. Đặc điểm của giai cấp công nhân\n- Lao động bằng phương thức công nghiệp \n- Là sản phẩm của nền đại công nghiệp\n- Có tính tổ chức kỷ luật lao động, tinh thần cách mạng triệt để",
+      "Chapter2\n2. Nội dung sứ mệnh của lịch sử của giai cấp công nhân\nSứ mệnh lịch sử của giai cấp?\nXã hội nguyên thuỷ\nXã hội nô lệ\nCM XH\ng/c chủ nô là gc lãnh đạo CM\nxã hội Phong kiến\nCM XH\nGc  quí tộc PK là gc lãnh đạo CM",
+      "Chapter2\nXH Tư bản\nXH Phong kiến\nGc tư sản là gc lãnh đạo CM\nXH CSCN\nGc công nhân là gc lãnh đạo\n“thực hiện sự nghiệp giải phóng thế giới ấy – đó là sứ mệnh lịch sử của giai cấp vô sản hiện đại” \n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 20. tr.393. Hà Nội: Chính trị quốc gia)",
+      "Chapter2\n“Điểm chủ yếu trong học thuyết của Mác là ở chỗ nó làm sáng rõ vai trò lịch sử thế giới của giai cấp vô sản là người xây dựng xã hội xã hội chủ nghĩa”\n(V.I.Lênin. (1980). Toàn tập. Tập 23. Tr.1. Mátxcơva: Tiến bộ)\n Vấn đề lao động bị tha hóa. Tại sao là một trong những vấn đề trọng tâm? Vì qua đó :\n- vạch ra bản chất của XH tư sản, sự bần cùng hóa thường xuyên của người lao động, tư hữu, sự bất bình đẳng XH…\n- vạch ra mệnh lệnh lịch sử và khả năng của giai cấp vô sản (khắc phục tha hóa, tự giải phóng và giải phóng nhân loại bị áp bức);\n- Chứng minh tiến triển tư tưởng của Mác: từ sự đồng cảm với thân phận những người công nhân (làm thuê cho nhà tư bản - ông chủ tư bản), Mác lên tiếng bảo vệ họ, đồng thời chỉ ra sự cần thiết đấu tranh tự giải phóng “bằng hình thức chính trị”.\nTác phẩm “BẢN THẢO KINH TẾ - TRIẾT HỌC NĂM 1844”",
+      "Chapter2\nGIA ĐÌNH THẦN THÁNH HAY LÀ PHÊ PHÁN SỰ PHÊ PHÁN CÓ TÍNH PHÊ PHÁN  (Chống  Brunô Bauơ và đồng bọn)  C. Mác và Ph. Ăngghen, Toàn tập, Nxb.CTQG, HN, 2004, t. 2, tr. 13 - 316\n“Giai cấp hữu sản và giai cấp vô sản đều là sự tự tha hóa của con người. Nhưng giai cấp thứ nhất cảm thấy mình được thỏa mãn và vững vàng trong sự tự tha hóa đó, thấy sự tha hóa là sự chứng minh cho sự hùng mạnh của bản thân mình, và có được trong đó cái bề ngoài của sự tồn tại có tính người của mình. Còn giai cấp thứ hai thì cảm thấy mình bị hủy diệt trong sự tha hóa đó, thấy trong sự tha hóa đó, sự bất lực và hiện thực về sự sinh tồn không có tính người của mình”",
+      "Chapter2\nSứ mệnh lịch sử tổng quát của giai cấp công nhân là thông qua chính đảng tiền phong, giai cấp công nhân tổ chức, lãnh đạo nhân dân lao động đấu tranh xóa bỏ các chế độ người bóc lột người, xóa bỏ chủ nghĩa tư bản, giải phóng giai cấp công nhân, nhân dân lao động khỏi mọi sự áp bức, bóc lột, nghèo nàn, lạc hậu, xây dựng xã hội cộng sản chủ nghĩa văn minh\nTiến hành xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất, xây dựng chế độ công hữu về tư liệu sản xuất\nNội dung kinh tế",
+      "Chapter2\n- Giành quyền lực về tay GCCN, NDLĐ\n- Thiết lập nhà nước kiểu mới, mang bản chất GCCN\nNội dung chính trị - xã hội\nCải tạo cái cũ lỗi thời, xây dựng cái mới tiến bộ\nNội dung văn hóa, tư tưởng",
+      "Chapter2\nTại sao phải là giai cấp công nhân mới có thể thực hiện được sứ mệnh lịch sử ấy mà không phải là giai cấp khác?\n3. Những điều kiện quy định và thực hiện sứ mệnh lịch sử của giai cấp công nhân\na. Điều kiện khách quan quy định sứ mệnh lịch sử của giai cấp công nhân",
+      "Chapter2\n“Sự phát triển của nền đại công nghiệp đã bị phá sập dưới chân của giai cấp tư sản, chính ngay cái nền tảng trên đó giai cấp tư sản đã xây dựng lên chế độ sản xuất và chiếm hữu của nó. Trước hết, giai cấp tư sản tạo ra những người đào huyệt tự chôn nó. Sự sụp đổ của giai cấp tư sản và thắng lợi của giai cấp vô sản đều tất yếu như nhau”\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.610. Hà Nội: Chính trị quốc gia)\nGGCN là người đại biểu cho phương thức sản xuất mới và LLSX hiện đại  quyết định sự phát triển XH hiện đại\nThứ nhất, địa vị kinh tế của giai cấp công nhân\nCông  nhân nhà máy sản xuất thủy tinh vào lúc nửa đêm, năm 1908 ở Indiana, Mỹ",
+      "Chapter2\nThứ hai, địa vị chính trị - xã hội của giai cấp công nhân\nCó lợi ích trực tiếp đối kháng với lợi ích của giai cấp tư sản\nGiai cấp công nhân\nGiai cấp \ntư sản\nĐấu tranh – Bóc lột\ncông nhân có lợi ích căn bản thống nhất với lợi ích của toàn thể nhân dân lao động--> họ có thể tập hợp, đoàn kết, lãnh đạo đông đảo quần chúng",
+      "Chapter2\n“Trong tất cả các giai cấp hiện đang đối lập với giai cấp tư sản thì chỉ có giai cấp vô sản là giai cấp thực sự cách mạng. Tất cả các giai cấp khác đều suy tàn và tiêu vong cùng với sự phát triển của nền đại công nghiệp, còn giai cấp vô sản lại là sản phẩm của nền đại công nghiệp”\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.610.  Hà Nội: Chính trị quốc gia)\ncó tính tổ chức kỷ luật cao\nmang bản chất quốc tế\ncó tinh thần cách mạng triệt để",
+      "Chapter2\n“Trong tất cả các giai cấp hiện đang đối lập với giai cấp tư sản thì chỉ có giai cấp vô sản là giai cấp thực sự cách mạng, tất cả các giai cấp khác đều là những tầng lớp trung đẳng ... Đó là do giai cấp công nhân không gắn với tư hữu, do vậy, họ kiên định trong cuộc đấu tranh xóa bỏ chủ nghĩa tư bản và xây dựng xã hội mới”\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.612. Hà Nội: Chính trị quốc gia)\n“những người vô sản chẳng mất gì hết ngoài những xiềng xích trói buộc họ. Trong cuộc cách mạng ấy, họ giành được cả một thế giới cho mình”\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.648. Hà Nội: Chính trị quốc gia)",
+      "Chapter2\nGiai cấp nông dân lập trường dao động\nGiai cấp công nhân không sở hữu TLSX\nHình: C.MÁC PH.ĂNGGHEN\nTUYEN NGON\nCUA DANG CONG SAN\n(Tai bản)\nST NHÀ XUẤT BAN CHÍNH TRI QUỐC GIA\n“Vô sản tất cả các nước đoàn kết lại”",
+      "Chapter2\n“Giai cấp công nhân và các dân tộc bị áp bức trên toàn thế giới hãy đoàn kết lại! ”\n(V.I.Lênin. (2005). Toàn tập. t.23. tr.194. Hà Nội: Chính trị Quốc gia, Hà Nội)\nHình: V.I. LE-NIN\nTOÁN TẬP\nTẬP\n23\nTháng Ba tháng Chin 1913\nNHÀ XUẤT BAN CHINH TRI QUỐC GIA\nHa Nội 2005\nb. Điều kiện chủ quan để giai cấp công nhân thực hiện sứ mệnh lịch sử\nSự phát triển giai cấp công nhân\nSự liên minh giai cấp\nĐảng Cộng sản là nhân tố chủ quan quan trọng nhất\nphong trào công nhân\nchủ nghĩa Mác – Lênin\nĐảng cộng sản",
+      "Chapter2\nII. Giai cấp công nhân và việc thực hiện sứ mệnh của giai cấp công hiện nay\n1. Giai cấp công nhân hiện nay\na. Về những điểm tương đối ổn định so với thế kỉ XIX\nvẫn là những người lao động, sản xuất trong các ngành công nghiệp\na. Về những điểm tương đối ổn định so với thế kỉ XIX",
+      "Chapter2\nở các nước tư bản, phần lớn họ là những người không có hoặc về cơ bản, không có tư liệu sản xuất, phải làm thuê cho giai cấp tư sản và bị giai cấp tư sản bóc lột giá trị thặng dư.\nHình: UNITED KINGDOM\nSN LZ\nCANADA\nFRANCE\nGERMANY\nRUSSIA\nJAPAN\nITALY\nx*\nGROUP\nOF EIGHT\nở các nước xã hội chủ nghĩa, họ là giai cấp cầm quyền, lãnh đạo; luôn cùng nhân dân lao động làm chủ tư liệu sản xuất chủ yếu, cùng nhau hợp tác lao động cho mình và xây dựng chế độ xã hội chủ nghĩa.\nLào\nChina\nCuba\nViệt Nam",
+      "Chapter2\nb. Những biến đổi và khác biệt của giai cấp công nhân hiện đại\nXu hướng “trí tuệ hóa” tăng nhanh\nXu hướng “trung lưu hóa” gia tăng\n2. Thực hiện sứ mệnh lịch sử của giai cấp công nhân trên thế giới hiện nay\na. Nội dung kinh tế\nGCCN là nhân tố thúc đẩy chín muồi các tiền đề của chủ nghĩa xã hội trong lòng chủ nghĩa tư bản.",
+      "Chapter2\nb. Nội dung chính trị - xã hội\nGCCN chống bất công và bất bình đẳng xã hội, giành chính quyền về tay GCCN\nc. Nội dung văn hóa, tư tưởng\nBảo vệ nền tảng, tư tưởng của Đảng, mục tiêu CNXH",
+      "Chapter2\nIII. Sứ mệnh lịch sử của giai cấp công nhân Việt Nam\nTại Hội nghị lần thứ sáu, Ban chấp hành Trung ương khóa X, Đảng CSVN đã xác định: “giai cấp công nhân Việt Nam là một lực lượng xã hội to lớn đang phát triển, bao gồm những người lao động chân tay và trí óc, làm công hưởng lương trong các loại hình sản xuất kinh doanh và dịch vụ công nghiệp hoặc sản xuất kinh doanh và dịch vụ có tính chất công nghiệp”",
+      "Chapter2\nRa đời trước giai cấp tư sản vào đầu thế kỷ XX\nTrực tiếp đối kháng với thực dân Pháp\nGiai cấp công nhân Việt Nam gắn bó mật thiết với các tầng lớp nhân dân trong xã hội\nTăng nhanh về số lượng và chất lượng, công nhân tri thức\nĐa dạng về cơ cấu nghề nghiệp\n1. Đặc điểm của giai cấp công nhân Việt Nam\n2. Nội dung SMLS GCCN VN hiện nay\nNghị quyết Hội nghị Trung Ương 6 (khóa X) của Đảng cộng sản Việt Nam khẳng định:\n “Giai cấp công nhân nước ta có sứ mệnh lịch sử to lớn: lực lượng đi đầu trong sự nghiệp công nghiệp hóa, hiện đại hóa đất nước”",
+      "Chapter2\nNội dung kinh tế \nPhát triển nền KT thị trường định hướng XHCN; đảm bảo tăng trưởng KT đi đôi với tiến bộ, công bằng; đẩy mạnh CNH HĐH\nNội dung chính trị - xã hội\n- Giữ vững bản chất GCCN của Đảng, vai trò tiên phong, gương mẫu của cán bộ, đảng viên\n- Tăng cường xây dựng chỉnh đốn Đảng, ngăn chặn, đẩy lùi sự suy thoái về tư tưởng chính trị, đạo đức, lối sống",
+      "Chapter2\nNội dung văn hóa tư tưởng\n- Xây dựng và phát triển nền văn hóa Việt Nam tiên tiến, đậm đà bản sắc dân tộc \n- Bảo vệ sự trong sáng của CNMLN và tư tưởng HCM\nĐảng cộng sản Việt Nam\nPhong trào công nhân\nPhong trào yêu nước\nCN Mác - Lênin",
+      "Chapter2\n3. Phương hướng và một số giải pháp chủ yếu để xây dựng giai cấp công nhân Việt Nam hiện nay\na. Phương hướng xây dựng giai cấp công nhân Việt Nam hiện nay\nPhát triển về số lượng, chất lượng, nâng cao giác ngộ và bản lĩnh chính trị, trình độ học vấn nghề nghiệp. \nXây dựng giai cấp công nhân yêu nước, yêu chủ nghĩa xã hội, có tinh thần đoàn kết dân tộc, đoàn kết, hợp tác quốc tế\nb. Một số giải pháp xây dựng giai cấp công nhân Việt Nam hiện nay\nMột là, nâng cao nhận thức kiên định quan điểm giai cấp công nhân là giai cấp lãnh đạo cách mạng thông qua đội tiền phong là Đảng Cộng sản Việt Nam\nHai là, xây dựng giai cấp công nhân lớn mạnh gắn với xây dựng và phát huy sức mạnh của liên minh giai cấp công nhân với giai cấp nông dân và đội ngũ trí thức và doanh nhân, dưới sự lãnh đạo của Đảng",
+      "Chapter2\nBa là, thực hiện chiến lược xây dựng giai cấp công nhân lớn mạnh, gắn kết chặt chẽ với chiến lược phát triển kinh tế - xã hội\nBốn là, đào tạo bồi dưỡng nâng cao trình độ mọi mặt cho công nhân\nNăm là, xây dựng giai cấp công nhân lớn mạnh\nCÂU HỎI THẢO LUẬN\nPhân tích những thời cơ và thách thức về việc thực hiện sứ mệnh lịch sử của GCCN Việt Nam hiện nay",
+      "Chapter2\n4. Củng cố bài học\nHãy nêu đặc điểm của giai cấp công nhân Việt Nam và tình hình của giai cấp công nhân Việt Nam hiện nay; những vấn đề đặt ra và định hướng xây dựng."
+    ]
+  },
+  "reference": {
+    "coverage": "complete",
+    "chunk_ids": [
+      "a1366933-c487-4589-91ed-cc5ff10729f3",
+      "1c168e8e-a715-4c18-9a9a-cee06a78c247",
+      "22e6d506-8ec5-4f9d-887c-b02c8302afeb",
+      "26a2ffbd-ba31-48d3-917f-e13f3774d507",
+      "e1bd3a90-6a63-442f-84e8-7bf55872dd22",
+      "e2b63d64-9206-4ccd-88b5-cfd3aa1bc7b5",
+      "fb0e896f-ac66-4161-8aed-c83b24b3883b",
+      "8f0f2832-4b78-4af2-99ae-d9b41fcee20d",
+      "40eaf9e8-d323-49f3-ab74-689c89a6bad8",
+      "fec589fe-97b1-4ac7-a393-e42bbf4440a4",
+      "864f59b0-e268-4b1a-ade2-646e78c38034",
+      "50d11f9a-e88d-4485-a2ce-37f9619ae5da",
+      "963948ed-8a24-4b6f-be5f-dd23fb30872d",
+      "b6bcc50a-a35a-49f2-8546-d32e5d62d591",
+      "2cb44ff5-300b-49b2-84ee-625ffab7e1ed",
+      "a9418852-ccf1-4f06-b7ba-4c186fc0a3f1",
+      "aa964338-18c8-41c4-916a-39a0e7139e8b",
+      "144ded95-372c-4857-8642-1f29fe29beb9",
+      "7d2a21a1-6c9c-4857-9024-a9a7a335fd00",
+      "e9571cdc-1e3c-4f01-9a86-f4ac7f883745",
+      "cb1ddd33-9b29-4a92-ab8e-35864a68e628",
+      "e601ce47-b0e1-4bef-b4ea-31931e99eef8",
+      "68e18b5e-0afd-4c1f-b864-3462fe345643",
+      "4d3d5dde-9f46-4bec-bd24-8ac07987eac0",
+      "34062a12-d76d-4c5e-bce8-fa7cf2cf9a12",
+      "4b4877c6-6f29-4c64-9303-0c3dbc1ee0c4",
+      "84e886e9-c9ca-4c39-8c92-f998c0e7142a",
+      "06615d13-e541-45cc-aa48-1a5369eb6c4e",
+      "931b1424-fd41-46b5-aebd-7a9796013e6f",
+      "7a8e9edd-d0f9-4d48-8ba4-a876f7ca8160"
+    ],
+    "total_chunks": 30
+  },
+  "claim_citations": [
+    {
+      "claim": "Giai cấp công nhân hình thành, phát triển cùng nền công nghiệp hiện đại; lao động bằng phương thức công nghiệp ngày càng hiện đại và gắn với sản xuất vật chất hiện đại.",
+      "source_id": "S6",
+      "start": 119,
+      "end": 287,
+      "marker_start": 288,
+      "marker_end": 292,
+      "locator": "{\"spans\": [{\"slide_index\": 10, \"slide_title\": \"\"}, {\"slide_index\": 11, \"slide_title\": \"\"}]}",
+      "chunk_id": "e2b63d64-9206-4ccd-88b5-cfd3aa1bc7b5",
+      "chunk_content": "Chapter2\nGiai cấp công nhân là một tập đoàn xã hội, hình thành và phát triển cùng với quá trình của nền công nghiệp hiện đại; họ lao động bằng phương thức công nghiệp ngày càng hiện đại và gắn liền với quá trình sản xuất vật chất hiện đại, là đại biểu cho phương thức sản xuất mang tính xã hội hóa ngày càng cao. Họ là người làm thuê do không có tư liệu sản xuất, buộc phải bán sức lao động để sống và bị giai cấp tư sản bóc lột giá trị thặng dư; vì vậy lợi ích cơ bản của họ đối lập với lợi ích cơ bản của giai cấp tư sản. Đó là giai cấp có sứ mệnh phủ định chế độ tư bản chủ nghĩa, xây dựng thành công chủ nghĩa xã hội và chủ nghĩa cộng sản trên toàn thế giới\nb. Đặc điểm của giai cấp công nhân\n- Lao động bằng phương thức công nghiệp \n- Là sản phẩm của nền đại công nghiệp\n- Có tính tổ chức kỷ luật lao động, tinh thần cách mạng triệt để",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Về địa vị kinh tế – xã hội, họ trực tiếp hoặc gián tiếp vận hành công cụ sản xuất có tính công nghiệp ngày càng hiện đại, có tính xã hội hóa cao.",
+      "source_id": "S5",
+      "start": 295,
+      "end": 440,
+      "marker_start": 441,
+      "marker_end": 445,
+      "locator": "{\"slide_index\": 9, \"slide_title\": \"GCCN có hai tiêu chí cơ bản\"}",
+      "chunk_id": "e1bd3a90-6a63-442f-84e8-7bf55872dd22",
+      "chunk_content": "Chapter2\nGCCN có hai tiêu chí cơ bản\nVề phương diện KT - XH\nVề phương diện CT - XH\nHọ là những người lao động trực tiếp hay gián tiếp vận hành các công cụ sản xuất có tính chất công nghiệp ngày càng hiện đại, tính xã hội hóa cao\nHọ là những người lao động không có hoặc về cơ bản không có tư liệu sản xuất, phải bán sức lao động, làm thuê cho nhà tư bản, bị nhà tư bản bóc lột giá trị thặng dư",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Vì gắn với nền đại công nghiệp và phương thức sản xuất có tính xã hội hóa ngày càng cao, giai cấp công nhân được xem là đại biểu cho phương thức sản xuất ấy; tài liệu cũng xác định họ là người đại biểu cho phương thức sản xuất mới và lực lượng sản xuất hiện đại.",
+      "source_id": "S6",
+      "start": 448,
+      "end": 710,
+      "marker_start": 711,
+      "marker_end": 715,
+      "locator": "{\"spans\": [{\"slide_index\": 10, \"slide_title\": \"\"}, {\"slide_index\": 11, \"slide_title\": \"\"}]}",
+      "chunk_id": "e2b63d64-9206-4ccd-88b5-cfd3aa1bc7b5",
+      "chunk_content": "Chapter2\nGiai cấp công nhân là một tập đoàn xã hội, hình thành và phát triển cùng với quá trình của nền công nghiệp hiện đại; họ lao động bằng phương thức công nghiệp ngày càng hiện đại và gắn liền với quá trình sản xuất vật chất hiện đại, là đại biểu cho phương thức sản xuất mang tính xã hội hóa ngày càng cao. Họ là người làm thuê do không có tư liệu sản xuất, buộc phải bán sức lao động để sống và bị giai cấp tư sản bóc lột giá trị thặng dư; vì vậy lợi ích cơ bản của họ đối lập với lợi ích cơ bản của giai cấp tư sản. Đó là giai cấp có sứ mệnh phủ định chế độ tư bản chủ nghĩa, xây dựng thành công chủ nghĩa xã hội và chủ nghĩa cộng sản trên toàn thế giới\nb. Đặc điểm của giai cấp công nhân\n- Lao động bằng phương thức công nghiệp \n- Là sản phẩm của nền đại công nghiệp\n- Có tính tổ chức kỷ luật lao động, tinh thần cách mạng triệt để",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Vì gắn với nền đại công nghiệp và phương thức sản xuất có tính xã hội hóa ngày càng cao, giai cấp công nhân được xem là đại biểu cho phương thức sản xuất ấy; tài liệu cũng xác định họ là người đại biểu cho phương thức sản xuất mới và lực lượng sản xuất hiện đại.",
+      "source_id": "S14",
+      "start": 448,
+      "end": 710,
+      "marker_start": 715,
+      "marker_end": 720,
+      "locator": "{\"spans\": [{\"slide_index\": 26, \"slide_title\": \"\"}, {\"slide_index\": 27, \"slide_title\": \"\"}]}",
+      "chunk_id": "b6bcc50a-a35a-49f2-8546-d32e5d62d591",
+      "chunk_content": "Chapter2\n“Sự phát triển của nền đại công nghiệp đã bị phá sập dưới chân của giai cấp tư sản, chính ngay cái nền tảng trên đó giai cấp tư sản đã xây dựng lên chế độ sản xuất và chiếm hữu của nó. Trước hết, giai cấp tư sản tạo ra những người đào huyệt tự chôn nó. Sự sụp đổ của giai cấp tư sản và thắng lợi của giai cấp vô sản đều tất yếu như nhau”\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.610. Hà Nội: Chính trị quốc gia)\nGGCN là người đại biểu cho phương thức sản xuất mới và LLSX hiện đại  quyết định sự phát triển XH hiện đại\nThứ nhất, địa vị kinh tế của giai cấp công nhân\nCông  nhân nhà máy sản xuất thủy tinh vào lúc nửa đêm, năm 1908 ở Indiana, Mỹ",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Mối liên hệ cốt lõi là: vị trí và hoạt động lao động của công nhân trong nền đại công nghiệp gắn họ với phương thức sản xuất xã hội hóa, từ đó tạo cơ sở cho vai trò lịch sử của giai cấp này.",
+      "source_id": "S6",
+      "start": 723,
+      "end": 913,
+      "marker_start": 914,
+      "marker_end": 918,
+      "locator": "{\"spans\": [{\"slide_index\": 10, \"slide_title\": \"\"}, {\"slide_index\": 11, \"slide_title\": \"\"}]}",
+      "chunk_id": "e2b63d64-9206-4ccd-88b5-cfd3aa1bc7b5",
+      "chunk_content": "Chapter2\nGiai cấp công nhân là một tập đoàn xã hội, hình thành và phát triển cùng với quá trình của nền công nghiệp hiện đại; họ lao động bằng phương thức công nghiệp ngày càng hiện đại và gắn liền với quá trình sản xuất vật chất hiện đại, là đại biểu cho phương thức sản xuất mang tính xã hội hóa ngày càng cao. Họ là người làm thuê do không có tư liệu sản xuất, buộc phải bán sức lao động để sống và bị giai cấp tư sản bóc lột giá trị thặng dư; vì vậy lợi ích cơ bản của họ đối lập với lợi ích cơ bản của giai cấp tư sản. Đó là giai cấp có sứ mệnh phủ định chế độ tư bản chủ nghĩa, xây dựng thành công chủ nghĩa xã hội và chủ nghĩa cộng sản trên toàn thế giới\nb. Đặc điểm của giai cấp công nhân\n- Lao động bằng phương thức công nghiệp \n- Là sản phẩm của nền đại công nghiệp\n- Có tính tổ chức kỷ luật lao động, tinh thần cách mạng triệt để",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Mối liên hệ cốt lõi là: vị trí và hoạt động lao động của công nhân trong nền đại công nghiệp gắn họ với phương thức sản xuất xã hội hóa, từ đó tạo cơ sở cho vai trò lịch sử của giai cấp này.",
+      "source_id": "S14",
+      "start": 723,
+      "end": 913,
+      "marker_start": 918,
+      "marker_end": 923,
+      "locator": "{\"spans\": [{\"slide_index\": 26, \"slide_title\": \"\"}, {\"slide_index\": 27, \"slide_title\": \"\"}]}",
+      "chunk_id": "b6bcc50a-a35a-49f2-8546-d32e5d62d591",
+      "chunk_content": "Chapter2\n“Sự phát triển của nền đại công nghiệp đã bị phá sập dưới chân của giai cấp tư sản, chính ngay cái nền tảng trên đó giai cấp tư sản đã xây dựng lên chế độ sản xuất và chiếm hữu của nó. Trước hết, giai cấp tư sản tạo ra những người đào huyệt tự chôn nó. Sự sụp đổ của giai cấp tư sản và thắng lợi của giai cấp vô sản đều tất yếu như nhau”\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.610. Hà Nội: Chính trị quốc gia)\nGGCN là người đại biểu cho phương thức sản xuất mới và LLSX hiện đại  quyết định sự phát triển XH hiện đại\nThứ nhất, địa vị kinh tế của giai cấp công nhân\nCông  nhân nhà máy sản xuất thủy tinh vào lúc nửa đêm, năm 1908 ở Indiana, Mỹ",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Giai cấp công nhân không có hoặc về cơ bản không có tư liệu sản xuất, phải bán sức lao động và làm thuê; giai cấp tư sản bóc lột giá trị thặng dư từ lao động của họ.",
+      "source_id": "S5",
+      "start": 1046,
+      "end": 1211,
+      "marker_start": 1212,
+      "marker_end": 1216,
+      "locator": "{\"slide_index\": 9, \"slide_title\": \"GCCN có hai tiêu chí cơ bản\"}",
+      "chunk_id": "e1bd3a90-6a63-442f-84e8-7bf55872dd22",
+      "chunk_content": "Chapter2\nGCCN có hai tiêu chí cơ bản\nVề phương diện KT - XH\nVề phương diện CT - XH\nHọ là những người lao động trực tiếp hay gián tiếp vận hành các công cụ sản xuất có tính chất công nghiệp ngày càng hiện đại, tính xã hội hóa cao\nHọ là những người lao động không có hoặc về cơ bản không có tư liệu sản xuất, phải bán sức lao động, làm thuê cho nhà tư bản, bị nhà tư bản bóc lột giá trị thặng dư",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Do đó, lợi ích cơ bản của công nhân đối lập với lợi ích cơ bản của giai cấp tư sản; tài liệu mô tả lợi ích của hai giai cấp là trực tiếp đối kháng.",
+      "source_id": "S6",
+      "start": 1219,
+      "end": 1366,
+      "marker_start": 1367,
+      "marker_end": 1371,
+      "locator": "{\"spans\": [{\"slide_index\": 10, \"slide_title\": \"\"}, {\"slide_index\": 11, \"slide_title\": \"\"}]}",
+      "chunk_id": "e2b63d64-9206-4ccd-88b5-cfd3aa1bc7b5",
+      "chunk_content": "Chapter2\nGiai cấp công nhân là một tập đoàn xã hội, hình thành và phát triển cùng với quá trình của nền công nghiệp hiện đại; họ lao động bằng phương thức công nghiệp ngày càng hiện đại và gắn liền với quá trình sản xuất vật chất hiện đại, là đại biểu cho phương thức sản xuất mang tính xã hội hóa ngày càng cao. Họ là người làm thuê do không có tư liệu sản xuất, buộc phải bán sức lao động để sống và bị giai cấp tư sản bóc lột giá trị thặng dư; vì vậy lợi ích cơ bản của họ đối lập với lợi ích cơ bản của giai cấp tư sản. Đó là giai cấp có sứ mệnh phủ định chế độ tư bản chủ nghĩa, xây dựng thành công chủ nghĩa xã hội và chủ nghĩa cộng sản trên toàn thế giới\nb. Đặc điểm của giai cấp công nhân\n- Lao động bằng phương thức công nghiệp \n- Là sản phẩm của nền đại công nghiệp\n- Có tính tổ chức kỷ luật lao động, tinh thần cách mạng triệt để",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Do đó, lợi ích cơ bản của công nhân đối lập với lợi ích cơ bản của giai cấp tư sản; tài liệu mô tả lợi ích của hai giai cấp là trực tiếp đối kháng.",
+      "source_id": "S15",
+      "start": 1219,
+      "end": 1366,
+      "marker_start": 1371,
+      "marker_end": 1376,
+      "locator": "{\"spans\": [{\"slide_index\": 28, \"slide_title\": \"\"}, {\"slide_index\": 29, \"slide_title\": \"\"}]}",
+      "chunk_id": "2cb44ff5-300b-49b2-84ee-625ffab7e1ed",
+      "chunk_content": "Chapter2\nThứ hai, địa vị chính trị - xã hội của giai cấp công nhân\nCó lợi ích trực tiếp đối kháng với lợi ích của giai cấp tư sản\nGiai cấp công nhân\nGiai cấp \ntư sản\nĐấu tranh – Bóc lột\ncông nhân có lợi ích căn bản thống nhất với lợi ích của toàn thể nhân dân lao động--> họ có thể tập hợp, đoàn kết, lãnh đạo đông đảo quần chúng",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Tài liệu gắn tính cách mạng triệt để của công nhân với việc họ không gắn với tư hữu: điều này được nêu là cơ sở để họ kiên định đấu tranh xóa bỏ chủ nghĩa tư bản và xây dựng xã hội mới.",
+      "source_id": "S17",
+      "start": 1379,
+      "end": 1564,
+      "marker_start": 1565,
+      "marker_end": 1570,
+      "locator": "{\"spans\": [{\"slide_index\": 32, \"slide_title\": \"“Trong tất cả các giai cấp hiện đang đối lập với giai cấp tư sản thì chỉ có giai cấp vô sản là giai cấp thực sự cách mạng, tất cả các giai cấp khác đều là những tầng lớp trung đẳng ... Đó là do giai cấp công nhân không gắn với tư hữu, do vậy, họ kiên định trong cuộc đấu tranh xóa bỏ chủ nghĩa tư bản và xây dựng xã hội mới”\\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.612. Hà Nội: Chính trị quốc gia)\"}, {\"slide_index\": 33, \"slide_title\": \"“những người vô sản chẳng mất gì hết ngoài những xiềng xích trói buộc họ. Trong cuộc cách mạng ấy, họ giành được cả một thế giới cho mình”\\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.648. Hà Nội: Chính trị quốc gia)\"}]}",
+      "chunk_id": "aa964338-18c8-41c4-916a-39a0e7139e8b",
+      "chunk_content": "Chapter2\n“Trong tất cả các giai cấp hiện đang đối lập với giai cấp tư sản thì chỉ có giai cấp vô sản là giai cấp thực sự cách mạng, tất cả các giai cấp khác đều là những tầng lớp trung đẳng ... Đó là do giai cấp công nhân không gắn với tư hữu, do vậy, họ kiên định trong cuộc đấu tranh xóa bỏ chủ nghĩa tư bản và xây dựng xã hội mới”\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.612. Hà Nội: Chính trị quốc gia)\n“những người vô sản chẳng mất gì hết ngoài những xiềng xích trói buộc họ. Trong cuộc cách mạng ấy, họ giành được cả một thế giới cho mình”\n(C.Mác và Ph.Ăngghen . (2004). Toàn tập. tập 4. tr.648. Hà Nội: Chính trị quốc gia)",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Công nhân còn có lợi ích căn bản thống nhất với toàn thể nhân dân lao động, nên có thể tập hợp, đoàn kết và lãnh đạo đông đảo quần chúng.",
+      "source_id": "S15",
+      "start": 1573,
+      "end": 1710,
+      "marker_start": 1711,
+      "marker_end": 1716,
+      "locator": "{\"spans\": [{\"slide_index\": 28, \"slide_title\": \"\"}, {\"slide_index\": 29, \"slide_title\": \"\"}]}",
+      "chunk_id": "2cb44ff5-300b-49b2-84ee-625ffab7e1ed",
+      "chunk_content": "Chapter2\nThứ hai, địa vị chính trị - xã hội của giai cấp công nhân\nCó lợi ích trực tiếp đối kháng với lợi ích của giai cấp tư sản\nGiai cấp công nhân\nGiai cấp \ntư sản\nĐấu tranh – Bóc lột\ncông nhân có lợi ích căn bản thống nhất với lợi ích của toàn thể nhân dân lao động--> họ có thể tập hợp, đoàn kết, lãnh đạo đông đảo quần chúng",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Sứ mệnh lịch sử tổng quát là thông qua chính đảng tiền phong, tổ chức và lãnh đạo nhân dân lao động đấu tranh xóa bỏ các chế độ người bóc lột người, xóa bỏ chủ nghĩa tư bản, giải phóng người lao động khỏi áp bức, bóc lột, nghèo nàn, lạc hậu và xây dựng xã hội cộng sản chủ nghĩa văn minh.",
+      "source_id": "S11",
+      "start": 1809,
+      "end": 2097,
+      "marker_start": 2098,
+      "marker_end": 2103,
+      "locator": "{\"spans\": [{\"slide_index\": 20, \"slide_title\": \"\"}, {\"slide_index\": 21, \"slide_title\": \"\"}]}",
+      "chunk_id": "864f59b0-e268-4b1a-ade2-646e78c38034",
+      "chunk_content": "Chapter2\nSứ mệnh lịch sử tổng quát của giai cấp công nhân là thông qua chính đảng tiền phong, giai cấp công nhân tổ chức, lãnh đạo nhân dân lao động đấu tranh xóa bỏ các chế độ người bóc lột người, xóa bỏ chủ nghĩa tư bản, giải phóng giai cấp công nhân, nhân dân lao động khỏi mọi sự áp bức, bóc lột, nghèo nàn, lạc hậu, xây dựng xã hội cộng sản chủ nghĩa văn minh\nTiến hành xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất, xây dựng chế độ công hữu về tư liệu sản xuất\nNội dung kinh tế",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Nội dung kinh tế được nêu cụ thể là xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất và xây dựng chế độ công hữu về tư liệu sản xuất.",
+      "source_id": "S11",
+      "start": 2106,
+      "end": 2239,
+      "marker_start": 2240,
+      "marker_end": 2245,
+      "locator": "{\"spans\": [{\"slide_index\": 20, \"slide_title\": \"\"}, {\"slide_index\": 21, \"slide_title\": \"\"}]}",
+      "chunk_id": "864f59b0-e268-4b1a-ade2-646e78c38034",
+      "chunk_content": "Chapter2\nSứ mệnh lịch sử tổng quát của giai cấp công nhân là thông qua chính đảng tiền phong, giai cấp công nhân tổ chức, lãnh đạo nhân dân lao động đấu tranh xóa bỏ các chế độ người bóc lột người, xóa bỏ chủ nghĩa tư bản, giải phóng giai cấp công nhân, nhân dân lao động khỏi mọi sự áp bức, bóc lột, nghèo nàn, lạc hậu, xây dựng xã hội cộng sản chủ nghĩa văn minh\nTiến hành xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất, xây dựng chế độ công hữu về tư liệu sản xuất\nNội dung kinh tế",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Như vậy, nội dung kinh tế về tư hữu và công hữu là một nội dung cụ thể của sứ mệnh tổng quát: nó gắn với mục tiêu xóa bỏ quan hệ bóc lột và xây dựng xã hội mới.",
+      "source_id": "S11",
+      "start": 2248,
+      "end": 2408,
+      "marker_start": 2409,
+      "marker_end": 2414,
+      "locator": "{\"spans\": [{\"slide_index\": 20, \"slide_title\": \"\"}, {\"slide_index\": 21, \"slide_title\": \"\"}]}",
+      "chunk_id": "864f59b0-e268-4b1a-ade2-646e78c38034",
+      "chunk_content": "Chapter2\nSứ mệnh lịch sử tổng quát của giai cấp công nhân là thông qua chính đảng tiền phong, giai cấp công nhân tổ chức, lãnh đạo nhân dân lao động đấu tranh xóa bỏ các chế độ người bóc lột người, xóa bỏ chủ nghĩa tư bản, giải phóng giai cấp công nhân, nhân dân lao động khỏi mọi sự áp bức, bóc lột, nghèo nàn, lạc hậu, xây dựng xã hội cộng sản chủ nghĩa văn minh\nTiến hành xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất, xây dựng chế độ công hữu về tư liệu sản xuất\nNội dung kinh tế",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Các điều kiện chủ quan được tài liệu nêu gồm: sự phát triển của giai cấp công nhân, sự liên minh giai cấp, phong trào công nhân, chủ nghĩa Mác – Lênin và Đảng Cộng sản.",
+      "source_id": "S19",
+      "start": 2487,
+      "end": 2655,
+      "marker_start": 2656,
+      "marker_end": 2661,
+      "locator": "{\"spans\": [{\"slide_index\": 36, \"slide_title\": \"\"}, {\"slide_index\": 37, \"slide_title\": \"\"}]}",
+      "chunk_id": "7d2a21a1-6c9c-4857-9024-a9a7a335fd00",
+      "chunk_content": "Chapter2\n“Giai cấp công nhân và các dân tộc bị áp bức trên toàn thế giới hãy đoàn kết lại! ”\n(V.I.Lênin. (2005). Toàn tập. t.23. tr.194. Hà Nội: Chính trị Quốc gia, Hà Nội)\nHình: V.I. LE-NIN\nTOÁN TẬP\nTẬP\n23\nTháng Ba tháng Chin 1913\nNHÀ XUẤT BAN CHINH TRI QUỐC GIA\nHa Nội 2005\nb. Điều kiện chủ quan để giai cấp công nhân thực hiện sứ mệnh lịch sử\nSự phát triển giai cấp công nhân\nSự liên minh giai cấp\nĐảng Cộng sản là nhân tố chủ quan quan trọng nhất\nphong trào công nhân\nchủ nghĩa Mác – Lênin\nĐảng cộng sản",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Đảng Cộng sản được xác định là nhân tố chủ quan quan trọng nhất; đồng thời, sứ mệnh tổng quát được thực hiện thông qua chính đảng tiền phong, tổ chức và lãnh đạo nhân dân lao động đấu tranh.",
+      "source_id": "S19",
+      "start": 2664,
+      "end": 2854,
+      "marker_start": 2855,
+      "marker_end": 2860,
+      "locator": "{\"spans\": [{\"slide_index\": 36, \"slide_title\": \"\"}, {\"slide_index\": 37, \"slide_title\": \"\"}]}",
+      "chunk_id": "7d2a21a1-6c9c-4857-9024-a9a7a335fd00",
+      "chunk_content": "Chapter2\n“Giai cấp công nhân và các dân tộc bị áp bức trên toàn thế giới hãy đoàn kết lại! ”\n(V.I.Lênin. (2005). Toàn tập. t.23. tr.194. Hà Nội: Chính trị Quốc gia, Hà Nội)\nHình: V.I. LE-NIN\nTOÁN TẬP\nTẬP\n23\nTháng Ba tháng Chin 1913\nNHÀ XUẤT BAN CHINH TRI QUỐC GIA\nHa Nội 2005\nb. Điều kiện chủ quan để giai cấp công nhân thực hiện sứ mệnh lịch sử\nSự phát triển giai cấp công nhân\nSự liên minh giai cấp\nĐảng Cộng sản là nhân tố chủ quan quan trọng nhất\nphong trào công nhân\nchủ nghĩa Mác – Lênin\nĐảng cộng sản",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Đảng Cộng sản được xác định là nhân tố chủ quan quan trọng nhất; đồng thời, sứ mệnh tổng quát được thực hiện thông qua chính đảng tiền phong, tổ chức và lãnh đạo nhân dân lao động đấu tranh.",
+      "source_id": "S11",
+      "start": 2664,
+      "end": 2854,
+      "marker_start": 2860,
+      "marker_end": 2865,
+      "locator": "{\"spans\": [{\"slide_index\": 20, \"slide_title\": \"\"}, {\"slide_index\": 21, \"slide_title\": \"\"}]}",
+      "chunk_id": "864f59b0-e268-4b1a-ade2-646e78c38034",
+      "chunk_content": "Chapter2\nSứ mệnh lịch sử tổng quát của giai cấp công nhân là thông qua chính đảng tiền phong, giai cấp công nhân tổ chức, lãnh đạo nhân dân lao động đấu tranh xóa bỏ các chế độ người bóc lột người, xóa bỏ chủ nghĩa tư bản, giải phóng giai cấp công nhân, nhân dân lao động khỏi mọi sự áp bức, bóc lột, nghèo nàn, lạc hậu, xây dựng xã hội cộng sản chủ nghĩa văn minh\nTiến hành xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất, xây dựng chế độ công hữu về tư liệu sản xuất\nNội dung kinh tế",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Vì vậy, trong các điều kiện chủ quan được liệt kê, Đảng giữ vị trí nổi bật nhất theo tài liệu; vai trò của Đảng gắn trực tiếp với việc tổ chức và lãnh đạo thực hiện sứ mệnh lịch sử.",
+      "source_id": "S19",
+      "start": 2868,
+      "end": 3049,
+      "marker_start": 3050,
+      "marker_end": 3055,
+      "locator": "{\"spans\": [{\"slide_index\": 36, \"slide_title\": \"\"}, {\"slide_index\": 37, \"slide_title\": \"\"}]}",
+      "chunk_id": "7d2a21a1-6c9c-4857-9024-a9a7a335fd00",
+      "chunk_content": "Chapter2\n“Giai cấp công nhân và các dân tộc bị áp bức trên toàn thế giới hãy đoàn kết lại! ”\n(V.I.Lênin. (2005). Toàn tập. t.23. tr.194. Hà Nội: Chính trị Quốc gia, Hà Nội)\nHình: V.I. LE-NIN\nTOÁN TẬP\nTẬP\n23\nTháng Ba tháng Chin 1913\nNHÀ XUẤT BAN CHINH TRI QUỐC GIA\nHa Nội 2005\nb. Điều kiện chủ quan để giai cấp công nhân thực hiện sứ mệnh lịch sử\nSự phát triển giai cấp công nhân\nSự liên minh giai cấp\nĐảng Cộng sản là nhân tố chủ quan quan trọng nhất\nphong trào công nhân\nchủ nghĩa Mác – Lênin\nĐảng cộng sản",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Vì vậy, trong các điều kiện chủ quan được liệt kê, Đảng giữ vị trí nổi bật nhất theo tài liệu; vai trò của Đảng gắn trực tiếp với việc tổ chức và lãnh đạo thực hiện sứ mệnh lịch sử.",
+      "source_id": "S11",
+      "start": 2868,
+      "end": 3049,
+      "marker_start": 3055,
+      "marker_end": 3060,
+      "locator": "{\"spans\": [{\"slide_index\": 20, \"slide_title\": \"\"}, {\"slide_index\": 21, \"slide_title\": \"\"}]}",
+      "chunk_id": "864f59b0-e268-4b1a-ade2-646e78c38034",
+      "chunk_content": "Chapter2\nSứ mệnh lịch sử tổng quát của giai cấp công nhân là thông qua chính đảng tiền phong, giai cấp công nhân tổ chức, lãnh đạo nhân dân lao động đấu tranh xóa bỏ các chế độ người bóc lột người, xóa bỏ chủ nghĩa tư bản, giải phóng giai cấp công nhân, nhân dân lao động khỏi mọi sự áp bức, bóc lột, nghèo nàn, lạc hậu, xây dựng xã hội cộng sản chủ nghĩa văn minh\nTiến hành xóa bỏ chế độ tư hữu tư nhân về tư liệu sản xuất, xây dựng chế độ công hữu về tư liệu sản xuất\nNội dung kinh tế",
+      "resolution": "resolved"
+    }
+  ]
+}

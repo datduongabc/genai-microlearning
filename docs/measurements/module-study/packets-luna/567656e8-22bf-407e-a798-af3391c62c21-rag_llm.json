@@ -1,0 +1,481 @@
+{
+  "pair_id": "567656e8-22bf-407e-a798-af3391c62c21",
+  "group": "rag_llm",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Process Concept",
+    "bloom_level": "understand",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể giải thích khái niệm process và các thành phần cấu tạo nên process.",
+    "sub_objectives": [
+      "Giải thích sự khác nhau giữa program được lưu trên đĩa và process đang thực thi.",
+      "Mô tả vai trò của mã chương trình, program counter và các thanh ghi trong process.",
+      "Giải thích chức năng của stack, data section và heap trong process."
+    ],
+    "content_markdown": "### Phân biệt program được lưu trên đĩa và process đang thực thi\n- **Program** là thực thể thụ động được lưu trên đĩa, chẳng hạn như tệp thực thi; **process** là thực thể đang hoạt động.     \n- Một program trở thành process khi tệp thực thi được nạp vào bộ nhớ.     \n- Một program có thể tương ứng với nhiều process, chẳng hạn khi nhiều người dùng cùng chạy program đó.     \n\n### Vai trò của mã chương trình, program counter và các thanh ghi trong process\n- **Mã chương trình** (program code, hay *text section*) là một thành phần của process.     \n- **Program counter** là một phần trong hoạt động hiện tại của process; nó cho biết vị trí của lệnh sẽ được thực thi tiếp theo.         \n- **Các thanh ghi bộ xử lý** cũng thuộc hoạt động hiện tại của process.      PCB ghi nhận nội dung của các thanh ghi gắn với process.     \n\n### Chức năng của stack, data section và heap trong process\n- **Stack** chứa dữ liệu tạm thời, gồm tham số hàm, địa chỉ trả về và biến cục bộ.     \n- **Data section** chứa các biến toàn cục.     \n- **Heap** chứa bộ nhớ được cấp phát động trong thời gian chạy.     ",
+    "slides": [
+      {
+        "title": "Từ program đến process",
+        "bullets": [
+          "Program: thực thể thụ động được lưu trên đĩa.",
+          "Process: thực thể đang hoạt động; hình thành khi program được nạp vào bộ nhớ.",
+          "Một program có thể tạo ra nhiều process."
+        ]
+      },
+      {
+        "title": "Mã chương trình và trạng thái thực thi",
+        "bullets": [
+          "Mã chương trình (text section) là thành phần của process.",
+          "Program counter cho biết lệnh sẽ được thực thi tiếp theo.",
+          "Các thanh ghi thuộc hoạt động hiện tại; PCB ghi nhận nội dung của chúng."
+        ]
+      },
+      {
+        "title": "Các vùng dữ liệu trong process",
+        "bullets": [
+          "Stack: tham số hàm, địa chỉ trả về và biến cục bộ.",
+          "Data section: các biến toàn cục.",
+          "Heap: bộ nhớ được cấp phát động khi chạy."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Trên máy tính của thư viện, tệp thực thi của một chương trình tra cứu sách được lưu trên đĩa. Hai người dùng khởi chạy chương trình này cùng lúc.",
+        "analysis": "Bước 1: Áp dụng định nghĩa trong bài: tệp thực thi được lưu trên đĩa là program, tức một thực thể thụ động.\nBước 2: Khi tệp thực thi được nạp vào bộ nhớ để chạy, program trở thành process, tức một thực thể đang hoạt động.\nBước 3: Vì hai người dùng cùng chạy một program, program đó có thể tương ứng với hai process.\nKết luận: Tệp trên đĩa là program; mỗi lần chạy tạo ra một process đang thực thi. Lỗi thường gặp là xem program và process như cùng một thực thể."
+      },
+      {
+        "context": "Một process đang chạy chương trình quản lý đơn hàng. Trong chương trình có biến toàn cục `so_don`, hàm `tinh_tong` nhận tham số và có biến cục bộ; khi chạy, chương trình cũng cấp phát động một vùng nhớ để lưu danh sách đơn hàng.",
+        "analysis": "Bước 1: Xác định biến `so_don` là biến toàn cục; theo định nghĩa, biến toàn cục nằm trong data section.\nBước 2: Xác định tham số của hàm, địa chỉ trả về và biến cục bộ của `tinh_tong`; đây là dữ liệu tạm thời được chứa trong stack.\nBước 3: Xác định vùng nhớ được cấp phát động trong thời gian chạy để lưu danh sách đơn hàng; vùng nhớ này thuộc heap.\nKết luận: Data section chứa biến toàn cục, stack chứa dữ liệu tạm thời của hàm, còn heap chứa bộ nhớ được cấp phát động trong thời gian chạy."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Một bạn giải thích vì sao tệp thực thi còn lưu trên đĩa và chương trình đang chạy được gọi khác nhau. Cách diễn giải nào nêu đúng mối quan hệ giữa hai khái niệm?",
+        "choices": [
+          "Tệp trên đĩa là chương trình thụ động; khi được nạp vào bộ nhớ để chạy, nó trở thành tiến trình đang thực thi.",
+          "Các lần chạy của cùng một chương trình được gộp thành một tiến trình vì chúng dùng chung tệp thực thi.",
+          "Tệp thực thi lưu trên đĩa cũng là tiến trình; nạp vào bộ nhớ chỉ đổi vị trí của cùng thực thể.",
+          "Tiến trình là mã chương trình sau khi nạp vào bộ nhớ; hoạt động đang diễn ra được xem là phần tách biệt."
+        ],
+        "correct_index": 0,
+        "explanation": "“Tệp trên đĩa là chương trình thụ động; khi được nạp vào bộ nhớ để chạy, nó trở thành tiến trình đang thực thi” diễn đạt đúng quan hệ trong S1 và S2. “Tệp thực thi lưu trên đĩa cũng là tiến trình; nạp vào bộ nhớ chỉ đổi vị trí của cùng thực thể” nhầm chương trình thụ động trên đĩa với tiến trình đang hoạt động. “Tiến trình là mã chương trình sau khi nạp vào bộ nhớ; hoạt động đang diễn ra được xem là phần tách biệt” bỏ qua việc S2 mô tả tiến trình là chương trình đang thực thi. “Các lần chạy của cùng một chương trình được gộp thành một tiến trình vì chúng dùng chung tệp thực thi” trái với S1, theo đó một chương trình có thể là nhiều tiến trình."
+      },
+      {
+        "stem": "Một bạn giải thích rằng process không chỉ là mã chương trình. Cách diễn giải nào liên hệ đúng mã chương trình với program counter và các thanh ghi trong hoạt động của process?",
+        "choices": [
+          "Mã chương trình cung cấp chỉ thị; program counter chỉ tới chỉ thị kế tiếp, còn thanh ghi mô tả CPU nói chung, không gắn với process cụ thể.",
+          "Mã chương trình ghi lại hoạt động đã diễn ra; program counter chỉ tới chỉ thị kế tiếp, còn thanh ghi lưu nội dung gắn với hoạt động hiện thời của process.",
+          "Mã chương trình cung cấp chỉ thị; thanh ghi chỉ tới chỉ thị kế tiếp, còn program counter lưu nội dung gắn với hoạt động hiện thời của process.",
+          "Mã chương trình cung cấp chỉ thị; program counter chỉ tới chỉ thị kế tiếp, còn thanh ghi lưu nội dung gắn với hoạt động hiện thời của process."
+        ],
+        "correct_index": 3,
+        "explanation": "“Mã chương trình cung cấp chỉ thị; program counter chỉ tới chỉ thị kế tiếp, còn thanh ghi lưu nội dung gắn với hoạt động hiện thời của process.” là cách diễn giải đúng: mã là phần chỉ thị, còn program counter và thanh ghi thuộc hoạt động hiện thời. “Mã chương trình ghi lại hoạt động đã diễn ra; program counter chỉ tới chỉ thị kế tiếp, còn thanh ghi lưu nội dung gắn với hoạt động hiện thời của process.” nhầm mã chương trình với bản ghi hoạt động. “Mã chương trình cung cấp chỉ thị; thanh ghi chỉ tới chỉ thị kế tiếp, còn program counter lưu nội dung gắn với hoạt động hiện thời của process.” tráo vai trò của program counter và thanh ghi. “Mã chương trình cung cấp chỉ thị; program counter chỉ tới chỉ thị kế tiếp, còn thanh ghi mô tả CPU nói chung, không gắn với process cụ thể.” tách thanh ghi khỏi hoạt động của process, dù nguồn xếp các thanh ghi vào hoạt động hiện thời và mô tả chúng là các thanh ghi gắn với process."
+      },
+      {
+        "stem": "Cách diễn giải nào mô tả đúng mối quan hệ giữa stack, data section và heap trong một process?",
+        "choices": [
+          "Stack giữ dữ liệu tạm của hàm, data section giữ bộ nhớ cấp phát động khi chạy, còn heap giữ mã lệnh.",
+          "Stack giữ bộ nhớ cấp phát động khi chạy, data section giữ biến toàn cục, còn heap giữ dữ liệu tạm của hàm.",
+          "Stack giữ dữ liệu tạm của hàm, data section giữ biến toàn cục, còn heap giữ bộ nhớ cấp phát động khi chạy.",
+          "Stack giữ biến toàn cục, data section giữ biến cục bộ, còn heap giữ bộ nhớ cấp phát động khi chạy."
+        ],
+        "correct_index": 2,
+        "explanation": "“Stack giữ dữ liệu tạm của hàm, data section giữ biến toàn cục, còn heap giữ bộ nhớ cấp phát động khi chạy” diễn đạt đúng các chức năng được nêu trong S1. “Stack giữ bộ nhớ cấp phát động khi chạy, data section giữ biến toàn cục, còn heap giữ dữ liệu tạm của hàm” đã đảo chức năng của stack và heap. “Stack giữ biến toàn cục, data section giữ biến cục bộ, còn heap giữ bộ nhớ cấp phát động khi chạy” đã chuyển nhầm biến toàn cục và biến cục bộ giữa data section với stack. “Stack giữ dữ liệu tạm của hàm, data section giữ bộ nhớ cấp phát động khi chạy, còn heap giữ mã lệnh” nhầm chức năng của data section và heap; S1 nêu mã chương trình thuộc text section, còn heap chứa bộ nhớ cấp phát động."
+      }
+    ],
+    "practice": {
+      "stem": "Cách diễn giải nào mô tả đúng mối quan hệ giữa process, chương trình đang thực thi và các thành phần của nó?",
+      "choices": [
+        "Process là chương trình đang thực thi; mã, program counter và thanh ghi mô tả hoạt động hiện tại, còn stack, data và heap là các phần của tệp thực thi thụ động lưu trên đĩa.",
+        "Process là chương trình đang thực thi; stack chứa biến toàn cục, data chứa dữ liệu tạm như tham số và biến cục bộ, còn heap lưu vùng nhớ được cấp phát động.",
+        "Process là chương trình đang thực thi; nó gồm mã, hoạt động hiện tại (program counter và thanh ghi), stack cho dữ liệu tạm, data cho biến toàn cục và heap cho bộ nhớ cấp phát động.",
+        "Process là chương trình thực thi được lưu thụ động trên đĩa; mã, program counter, thanh ghi, stack, data và heap cùng mô tả tệp đó trước khi nó được nạp vào bộ nhớ."
+      ],
+      "correct_index": 2,
+      "explanation": "“Process là chương trình đang thực thi; nó gồm mã, hoạt động hiện tại (program counter và thanh ghi), stack cho dữ liệu tạm, data cho biến toàn cục và heap cho bộ nhớ cấp phát động.” phù hợp với S1: process là chương trình đang thực thi, và các thành phần được phân biệt theo chức năng nêu trong nguồn. “Process là chương trình thực thi được lưu thụ động trên đĩa; mã, program counter, thanh ghi, stack, data và heap cùng mô tả tệp đó trước khi nó được nạp vào bộ nhớ.” nhầm process với program thụ động trên đĩa, trái với phân biệt trong S4. “Process là chương trình đang thực thi; mã, program counter và thanh ghi mô tả hoạt động hiện tại, còn stack, data và heap là các phần của tệp thực thi thụ động lưu trên đĩa.” sai vì S1 liệt kê stack, data và heap là các phần của process. “Process là chương trình đang thực thi; stack chứa biến toàn cục, data chứa dữ liệu tạm như tham số và biến cục bộ, còn heap lưu vùng nhớ được cấp phát động.” tráo chức năng: theo S1, stack chứa dữ liệu tạm, còn data chứa biến toàn cục."
+    },
+    "source_chunks": [
+      "Chapter 3 Processes › Chapter 3: Processes\nSilberschatz, Galvin and Gagne ©2018\nOperating System Concepts\nChapter 3: Processes\n2\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nChapter 3: Processes\n• Process Concept\n• Process Scheduling\n• Operations on Processes\n• Inter-Process Communication (IPC)\n• IPC in Shared-Memory Systems\n• IPC in Message-Passing Systems\n• Examples of IPC Systems\n• Communication in Client-Server Systems",
+      "Chapter 3 Processes › Objectives\n3\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nObjectives\n• Identify the separate components of a process and illustrate how they\nare represented and scheduled in an operating system.\n• Describe how processes are created and terminated in an operating\nsystem, including developing programs using the appropriate system\ncalls that perform these operations.\n• Describe and contrast inter-process communication using shared\nmemory and message passing.\n• Design programs that uses pipes and POSIX shared memory to\nperform inter-process communication.\n• Describe client-server communication using sockets and remote\nprocedure calls.\n• Design kernel modules that interact with the Linux operating system.\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept\n• An operating system executes a variety of programs that run as\nprocesses\n• Process – a program in execution; process execution must progress\nin sequential fashion\n• Multiple parts\no The program code, also called text section\no Current activity including program counter, and processor registers\no Stack section containing temporary data\n• Function parameters, return addresses, local variables\no Data section containing global variables\no Heap section containing memory dynamically allocated during run time",
+      "Chapter 3 Processes › Process Concept (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept (Cont.)\n• Program is passive entity stored on disk (e.g., executable file)\n• Process is active entity\no Program becomes process when executable file loaded into memory\n• Execution of program can be started via GUI mouse clicks, command\nline (CLI) entry of its name, etc.\n• One program can be several processes\no E.g., Consider multiple users executing the same program\n#ps -aux\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess in Memory\n(memory limits of a process)\n#size <pid>",
+      "Chapter 3 Processes › Memory Layout of a C Program\n7\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMemory Layout of a C Program\nHình: #include <stdio.h>\n#include <stdlib.h>\nhigh\nargc, agrv\nmemory 96 4g\nint main(int argc, char *argv[])\nL7 *values;\nint, 3;\nuninitialized\ndata values = (int *)malloc(sizeof (int) *5) ;\ninitialized for(i = 0; i < 5; i++)\ndata values[i] = 1;\nlow\nreturn 0;\n8\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess State\n• As a process executes, it changes state\no New – The process is being created\no Running – Instructions are being executed\no Waiting – The process is waiting for some event to occur\no Ready – The process is waiting to be assigned to a processor\no Terminated – The process has finished execution",
+      "Chapter 3 Processes › Diagram of Process State\n9\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nDiagram of Process State\n10\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Control Block (PCB)\n• Process Control Block (PCB) – Information associated with\neach process, also called Task Control Block (TCB), includes:\no Process state – running, waiting, etc.\no Process number – identity of the process\no Program counter – location of instruction to next execute\no CPU registers – contents of all process-centric registers\no CPU scheduling info – priorities, scheduling queue pointers\no Memory-management information – memory allocated to the\nprocess\no Accounting information – CPU used, clock time elapsed\nsince start, time limits\no I/O status information – I/O devices allocated to process, list of\nopen files",
+      "Chapter 3 Processes › Threads\n11\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nThreads\n• So far, process has a single thread of execution\n• Consider having multiple program counters per process\no Multiple locations can execute at once\n• Multiple threads of control –> threads\n• Must then have storage for thread details\n• Multiple program counters in PCB\n12\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Representation in Linux\n• Represented by the C structure task_struct\npid t_pid;\n/* process identifier */\nlong state;\n/* state of the process */\nunsigned int time_slice\n/* scheduling information */\nstruct task_struct *parent;\n/* this process’s parent */\nstruct list_head children;\n/* this process’s children */\nstruct files_struct *files;\n/* list of open files */\nstruct mm_struct *mm;\n/* address space of this process */\nHình: ⁄Z ™ Z MZ N\nstruct task_ struct struct task_ struct struct task_ struct\nprocess information process information sẻ process information\nt | an ⁄\ncurrent\n(currently executing proccess)",
+      "Chapter 3 Processes › Process Scheduling\n13\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Scheduling\n• Maximize CPU use ⇢quickly switch processes onto CPU core\n• Process scheduler selects one process among available (ready)\nprocesses for next execution on CPU core\n• Maintains scheduling queues of processes\no Ready queue – set of all processes residing in main memory, ready and\nwaiting to execute\no Wait queues – set of processes waiting for an event (e.g., I/O)\n• Processes migrate among the various queues\n14\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nReady and Wait Queues\nHình: queue header PCB ; PCB ;\nready\nqueue",
+      "Chapter 3 Processes › Representation of Process Scheduling\n15\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nRepresentation of Process Scheduling\nnew process\nHình: ready queue\n(vo) I/O wait queue\nchild\nterminates\ninterrupt\noccurs\nI/O request\ntime slice\nexpired\nchild\ntermination\nWait queue\ncreate child\nprocess\nwait for an\ninterrupt\ninterrupt\nwait queue\n16\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nCPU Switch from Process to Process\n• A context switch\noccurs when the\nCPU switches\nfrom one process\nto another.\nHình: process Py operating system process P,\ninterrupt or system call\nexecuting {\nẦ save state into PCBạ\ne\ne\nreload state from PCB,\n> idle interrupt or system call executing\nsave state into PCB,\ne\nJ reload state from PCB,\nexecuting “|\nidle\nidle",
+      "Chapter 3 Processes › Context Switch\n17\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nContext Switch\n• When CPU switches to another process, the system must save the\nstate of the old process and load the saved state for the new process\nvia a context switch\n• Context of a process represented in the PCB\n• Context-switch time is overhead, the system does no useful work\nwhile switching\no The more complex the OS and the PCB, the longer the context switch\n• Time dependent on hardware support\no Some hardware provides multiple sets of registers per CPU, multiple\ncontexts loaded at once\n18\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMultitasking in Mobile Systems\n• Some mobile systems (e.g., early version of iOS)  allow only one\nprocess to run, others suspended\n• Due to screen real state, user interface limits iOS provides for a\no Single foreground process – controlled via user interface\no Multiple background processes – in memory, running, but not on the\ndisplay, and with limits\no Limits include single, short task, receiving notification of events, specific\nlong-running tasks like audio playback\n• Android runs foreground and background, with fewer limits\no Background process uses a service to perform tasks\no Service can keep running even if background process is suspended\no Service has no user interface, small memory use",
+      "Chapter 3 Processes › Operations on Processes\n19\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperations on Processes\n• System must provide mechanisms for:\no process creation\no process termination\n20\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Creation\n• Parent processes create children processes, which, in turn create\nother processes, forming a tree of processes\n• Process identified and managed via a Process Identifier (PID)\n• Resource sharing options\no Parent and children share all resources\no Children share subset of parent’s resources\no Parent and child share no resources",
+      "Chapter 3 Processes › Process Creation (Cont.)\n21\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Creation (Cont.)\n• Execution options\no Parent and children execute concurrently\no Parent waits until children terminate\n• Address space\no Child duplicate of parent\no Child has a program loaded into it\n22\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nA Tree of Processes in Linux\n#pstree\nHình: systemd\npid = 1\nsshd\npid = 3028\nlogind\npid =8415\npython\npid =2808\nbash\npid = 8416\nsshd\npid = 3610\ntcsh\npid = 4005\nvim\npid = 9204\npS\npid = 9298",
+      "Chapter 3 Processes › Process Creation (Cont.)\n23\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Creation (Cont.)\n• UNIX examples\no system() to execute a command from within a program\no fork() system call creates new process\no exec() system call used after a fork() to replace the process’\nmemory space with a new program\no Parent process calls wait() waiting for the child to terminate\nHình: parent (pid > 0)\nC wa0 > parent resumes\nparent\nchild (pid = 0)\n24\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nsystem() system call\n• hands the argument command to the command interpreter sh: $/bin/sh –c <command>\no Ex: $/bin/sh –c ls\n• If command is NULL, system() return a nonzero value if a shell is available, or 0 if\nno shell is available\n• If system() return -1: child process could not be created or its status could not be\nretrieve\n#include <stdlib.h>\nint system(const char *command);\nHình: #include <std11b.h>\n* * Vans-MacBoo\nint main ( ) 2.2.c.rtfd\naddrspace\nint return_value ;\nreturn_value = system ( \"1s.\" );\nreturn return_value;\nHình: Vans-MacBook-Air:c-examp ltvan$ ./systemsimple\n2.2.c.rtfd ex fork2.c pid\naddrspace ex.c forkp pid.cpp",
+      "Chapter 3 Processes › C Program Forking A Separate Process: fork()\n25\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nC Program Forking A Separate Process: fork()\nHình: #include <sys/types.h>\n#include <stdio.h>\n#include <unistd.h>\nint main()\npid.t pid;\nd process */\nif (pid < 0) { /* error occurred */\nfprintf(stderr, \"Fork Failed\");\nreturn 1;\nelse if (pid == 0) { /* child process */\nexeclp(\"/bin/1s\",\"1s\",NULL) ;\nelse { /* parent process */\n/* parent will wait for the child to complete */\nprintf(\"Child Complete\") ;\nreturn 0;\n27\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nExample\n• ….\n• int main(){\n•  printf(“Hello \\n”);\n•  1. fork();\n•  2. fork();\n• printf(“Hello \\n”);\n• return 0;\n• }\nHow many processes will be generated?",
+      "Chapter 3 Processes › Process Termination\n28\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Termination\n• Process executes last statement and then asks the operating system\nto delete it using the exit() system call.\no Returns status data from child to parent (via wait())\no Process’resources are deallocated by operating system\n• Parent may terminate the execution of children processes using the\nabort() system call. Some reasons for doing so:\no Child has exceeded allocated resources\no Task assigned to child is no longer required\no The parent is exiting and the operating systems does not allow a child to\ncontinue if its parent terminates",
+      "Chapter 3 Processes › Process Termination (Cont.)\n29\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Termination (Cont.)\n• Some operating systems do not allow child to exists if its parent has terminated. If\na process terminates, then all its children must also be terminated.\no Cascading termination: All children, grandchildren, etc. are  terminated\no The termination is initiated by the operating system\n• The parent process may wait for termination of a child process by using the\nwait() system call. The call returns status information and the pid of the\nterminated process\n• pid = wait(&status);\n• waitpid() suspends execution of the calling process until a child specified\nby pid argument has changed state\n• If no parent waiting (did not invoke wait()), process is a zombie\n• If parent terminated without invoking wait(), process is an orphan",
+      "Chapter 3 Processes › waitpid() example\n30\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nwaitpid() example\n#include <sys/types.h>\n#include <sys/wait.h>\npid_t waitpid(pid_t pid, int\n*status, int options);\no pid< -1: wait for any child process\nwhose process group ID is equal to the\nabsolute value of pid.\no pid =1: wait for any child process\no pid = 0: wait for any child process\nwhose process group ID is equal to that\nof the calling process\no pid>0: wait for the child whose process\nID is equal to the value of pid\nwait(&status) is equivalent to\nwaitpid(-1, &status, 0);\nHình: Vans-MacBook-Air:c-examp 1tvan$ ./forkwpidr\nChild proc id = 9716, lgroupld = 9715\nParent proc id = 9715\nHình: #include<stdio.h>\n#include<sys/wait.h>\n#include<unistd.h>\nint main(){\npid_t pid=fork();\nif (pid==@) {\nprintf(\"Child proc id = %d, groupid = %d \\n\",\ngetpid(),getpgrp());\nelse if(pid>9){\nwaitpid(pid,NULL,9);\nprintf(\"Parent proc id = %d \\n\",getpid());\nreturn 0;",
+      "Chapter 3 Processes › wait(&status) example\n31\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nwait(&status) example\n#include <sys/types.h>\n#include <sys/wait.h>\npid_t wait(int *status);\nHình: #include <stdio.h> TH BH NGH OS BY SL\n#include <unistd.h> h h h *\n#include <sys/wait.h> pid_t wait(int status);\nint main (int argc, char *argv[]){\nint return_code;\nint status;\n/* create a new process */\nreturn_code = fork();\nif (return_code > 9){\nint id = wait(&status);\nprin Parent process:pcnild's pid =%d with returned value = %d_\\n\",idCWEXITSTATUS(status) ) ;\nprintf(\"child's pid =%d with raw returned value = %d \\n*, id\nprintf(\"Pid of child %d \\n\",return_code);\nreturn 0;\nelse if (return_code == 0){\nprintf(\"This is child process \\n\");\nelse {\nprintf(\"Fork error\\n\");\nreturn 1;",
+      "Chapter 3 Processes › Exercise\n32\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nExercise\n• Given the following code:\nint main(){\nint i;\nfor(i=0; i<n;i++)\nfork();\nreturn 0;\n}\nHow many processes will be generated if n = 2?\n33\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nImportance Hierarchy of Android Process\n• Mobile operating systems often have to terminate processes to\nreclaim system resources such as memory. From most to least\nimportant:\n▲Foreground process\n▲Visible process\n▲Service process\n▲Background process\n▲Empty process\n• Android will begin terminating processes that are least important.",
+      "Chapter 3 Processes › Multiprocess Architecture – Chrome Browser\n34\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMultiprocess Architecture – Chrome Browser\n• Many web browsers ran as a single process (some still do)\no If one web site causes trouble, entire browser can hang or crash\n• Google Chrome Browser is multiprocess with 3 different types of\nprocesses:\no Browser process manages user interface, disk and network I/O\no Renderer process renders web pages, deals with HTML, JavaScript. A\nnew renderer created for each website opened\n• Runs in sandbox restricting disk and network I/O, minimizing effect of security\nexploits\no Plug-in process for each type of plug-in\nHình: © Chrome Browser\nx OS-BOOK.COM x Operating SystemC x Homepage\nWw\nCG\nLOi chrome\nDOWNLOAD x SET x x\nEach tab represents a separate process.\nCHROMECAST x\n35\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nInter-Process Communication (IPC)\n• Processes within a system may be independent or cooperating\no Independent process does not share data with any other processes\nexecuting in the system\no Cooperating process can affect or be affected by other processes,\nincluding sharing data\n• Reasons for cooperating processes:\no Information sharing\no Computation speed-up\no Modularity\no Convenience\n• Cooperating processes need Inter-Process communication (IPC)",
+      "Chapter 3 Processes › Communication Models\n36\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nCommunication Models\n• Two models of IPC\no Shared memory\no Message passing\nShared memory\nMessage passing\n37\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nInter-Process Communication – Shared Memory\n• An area of memory shared among the processes that wish to\ncommunicate\n• The communication is under the control of the users processes, not\nthe operating system.\n• Major issues is to provide mechanism that will allow the user\nprocesses to synchronize their actions when they access shared\nmemory.",
+      "Chapter 3 Processes › Producer-Consumer Problem\n38\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProducer-Consumer Problem\n• Producer-Consumer relationship\n• Paradigm for cooperating processes, producer process produces\ninformation that is consumed by a consumer process\no unbounded-buffer places no practical limit on the size of the buffer\no bounded-buffer assumes that there is a fixed buffer size\n39\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nBounded-Buffer – Shared-Memory Solution\n• Shared data\n#define BUFFER_SIZE 10\ntypedef struct {\n. . .\n} item;\nitem buffer[BUFFER_SIZE];\nint in = 0;\nint out = 0;\n• Solution is correct, but can only use BUFFER_SIZE-1 elements",
+      "Chapter 3 Processes › Producer Process – Shared Memory\n40\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProducer Process – Shared Memory\nitem next_produced;\nwhile (true) {\n/* produce an item in next produced */\nwhile (((in + 1) % BUFFER_SIZE) == out)\n; /* do nothing */\nbuffer[in] = next_produced;\nin = (in + 1) % BUFFER_SIZE;\n}\n41\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nConsumer Process – Shared Memory\nitem next_consumed;\nwhile (true) {\nwhile (in == out)\n; /* do nothing */\nnext_consumed = buffer[out];\nout = (out + 1) % BUFFER_SIZE;\n/* consume the item in next consumed */\n}",
+      "Chapter 3 Processes › Inter-Process Communication – Message Passing\n42\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nInter-Process Communication – Message\nPassing\n• Mechanism for processes to communicate and to synchronize their\nactions\n• Message system – processes communicate with each other without\nresorting to shared variables\n• IPC facility provides two operations:\no send(message)\no receive(message)\n• The message size is either fixed or variable\n43\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMessage Passing (Cont.)\n• If processes P and Q wish to communicate, they need to:\no Establish a communication link between them\no Exchange messages via send/receive\n• Implementation issues:\no How are links established?\no Can a link be associated with more than two processes?\no How many links can there be between every pair of communicating\nprocesses?\no What is the capacity of a link?\no Is the size of a message that the link can accommodate fixed or variable?\no Is a link unidirectional or bi-directional?",
+      "Chapter 3 Processes › Direct Communication\n45\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nDirect Communication\n• Processes must name each other explicitly:\no send (P, message) – send a message to process P\no receive(Q, message) – receive a message from process Q\n• Properties of communication link\no Links are established automatically\no A link is associated with exactly one pair of communicating processes\no Between each pair there exists exactly one link\no The link may be unidirectional, but is usually bi-directional\n46\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nIndirect Communication\n• Messages are directed and received from mailboxes (also referred to\nas ports)\no Each mailbox has a unique ID\no Processes can communicate only if they share a mailbox\n• Properties of communication link\no Link established only if processes share a common mailbox\no A link may be associated with many processes\no Each pair of processes may share several communication links\no Link may be unidirectional or bi-directional",
+      "Chapter 3 Processes › Indirect Communication (Cont.)\n47\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nIndirect Communication (Cont.)\n• Operations\no create a new mailbox (or port)\no send and receive messages through mailbox\no destroy a mailbox\n• Primitives are defined as:\no\nsend(A, message) – send a message to mailbox A\no\nreceive(A, message) – receive a message from mailbox A\n48\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nIndirect Communication (Cont.)\n• Mailbox sharing\no Example\n• P_1, P_2, and P_3 share mailbox A,\n• P_1 sends; P_2 and P_3 receive.\n• Who gets the message?\no Solutions\n• Allow a link to be associated with at most two processes\n• Allow only one process at a time to execute a receive operation\n• Allow the system to select arbitrarily the receiver. Sender is notified who the\nreceiver was",
+      "Chapter 3 Processes › Message Passing – Synchronization\n49\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMessage Passing – Synchronization\n• Message passing may be either blocking or non-blocking\n• Blocking is considered synchronous\no Blocking send – the sender is blocked until the message is received\no Blocking receive – the receiver is blocked until a message is available\n• Non-blocking is considered asynchronous\no Non-blocking send – the sender sends the message and continue\no Non-blocking receive – the receiver receives:\n• A valid message, or Null message\n• Different combinations possible\no If both send and receive are blocking, we have a rendezvous\n50\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProducer – Message Passing\nmessage next_produced;\nwhile (true) {\n/* produce an item in next_produced */\nsend(next_produced);\n}",
+      "Chapter 3 Processes › Consumer – Message Passing\n51\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nConsumer – Message Passing\nmessage next_consumed;\nwhile (true) {\nreceive(next_consumed)\n/* consume the item in next_consumed */\n}\n52\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nBuffering\n• Queue of messages attached to the link.\n• Implemented in one of three ways\no Zero capacity – no messages are queued on a link\n• Sender must wait for receiver (rendezvous)\no Bounded capacity – finite length of n messages\n• Sender must wait if link full\no Unbounded capacity – infinite length\n• Sender never waits",
+      "Chapter 3 Processes › Examples of IPC Systems - POSIX\n53\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nExamples of IPC Systems - POSIX\n• POSIX Shared Memory\no Process first creates shared memory segment\nshm_fd = shm_open(name, O CREAT | O RDWR, 0666);\no Also used to open an existing segment\no Set the size of the object\nftruncate(shm_fd, 4096);\no Use mmap() to memory-map a file pointer to the shared memory object\no Reading and writing to shared memory is done by using the pointer\nreturned by mmap().\n61\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nPipes\n• Acts as a conduit allowing two processes to communicate\n• Issues:\no Is communication unidirectional or bidirectional?\no In the case of two-way communication, is it half or full-duplex?\no Must there exist a relationship (e.g., parent-child) between the\ncommunicating processes?\no Can the pipes be used over a network?\n• Ordinary pipes – cannot be accessed from outside the process that\ncreated it. Typically, a parent process creates a pipe and uses it to\ncommunicate with a child process that it created.\n• Named pipes – can be accessed without a parent-child relationship.",
+      "Chapter 3 Processes › Ordinary Pipes\n62\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOrdinary Pipes\n• Ordinary Pipes allow communication in standard producer-consumer\nstyle\no Producer writes to one end (the write-end of the pipe)\no Consumer reads from the other end (the read-end of the pipe)\n• Ordinary pipes are therefore unidirectional\n• Require parent-child relationship between communicating processes\n63\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nNamed Pipes\n• Named pipes are more powerful than ordinary pipes\n• Communication is bidirectional\n• No parent-child relationship is necessary between the communicating\nprocesses\n• Several processes can use the named pipe for communication\n• Provided on both UNIX and Windows systems",
+      "Chapter 3 Processes › Communications in Client-Server Systems\n64\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nCommunications in Client-Server Systems\n• Sockets\no A socket is defined as an endpoint for communication\no It is a concatenation of IP address and port – a number included at start\nof message packet to differentiate network services on a host\n• E.g., The socket 161.25.19.8:1625 refers to port 1625 on host 161.25.19.8\no Communication consists between a pair of sockets\no All ports below 1024 are well known, used for standard services\no Special IP address 127.0.0.1 (loopback) to refer to system on which\nprocess is running\n• Remote Procedure Calls (RPC)\n65\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSocket Communication\nHình: host X\n(146.86.5.20)\nsocket\n(146.86.5.20:1625)\nweb server\n(161.25.19.8)\nsocket\n(161.25.19.8:80)",
+      "Chapter 3 Processes › Sockets in Java – Server\n66\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSockets in Java – Server\n• Three types of sockets\no Connection-oriented\n(TCP)\no Connectionless\n(UDP)\no MulticastSocket\nclass– data can be\nsent to multiple\nrecipients\n• Consider this “Date”\nserver in Java:\nHình: import java.net.*;\nimport java.io.*;\npublic class DateServer\npublic static void main(String[] args) {\ntry {\nServerSocket sock = new ServerSocket(6013) ;\n/* now listen for connections */\nwhile (true) {\nSocket client = sock.accept() ;\nPrintWriter pout = new\nPrintWriter(client.getOutputStream(), true);\n/* write the Date to the socket */\npout.println(new java.util.Date().toString()) ;\n/* close the socket and resume */\n/* listening for connections */\nclient.close();\ncatch (IOException ioe) {\nSystem.err.print1n(ioe) ;",
+      "Chapter 3 Processes › Sockets in Java – Client\n67\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSockets in Java – Client\n• The equivalent\n“Date” client\nHình: import java.net.*;\nimport java.io.*;\npublic class DateClient\npublic static void main(String[] args) {\ntry {\n/* make connection to server socket */\nSocket sock = new Socket(\"127.0.0.1\",6013) ;\nInputStream in = sock.getInputStream() ;\nBufferedReader bin = new\nBufferedReader(new InputStreamReader(in)) ;\n/* read the date from the socket */\nString line;\nwhile ( (line = bin.readLine()) != null)\nSystem.out.println(line) ;\n/* close the socket connection*/\nsock.close();\ncatch ioe) {\nSystem.err.print1n(ioe) ;\n68\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nRemote Procedure Calls\n• Remote Procedure Call (RPC) abstracts procedure calls between\nprocesses on networked systems\no Again uses ports for service differentiation\n• Stubs – proxies for the actual procedure on the server and client\nsides\no The client-side stub locates the server and marshals the parameters\no The server-side stub receives this message, unpacks the marshalled\nparameters, and performs the procedure on the server\n• On Windows, stub code compile from specification written in\nMicrosoft Interface Definition Language (MIDL)",
+      "Chapter 3 Processes › Remote Procedure Calls (Cont.)\n69\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nRemote Procedure Calls (Cont.)\n• Data representation handled via External Data Representation\n(XDR) format to account for different architectures\no E.g., Big-endian (Motorola) and little-endian (Intel x86)\n• Remote communication has more failure scenarios than local\no Messages can be delivered exactly once rather than at most once\n• OS typically provides a rendezvous (or matchmaker) service to\nconnect client and server\nSilberschatz, Galvin and Gagne ©2018\nOperating System Concepts\nEnd of Chapter 3"
+    ]
+  },
+  "reference": {
+    "coverage": "complete",
+    "chunk_ids": [
+      "407da1ef-911d-414c-ab7c-aea1907fc3b5",
+      "2cf4cdf7-b3cb-4b74-b019-d7834fc2a837",
+      "6f9e1c3a-10c9-4881-91b0-bfa857f827c7",
+      "4424dd17-4833-4975-9ffb-b7d2fd0a69c0",
+      "10df11ea-93ae-42d2-9261-e327f71a9bf1",
+      "ad91be46-c767-4d85-aa0d-61d3c5d6d36d",
+      "a3ccc703-3ff7-4830-8f51-11a33200e469",
+      "a5f1ff58-f9b3-489a-bae4-c5d503b091ff",
+      "207a34f1-dd4a-49fc-91cd-a62e163b375f",
+      "0356b4ed-8b0c-4171-b7b5-ecc89403158d",
+      "549b936f-adee-4652-9134-71938ca8a2b7",
+      "a6736230-3fc2-4dfd-9371-8992c838b358",
+      "96ab664e-b90b-4262-bdac-773740bd41d0",
+      "708f7a3d-bc0e-47c8-88c8-3c65826c5de1",
+      "a7abc32c-5b17-4397-9586-36245618d8b8",
+      "8ecdddc5-0d56-415f-9a8c-1228f5db4e3a",
+      "21d259cf-8679-40f8-98a4-018750efe0ab",
+      "07ec2bd6-3651-436d-9682-bf2c3d8d180e",
+      "416004db-2681-45c8-8339-89cffa86bf73",
+      "4908a791-bed4-4d20-9b86-cd3441befd5a",
+      "f42026b4-bb11-4309-93dd-0520f16360dc",
+      "a9005c13-7255-4a72-8913-553a81d68ba7",
+      "20d9827c-2c5f-475d-8018-1b4269a6146b",
+      "fcb330a2-4401-4beb-bcf0-1c86ebd87f21",
+      "4c83ab6b-11b0-41fa-98f9-18c306fb8a60",
+      "8710b2a3-b0be-48a5-8119-959328d942b9",
+      "ad1b91e9-245d-4201-bdd7-dc634572b28f",
+      "6862cd0a-d956-41c5-babf-665dac72e3ae",
+      "491d3ec1-5a33-40c8-aaef-e1c20954891d",
+      "56e8ab00-43d4-42ac-baf4-008a5d8b6e01",
+      "cbddddce-4e19-4a4d-a343-1ea2cb2c5700",
+      "7622d4e0-7078-437f-8ae6-8368bb94b79d",
+      "150cdf3d-4b5b-4a8c-8eb3-e8d5c9693835"
+    ],
+    "total_chunks": 33
+  },
+  "claim_citations": [
+    {
+      "claim": "**Program** là thực thể thụ động được lưu trên đĩa, chẳng hạn như tệp thực thi; **process** là thực thể đang hoạt động.",
+      "source_id": "S3",
+      "start": 67,
+      "end": 186,
+      "marker_start": 187,
+      "marker_end": 191,
+      "locator": "{\"spans\": [{\"page\": 5, \"heading\": \"Process Concept (Cont.)\", \"extraction_method\": \"text_layer\"}, {\"page\": 6, \"heading\": \"Process in Memory\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "6f9e1c3a-10c9-4881-91b0-bfa857f827c7",
+      "chunk_content": "Chapter 3 Processes › Process Concept (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept (Cont.)\n• Program is passive entity stored on disk (e.g., executable file)\n• Process is active entity\no Program becomes process when executable file loaded into memory\n• Execution of program can be started via GUI mouse clicks, command\nline (CLI) entry of its name, etc.\n• One program can be several processes\no E.g., Consider multiple users executing the same program\n#ps -aux\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess in Memory\n(memory limits of a process)\n#size <pid>",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Một program trở thành process khi tệp thực thi được nạp vào bộ nhớ.",
+      "source_id": "S3",
+      "start": 194,
+      "end": 261,
+      "marker_start": 262,
+      "marker_end": 266,
+      "locator": "{\"spans\": [{\"page\": 5, \"heading\": \"Process Concept (Cont.)\", \"extraction_method\": \"text_layer\"}, {\"page\": 6, \"heading\": \"Process in Memory\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "6f9e1c3a-10c9-4881-91b0-bfa857f827c7",
+      "chunk_content": "Chapter 3 Processes › Process Concept (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept (Cont.)\n• Program is passive entity stored on disk (e.g., executable file)\n• Process is active entity\no Program becomes process when executable file loaded into memory\n• Execution of program can be started via GUI mouse clicks, command\nline (CLI) entry of its name, etc.\n• One program can be several processes\no E.g., Consider multiple users executing the same program\n#ps -aux\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess in Memory\n(memory limits of a process)\n#size <pid>",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Một program có thể tương ứng với nhiều process, chẳng hạn khi nhiều người dùng cùng chạy program đó.",
+      "source_id": "S3",
+      "start": 269,
+      "end": 369,
+      "marker_start": 370,
+      "marker_end": 374,
+      "locator": "{\"spans\": [{\"page\": 5, \"heading\": \"Process Concept (Cont.)\", \"extraction_method\": \"text_layer\"}, {\"page\": 6, \"heading\": \"Process in Memory\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "6f9e1c3a-10c9-4881-91b0-bfa857f827c7",
+      "chunk_content": "Chapter 3 Processes › Process Concept (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept (Cont.)\n• Program is passive entity stored on disk (e.g., executable file)\n• Process is active entity\no Program becomes process when executable file loaded into memory\n• Execution of program can be started via GUI mouse clicks, command\nline (CLI) entry of its name, etc.\n• One program can be several processes\no E.g., Consider multiple users executing the same program\n#ps -aux\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess in Memory\n(memory limits of a process)\n#size <pid>",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Mã chương trình** (program code, hay *text section*) là một thành phần của process.",
+      "source_id": "S2",
+      "start": 458,
+      "end": 543,
+      "marker_start": 544,
+      "marker_end": 548,
+      "locator": "{\"spans\": [{\"page\": 3, \"heading\": \"Objectives\", \"extraction_method\": \"text_layer\"}, {\"page\": 4, \"heading\": \"Process Concept\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2cf4cdf7-b3cb-4b74-b019-d7834fc2a837",
+      "chunk_content": "Chapter 3 Processes › Objectives\n3\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nObjectives\n• Identify the separate components of a process and illustrate how they\nare represented and scheduled in an operating system.\n• Describe how processes are created and terminated in an operating\nsystem, including developing programs using the appropriate system\ncalls that perform these operations.\n• Describe and contrast inter-process communication using shared\nmemory and message passing.\n• Design programs that uses pipes and POSIX shared memory to\nperform inter-process communication.\n• Describe client-server communication using sockets and remote\nprocedure calls.\n• Design kernel modules that interact with the Linux operating system.\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept\n• An operating system executes a variety of programs that run as\nprocesses\n• Process – a program in execution; process execution must progress\nin sequential fashion\n• Multiple parts\no The program code, also called text section\no Current activity including program counter, and processor registers\no Stack section containing temporary data\n• Function parameters, return addresses, local variables\no Data section containing global variables\no Heap section containing memory dynamically allocated during run time",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Program counter** là một phần trong hoạt động hiện tại của process; nó cho biết vị trí của lệnh sẽ được thực thi tiếp theo.",
+      "source_id": "S2",
+      "start": 551,
+      "end": 676,
+      "marker_start": 677,
+      "marker_end": 681,
+      "locator": "{\"spans\": [{\"page\": 3, \"heading\": \"Objectives\", \"extraction_method\": \"text_layer\"}, {\"page\": 4, \"heading\": \"Process Concept\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2cf4cdf7-b3cb-4b74-b019-d7834fc2a837",
+      "chunk_content": "Chapter 3 Processes › Objectives\n3\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nObjectives\n• Identify the separate components of a process and illustrate how they\nare represented and scheduled in an operating system.\n• Describe how processes are created and terminated in an operating\nsystem, including developing programs using the appropriate system\ncalls that perform these operations.\n• Describe and contrast inter-process communication using shared\nmemory and message passing.\n• Design programs that uses pipes and POSIX shared memory to\nperform inter-process communication.\n• Describe client-server communication using sockets and remote\nprocedure calls.\n• Design kernel modules that interact with the Linux operating system.\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept\n• An operating system executes a variety of programs that run as\nprocesses\n• Process – a program in execution; process execution must progress\nin sequential fashion\n• Multiple parts\no The program code, also called text section\no Current activity including program counter, and processor registers\no Stack section containing temporary data\n• Function parameters, return addresses, local variables\no Data section containing global variables\no Heap section containing memory dynamically allocated during run time",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Program counter** là một phần trong hoạt động hiện tại của process; nó cho biết vị trí của lệnh sẽ được thực thi tiếp theo.",
+      "source_id": "S5",
+      "start": 551,
+      "end": 676,
+      "marker_start": 681,
+      "marker_end": 685,
+      "locator": "{\"spans\": [{\"page\": 9, \"heading\": \"Diagram of Process State\", \"extraction_method\": \"text_layer\"}, {\"page\": 10, \"heading\": \"Process Control Block (PCB)\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "10df11ea-93ae-42d2-9261-e327f71a9bf1",
+      "chunk_content": "Chapter 3 Processes › Diagram of Process State\n9\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nDiagram of Process State\n10\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Control Block (PCB)\n• Process Control Block (PCB) – Information associated with\neach process, also called Task Control Block (TCB), includes:\no Process state – running, waiting, etc.\no Process number – identity of the process\no Program counter – location of instruction to next execute\no CPU registers – contents of all process-centric registers\no CPU scheduling info – priorities, scheduling queue pointers\no Memory-management information – memory allocated to the\nprocess\no Accounting information – CPU used, clock time elapsed\nsince start, time limits\no I/O status information – I/O devices allocated to process, list of\nopen files",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Các thanh ghi bộ xử lý** cũng thuộc hoạt động hiện tại của process.",
+      "source_id": "S2",
+      "start": 688,
+      "end": 757,
+      "marker_start": 758,
+      "marker_end": 762,
+      "locator": "{\"spans\": [{\"page\": 3, \"heading\": \"Objectives\", \"extraction_method\": \"text_layer\"}, {\"page\": 4, \"heading\": \"Process Concept\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2cf4cdf7-b3cb-4b74-b019-d7834fc2a837",
+      "chunk_content": "Chapter 3 Processes › Objectives\n3\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nObjectives\n• Identify the separate components of a process and illustrate how they\nare represented and scheduled in an operating system.\n• Describe how processes are created and terminated in an operating\nsystem, including developing programs using the appropriate system\ncalls that perform these operations.\n• Describe and contrast inter-process communication using shared\nmemory and message passing.\n• Design programs that uses pipes and POSIX shared memory to\nperform inter-process communication.\n• Describe client-server communication using sockets and remote\nprocedure calls.\n• Design kernel modules that interact with the Linux operating system.\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept\n• An operating system executes a variety of programs that run as\nprocesses\n• Process – a program in execution; process execution must progress\nin sequential fashion\n• Multiple parts\no The program code, also called text section\no Current activity including program counter, and processor registers\no Stack section containing temporary data\n• Function parameters, return addresses, local variables\no Data section containing global variables\no Heap section containing memory dynamically allocated during run time",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "PCB ghi nhận nội dung của các thanh ghi gắn với process.",
+      "source_id": "S5",
+      "start": 763,
+      "end": 819,
+      "marker_start": 820,
+      "marker_end": 824,
+      "locator": "{\"spans\": [{\"page\": 9, \"heading\": \"Diagram of Process State\", \"extraction_method\": \"text_layer\"}, {\"page\": 10, \"heading\": \"Process Control Block (PCB)\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "10df11ea-93ae-42d2-9261-e327f71a9bf1",
+      "chunk_content": "Chapter 3 Processes › Diagram of Process State\n9\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nDiagram of Process State\n10\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Control Block (PCB)\n• Process Control Block (PCB) – Information associated with\neach process, also called Task Control Block (TCB), includes:\no Process state – running, waiting, etc.\no Process number – identity of the process\no Program counter – location of instruction to next execute\no CPU registers – contents of all process-centric registers\no CPU scheduling info – priorities, scheduling queue pointers\no Memory-management information – memory allocated to the\nprocess\no Accounting information – CPU used, clock time elapsed\nsince start, time limits\no I/O status information – I/O devices allocated to process, list of\nopen files",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Stack** chứa dữ liệu tạm thời, gồm tham số hàm, địa chỉ trả về và biến cục bộ.",
+      "source_id": "S2",
+      "start": 888,
+      "end": 968,
+      "marker_start": 969,
+      "marker_end": 973,
+      "locator": "{\"spans\": [{\"page\": 3, \"heading\": \"Objectives\", \"extraction_method\": \"text_layer\"}, {\"page\": 4, \"heading\": \"Process Concept\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2cf4cdf7-b3cb-4b74-b019-d7834fc2a837",
+      "chunk_content": "Chapter 3 Processes › Objectives\n3\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nObjectives\n• Identify the separate components of a process and illustrate how they\nare represented and scheduled in an operating system.\n• Describe how processes are created and terminated in an operating\nsystem, including developing programs using the appropriate system\ncalls that perform these operations.\n• Describe and contrast inter-process communication using shared\nmemory and message passing.\n• Design programs that uses pipes and POSIX shared memory to\nperform inter-process communication.\n• Describe client-server communication using sockets and remote\nprocedure calls.\n• Design kernel modules that interact with the Linux operating system.\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept\n• An operating system executes a variety of programs that run as\nprocesses\n• Process – a program in execution; process execution must progress\nin sequential fashion\n• Multiple parts\no The program code, also called text section\no Current activity including program counter, and processor registers\no Stack section containing temporary data\n• Function parameters, return addresses, local variables\no Data section containing global variables\no Heap section containing memory dynamically allocated during run time",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Data section** chứa các biến toàn cục.",
+      "source_id": "S2",
+      "start": 976,
+      "end": 1016,
+      "marker_start": 1017,
+      "marker_end": 1021,
+      "locator": "{\"spans\": [{\"page\": 3, \"heading\": \"Objectives\", \"extraction_method\": \"text_layer\"}, {\"page\": 4, \"heading\": \"Process Concept\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2cf4cdf7-b3cb-4b74-b019-d7834fc2a837",
+      "chunk_content": "Chapter 3 Processes › Objectives\n3\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nObjectives\n• Identify the separate components of a process and illustrate how they\nare represented and scheduled in an operating system.\n• Describe how processes are created and terminated in an operating\nsystem, including developing programs using the appropriate system\ncalls that perform these operations.\n• Describe and contrast inter-process communication using shared\nmemory and message passing.\n• Design programs that uses pipes and POSIX shared memory to\nperform inter-process communication.\n• Describe client-server communication using sockets and remote\nprocedure calls.\n• Design kernel modules that interact with the Linux operating system.\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept\n• An operating system executes a variety of programs that run as\nprocesses\n• Process – a program in execution; process execution must progress\nin sequential fashion\n• Multiple parts\no The program code, also called text section\no Current activity including program counter, and processor registers\no Stack section containing temporary data\n• Function parameters, return addresses, local variables\no Data section containing global variables\no Heap section containing memory dynamically allocated during run time",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Heap** chứa bộ nhớ được cấp phát động trong thời gian chạy.",
+      "source_id": "S2",
+      "start": 1024,
+      "end": 1085,
+      "marker_start": 1086,
+      "marker_end": 1090,
+      "locator": "{\"spans\": [{\"page\": 3, \"heading\": \"Objectives\", \"extraction_method\": \"text_layer\"}, {\"page\": 4, \"heading\": \"Process Concept\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2cf4cdf7-b3cb-4b74-b019-d7834fc2a837",
+      "chunk_content": "Chapter 3 Processes › Objectives\n3\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nObjectives\n• Identify the separate components of a process and illustrate how they\nare represented and scheduled in an operating system.\n• Describe how processes are created and terminated in an operating\nsystem, including developing programs using the appropriate system\ncalls that perform these operations.\n• Describe and contrast inter-process communication using shared\nmemory and message passing.\n• Design programs that uses pipes and POSIX shared memory to\nperform inter-process communication.\n• Describe client-server communication using sockets and remote\nprocedure calls.\n• Design kernel modules that interact with the Linux operating system.\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProcess Concept\n• An operating system executes a variety of programs that run as\nprocesses\n• Process – a program in execution; process execution must progress\nin sequential fashion\n• Multiple parts\no The program code, also called text section\no Current activity including program counter, and processor registers\no Stack section containing temporary data\n• Function parameters, return addresses, local variables\no Data section containing global variables\no Heap section containing memory dynamically allocated during run time",
+      "resolution": "resolved"
+    }
+  ]
+}

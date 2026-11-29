@@ -1,0 +1,102 @@
+{
+ "Chap1_Encapsulation.pptx": [
+  {
+   "module_id": "3766e3a5-2a53-494f-a235-75e53c14777b",
+   "seconds": 101.8,
+   "cost": 0.0216,
+   "calls": 28
+  },
+  {
+   "module_id": "c3e93005-2bc1-4a78-b5d3-d9d320f32a15",
+   "seconds": 139.7,
+   "cost": 0.0223,
+   "calls": 27
+  },
+  {
+   "module_id": "96fb323a-7680-4617-9dc0-cadae7eb1195",
+   "seconds": 122.8,
+   "cost": 0.0243,
+   "calls": 32
+  }
+ ],
+ "1. Giới hạn dãy số.pdf": [
+  {
+   "module_id": "be1f2dfc-d137-45c8-83b6-d9f450d5c83e",
+   "seconds": 102.9,
+   "cost": 0.0217,
+   "calls": 25
+  },
+  {
+   "module_id": "c0d34d5d-9a44-40d5-9f73-65a298eb2e92",
+   "seconds": 106.6,
+   "cost": 0.0207,
+   "calls": 24
+  },
+  {
+   "module_id": "769ce00a-0a92-4e28-b63a-b6f120d912d5",
+   "seconds": 146.1,
+   "cost": 0.0395,
+   "calls": 36
+  }
+ ],
+ "Week02.mp4": [
+  {
+   "module_id": "8e077193-5ebc-4539-a09b-3acf22568358",
+   "seconds": 249.8,
+   "cost": 0.0397,
+   "calls": 40
+  },
+  {
+   "module_id": "c008e225-bd06-467a-8fb3-48e5edb070d1",
+   "seconds": 142.4,
+   "cost": 0.0319,
+   "calls": 32
+  },
+  {
+   "module_id": "e954f6b3-04f7-47b4-a224-635810abad12",
+   "seconds": 121.8,
+   "cost": 0.0263,
+   "calls": 30
+  }
+ ],
+ "Chapter 3_Processes.pdf": [
+  {
+   "module_id": "567656e8-22bf-407e-a798-af3391c62c21",
+   "seconds": 265.3,
+   "cost": 0.0365,
+   "calls": 43
+  },
+  {
+   "module_id": "ed629f3e-9069-4895-820d-719decb598b9",
+   "seconds": 250.0,
+   "cost": 0.046,
+   "calls": 46
+  },
+  {
+   "module_id": "3aa23b9f-ea63-4df7-8c15-7c2a1befd747",
+   "seconds": 222.4,
+   "cost": 0.0397,
+   "calls": 43
+  }
+ ],
+ "Chapter1.pptx": [
+  {
+   "module_id": "aca234bc-a024-425d-878b-c06abe0dd1a5",
+   "seconds": 328.8,
+   "cost": 0.0449,
+   "calls": 47
+  },
+  {
+   "module_id": "a23f02d8-c870-474d-9f38-de15c3cdfca4",
+   "seconds": 378.4,
+   "cost": 0.0541,
+   "calls": 50
+  },
+  {
+   "module_id": "80f9c632-e1ad-42ac-8e77-bd6cb548db27",
+   "seconds": 380.7,
+   "cost": 0.0505,
+   "calls": 48
+  }
+ ]
+}

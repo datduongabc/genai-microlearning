@@ -1,0 +1,253 @@
+{
+  "pair_id": "70684ba0-53a4-440c-86e3-9578486011f8",
+  "group": "llm_no_rag",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Giới thiệu về Tính kế thừa (Introduction to Inheritance)",
+    "bloom_level": "apply",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể áp dụng tính kế thừa để hiện thực hóa cấu trúc lớp cơ sở–lớp dẫn xuất trong một tình huống lập trình mới.",
+    "sub_objectives": [
+      "Sử dụng quan hệ “is-a” để xác định lớp cơ sở và lớp dẫn xuất trong một tình huống lớp mới.",
+      "Áp dụng quy tắc truy cập public, protected và private khi sử dụng thành viên kế thừa trong lớp dẫn xuất.",
+      "Viết chuỗi khởi tạo để gọi constructor lớp cơ sở trước constructor lớp dẫn xuất.",
+      "Ghi đè phương thức của lớp cơ sở trong lớp dẫn xuất, giữ cùng tên, kiểu trả về và tham số để bổ sung chức năng cụ thể."
+    ],
+    "content_markdown": "## Sử dụng quan hệ “is-a” để xác định lớp cơ sở và lớp dẫn xuất trong một tình huống lớp mới\n\n- Dùng quan hệ **“is-a”** khi một đối tượng thuộc lớp cụ thể cũng có thể được xem là một đối tượng thuộc lớp tổng quát hơn.\n- Đặt khái niệm tổng quát ở lớp cơ sở; đặt khái niệm chuyên biệt ở lớp dẫn xuất.\n- Ví dụ: `Car` **is-a** `Vehicle`, nên `Vehicle` có thể là lớp cơ sở và `Car` là lớp dẫn xuất. Nếu hai khái niệm chỉ có quan hệ **“has-a”** (chẳng hạn xe **có** động cơ), thường nên biểu diễn bằng thành viên thay vì kế thừa.\n- Trong C++, cách khai báo kế thừa công khai thường dùng cho quan hệ “is-a”:\n\n  ```cpp\n  class Vehicle { };\n  class Car : public Vehicle { };\n  ```\n\n## Áp dụng quy tắc truy cập public, protected và private khi sử dụng thành viên kế thừa trong lớp dẫn xuất\n\n- Với kế thừa `public` trong C++:\n  - Thành viên `public` của lớp cơ sở vẫn có thể được truy cập như thành viên `public` của lớp dẫn xuất.\n  - Thành viên `protected` có thể được dùng bên trong lớp dẫn xuất, nhưng không được truy cập trực tiếp từ bên ngoài qua đối tượng.\n  - Thành viên `private` của lớp cơ sở không thể được truy cập trực tiếp trong lớp dẫn xuất; lớp cơ sở có thể cung cấp hàm `public` hoặc `protected` để thao tác với chúng.\n- Mức truy cập của một thành viên và kiểu kế thừa là hai yếu tố riêng. Với kế thừa `protected` hoặc `private`, mức truy cập của các thành viên `public` và `protected` kế thừa sẽ bị thu hẹp trong lớp dẫn xuất.\n- Chọn mức truy cập kế thừa phù hợp với ý định thiết kế; với quan hệ “is-a”, thường dùng kế thừa `public`.\n\n## Viết chuỗi khởi tạo để gọi constructor lớp cơ sở trước constructor lớp dẫn xuất\n\n- Trong C++, gọi constructor lớp cơ sở trong danh sách khởi tạo của constructor lớp dẫn xuất:\n\n  ```cpp\n  class Vehicle {\n  public:\n      Vehicle(int year) { }\n  };\n\n  class Car : public Vehicle {\n  public:\n      Car(int year, int doors) : Vehicle(year) { }\n  };\n  ```\n\n- Khi tạo `Car`, constructor của `Vehicle` chạy trước phần thân constructor của `Car`; sau đó constructor của `Car` khởi tạo phần riêng của lớp dẫn xuất.\n- Nếu lớp cơ sở không có constructor mặc định có thể dùng, lớp dẫn xuất phải gọi một constructor phù hợp của lớp cơ sở trong danh sách khởi tạo.\n\n## Ghi đè phương thức của lớp cơ sở trong lớp dẫn xuất, giữ cùng tên, kiểu trả về và tham số để bổ sung chức năng cụ thể\n\n- Để ghi đè trong C++, phương thức ở lớp cơ sở cần được khai báo `virtual`; phương thức ở lớp dẫn xuất dùng cùng tên và danh sách tham số tương ứng. Theo yêu cầu của tình huống, giữ cùng kiểu trả về.\n- Đánh dấu phương thức ở lớp dẫn xuất bằng `override` để trình biên dịch kiểm tra rằng chữ ký thực sự khớp với phương thức ảo của lớp cơ sở.\n- Gọi phương thức lớp cơ sở bên trong phần ghi đè nếu cần giữ chức năng chung rồi bổ sung hành vi cụ thể:\n\n  ```cpp\n  class Vehicle {\n  public:\n      virtual void describe() { }\n  };\n\n  class Car : public Vehicle {\n  public:\n      void describe() override {\n          Vehicle::describe();\n          // Bổ sung mô tả riêng cho Car.\n      }\n  };\n  ```\n\n- Nếu tên giống nhau nhưng danh sách tham số khác, đó thường là nạp chồng (overload), không phải ghi đè phương thức.",
+    "slides": [
+      {
+        "title": "Xác định lớp cơ sở và lớp dẫn xuất",
+        "bullets": [
+          "Dùng quan hệ “is-a” khi đối tượng cụ thể cũng thuộc lớp tổng quát hơn.",
+          "Đặt khái niệm tổng quát ở lớp cơ sở; khái niệm chuyên biệt ở lớp dẫn xuất.",
+          "Ví dụ: `Car` is-a `Vehicle`; `Vehicle` là lớp cơ sở, `Car` là lớp dẫn xuất."
+        ]
+      },
+      {
+        "title": "Phân biệt kế thừa với quan hệ “has-a”",
+        "bullets": [
+          "Quan hệ “has-a” thường được biểu diễn bằng thành viên, không phải kế thừa.",
+          "Ví dụ: xe có động cơ — biểu diễn động cơ như thành viên.",
+          "Với quan hệ “is-a”, thường dùng kế thừa `public`."
+        ]
+      },
+      {
+        "title": "Khai báo kế thừa trong C++",
+        "bullets": [
+          "Dùng cú pháp `class Car : public Vehicle { };`.",
+          "Kế thừa `public` phù hợp khi lớp dẫn xuất là một dạng của lớp cơ sở."
+        ]
+      },
+      {
+        "title": "Truy cập thành viên khi kế thừa `public`",
+        "bullets": [
+          "Thành viên `public` của lớp cơ sở vẫn là `public` trong lớp dẫn xuất.",
+          "Thành viên `protected` dùng được bên trong lớp dẫn xuất, nhưng không truy cập trực tiếp từ bên ngoài qua đối tượng.",
+          "Thành viên `private` không truy cập trực tiếp được trong lớp dẫn xuất; lớp cơ sở có thể cung cấp hàm `public` hoặc `protected`."
+        ]
+      },
+      {
+        "title": "Chọn mức truy cập kế thừa",
+        "bullets": [
+          "Mức truy cập thành viên và kiểu kế thừa là hai yếu tố riêng.",
+          "Kế thừa `protected` hoặc `private` thu hẹp mức truy cập của thành viên `public` và `protected` kế thừa.",
+          "Chọn kiểu kế thừa theo ý định thiết kế; quan hệ “is-a” thường dùng `public`."
+        ]
+      },
+      {
+        "title": "Khởi tạo lớp cơ sở trước lớp dẫn xuất",
+        "bullets": [
+          "Gọi constructor lớp cơ sở trong danh sách khởi tạo của constructor lớp dẫn xuất: `Car(int year, int doors) : Vehicle(year) { }`.",
+          "Khi tạo `Car`, constructor `Vehicle` chạy trước phần thân constructor `Car`.",
+          "Nếu lớp cơ sở không có constructor mặc định dùng được, phải gọi constructor phù hợp trong danh sách khởi tạo."
+        ]
+      },
+      {
+        "title": "Ghi đè phương thức của lớp cơ sở",
+        "bullets": [
+          "Phương thức lớp cơ sở cần khai báo `virtual`; phương thức lớp dẫn xuất dùng cùng tên và danh sách tham số tương ứng.",
+          "Giữ cùng kiểu trả về theo yêu cầu tình huống; dùng `override` để trình biên dịch kiểm tra chữ ký.",
+          "Tên giống nhau nhưng danh sách tham số khác thường là nạp chồng (`overload`), không phải ghi đè."
+        ]
+      },
+      {
+        "title": "Bổ sung hành vi khi ghi đè",
+        "bullets": [
+          "Trong phương thức ghi đè, gọi `Vehicle::describe()` nếu cần giữ chức năng chung.",
+          "Sau đó bổ sung hành vi cụ thể cho `Car`."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Một nhóm phát triển phần mềm quản lý đội xe cần mô hình hóa xe buýt điện. Mỗi xe buýt điện cũng là một phương tiện; xe buýt điện có pin là một quan hệ “has-a”.",
+        "analysis": "Bước 1: Áp dụng quan hệ “is-a”: vì một xe buýt điện cũng có thể được xem là một phương tiện, `ElectricBus` là khái niệm chuyên biệt của `Vehicle`.\nBước 2: Đặt khái niệm tổng quát `Vehicle` ở lớp cơ sở và khái niệm chuyên biệt `ElectricBus` ở lớp dẫn xuất.\nBước 3: Biểu diễn quan hệ “is-a” bằng kế thừa công khai trong C++: `class ElectricBus : public Vehicle { };`.\nBước 4: Với pin, quan hệ là “has-a”, nên biểu diễn pin bằng một thành viên của `ElectricBus` thay vì xem `Battery` là lớp cơ sở của `ElectricBus`.\nKết luận: Dùng kế thừa công khai cho quan hệ “is-a” giữa `ElectricBus` và `Vehicle`, còn quan hệ “has-a” với pin thường được biểu diễn bằng thành viên."
+      },
+      {
+        "context": "Trong chương trình quản lý phương tiện của một công ty, lớp `Vehicle` lưu năm sản xuất và có constructor nhận tham số `year`. Lớp `Bus` bổ sung số cửa và có constructor nhận `year` cùng `doors`. `Vehicle` không khai báo constructor mặc định.",
+        "analysis": "Bước 1: Vì `Vehicle` không có constructor mặc định có thể dùng, xác định rằng constructor của `Bus` phải gọi một constructor phù hợp của lớp cơ sở.\nBước 2: Đưa lời gọi constructor lớp cơ sở vào danh sách khởi tạo của `Bus`: `Bus(int year, int doors) : Vehicle(year) { }`.\nBước 3: Khi tạo một đối tượng `Bus`, truyền giá trị `year` cho `Vehicle(year)`; constructor của `Vehicle` chạy trước phần thân constructor của `Bus`.\nBước 4: Sau đó, constructor của `Bus` khởi tạo phần riêng của lớp dẫn xuất, chẳng hạn thông tin về số cửa.\nKết luận: Danh sách khởi tạo `: Vehicle(year)` gọi constructor lớp cơ sở trước constructor lớp dẫn xuất; lỗi thường gặp là bỏ lời gọi này khi lớp cơ sở không có constructor mặc định có thể dùng."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Một hệ thống đo lường có lớp `Sensor` mô tả các thiết bị đo và lớp `TemperatureSensor` mô tả loại cảm biến chuyên đo nhiệt độ. Một `TemperatureSensor` cũng có thể được xem là một `Sensor`; mỗi `Sensor` có một `Battery`. Thiết kế nào biểu diễn đúng quan hệ kế thừa theo “is-a”?",
+        "choices": [
+          "`Sensor` là lớp cơ sở, `TemperatureSensor` là lớp dẫn xuất; `Battery` là thành viên của `Sensor`.",
+          "`Battery` là lớp cơ sở, `Sensor` là lớp dẫn xuất; `TemperatureSensor` dẫn xuất từ `Sensor`.",
+          "`TemperatureSensor` là lớp cơ sở, `Sensor` là lớp dẫn xuất; `Battery` là thành viên của `Sensor`.",
+          "`Sensor` là lớp cơ sở, còn `TemperatureSensor` là thành viên của `Sensor`, không phải lớp dẫn xuất."
+        ],
+        "correct_index": 0,
+        "explanation": "`Sensor` là lớp cơ sở, `TemperatureSensor` là lớp dẫn xuất; `Battery` là thành viên của `Sensor` là đúng vì `Sensor` là khái niệm tổng quát, còn `TemperatureSensor` là một loại cụ thể của nó. `Battery` có quan hệ “has-a” với `Sensor`, nên phù hợp để biểu diễn bằng thành viên. `TemperatureSensor` là lớp cơ sở, `Sensor` là lớp dẫn xuất; `Battery` là thành viên của `Sensor` đảo ngược vai trò tổng quát và chuyên biệt. `Battery` là lớp cơ sở, `Sensor` là lớp dẫn xuất; `TemperatureSensor` dẫn xuất từ `Sensor` nhầm quan hệ “has-a” giữa cảm biến và pin với quan hệ “is-a”. `Sensor` là lớp cơ sở, còn `TemperatureSensor` là thành viên của `Sensor`, không phải lớp dẫn xuất biến quan hệ “is-a” giữa hai lớp thành quan hệ chứa đựng."
+      },
+      {
+        "stem": "Xét đoạn khai báo sau:\n```cpp\nclass Sensor {\npublic:\n    int readValue() const;\n    int serialNumber() const;\nprotected:\n    void calibrate();\nprivate:\n    int serial;\n};\n\nclass Thermostat : public Sensor {\npublic:\n    void setup();\n};\n```\nPhát biểu nào mô tả đúng việc sử dụng các thành viên kế thừa trong `Thermostat` và qua một đối tượng `Thermostat` ở bên ngoài lớp?",
+        "choices": [
+          "`setup()` có thể gọi `readValue()`, `calibrate()` và `serialNumber()`, nhưng không thể đọc trực tiếp `serial`; bên ngoài, đối tượng gọi được `readValue()` và `serialNumber()`, không gọi được `calibrate()`.",
+          "`setup()` có thể gọi `readValue()`, `calibrate()` và `serialNumber()`; bên ngoài, đối tượng cũng gọi được cả ba hàm vì chúng đều được kế thừa qua `public`.",
+          "`setup()` có thể gọi `readValue()` và `calibrate()`, nhưng không gọi được `serialNumber()` vì hàm này thao tác với `serial`; bên ngoài, đối tượng gọi được `readValue()` và `serialNumber()`.",
+          "`setup()` có thể gọi `readValue()`, `calibrate()` và đọc trực tiếp `serial`; bên ngoài, đối tượng gọi được `readValue()` và `serialNumber()`, không gọi được `calibrate()`."
+        ],
+        "correct_index": 0,
+        "explanation": "Đáp án “`setup()` có thể gọi `readValue()`, `calibrate()` và `serialNumber()`, nhưng không thể đọc trực tiếp `serial`; bên ngoài, đối tượng gọi được `readValue()` và `serialNumber()`, không gọi được `calibrate()`.” đúng vì `public` vẫn truy cập được, `protected` dùng được trong lớp dẫn xuất nhưng không truy cập trực tiếp qua đối tượng bên ngoài, còn `private` không thể được lớp dẫn xuất truy cập trực tiếp. “`setup()` có thể gọi `readValue()`, `calibrate()` và `serialNumber()`; bên ngoài, đối tượng cũng gọi được cả ba hàm vì chúng đều được kế thừa qua `public`.” sai vì `calibrate()` là `protected`, không gọi được qua đối tượng bên ngoài. “`setup()` có thể gọi `readValue()`, `calibrate()` và đọc trực tiếp `serial`; bên ngoài, đối tượng gọi được `readValue()` và `serialNumber()`, không gọi được `calibrate()`.” sai vì lớp dẫn xuất không thể truy cập trực tiếp thành viên `private` của lớp cơ sở. “`setup()` có thể gọi `readValue()` và `calibrate()`, nhưng không gọi được `serialNumber()` vì hàm này thao tác với `serial`; bên ngoài, đối tượng gọi được `readValue()` và `serialNumber()`.” sai vì `serialNumber()` là hàm `public` của lớp cơ sở; lớp cơ sở có thể cung cấp hàm `public` để thao tác với thành viên `private`."
+      },
+      {
+        "stem": "Trong một chương trình mới, `Alert` kế thừa công khai `Message`. Lớp `Message` chỉ có constructor `Message(int code)`, còn `Alert` có thành viên `level_`. Chọn định nghĩa constructor `Alert` phù hợp để khởi tạo lớp cơ sở trước phần riêng của lớp dẫn xuất.",
+        "choices": [
+          "Alert(int code, int level) : Alert(code), level_(level) { }",
+          "Alert(int code, int level) : Message(code), level_(level) { }",
+          "Alert(int code, int level) : level_(level) { }",
+          "Alert(int code, int level) : level_(level) { Message(code); }"
+        ],
+        "correct_index": 1,
+        "explanation": "`Alert(int code, int level) : Message(code), level_(level) { }` gọi constructor của lớp cơ sở trong danh sách khởi tạo; constructor `Message` chạy trước phần thân của `Alert`. `Alert(int code, int level) : level_(level) { Message(code); }` gọi `Message(code)` trong thân constructor, không phải trong danh sách khởi tạo. `Alert(int code, int level) : level_(level) { }` bỏ qua lời gọi cần thiết đến constructor của `Message`, trong khi lớp này không có constructor mặc định có thể dùng. `Alert(int code, int level) : Alert(code), level_(level) { }` dùng tên lớp dẫn xuất thay vì tên lớp cơ sở cần được khởi tạo."
+      }
+    ],
+    "practice": {
+      "stem": "Một trạm thời tiết là một thiết bị hiện trường và có một pin. Giả sử `FieldDevice` có constructor `FieldDevice(int id)`, thành viên `id` ở mức `private`, hàm `idValue()` ở mức `public` và phương thức `virtual void report()`. `Battery` có constructor cần thiết để làm thành viên của lớp khác. Phương án nào hiện thực phù hợp lớp `WeatherStation`, đồng thời khởi tạo lớp cơ sở và ghi đè `report()`?",
+      "choices": [
+        "`WeatherStation` kế thừa công khai `FieldDevice`, chứa `Battery battery`; constructor gọi `FieldDevice(id)`, còn `report() override` gọi `FieldDevice::report()` và lấy mã qua `idValue()`.",
+        "`WeatherStation` kế thừa công khai `FieldDevice`, chứa `Battery battery`; constructor gọi `FieldDevice(id)`, còn `report() override` đọc trực tiếp `id` và gọi `FieldDevice::report()`.",
+        "`WeatherStation` kế thừa công khai `FieldDevice` và `Battery`, đồng thời chứa `Battery battery`; constructor gọi `FieldDevice(id)`, còn `report() override` gọi `FieldDevice::report()`.",
+        "`WeatherStation` kế thừa công khai `FieldDevice`, chứa `Battery battery`; constructor chỉ khởi tạo `battery`, còn `report() override` gọi `FieldDevice::report()` và lấy mã qua `idValue()`."
+      ],
+      "correct_index": 0,
+      "explanation": "Phương án “`WeatherStation` kế thừa công khai `FieldDevice`, chứa `Battery battery`; constructor gọi `FieldDevice(id)`, còn `report() override` gọi `FieldDevice::report()` và lấy mã qua `idValue()`.” phù hợp vì quan hệ giữa trạm và thiết bị là “is-a”, còn pin là “has-a”; constructor gọi lớp cơ sở, phương thức được ghi đè và mã được lấy qua hàm `public`. Phương án “`WeatherStation` kế thừa công khai `FieldDevice` và `Battery`, đồng thời chứa `Battery battery`; constructor gọi `FieldDevice(id)`, còn `report() override` gọi `FieldDevice::report()`.” nhầm quan hệ “has-a” với “is-a” khi cho trạm kế thừa `Battery`. Phương án “`WeatherStation` kế thừa công khai `FieldDevice`, chứa `Battery battery`; constructor gọi `FieldDevice(id)`, còn `report() override` đọc trực tiếp `id` và gọi `FieldDevice::report()`.” sai vì lớp dẫn xuất không thể truy cập trực tiếp thành viên `private` của lớp cơ sở. Phương án “`WeatherStation` kế thừa công khai `FieldDevice`, chứa `Battery battery`; constructor chỉ khởi tạo `battery`, còn `report() override` gọi `FieldDevice::report()` và lấy mã qua `idValue()`.” sai vì `FieldDevice` không có constructor mặc định để lớp dẫn xuất có thể dựa vào; cần gọi constructor phù hợp trong danh sách khởi tạo."
+    },
+    "source_chunks": [
+      "Chap2 Inheritance\nChapter 2: Object Oriented Programming Revision - Inheritance\nTP.HCM, 03/01/2025\nAdvanced Programming\nCO2039\nAdditional Notes\nCall constructor of the superclass\nDefault baseclass\nClass Object\nOverloading method\nSubclass inherits ALL members of the superclass\n2",
+      "Chap2 Inheritance\nCONTENT\n01\n04\n02\n05\n03\nINTRODUCTION TO INHERITANCE\nKEY CONCEPTS OF INHERITANCE\nHOW INHERITANCE WORKS?\nBEST PRACTICES\nCONCLUSION\n3\n06\nEXTENSION: COMPOSITION\nINTRODUCTION TO INHERITANCE\n01\n4",
+      "Chap2 Inheritance\nWhat is Inheritance?\nA mechanism for creating a new class (called a derived class or child class) from an existing class (called a base class or parent class) to reuse and extend its functionality.\n5\nWhy is Inheritance important?\nCode Reusability: Reuse of common logic from base classes ⇒ codebase more efficient and maintainable.\nExtensibility: New features can be added by extending the base class ⇒ easy updates without affecting existing code.\nPolymorphism: Introduced in Chap 3 later.\nHierarchical Organization: Classes can be organized in a logical structure, representing real-world relationships.\n6",
+      "Chap2 Inheritance\nKEY CONCEPTS OF INHERITANCE\n02\n7\nBase class & Derived class\n8\nBase class (Parent/Superclass): The class whose properties (attributes) and methods (functions) are inherited by another class.\nExample: Animal is a base class.\nDerived class (Child/Subclass): The class inheriting from the base class. It can use or override the members of the base class and add its own ⇒ “is-a” relationship\nExample: Dog inherits from Animal ⇒ Dog “is-a” Animal.",
+      "Chap2 Inheritance\nMethod overriding\nA derived class can redefine (override) a method from the base class to provide specific functionality.\nThe method in the base class must have the same name, return type, and parameters as the overridden method.\n9\nConstructors: When an object of a derived class is created, the base class constructor is called first, followed by the derived class constructor.\nDestructors: When an object is destroyed, the derived class destructor is called first, followed by the base class destructor.\nIntroduced more detailed in Chap 3 - Polymorphism\nTypes of Inheritance\nSingle Inheritance: A derived class inherits from one base class.\nMultiple Inheritance: A class inherits from more than one base class. (Supported in C++ but not in Java)\nMultilevel Inheritance: A class inherits from a derived class, forming a chain.\nHierarchical Inheritance: Multiple derived classes inherit from one base class.\nHybrid Inheritance: A combination of two or more types of inheritance.\n10",
+      "Chap2 Inheritance\nTypes of Inheritance\n11\nHình: ClassB ClassB ClassB | | ClassC\nSingle Inheritance Hierarchical Inheritance\nClassC\nMultilevel Inheritance\n| ClassA | | ClassB |\nClassB | | ClassC\nMultiple Inheritance\nHybrid Inheritance\nDiamond Problem?\nHOW INHERITANCE WORKS?\n03\n12",
+      "Chap2 Inheritance\nSubclass inherits all members from Superclass\nWhen a subclass inherits from a superclass:\nAll members of the superclass, whether public or private, are technically inherited.\nHowever, accessibility depends on the access specifier:\nPublic and protected members can be directly accessed in the subclass.\nPrivate members are inherited but not accessible directly; they are accessible through public or protected getters and setters in the superclass.\n13\nSubclass inherits all members from Superclass\n14\nHình: MODE OF INHERITANCE\nee Public\nPublic Public Protected Private\nProtected Protected Protected Private\nPrivate Not Accessible NotAccessible Not Accessible\n(Hidden) (Hidden) (Hidden)",
+      "Chap2 Inheritance\nPointers for Polymorphism (1)\nclass Superclass {\npublic:\n    virtual void display() { cout << \"Superclass\\n\"; }\n};\n\nclass Subclass : public Superclass {\npublic:\n    void display() override { cout << \"Subclass\\n\"; }\n};\n\nint main() {\n    Subclass sub;\n    Superclass sup = sub; \n    sup.display(); // Output: ???\n}\n15\nSuperclass\nSubclass\nsup\nsub\nPointers for Polymorphism (2)\nclass Superclass {\npublic:\n    virtual void display() { cout << \"Superclass\\n\"; }\n};\n\nclass Subclass : public Superclass {\npublic:\n    void display() override { cout << \"Subclass\\n\"; }\n};\n\nint main() {\n    Subclass sub;\n    Superclass* sup = &sub; \n    sup–>display(); // Output: ???\n}\n16\nSuperclass\nSubclass\nsup\nsub",
+      "Chap2 Inheritance\nImplicit use of pointers\nclass Superclass {\n    public void display() {\n        System.out.println(\"Superclass\");\n    }\n}\nclass Subclass extends Superclass {\n    @Override\n    public void display() {\n        System.out.println(\"Subclass\");\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Superclass obj = new Subclass(); \n        obj.display(); // Output: ???\n    }\n}\n17\nIn Java (and many other OOP languages): All objects are accessed via references (similar to pointers in C++).\nBEST PRACTICES\n04\n18",
+      "Chap2 Inheritance\nExercise 1 - Inheritance in Vehicle classes (1)\nCreate a base class Vehicle with the following private attributes:\nbrand (string)\nyear (int)\nAdd the following to Vehicle:\nA default constructor that sets default values (\"Unknown\" for brand, 0 for year).\nA parameterized constructor to initialize brand and year.\nSetters and getters for brand and year.\nA method displayInfo() to print details of the vehicle.\n19\nExercise 1 - Inheritance in Vehicle classes (2)\nCreate a derived class Car that inherits from Vehicle:\nAdd a private attribute: model (string).\nProvide a default constructor and a parameterized constructor for Car using constructor chaining.\nOverride the displayInfo() method to include model.\nCreate another derived class Bike that inherits from Vehicle:\nAdd a private attribute: engineCapacity (int).\nProvide constructors and override displayInfo() to include engineCapacity.\nIn the main function:\nCreate a Car object using both default and parameterized constructors and display its details.\nCreate a Bike object using both default and parameterized constructors and display its details.\n20",
+      "Chap2 Inheritance\nExercise 2 - Enhanced Library System with Inheritance (1)\nBook Class (Base Class):\nAttributes: title, author, ISBN, price, and stock.\nMethods:\nConstructor to initialize attributes.\nGetter and setter methods.\nA virtual displayDetails() method to display book information.\nDerived Classes:\nEBook (inherits Book):\nAdditional attribute: fileSize (in MB).\nOverride displayDetails() to include file size.\nPrintedBook (inherits Book):\nAdditional attribute: pageCount.\nOverride displayDetails() to include page count.\n21\nExercise 2 - Enhanced Library System with Inheritance (2)\nLibrary Class:\nAttributes:\nA dynamic array or vector of pointers to Book objects (supporting both EBook and PrintedBook).\nMethods:\naddBook(Book*): Add a new book (of any type).\nsearchByTitle(string) and searchByAuthor(string): Search books by title/author.\nborrowBook(string ISBN): Reduce stock of the specified book by 1.\ndisplayAllBooks(): Display all books in the library.\nMain Function:\nAdd a mix of EBook and PrintedBook objects to the library.\nSimulate user operations: Search for books by title/author, Borrow books, Display all books.\n22",
+      "Chap2 Inheritance\nExercise 3 - Point2D and Point3D\n23\nHình: Point2D\n-x:float = 0.0f\n-y:float = 0.0f\n+Point2D(x:float,y:float)\n+Point2D()\n+getX():float\n+setX(x: float): void\n+getY():float\n+setY(y:float) :void\n+setXY(x:float,y:float) :void\n+getXY():float[2]\n+toString():String\nextends\nArray of {x,y}\n\"(x,y)”\nPoint3D\n-z:float = 0.0f\n+Point3D(x: float,y:float,z:float)\n+Point3D()\n+getZ():float\n+setZ(z:flaot):void\n+setXYZ(x:float,y:flaot,z:float):void\n+getXYZ():float[3]\n+toString() :Stringe\nArray of {x,y,z}\nCan you write a program based on this class diagram?\nCONCLUSION\n05\n24",
+      "Chap2 Inheritance\nConclusion\nInheritance is a fundamental concept of OOP, enabling the creation of new classes by reusing and extending existing ones.  \nThe primary benefit of inheritance lies in code reuse and the establishment of hierarchical relationships between classes.  \nMethod overriding and dynamic binding1 are key mechanisms in inheritance, supporting polymorphism and enhancing flexibility in design.\n25\n1Introduced in Chap 3 - Polymorphism\nEXTENSION: COMPOSITION\n06\n26",
+      "Chap2 Inheritance\nOOP Composition\n27\nComplete this code: https://www.programiz.com/online-compiler/03auquyMRJCj0\nGhi chú: A class called Author (as shown in the class diagram) is designed to model a book's author. It contains:\nThree private instance variables: name (String), email (String), and gender (char of either 'm' or 'f');\nOne constructor to initialize the name, email and gender with the given values;\n(There is no default constructor for Author, as there are no defaults for name, email and gender.)\npublic getters/setters: getName(), getEmail(), setEmail(), and getGender();\n(There are no setters for name and gender, as these attributes cannot be changed.)\nA toString() method that returns \"Author[name=?,email=?,gender=?]\", e.g., \"Author[name=Tan Ah Teck,email=ahTeck@somewhere.com,gender=m]\".\nA class called Book is designed (as shown in the class diagram) to model a book written by one author. It contains:\nFour private instance variables: name (String), author (of the class Author you have just created, assume that a book has one and only one author), price (double), and qty (int);\npublic methods getName(), getAuthor(), getPrice(), setPrice(),",
+      "Chap2 Inheritance › OOP Composition\nand only one author), price (double), and qty (int);\npublic methods getName(), getAuthor(), getPrice(), setPrice(), getQty(), setQty().\nA toString() that returns \"Book[name=?,Author[name=?,email=?,gender=?],price=?,qty=?\".  You should reuse Author’s toString().\nWrite the Book class (which uses the Author class written earlier).",
+      "Chap2 Inheritance\nHands-on exercise\n28\nComplete this code: https://www.programiz.com/online-compiler/74XUfgm8cwc0G\nHình: Book Author\n-name : String -name: String\n-authors:Author[] -email:String\n-price:double\n-qty:int = 9\n+Book(name : String, authors:Author[],\n+Book(name : authors:Author[],\nprice:double,qty:int)\n+getName()\n+getAuthors():Author[]\n+getPrice() :double\n+setPrice(price: double) :void of\n+getQty():int\n+setQty(qty:int):void “\n+toString() :String\n+getAuthorNames() : Stringe ee -\\acuthonNanel\n“Book[name=n, authors={Author [nam\n},price=p,\nGhi chú: In the earlier exercise, a book is written by one and only one author. In reality, a book can be written by one or more author. Modify the Book class to support one or more authors by changing the instance variable authors to an Author array.\nNotes:\nThe constructors take an array of Author (i.e., Author[]), instead of an Author instance. In this design, once a Book instance is constructor, you cannot add or remove author.\nThe toString() method shall return",
+      "Chap2 Inheritance › Hands-on exercise\ninstead of an Author instance. In this design, once a Book instance is constructor, you cannot add or remove author.\nThe toString() method shall return \"Book[name=?,authors={Author[name=?,email=?,gender=?],......},price=?,qty=?]\".\nYou are required to:\nWrite the code for the Book class. You shall re-use the Author class written earlier.",
+      "Chap2 Inheritance\nThank you for your attention!\nhttps://www.cse.hcmut.edu.vn"
+    ]
+  },
+  "reference": {
+    "coverage": "complete",
+    "chunk_ids": [
+      "e778cfec-c0cb-42c4-a08e-4857ed10653c",
+      "bcb69da2-0bb4-41b0-9cda-0616d661559b",
+      "c240c8b1-beb4-4702-86be-8eac6419a536",
+      "1d3ee052-4b7b-47f4-9dcc-e5532ec3e63a",
+      "853a7acc-9175-434f-ad61-3c633957f283",
+      "057b4d90-da80-4c8e-9c6c-0a27479b7df5",
+      "a83f0ea3-ad81-4a4f-ba91-270f3aff5044",
+      "eb55f3fb-8708-4825-b8c2-d661c845137e",
+      "67176186-ff73-4cbe-9ef6-a4e86481f85e",
+      "84d77281-381f-4041-a94a-f52ca8c17413",
+      "872fddcd-71aa-4541-9fbc-f3004f3cff6c",
+      "99b3ba3b-9361-4c44-a55d-0f02ae739046",
+      "e837d788-d99a-4883-8037-76a2261c14d3",
+      "1825d8bd-5680-4211-acc6-4ba0a55f71c4",
+      "c57c0d01-cc52-44ef-9b1c-5f72b3d7d833",
+      "347534d1-155f-48aa-8f8d-33104bd3fa76",
+      "d12698b7-b854-4396-a6d1-37a89b47f66a",
+      "6231981c-1bfc-4821-a17f-5e13616f4266"
+    ],
+    "total_chunks": 18
+  },
+  "claim_citations": null
+}

@@ -1,0 +1,132 @@
+[
+ {
+  "course": "Đo advanced-programming",
+  "doc": "Chap1_Encapsulation.pptx",
+  "seconds": 101.8,
+  "calls": 28,
+  "cost": 0.0216,
+  "pin": 87456,
+  "pout": 28970,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo advanced-programming",
+  "doc": "Chap2_Inheritance.pptx",
+  "seconds": 154.2,
+  "calls": 33,
+  "cost": 0.0291,
+  "pin": 113671,
+  "pout": 40280,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo calculus 1",
+  "doc": "1. Giới hạn dãy số.pdf",
+  "seconds": 102.9,
+  "calls": 25,
+  "cost": 0.0217,
+  "pin": 105779,
+  "pout": 25122,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo calculus 1",
+  "doc": "2. Giới hạn và liên tục hàm một biến.pdf",
+  "seconds": 199.6,
+  "calls": 40,
+  "cost": 0.0439,
+  "pin": 186096,
+  "pout": 56605,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo operating-system",
+  "doc": "Chapter 3_Processes.pdf",
+  "seconds": 265.3,
+  "calls": 43,
+  "cost": 0.0365,
+  "pin": 159877,
+  "pout": 47436,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo machine-learning",
+  "doc": "Week02.mp4",
+  "seconds": 249.8,
+  "calls": 40,
+  "cost": 0.0397,
+  "pin": 139328,
+  "pout": 58949,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo machine-learning",
+  "doc": "Week03.mp4",
+  "seconds": 100.2,
+  "calls": 24,
+  "cost": 0.0193,
+  "pin": 92515,
+  "pout": 22927,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo operating-system",
+  "doc": "Chapter 2_Operating System Structures.pdf",
+  "seconds": 118.1,
+  "calls": 28,
+  "cost": 0.0247,
+  "pin": 108746,
+  "pout": 31413,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo scientific-socialism",
+  "doc": "Chapter1.pptx",
+  "seconds": 328.8,
+  "calls": 47,
+  "cost": 0.0449,
+  "pin": 163317,
+  "pout": 64776,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ },
+ {
+  "course": "Đo scientific-socialism",
+  "doc": "Chapter2.pptx",
+  "seconds": 301.5,
+  "calls": 47,
+  "cost": 0.0475,
+  "pin": 176875,
+  "pout": 66997,
+  "models": [
+   "openai/gpt-6-luna"
+  ],
+  "rerank_fallback": 0
+ }
+]

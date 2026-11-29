@@ -1,0 +1,379 @@
+{
+  "pair_id": "3766e3a5-2a53-494f-a235-75e53c14777b",
+  "group": "rag_llm",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Giới thiệu về Lập trình Hướng đối tượng (Introduction to OOP)",
+    "bloom_level": "understand",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể giải thích cách lập trình hướng đối tượng tổ chức thiết kế phần mềm quanh các đối tượng và vai trò của bốn nguyên tắc cốt lõi.",
+    "sub_objectives": [
+      "Giải thích cách đối tượng kết hợp dữ liệu và hành vi trong thiết kế phần mềm.",
+      "Giải thích cách đóng gói và kế thừa hỗ trợ bảo vệ dữ liệu và tái sử dụng mã.",
+      "Giải thích cách đa hình và trừu tượng hóa giúp linh hoạt hóa chương trình và giảm độ phức tạp."
+    ],
+    "content_markdown": "## Đối tượng kết hợp dữ liệu và hành vi\n- Lập trình hướng đối tượng tổ chức thiết kế phần mềm quanh các đối tượng, có thể đại diện cho thực thể trong thế giới thực hoặc khái niệm trừu tượng.     \n- Mỗi đối tượng kết hợp dữ liệu, như thuộc tính, với hành vi, như phương thức hoặc hàm.     \n- Ví dụ, đối tượng ô tô có thể gồm các thuộc tính như màu sắc, nhãn hiệu, tốc độ và dung tích nhiên liệu, cùng các hành vi như khởi động, dừng và tăng tốc.     \n\n## Đóng gói và kế thừa hỗ trợ bảo vệ dữ liệu và tái sử dụng mã\n- **Đóng gói** gom dữ liệu và phương thức vào một đơn vị là lớp, đồng thời hạn chế quyền truy cập để bảo vệ tính toàn vẹn của dữ liệu.     \n- Trạng thái nội bộ của đối tượng có thể được giữ riêng tư và chỉ truy cập thông qua các phương thức công khai; việc kiểm soát truy cập giúp ngăn thay đổi dữ liệu trái phép hoặc vô ý.         \n- **Kế thừa** cho phép một lớp nhận các thuộc tính và phương thức từ lớp khác, qua đó thúc đẩy tái sử dụng mã. Ví dụ, lớp `Truck` có thể kế thừa từ lớp `Vehicle`.     \n\n## Đa hình và trừu tượng hóa giúp chương trình linh hoạt và giảm độ phức tạp\n- **Đa hình** cho phép đối tượng có nhiều hình thức; cùng một phương thức có thể thể hiện các hành vi khác nhau. Ví dụ, phương thức `draw()` hoạt động khác nhau với đối tượng `Circle` và `Rectangle`. Cách này giúp đơn giản hóa mã và làm chương trình linh hoạt hơn.     \n- **Trừu tượng hóa** ẩn chi tiết triển khai và chỉ đưa ra các tính năng thiết yếu, giúp đơn giản hóa hệ thống phức tạp. Ví dụ, người dùng có thể nhấn nút khởi động ô tô mà không cần hiểu cơ chế động cơ.     ",
+    "slides": [
+      {
+        "title": "Lập trình hướng đối tượng tổ chức phần mềm quanh đối tượng",
+        "bullets": [
+          "Đối tượng đại diện cho thực thể thực tế hoặc khái niệm trừu tượng.",
+          "Mỗi đối tượng kết hợp dữ liệu (thuộc tính) với hành vi (phương thức).",
+          "Ví dụ: ô tô có thuộc tính màu sắc, nhãn hiệu và hành vi khởi động, dừng."
+        ]
+      },
+      {
+        "title": "Đóng gói bảo vệ tính toàn vẹn của dữ liệu",
+        "bullets": [
+          "Gom dữ liệu và phương thức vào một đơn vị là lớp.",
+          "Giữ trạng thái nội bộ riêng tư; truy cập thông qua phương thức công khai.",
+          "Kiểm soát truy cập để hạn chế thay đổi dữ liệu trái phép hoặc vô ý."
+        ]
+      },
+      {
+        "title": "Kế thừa thúc đẩy tái sử dụng mã",
+        "bullets": [
+          "Một lớp có thể nhận thuộc tính và phương thức từ lớp khác.",
+          "Ví dụ: lớp `Truck` có thể kế thừa từ lớp `Vehicle`."
+        ]
+      },
+      {
+        "title": "Đa hình giúp chương trình linh hoạt",
+        "bullets": [
+          "Cùng một phương thức có thể thể hiện hành vi khác nhau ở các đối tượng.",
+          "Ví dụ: `draw()` hoạt động khác nhau với `Circle` và `Rectangle`.",
+          "Cách này giúp đơn giản hóa mã và tăng tính linh hoạt của chương trình."
+        ]
+      },
+      {
+        "title": "Trừu tượng hóa giảm độ phức tạp",
+        "bullets": [
+          "Ẩn chi tiết triển khai, chỉ đưa ra các tính năng thiết yếu.",
+          "Ví dụ: người dùng nhấn nút khởi động ô tô mà không cần hiểu cơ chế động cơ."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Một nhóm phát triển phần mềm quản lý phương tiện cần biểu diễn xe tải. Nhóm muốn dùng lại những thuộc tính và phương thức chung của phương tiện, đồng thời hạn chế việc truy cập trực tiếp vào tốc độ của xe.",
+        "analysis": "Bước 1: Tạo lớp `Vehicle` để chứa các thuộc tính và phương thức chung của phương tiện.\nBước 2: Cho lớp `Truck` kế thừa từ `Vehicle`; nhờ đó, `Truck` nhận các thuộc tính và phương thức từ lớp này, hỗ trợ tái sử dụng mã.\nBước 3: Đặt thuộc tính tốc độ của đối tượng ở trạng thái riêng tư và cung cấp phương thức công khai `getSpeed()` để truy cập; cách kiểm soát này hạn chế việc thay đổi trực tiếp dữ liệu.\nKết luận: Kế thừa giúp lớp `Truck` tái sử dụng mã từ `Vehicle`, còn đóng gói bảo vệ tính toàn vẹn dữ liệu bằng cách kiểm soát truy cập. Lỗi thường gặp là cho rằng đóng gói chỉ gom dữ liệu và phương thức mà không hạn chế quyền truy cập."
+      },
+      {
+        "context": "Một nhóm xây dựng ứng dụng vẽ đơn giản, trong đó người dùng chọn hình tròn hoặc hình chữ nhật rồi yêu cầu ứng dụng vẽ hình đó mà không cần biết chi tiết bên trong cách vẽ.",
+        "analysis": "Bước 1: Xác định hai đối tượng `Circle` và `Rectangle` trong ứng dụng.\nBước 2: Gọi cùng phương thức `draw()` cho từng đối tượng; phương thức này thể hiện hành vi khác nhau với `Circle` và `Rectangle`, minh họa tính đa hình.\nBước 3: Để người dùng yêu cầu vẽ mà không phải tìm hiểu chi tiết triển khai của thao tác vẽ; chỉ tính năng thiết yếu được đưa ra sử dụng.\nKết luận: Đa hình cho phép cùng phương thức có hành vi khác nhau, giúp chương trình linh hoạt hơn; trừu tượng hóa ẩn chi tiết triển khai, giúp đơn giản hóa việc sử dụng. Lỗi thường gặp là nghĩ rằng `draw()` phải thực hiện cùng một hành vi cho mọi đối tượng."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Một người học muốn diễn giải bằng lời riêng cách dữ liệu và hành vi gắn với nhau trong thiết kế hướng đối tượng. Cách diễn giải nào thể hiện đúng mối quan hệ đó?",
+        "choices": [
+          "Thuộc tính thực hiện hành động của đối tượng, còn phương thức lưu các dữ liệu mô tả đối tượng.",
+          "Thuộc tính gắn với dữ liệu của đối tượng, phương thức thể hiện hành vi; hai phần được tổ chức cùng nhau trong thiết kế.",
+          "Thuộc tính gắn với dữ liệu của đối tượng, còn hành vi được cung cấp từ bên ngoài và không thuộc cùng đơn vị.",
+          "Lớp kiểm soát quyền truy cập, nhưng dữ liệu và phương thức vẫn được tổ chức thành hai phần riêng biệt."
+        ],
+        "correct_index": 1,
+        "explanation": "“Thuộc tính gắn với dữ liệu của đối tượng, phương thức thể hiện hành vi; hai phần được tổ chức cùng nhau trong thiết kế” diễn giải đúng mối quan hệ được nêu trong S3 và cách đóng gói dữ liệu với phương thức trong S1. “Thuộc tính gắn với dữ liệu của đối tượng, còn hành vi được cung cấp từ bên ngoài và không thuộc cùng đơn vị” tách hành vi khỏi đối tượng, trái với mô tả rằng đối tượng chứa cả dữ liệu lẫn hành vi. “Thuộc tính thực hiện hành động của đối tượng, còn phương thức lưu các dữ liệu mô tả đối tượng” đảo ngược vai trò của thuộc tính và phương thức. “Lớp kiểm soát quyền truy cập, nhưng dữ liệu và phương thức vẫn được tổ chức thành hai phần riêng biệt” bỏ qua việc đóng gói kết hợp dữ liệu và phương thức trong một đơn vị."
+      },
+      {
+        "stem": "Cách diễn giải nào nêu đúng mối quan hệ giữa đóng gói và kế thừa trong việc bảo vệ dữ liệu và tái sử dụng mã?",
+        "choices": [
+          "Đóng gói bảo vệ dữ liệu qua kiểm soát truy cập; kế thừa tạo quan hệ phân cấp, còn đóng gói đảm nhiệm việc tái sử dụng mã.",
+          "Đóng gói điều tiết cách trạng thái được truy cập để bảo vệ dữ liệu; kế thừa giúp lớp dùng lại thuộc tính và phương thức từ lớp khác.",
+          "Đóng gói kiểm soát truy cập dữ liệu; kế thừa cho phép lớp con đọc trực tiếp các trường private của lớp cha.",
+          "Đóng gói giúp một lớp dùng lại thuộc tính và phương thức của lớp khác; kế thừa bảo vệ dữ liệu bằng cách giới hạn truy cập trực tiếp."
+        ],
+        "correct_index": 1,
+        "explanation": "“Đóng gói điều tiết cách trạng thái được truy cập để bảo vệ dữ liệu; kế thừa giúp lớp dùng lại thuộc tính và phương thức từ lớp khác.” diễn đạt đúng hai vai trò: đóng gói bảo vệ tính toàn vẹn dữ liệu bằng cách hạn chế truy cập, còn kế thừa thúc đẩy tái sử dụng mã (S1, S2). “Đóng gói giúp một lớp dùng lại thuộc tính và phương thức của lớp khác; kế thừa bảo vệ dữ liệu bằng cách giới hạn truy cập trực tiếp.” đã đảo vai trò của hai nguyên tắc. “Đóng gói kiểm soát truy cập dữ liệu; kế thừa cho phép lớp con đọc trực tiếp các trường private của lớp cha.” sai vì trường private chỉ được truy cập trong lớp định nghĩa (S2). “Đóng gói bảo vệ dữ liệu qua kiểm soát truy cập; kế thừa tạo quan hệ phân cấp, còn đóng gói đảm nhiệm việc tái sử dụng mã.” sai vì tài liệu nêu kế thừa thúc đẩy tái sử dụng mã, không phải đóng gói (S1)."
+      },
+      {
+        "stem": "Một nhóm muốn giải thích vì sao đa hình và trừu tượng hóa cùng góp phần làm phần mềm dễ thích ứng và dễ hiểu hơn. Cách diễn giải nào nêu đúng mối quan hệ giữa hai nguyên tắc này?",
+        "choices": [
+          "Đa hình cho phép cùng một thao tác biểu hiện hành vi tùy đối tượng, còn trừu tượng hóa che chi tiết và giữ lại phần thiết yếu; trừu tượng hóa tăng linh hoạt, đa hình giảm độ phức tạp.",
+          "Trừu tượng hóa cho phép cùng một thao tác biểu hiện hành vi tùy đối tượng, còn đa hình che chi tiết và giữ lại phần thiết yếu; một bên tăng linh hoạt, bên kia giảm độ phức tạp.",
+          "Đa hình giúp các kiểu dữ liệu khác nhau được biểu diễn chung, còn trừu tượng hóa ẩn chi tiết thực hiện; cả hai chủ yếu làm chương trình gọn hơn.",
+          "Đa hình cho phép cùng một thao tác biểu hiện hành vi tùy đối tượng, còn trừu tượng hóa che chi tiết và giữ lại phần thiết yếu; một bên tăng linh hoạt, bên kia giảm độ phức tạp."
+        ],
+        "correct_index": 3,
+        "explanation": "Đa hình cho phép cùng một thao tác thể hiện hành vi khác nhau theo đối tượng, góp phần làm mã linh hoạt; trừu tượng hóa che chi tiết thực hiện và chỉ để lộ phần thiết yếu, giúp giảm độ phức tạp. «Đa hình giúp các kiểu dữ liệu khác nhau được biểu diễn chung, còn trừu tượng hóa ẩn chi tiết thực hiện; cả hai chủ yếu làm chương trình gọn hơn» bỏ qua vai trò của đa hình đối với hành vi khác nhau và gán một lợi ích chung không được nêu trong tài liệu. «Đa hình cho phép cùng một thao tác biểu hiện hành vi tùy đối tượng, còn trừu tượng hóa che chi tiết và giữ lại phần thiết yếu; trừu tượng hóa tăng linh hoạt, đa hình giảm độ phức tạp» đảo lợi ích được nêu cho hai nguyên tắc. «Trừu tượng hóa cho phép cùng một thao tác biểu hiện hành vi tùy đối tượng, còn đa hình che chi tiết và giữ lại phần thiết yếu; một bên tăng linh hoạt, bên kia giảm độ phức tạp» hoán đổi vai trò của chúng."
+      }
+    ],
+    "practice": {
+      "stem": "Cách diễn giải nào thể hiện đúng mối quan hệ giữa cách OOP tổ chức thiết kế phần mềm và vai trò của bốn nguyên tắc cốt lõi?",
+      "choices": [
+        "Thiết kế xoay quanh đối tượng kết hợp dữ liệu và hành vi; đóng gói ẩn chi tiết triển khai, kế thừa chia sẻ thuộc tính và phương thức, đa hình cho phép hành vi khác nhau, còn trừu tượng hóa gộp dữ liệu và kiểm soát truy cập.",
+        "Thiết kế xoay quanh đối tượng kết hợp dữ liệu và hành vi; đóng gói gộp chúng và kiểm soát truy cập, kế thừa chia sẻ thuộc tính và phương thức, đa hình cho phép hành vi khác nhau, còn trừu tượng hóa ẩn chi tiết triển khai.",
+        "Thiết kế xoay quanh đối tượng lưu dữ liệu, còn hành vi nằm ngoài đối tượng; đóng gói gộp dữ liệu và phương thức, kế thừa chia sẻ thuộc tính và phương thức, đa hình cho phép hành vi khác nhau, còn trừu tượng hóa ẩn chi tiết triển khai.",
+        "Thiết kế xoay quanh đối tượng kết hợp dữ liệu và hành vi; đóng gói gộp chúng và kiểm soát truy cập, kế thừa cho phép hành vi khác nhau, đa hình chia sẻ thuộc tính và phương thức, còn trừu tượng hóa ẩn chi tiết triển khai."
+      ],
+      "correct_index": 1,
+      "explanation": "“Thiết kế xoay quanh đối tượng kết hợp dữ liệu và hành vi; đóng gói gộp chúng và kiểm soát truy cập, kế thừa chia sẻ thuộc tính và phương thức, đa hình cho phép hành vi khác nhau, còn trừu tượng hóa ẩn chi tiết triển khai” phù hợp với mô tả OOP và bốn nguyên tắc trong S1, S2, S3. “Thiết kế xoay quanh đối tượng kết hợp dữ liệu và hành vi; đóng gói ẩn chi tiết triển khai, kế thừa chia sẻ thuộc tính và phương thức, đa hình cho phép hành vi khác nhau, còn trừu tượng hóa gộp dữ liệu và kiểm soát truy cập” tráo vai trò của đóng gói và trừu tượng hóa. “Thiết kế xoay quanh đối tượng kết hợp dữ liệu và hành vi; đóng gói gộp chúng và kiểm soát truy cập, kế thừa cho phép hành vi khác nhau, đa hình chia sẻ thuộc tính và phương thức, còn trừu tượng hóa ẩn chi tiết triển khai” tráo vai trò của kế thừa và đa hình. “Thiết kế xoay quanh đối tượng lưu dữ liệu, còn hành vi nằm ngoài đối tượng; đóng gói gộp dữ liệu và phương thức, kế thừa chia sẻ thuộc tính và phương thức, đa hình cho phép hành vi khác nhau, còn trừu tượng hóa ẩn chi tiết triển khai” không phù hợp vì S3 nêu đối tượng chứa cả dữ liệu lẫn hành vi."
+    },
+    "source_chunks": [
+      "Chap1 Encapsulation\nChapter 1: Object Oriented Programming Revision - Encapsulation\nTP.HCM, 03/01/2025\nAdvanced Programming\nCO2039\nCONTENT\n01\n04\n02\n05\n03\nINTRODUCTION TO OOP\nENCAPSULATION\nHOW ENCAPSULATION WORKS?\nBEST PRACTICES\nCONCLUSION\n2\n06\nEXTENSION: CLASS DIAGRAM",
+      "Chap1 Encapsulation\nINTRODUCTION TO OBJECT ORIENTED PROGRAMMING\n01\n3\nWhat is OOP?\nObject-oriented programming (OOP) is a programming paradigm that organizes software design around objects, which can represent real-world entities or abstract concepts. Each object contains data (attributes or properties) and behavior (methods or functions).\n4",
+      "Chap1 Encapsulation\nKey principles of OOP\nEncapsulation: Bundles data (attributes) and methods (behavior) into a single unit (class) and restricts access to protect data integrity.  Example: A Car object has private attribute speed and a public method getSpeed() to access it. => Protects data integrity by restricting direct access.\n5\nKey principles of OOP\nInheritance: Allows one class to inherit attributes and methods from another, promoting code reuse and hierarchical relationships.  Example: A Truck class can inherit from a Vehicle class. => Promotes code reuse.\n6",
+      "Chap1 Encapsulation\nKey principles of OOP\nPolymorphism: Allows objects to take on many forms, e.g., a single method or class to represent different underlying data types or behaviors.  Example: A draw() method behaves differently for Circle and Rectangle objects. =>Simplifies code and makes it flexible.\n7\nKey principles of OOP\nAbstraction: Hides implementation details and exposes only essential features, simplifying complex systems for the user.  Example: A user presses a car's \"start\" button without needing to understand the engine mechanics. =>Reduce complexity\n8",
+      "Chap1 Encapsulation\nWhy OOP?\nCreate systems that are modular, scalable, reusable, and easier to understand.  Think of a car in the real world. It has:     Attributes: color, brand, speed, fuel capacity.     Behaviors: start, stop, accelerate. Modular -> divides programs into independent, self-contained classes Scalable -> allows new functionality to be added or extended Reusable -> creating generic classes or extending existing classes Easier to understand ->  models real-world entities with objects\n9\nENCAPSULATION\n02\n10",
+      "Chap1 Encapsulation\nWhat is Encapsulation?\nWhen creating new data types (classes) the details of the actual data and the way operations work is hidden from the other programmers who will use those new data types.\nHình: Encapsulation\nIN CAPSULE ation\nClass\nVariables ©@\nMethods\n11\nWhy is Encapsulation important?\nBy controlling how data and methods are accessed or modified, encapsulation ensures:\nData Integrity: Prevents unauthorized or accidental changes to data.\nSecurity: Sensitive data is hidden from unauthorized access.\nEase of Use: Users of the class do not need to understand its internal complexities.\nCode Maintenance: Internal implementation can change without impacting external usage.\n12",
+      "Chap1 Encapsulation\nCore principles of Encapsulation\nData Hiding: The internal state of an object is kept private and can only be accessed through public methods (getters and setters).\nAccess Control: Access specifiers are used to control the visibility of class members:\nprivate: Accessible only within the defining class. default: Accessible only within the same package.\nprotected: Accessible within the same package and by subclasses (even in different packages). public: Accessible from anywhere (any class, any package, and any subclass).\n13\nExample\npublic class Person { // Public: Accessible anywhere public String name;   // Protected: Accessible within the same package or by subclasses protected int age;   // Default (Package-private): Accessible only within the same package String address;   // Private: Accessible only within this class private String password;   // Constructor to initialize the object public Person(String name, int age, String address, String password) { this.name = name; this.age = age; this.address = address; this.password = password; }   // Getter for password to demonstrate controlled access public String getPassword() { return password; }\n14",
+      "Chap1 Encapsulation\nHOW ENCAPSULATION WORKS?\n03\n15\nClass vs struct\nDefining Classes and Objects \n⇒ Can I use Struct instead of Class? Java: no struct C++: class and struct\nHình: structure class\nstruct struct_name class cLass-name\n// struct data members // data\n} // functions\n35\n16\nDefault Access; Struct: Public; Class: Private\nEncapsulation; Struct: Less support; Class: Full support\nUse case; Struct: Light weight objects; Class: All",
+      "Chap1 Encapsulation\nConstructor in Encapsulation\nA constructor is a special function in a class:  \nSame name as the class.  \nNot have a return value.  \nIt is automatically called when an object is created (the programmer does not call it directly).  \nIf no constructor is declared, the program automatically provides a default empty constructor. \n⇒ What is the access modifier for the default constructor?  ⇒ Can we create a private constructor? (Singleton Pattern)\n17\nGetters and Setters\n18\nExample:\npublic class Getset {\nprivate int age;\n// Getter for 'age'\npublic int getAge() {\nreturn age;\n}\n// Setter for 'age' with validation\npublic void setAge(int age) {\nif (age >= 0) {\nthis.age = age;\n} else {\nSystem.out.println(\"Age cannot be negative.\");\n}\n}\npublic static void main(String[] args) {\n}\n}\nGetters and Setters are methods used to access and modify the private fields of a class, adhering to the principles of encapsulation",
+      "Chap1 Encapsulation\nGetters and Setters\n19\nEncapsulation: Protects the internal state of an object.\nControl: Allows you to validate or modify data before it's set.\nConsistency: Helps maintain consistent object state.\nFlexibility: Makes it easier to change the internal implementation without affecting other code.\nReadability: Improves the readability and maintainability of the code.\nAccess Control: Allows creation of read-only or write-only properties.\nDebugging: Enables easy tracking and debugging of changes to the data.\nBEST PRACTICES\n04\n20",
+      "Chap1 Encapsulation\nExercise 1 - Multiple constructor\nCreate a Car class with the following private attributes:\nbrand (string)\nmodel (string)\nyear (int)\nAdd the following:\nA default constructor that sets default values.\nA parameterized constructor to initialize all attributes.\nSetters and getters for all attributes.\nWrite a main function to:\nCreate an object using the default constructor and display its details.\nCreate another object using the parameterized constructor and display its details.\n21\nExercise 2 - Constructor chaining\nCreate a Laptop class with attributes:\nbrand (string)\nmodel (string)\nprice (double)\nAdd the following:\nA default constructor.\nA parameterized constructor to initialize all attributes.\nUse constructor chaining to call one constructor from another.\nWrite a main function to test the class.\n22",
+      "Chap1 Encapsulation\nExercise 3 (Bonus)\nCreate a Library system using encapsulation and constructors.\nCreate a Book class with attributes: title, author, ISBN, price, and stock.\nCreate a Library class with:\nAn array of Book objects.\nMethods to:\nAdd new books.\nSearch for books by title or author.\nBorrow books (reduce stock).\nWrite a main function to simulate library operations.\n23\nCONCLUSION\n05\n24",
+      "Chap1 Encapsulation\nConclusion\nEncapsulation is the foundation of OOP, focusing on bundling data and functions within a class.  \nThe main difference between a class and a struct lies in the level of data security (private/public).  \nA constructor is a special mechanism in OOP that automatically executes when an object is created and can cause errors if not properly designed.\n25\nEXTENSION: \nCLASS DIAGRAM\n06\n26",
+      "Chap1 Encapsulation\nClass diagram\n27\nHình: Circle\ntvarName:type = default-value\n~radius: double = 1.0 denotes private access\n-color:String = \"red\"\n+ denotes public access\n+Circle()\n+Circle(r:double)\n__, tmethodName (parmName : type, ) :retunType\nCan you write a program based on the above class diagram?\nGhi chú: A class called Circle is designed as shown in the following class diagram. It contains:\nTwo private instance variables: radius (of the type double) and color (of the type String), with default value of 1.0 and \"red\", respectively.\nTwo overloaded constructors - a default constructor with no argument, and a constructor which takes a double argument for radius.\nTwo public methods: getRadius() and getArea(), which return the radius and area of this instance, respectively.",
+      "Chap1 Encapsulation\nHands-on exercise\n28\nHình: Ball\n-x: float\n-radius:int\n-xDelta:float ae\n-yDelta: float\nEach move step advances x and y\n” by Ax and Ay. Ax and Ay could be\npositive or negative.\n+Ball(x:float,y: float, radius:int\nxDelta: float, yDelta: float)\n+setX(x: float): void\nt+getY():float\n+setY(y: float): void\n+getRadius():int\n+setXDelta(xDelta: float) : void\n+getYDelta(): float\n+setYDelta(yDelta: float): void\n+move() : void\n+reflectHorizonta1() :void\nt+reflectVertical():voide-\nMove one step:\n/X += Ax; y t= Ay;\n1\n-Ax\n-Ay\nA class called Ball, which models a bouncing ball, is designed as shown in the following class diagram. \nIt contains its radius, x and y position. Each move-step advances the x and y by delta-x and delta-y, respectively. delta-x and delta-y could be positive or negative. \nThe reflectHorizontal() and reflectVertical() methods could be used to bounce the ball off the walls. Write the Ball class. Study the main() on how the ball bounces.\nhttps://www.programiz.com/online-compiler/5VrKcTuK0GRr6\nGhi chú: A class called Circle is designed as shown in the following class diagram. It contains:\nTwo private instance",
+      "Chap1 Encapsulation › Hands-on exercise\nGhi chú: A class called Circle is designed as shown in the following class diagram. It contains:\nTwo private instance variables: radius (of the type double) and color (of the type String), with default value of 1.0 and \"red\", respectively.\nTwo overloaded constructors - a default constructor with no argument, and a constructor which takes a double argument for radius.\nTwo public methods: getRadius() and getArea(), which return the radius and area of this instance, respectively.",
+      "Chap1 Encapsulation\nThank you for your attention!\nhttps://www.cse.hcmut.edu.vn"
+    ]
+  },
+  "reference": {
+    "coverage": "complete",
+    "chunk_ids": [
+      "8ef62d60-d866-4984-a333-1d23e6ff0786",
+      "5a3b2e62-d788-4d50-9b1e-8d50ae8fb154",
+      "3fabcbcf-4fe4-4625-9c84-03a04fc94950",
+      "3da0b834-6ea2-4f21-9c2d-71666be0e0ba",
+      "4521431f-993f-4132-a36e-24bf3c84d3c9",
+      "021b566f-d15c-4188-af55-e9c9a101880b",
+      "18490ef7-3337-40cb-a997-40f1ba0e6753",
+      "6dcf4691-c15e-4f64-9d61-35d122620c53",
+      "321fa2d1-3e85-4fa9-be68-d16afa4ee06c",
+      "3c49d657-7a7a-4886-b6c2-36606da6f586",
+      "781420d6-f628-47b6-988d-e85839807f57",
+      "cf3830b6-990a-4e52-9bd0-81772b79bce8",
+      "065acbfc-5f83-4d11-aa72-8b45317a6beb",
+      "92444d52-03af-4588-bf7f-0ba8bb33897f",
+      "7c849f44-3390-4292-bbf9-3705db33da6d",
+      "4f13a235-aa24-4578-83d7-b413158384a3",
+      "8b340109-a065-4322-bbf2-dae70e837f07"
+    ],
+    "total_chunks": 17
+  },
+  "claim_citations": [
+    {
+      "claim": "Lập trình hướng đối tượng tổ chức thiết kế phần mềm quanh các đối tượng, có thể đại diện cho thực thể trong thế giới thực hoặc khái niệm trừu tượng.",
+      "source_id": "S2",
+      "start": 42,
+      "end": 190,
+      "marker_start": 191,
+      "marker_end": 195,
+      "locator": "{\"spans\": [{\"slide_index\": 3, \"slide_title\": \"INTRODUCTION TO OBJECT ORIENTED PROGRAMMING\"}, {\"slide_index\": 4, \"slide_title\": \"What is OOP?\"}]}",
+      "chunk_id": "5a3b2e62-d788-4d50-9b1e-8d50ae8fb154",
+      "chunk_content": "Chap1 Encapsulation\nINTRODUCTION TO OBJECT ORIENTED PROGRAMMING\n01\n3\nWhat is OOP?\nObject-oriented programming (OOP) is a programming paradigm that organizes software design around objects, which can represent real-world entities or abstract concepts. Each object contains data (attributes or properties) and behavior (methods or functions).\n4",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Mỗi đối tượng kết hợp dữ liệu, như thuộc tính, với hành vi, như phương thức hoặc hàm.",
+      "source_id": "S2",
+      "start": 198,
+      "end": 283,
+      "marker_start": 284,
+      "marker_end": 288,
+      "locator": "{\"spans\": [{\"slide_index\": 3, \"slide_title\": \"INTRODUCTION TO OBJECT ORIENTED PROGRAMMING\"}, {\"slide_index\": 4, \"slide_title\": \"What is OOP?\"}]}",
+      "chunk_id": "5a3b2e62-d788-4d50-9b1e-8d50ae8fb154",
+      "chunk_content": "Chap1 Encapsulation\nINTRODUCTION TO OBJECT ORIENTED PROGRAMMING\n01\n3\nWhat is OOP?\nObject-oriented programming (OOP) is a programming paradigm that organizes software design around objects, which can represent real-world entities or abstract concepts. Each object contains data (attributes or properties) and behavior (methods or functions).\n4",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Ví dụ, đối tượng ô tô có thể gồm các thuộc tính như màu sắc, nhãn hiệu, tốc độ và dung tích nhiên liệu, cùng các hành vi như khởi động, dừng và tăng tốc.",
+      "source_id": "S5",
+      "start": 291,
+      "end": 444,
+      "marker_start": 445,
+      "marker_end": 449,
+      "locator": "{\"spans\": [{\"slide_index\": 9, \"slide_title\": \"Why OOP?\"}, {\"slide_index\": 10, \"slide_title\": \"ENCAPSULATION\"}]}",
+      "chunk_id": "4521431f-993f-4132-a36e-24bf3c84d3c9",
+      "chunk_content": "Chap1 Encapsulation\nWhy OOP?\nCreate systems that are modular, scalable, reusable, and easier to understand.  Think of a car in the real world. It has:     Attributes: color, brand, speed, fuel capacity.     Behaviors: start, stop, accelerate. Modular -> divides programs into independent, self-contained classes Scalable -> allows new functionality to be added or extended Reusable -> creating generic classes or extending existing classes Easier to understand ->  models real-world entities with objects\n9\nENCAPSULATION\n02\n10",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Đóng gói** gom dữ liệu và phương thức vào một đơn vị là lớp, đồng thời hạn chế quyền truy cập để bảo vệ tính toàn vẹn của dữ liệu.",
+      "source_id": "S3",
+      "start": 516,
+      "end": 648,
+      "marker_start": 649,
+      "marker_end": 653,
+      "locator": "{\"spans\": [{\"slide_index\": 5, \"slide_title\": \"Key principles of OOP\"}, {\"slide_index\": 6, \"slide_title\": \"Key principles of OOP\"}]}",
+      "chunk_id": "3fabcbcf-4fe4-4625-9c84-03a04fc94950",
+      "chunk_content": "Chap1 Encapsulation\nKey principles of OOP\nEncapsulation: Bundles data (attributes) and methods (behavior) into a single unit (class) and restricts access to protect data integrity.  Example: A Car object has private attribute speed and a public method getSpeed() to access it. => Protects data integrity by restricting direct access.\n5\nKey principles of OOP\nInheritance: Allows one class to inherit attributes and methods from another, promoting code reuse and hierarchical relationships.  Example: A Truck class can inherit from a Vehicle class. => Promotes code reuse.\n6",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Trạng thái nội bộ của đối tượng có thể được giữ riêng tư và chỉ truy cập thông qua các phương thức công khai; việc kiểm soát truy cập giúp ngăn thay đổi dữ liệu trái phép hoặc vô ý.",
+      "source_id": "S7",
+      "start": 656,
+      "end": 837,
+      "marker_start": 838,
+      "marker_end": 842,
+      "locator": "{\"spans\": [{\"slide_index\": 13, \"slide_title\": \"Core principles of Encapsulation\"}, {\"slide_index\": 14, \"slide_title\": \"Example\"}]}",
+      "chunk_id": "18490ef7-3337-40cb-a997-40f1ba0e6753",
+      "chunk_content": "Chap1 Encapsulation\nCore principles of Encapsulation\nData Hiding: The internal state of an object is kept private and can only be accessed through public methods (getters and setters).\nAccess Control: Access specifiers are used to control the visibility of class members:\nprivate: Accessible only within the defining class. default: Accessible only within the same package.\nprotected: Accessible within the same package and by subclasses (even in different packages). public: Accessible from anywhere (any class, any package, and any subclass).\n13\nExample\npublic class Person { // Public: Accessible anywhere public String name;   // Protected: Accessible within the same package or by subclasses protected int age;   // Default (Package-private): Accessible only within the same package String address;   // Private: Accessible only within this class private String password;   // Constructor to initialize the object public Person(String name, int age, String address, String password) { this.name = name; this.age = age; this.address = address; this.password = password; }   // Getter for password to demonstrate controlled access public String getPassword() { return password; }\n14",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Trạng thái nội bộ của đối tượng có thể được giữ riêng tư và chỉ truy cập thông qua các phương thức công khai; việc kiểm soát truy cập giúp ngăn thay đổi dữ liệu trái phép hoặc vô ý.",
+      "source_id": "S6",
+      "start": 656,
+      "end": 837,
+      "marker_start": 842,
+      "marker_end": 846,
+      "locator": "{\"spans\": [{\"slide_index\": 11, \"slide_title\": \"What is Encapsulation?\"}, {\"slide_index\": 12, \"slide_title\": \"Why is Encapsulation important?\"}]}",
+      "chunk_id": "021b566f-d15c-4188-af55-e9c9a101880b",
+      "chunk_content": "Chap1 Encapsulation\nWhat is Encapsulation?\nWhen creating new data types (classes) the details of the actual data and the way operations work is hidden from the other programmers who will use those new data types.\nHình: Encapsulation\nIN CAPSULE ation\nClass\nVariables ©@\nMethods\n11\nWhy is Encapsulation important?\nBy controlling how data and methods are accessed or modified, encapsulation ensures:\nData Integrity: Prevents unauthorized or accidental changes to data.\nSecurity: Sensitive data is hidden from unauthorized access.\nEase of Use: Users of the class do not need to understand its internal complexities.\nCode Maintenance: Internal implementation can change without impacting external usage.\n12",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Ví dụ, lớp `Truck` có thể kế thừa từ lớp `Vehicle`.",
+      "source_id": "S3",
+      "start": 958,
+      "end": 1009,
+      "marker_start": 1010,
+      "marker_end": 1014,
+      "locator": "{\"spans\": [{\"slide_index\": 5, \"slide_title\": \"Key principles of OOP\"}, {\"slide_index\": 6, \"slide_title\": \"Key principles of OOP\"}]}",
+      "chunk_id": "3fabcbcf-4fe4-4625-9c84-03a04fc94950",
+      "chunk_content": "Chap1 Encapsulation\nKey principles of OOP\nEncapsulation: Bundles data (attributes) and methods (behavior) into a single unit (class) and restricts access to protect data integrity.  Example: A Car object has private attribute speed and a public method getSpeed() to access it. => Protects data integrity by restricting direct access.\n5\nKey principles of OOP\nInheritance: Allows one class to inherit attributes and methods from another, promoting code reuse and hierarchical relationships.  Example: A Truck class can inherit from a Vehicle class. => Promotes code reuse.\n6",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Cách này giúp đơn giản hóa mã và làm chương trình linh hoạt hơn.",
+      "source_id": "S4",
+      "start": 1293,
+      "end": 1357,
+      "marker_start": 1358,
+      "marker_end": 1362,
+      "locator": "{\"spans\": [{\"slide_index\": 7, \"slide_title\": \"Key principles of OOP\"}, {\"slide_index\": 8, \"slide_title\": \"Key principles of OOP\"}]}",
+      "chunk_id": "3da0b834-6ea2-4f21-9c2d-71666be0e0ba",
+      "chunk_content": "Chap1 Encapsulation\nKey principles of OOP\nPolymorphism: Allows objects to take on many forms, e.g., a single method or class to represent different underlying data types or behaviors.  Example: A draw() method behaves differently for Circle and Rectangle objects. =>Simplifies code and makes it flexible.\n7\nKey principles of OOP\nAbstraction: Hides implementation details and exposes only essential features, simplifying complex systems for the user.  Example: A user presses a car's \"start\" button without needing to understand the engine mechanics. =>Reduce complexity\n8",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Ví dụ, người dùng có thể nhấn nút khởi động ô tô mà không cần hiểu cơ chế động cơ.",
+      "source_id": "S4",
+      "start": 1483,
+      "end": 1565,
+      "marker_start": 1566,
+      "marker_end": 1570,
+      "locator": "{\"spans\": [{\"slide_index\": 7, \"slide_title\": \"Key principles of OOP\"}, {\"slide_index\": 8, \"slide_title\": \"Key principles of OOP\"}]}",
+      "chunk_id": "3da0b834-6ea2-4f21-9c2d-71666be0e0ba",
+      "chunk_content": "Chap1 Encapsulation\nKey principles of OOP\nPolymorphism: Allows objects to take on many forms, e.g., a single method or class to represent different underlying data types or behaviors.  Example: A draw() method behaves differently for Circle and Rectangle objects. =>Simplifies code and makes it flexible.\n7\nKey principles of OOP\nAbstraction: Hides implementation details and exposes only essential features, simplifying complex systems for the user.  Example: A user presses a car's \"start\" button without needing to understand the engine mechanics. =>Reduce complexity\n8",
+      "resolution": "resolved"
+    }
+  ]
+}

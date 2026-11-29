@@ -1,0 +1,290 @@
+{
+  "pair_id": "ac24690f-4c68-4aba-a0aa-5f454168c659",
+  "group": "llm_no_rag",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Dịch vụ hệ điều hành (Operating System Services)",
+    "bloom_level": "understand",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể giải thích chức năng của các nhóm dịch vụ hệ điều hành đối với người dùng, chương trình và hoạt động của hệ thống.",
+    "sub_objectives": [
+      "Giải thích cách giao diện người dùng, thực thi chương trình và các thao tác I/O hỗ trợ người dùng và chương trình.",
+      "Giải thích cách thao tác hệ thống tệp và truyền thông hỗ trợ lưu trữ, truy cập và trao đổi thông tin.",
+      "Giải thích vai trò của cấp phát tài nguyên, ghi nhận mức sử dụng, phát hiện lỗi, bảo vệ và bảo mật trong hoạt động của hệ thống."
+    ],
+    "content_markdown": "## Giao diện người dùng, thực thi chương trình và thao tác I/O\n- **Giao diện người dùng** là cách người dùng đưa yêu cầu và nhận phản hồi từ hệ điều hành. Giao diện có thể dùng dòng lệnh, đồ họa hoặc hình thức tương tác khác.\n- **Thực thi chương trình** giúp tải chương trình vào bộ nhớ, khởi chạy và quản lý tiến trình trong khi chương trình hoạt động. Hệ điều hành cũng xử lý việc kết thúc chương trình và trả kết quả hoặc trạng thái cho người dùng.\n- **Thao tác vào/ra (I/O)** cung cấp cách chương trình và người dùng trao đổi dữ liệu với thiết bị như bàn phím, màn hình, ổ lưu trữ hoặc thiết bị mạng. Hệ điều hành che giấu nhiều khác biệt giữa thiết bị, đồng thời điều phối yêu cầu truy cập.\n\n## Thao tác hệ thống tệp và truyền thông\n- **Thao tác hệ thống tệp** hỗ trợ tạo, xóa, đọc, ghi, đổi tên và tổ chức tệp hoặc thư mục. Nhờ đó, người dùng và chương trình có thể lưu trữ, tìm kiếm và truy cập thông tin có tổ chức.\n- Hệ điều hành quản lý quyền truy cập và phối hợp các thao tác trên dữ liệu, giúp các chương trình sử dụng tệp theo những quy tắc nhất định.\n- **Truyền thông** cho phép các tiến trình trao đổi dữ liệu, dù chúng chạy trên cùng một máy hay trên các máy khác nhau. Hệ điều hành cung cấp cơ chế giao tiếp và quản lý việc gửi, nhận thông tin.\n\n## Cấp phát tài nguyên, ghi nhận mức sử dụng, phát hiện lỗi, bảo vệ và bảo mật\n- **Cấp phát tài nguyên** điều phối bộ xử lý, bộ nhớ, thiết bị I/O và các tài nguyên khác giữa những chương trình cùng hoạt động. Mục đích là đáp ứng yêu cầu sử dụng và duy trì hoạt động có trật tự.\n- **Ghi nhận mức sử dụng** theo dõi việc các tiến trình hoặc người dùng tiêu thụ tài nguyên. Thông tin này có thể hỗ trợ đánh giá hiệu suất, lập kế hoạch và quản trị hệ thống.\n- **Phát hiện lỗi** giúp nhận biết sự cố ở phần cứng, chương trình hoặc quá trình I/O; hệ điều hành có thể báo lỗi và thực hiện biện pháp xử lý phù hợp để hạn chế ảnh hưởng.\n- **Bảo vệ** kiểm soát cách các tiến trình và người dùng truy cập tài nguyên, ngăn việc can thiệp không phù hợp giữa các thành phần.\n- **Bảo mật** xác thực danh tính và áp dụng quyền truy cập nhằm hạn chế truy cập trái phép. Bảo vệ và bảo mật góp phần giữ cho dữ liệu, chương trình và hoạt động hệ thống an toàn hơn.",
+    "slides": [
+      {
+        "title": "Dịch vụ cho người dùng và chương trình",
+        "bullets": [
+          "Giao diện người dùng: nhận yêu cầu và gửi phản hồi qua dòng lệnh, đồ họa hoặc hình thức khác.",
+          "Thực thi chương trình: tải chương trình vào bộ nhớ, khởi chạy và quản lý tiến trình.",
+          "Kết thúc chương trình: trả kết quả hoặc trạng thái cho người dùng."
+        ]
+      },
+      {
+        "title": "Trao đổi dữ liệu và thông tin",
+        "bullets": [
+          "Thao tác I/O: hỗ trợ trao đổi dữ liệu với thiết bị và điều phối yêu cầu truy cập.",
+          "Thao tác hệ thống tệp: tạo, đọc, ghi, tổ chức và truy cập tệp hoặc thư mục.",
+          "Truyền thông: cung cấp cơ chế để các tiến trình gửi và nhận dữ liệu trên cùng hoặc khác máy."
+        ]
+      },
+      {
+        "title": "Điều phối và theo dõi tài nguyên",
+        "bullets": [
+          "Cấp phát tài nguyên: phân phối bộ xử lý, bộ nhớ và thiết bị giữa các chương trình.",
+          "Mục đích: đáp ứng yêu cầu sử dụng và duy trì hoạt động có trật tự.",
+          "Ghi nhận mức sử dụng: theo dõi tiêu thụ tài nguyên để hỗ trợ đánh giá hiệu suất, lập kế hoạch và quản trị."
+        ]
+      },
+      {
+        "title": "Nhận biết và xử lý lỗi",
+        "bullets": [
+          "Phát hiện sự cố ở phần cứng, chương trình hoặc quá trình I/O.",
+          "Hệ điều hành có thể báo lỗi và thực hiện biện pháp xử lý phù hợp.",
+          "Mục đích: hạn chế ảnh hưởng của sự cố."
+        ]
+      },
+      {
+        "title": "Kiểm soát truy cập và bảo vệ hệ thống",
+        "bullets": [
+          "Bảo vệ: kiểm soát cách tiến trình và người dùng truy cập tài nguyên.",
+          "Bảo mật: xác thực danh tính và áp dụng quyền để hạn chế truy cập trái phép.",
+          "Cả hai góp phần bảo vệ dữ liệu, chương trình và hoạt động hệ thống."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Tại quầy tiếp nhận của một phòng khám, nhân viên dùng giao diện dòng lệnh để yêu cầu hệ điều hành chạy chương trình quản lý lịch hẹn. Trong lúc chương trình hoạt động, nhân viên nhập thông tin bằng bàn phím và xem phản hồi trên màn hình.",
+        "analysis": "Bước 1: Xét giao diện dòng lệnh: nhân viên dùng giao diện này để đưa yêu cầu chạy chương trình và nhận phản hồi từ hệ điều hành.\nBước 2: Áp dụng chức năng thực thi chương trình: hệ điều hành tải chương trình vào bộ nhớ, khởi chạy và quản lý tiến trình khi chương trình hoạt động.\nBước 3: Xét thao tác vào/ra (I/O): bàn phím và màn hình cho phép nhân viên, chương trình trao đổi dữ liệu; hệ điều hành điều phối các yêu cầu truy cập thiết bị.\nKết luận: Giao diện người dùng tiếp nhận yêu cầu và trả phản hồi, thực thi chương trình giúp chương trình hoạt động, còn I/O hỗ trợ trao đổi dữ liệu với thiết bị."
+      },
+      {
+        "context": "Trong một máy tính tại phòng thí nghiệm, chương trình A tạo một tệp kết quả để lưu thông tin; sau đó chương trình B đọc tệp này. Hai chương trình cũng cần trao đổi dữ liệu khi cùng chạy trên máy.",
+        "analysis": "Bước 1: Áp dụng thao tác hệ thống tệp: chương trình A có thể tạo và ghi thông tin vào tệp để lưu trữ dữ liệu có tổ chức.\nBước 2: Áp dụng thao tác hệ thống tệp cho chương trình B: chương trình B đọc tệp để truy cập thông tin đã lưu; hệ điều hành quản lý quyền truy cập và phối hợp thao tác trên dữ liệu theo các quy tắc nhất định.\nBước 3: Xét chức năng truyền thông: vì hai chương trình chạy trên cùng một máy, hệ điều hành cung cấp cơ chế để chúng trao đổi dữ liệu và quản lý việc gửi, nhận thông tin.\nKết luận: Thao tác hệ thống tệp hỗ trợ lưu trữ và truy cập thông tin, còn truyền thông hỗ trợ các tiến trình trao đổi dữ liệu trên cùng một máy."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Cách diễn giải nào nêu đúng vai trò và mối liên hệ giữa giao diện người dùng, thực thi chương trình và thao tác I/O?",
+        "choices": [
+          "Giao diện tải và khởi chạy chương trình, đồng thời quản lý tiến trình; thực thi chương trình chuyển yêu cầu và phản hồi giữa người dùng với hệ điều hành; I/O giúp người dùng và chương trình trao đổi dữ liệu với thiết bị.",
+          "Giao diện chuyển yêu cầu và phản hồi giữa người dùng với hệ điều hành; thực thi chương trình điều phối việc trao đổi dữ liệu với thiết bị; I/O tải, khởi chạy và quản lý tiến trình trong khi chương trình hoạt động.",
+          "Giao diện chuyển yêu cầu và phản hồi giữa người dùng với hệ điều hành; thực thi chương trình quản lý việc khởi chạy và hoạt động của tiến trình; I/O giúp chương trình trao đổi dữ liệu với thiết bị, còn trao đổi dữ liệu từ người dùng thuộc về giao diện.",
+          "Giao diện chuyển yêu cầu và phản hồi giữa người dùng với hệ điều hành; thực thi chương trình quản lý việc khởi chạy và hoạt động của tiến trình; I/O giúp người dùng và chương trình trao đổi dữ liệu với thiết bị dưới sự điều phối của hệ điều hành."
+        ],
+        "correct_index": 3,
+        "explanation": "“Giao diện chuyển yêu cầu và phản hồi giữa người dùng với hệ điều hành; thực thi chương trình quản lý việc khởi chạy và hoạt động của tiến trình; I/O giúp người dùng và chương trình trao đổi dữ liệu với thiết bị dưới sự điều phối của hệ điều hành” phù hợp với tài liệu: giao diện nhận yêu cầu và trả phản hồi, thực thi chương trình quản lý tiến trình, còn I/O hỗ trợ trao đổi dữ liệu và được hệ điều hành điều phối. “Giao diện tải và khởi chạy chương trình, đồng thời quản lý tiến trình; thực thi chương trình chuyển yêu cầu và phản hồi giữa người dùng với hệ điều hành; I/O giúp người dùng và chương trình trao đổi dữ liệu với thiết bị” đã đổi vai trò của giao diện và thực thi chương trình. “Giao diện chuyển yêu cầu và phản hồi giữa người dùng với hệ điều hành; thực thi chương trình quản lý việc khởi chạy và hoạt động của tiến trình; I/O giúp chương trình trao đổi dữ liệu với thiết bị, còn trao đổi dữ liệu từ người dùng thuộc về giao diện” thu hẹp chức năng I/O, trong khi tài liệu nêu I/O hỗ trợ cả người dùng lẫn chương trình trao đổi dữ liệu với thiết bị. “Giao diện chuyển yêu cầu và phản hồi giữa người dùng với hệ điều hành; thực thi chương trình điều phối việc trao đổi dữ liệu với thiết bị; I/O tải, khởi chạy và quản lý tiến trình trong khi chương trình hoạt động” đã gán nhầm việc điều phối trao đổi dữ liệu cho thực thi chương trình và việc quản lý tiến trình cho I/O."
+      },
+      {
+        "stem": "Cách diễn giải nào mô tả đúng cách thao tác hệ thống tệp và truyền thông hỗ trợ lưu trữ, truy cập và trao đổi thông tin?",
+        "choices": [
+          "Thao tác hệ thống tệp tổ chức thông tin để lưu trữ và truy cập; truyền thông hỗ trợ trao đổi giữa các máy khác nhau, còn trao đổi trên cùng máy thuộc về thao tác tệp.",
+          "Thao tác hệ thống tệp chuyển dữ liệu giữa các tiến trình; truyền thông tổ chức tệp để lưu trữ, tìm kiếm và truy cập thông tin.",
+          "Thao tác hệ thống tệp tổ chức tệp để lưu trữ, tìm kiếm và truy cập; truyền thông giúp các tiến trình trao đổi dữ liệu trên cùng máy hoặc giữa các máy.",
+          "Thao tác hệ thống tệp tạo và ghi dữ liệu; truyền thông tìm kiếm, truy cập thông tin đã lưu và quản lý việc gửi, nhận giữa các tiến trình."
+        ],
+        "correct_index": 2,
+        "explanation": "“Thao tác hệ thống tệp tổ chức tệp để lưu trữ, tìm kiếm và truy cập; truyền thông giúp các tiến trình trao đổi dữ liệu trên cùng máy hoặc giữa các máy” là đúng: tài liệu nêu các chức năng tổ chức, lưu trữ, tìm kiếm, truy cập của hệ thống tệp và việc truyền thông hỗ trợ trao đổi dữ liệu giữa các tiến trình trên cùng hoặc khác máy. “Thao tác hệ thống tệp chuyển dữ liệu giữa các tiến trình; truyền thông tổ chức tệp để lưu trữ, tìm kiếm và truy cập thông tin” đảo vai trò của hai dịch vụ. “Thao tác hệ thống tệp tạo và ghi dữ liệu; truyền thông tìm kiếm, truy cập thông tin đã lưu và quản lý việc gửi, nhận giữa các tiến trình” gán việc tìm kiếm và truy cập tệp cho truyền thông, dù tài liệu xếp các chức năng đó vào thao tác hệ thống tệp. “Thao tác hệ thống tệp tổ chức thông tin để lưu trữ và truy cập; truyền thông hỗ trợ trao đổi giữa các máy khác nhau, còn trao đổi trên cùng máy thuộc về thao tác tệp” sai vì tài liệu nêu truyền thông hỗ trợ trao đổi giữa các tiến trình cả trên cùng máy lẫn giữa các máy."
+      },
+      {
+        "stem": "Một hệ điều hành cần duy trì hoạt động có trật tự khi nhiều tiến trình cùng chạy. Cách diễn giải nào giải thích đúng cách cấp phát tài nguyên, ghi nhận mức sử dụng, phát hiện lỗi, bảo vệ và bảo mật góp phần vào mục tiêu đó?",
+        "choices": [
+          "Cấp phát theo dõi lượng tài nguyên từng tiến trình tiêu thụ để hỗ trợ quản trị; ghi nhận mức sử dụng phân chia tài nguyên dùng chung; các chức năng còn lại nhận biết lỗi và kiểm soát truy cập.",
+          "Cấp phát điều phối tài nguyên dùng chung; ghi nhận theo dõi mức tiêu thụ; phát hiện lỗi nhận biết sự cố; bảo vệ xác thực danh tính và áp dụng quyền; bảo mật kiểm soát sự can thiệp giữa các thành phần.",
+          "Cấp phát nhận biết sự cố ở phần cứng, chương trình hoặc I/O; ghi nhận theo dõi mức tiêu thụ; phát hiện lỗi điều phối tài nguyên dùng chung; bảo vệ và bảo mật kiểm soát truy cập.",
+          "Cấp phát điều phối tài nguyên dùng chung; ghi nhận theo dõi mức tiêu thụ để hỗ trợ quản trị; phát hiện lỗi nhận biết sự cố; bảo vệ kiểm soát truy cập giữa các thành phần; bảo mật xác thực danh tính và áp dụng quyền."
+        ],
+        "correct_index": 3,
+        "explanation": "“Cấp phát điều phối tài nguyên dùng chung; ghi nhận theo dõi mức tiêu thụ để hỗ trợ quản trị; phát hiện lỗi nhận biết sự cố; bảo vệ kiểm soát truy cập giữa các thành phần; bảo mật xác thực danh tính và áp dụng quyền” diễn giải đúng các vai trò được nêu trong bài. “Cấp phát theo dõi lượng tài nguyên từng tiến trình tiêu thụ để hỗ trợ quản trị; ghi nhận mức sử dụng phân chia tài nguyên dùng chung” đã hoán đổi cấp phát với ghi nhận. “Bảo vệ xác thực danh tính và áp dụng quyền; bảo mật kiểm soát sự can thiệp giữa các thành phần” đã hoán đổi vai trò của bảo vệ và bảo mật. “Cấp phát nhận biết sự cố ở phần cứng, chương trình hoặc I/O; phát hiện lỗi điều phối tài nguyên dùng chung” đã hoán đổi cấp phát với phát hiện lỗi."
+      }
+    ],
+    "practice": {
+      "stem": "Một người dùng gửi yêu cầu mở tài liệu qua hệ điều hành. Ứng dụng đọc tệp, gửi dữ liệu cho một tiến trình khác, rồi gặp sự cố ở thiết bị. Cách giải thích nào mô tả đúng chức năng của các dịch vụ hệ điều hành liên quan?",
+      "choices": [
+        "Giao diện tải, khởi chạy và quản lý ứng dụng; thực thi chuyển yêu cầu và phản hồi của người dùng; hệ thống tệp, I/O, truyền thông và phát hiện lỗi lần lượt xử lý tài liệu, thiết bị, tiến trình và sự cố.",
+        "Phát hiện lỗi theo dõi mức dùng tài nguyên và điều phối bộ xử lý, bộ nhớ; ghi nhận mức sử dụng nhận biết sự cố thiết bị; giao diện, hệ thống tệp và truyền thông vẫn phục vụ tương tác.",
+        "Giao diện chuyển yêu cầu và phản hồi; thực thi quản lý vòng đời chương trình; hệ thống tệp xử lý tài liệu; I/O trao đổi với thiết bị; truyền thông nối tiến trình; phát hiện lỗi nhận biết sự cố.",
+        "I/O tạo, đọc, ghi và tổ chức tài liệu; hệ thống tệp trao đổi dữ liệu với bàn phím, màn hình và ổ lưu trữ; truyền thông nối tiến trình, còn phát hiện lỗi xử lý sự cố."
+      ],
+      "correct_index": 2,
+      "explanation": "“Giao diện chuyển yêu cầu và phản hồi; thực thi quản lý vòng đời chương trình; hệ thống tệp xử lý tài liệu; I/O trao đổi với thiết bị; truyền thông nối tiến trình; phát hiện lỗi nhận biết sự cố” là đúng: các chức năng này tương ứng với mô tả của từng dịch vụ trong bài học. “Giao diện tải, khởi chạy và quản lý ứng dụng; thực thi chuyển yêu cầu và phản hồi của người dùng; hệ thống tệp, I/O, truyền thông và phát hiện lỗi lần lượt xử lý tài liệu, thiết bị, tiến trình và sự cố” đảo vai trò giao diện với thực thi chương trình. “I/O tạo, đọc, ghi và tổ chức tài liệu; hệ thống tệp trao đổi dữ liệu với bàn phím, màn hình và ổ lưu trữ; truyền thông nối tiến trình, còn phát hiện lỗi xử lý sự cố” đảo vai trò hệ thống tệp với I/O. “Phát hiện lỗi theo dõi mức dùng tài nguyên và điều phối bộ xử lý, bộ nhớ; ghi nhận mức sử dụng nhận biết sự cố thiết bị; giao diện, hệ thống tệp và truyền thông vẫn phục vụ tương tác” đảo vai trò phát hiện lỗi với ghi nhận mức sử dụng."
+    },
+    "source_chunks": [
+      "Chapter 2 Operating System Structures › Chapter 2: Operating-System Structures\nSilberschatz, Galvin and Gagne ©2018\nOperating System Concepts\nChapter 2: Operating-System\nStructures\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services\n• Operating systems provide an environment for execution of programs\nand services to programs and users\n• A set of operating-system services provides functions that are helpful\nto the user:\n• User interface - Almost all operating systems have a user interface (UI).\n• Varies between Command-Line Interface (CLI), Graphical User Interface\n(GUI), Touch-screen\n• Program execution - The system must be able to load a program into\nmemory, to run that program, and end execution, either normally or\nabnormally (indicating error)\n• I/O operations - A running program may require I/O, which may involve a\nfile or an I/O device",
+      "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• File-system manipulation - The file system is of particular interest.\nPrograms need to read and write files and directories, create and delete\nthem, search them, list file Information, permission management.\n• Communications – Processes may exchange information, on the same\ncomputer or between computers over a network\n• Communications may be via shared memory or through message passing\n(packets moved by the OS)\n• Error detection – OS needs to be constantly aware of possible errors\n• May occur in the CPU and memory, hardware, in I/O devices, in user program\n• For each type of error, OS should take the appropriate action to ensure correct\nand consistent computing\n• Debugging facilities can greatly enhance the user’s and programmer’s\nabilities to efficiently use the system",
+      "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• Another set of OS functions exists for ensuring the efficient operation\nof the system itself via resource sharing\n• Resource allocation - When multiple users or multiple jobs running\nconcurrently, resources must be allocated to each of them\n• Many types of resources - CPU cycles, main memory, file storage, I/O devices.\n• Logging - To keep track of which users use how much and what kinds of\ncomputer resources\n• Protection and security - The owners of information stored in a multiuser\nor networked computer system may want to control use of that\ninformation, concurrent processes should not interfere with each other\n• Protection involves ensuring that all access to system resources is controlled\n• Security of the system from outsiders requires user authentication, extends to\ndefending external I/O devices from invalid access attempts\n7\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nA View of Operating System Services\nHình: user and other system programs\nGUI touch screen | command line\nuser interfaces\nsystem calls\nprogram 1/0 file\nf communication\nexecution operations systems\nresource\nallocation\naccounting\nerror\ndetection\nservices\nprotection\nand\nsecurity\noperating system\nhardware",
+      "Chapter 2 Operating System Structures › User Operating System Interface - CLI\n8\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nUser Operating System Interface - CLI\n• CLI or command interpreter allows direct command entry\n• Sometimes implemented in kernel, sometimes by system programs\n• Sometimes multiple flavors implemented – shells\n• Primarily fetches a command from user and executes it\n• Sometimes commands built-in, sometimes just names of programs\n• If the latter, adding new features doesn’t require shell modification",
+      "Chapter 2 Operating System Structures › Bourne Shell Command Interpreter\n9\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nBourne Shell Command Interpreter\nHình: 1. root@r6181-d5-us01:~ (ssh)\nroot@r6181-d5-us01 3§3\nLast login: Thu Jul 14 08:47:01 on ttys002\niMacPro:~ pbg$ ssh root@r6181-d5-us@1\nroot@r6181-d5-us01's password:\nLast login: Thu Jul 14 06:01:11 2016 from 172.16.16.162\n[root@r6181-d5-us@1 ~]# uptime\n06:57:48 up 16 days, 10:52, 3 users, load average: 129.52, 80.33, 56.55\n[root@r6181-d5-us@1 ~]# df -kh\nFilesystem Size Used Avail Use% Mounted on\n/dev/mapper/vg_ks-1v_root\n50G 19G 28G 41% /\ntmpfs 127G 529K 127G 1% /dev/shm\n⁄Zdev/sda1 477M 71M 381M 16% /boot\n⁄Zdev/dssd0000 1.0T 489G 545G 47% /dssd_xfs\ntcp: ⁄⁄192. 168. 150. 1: 3334/orangefs\n12T 5.7T 6.4T 47% /mnt/orangefs\n/dev/gpfs-test 23T 1.1T 22T 5% /mnt/gpfs\n[root@r6181-d5-us01 ~]#\n[root@r6181-d5-us@1 ~]# ps aux | sort -nrk 3,3 | head -n 5\nroot 97653 11.2 6.6 42665344 17520636 ? S<L1 Jul13 166:23",
+      "Chapter 2 Operating System Structures › Bourne Shell Command Interpreter\n~]# ps aux | sort -nrk 3,3 | head -n 5\nroot 97653 11.2 6.6 42665344 17520636 ? S<L1 Jul13 166:23 /usr/Lpp/mmfs/bin/mmfsd\nroot 69849 6.6 0.0 ⁄) 0 ? S 3u112 181:54 [vpthread-1-1]\nroot 69850 6.4 0.0 ⁄) 0? S 3u112 177:42 [vpthread-1-2]\nroot 3829 3.0 0.0 9 9? S Jun27 730:04 [rp_thread 7:0]\nroot 3826 3.0 0.0 @ @? $ Jun27 728:08 [rp_thread 6:0]\n[root@r6181-d5-us@1 ~]# 1s -1 /usr/Lpp/mmfs/bin/mmfsd\n-r-x 1 root root 20667161 Jun 3 2015 /usr/Lpp/mmfs/bin/mmfsd\n[root@r6181-d5-us01 ~]# fj",
+      "Chapter 2 Operating System Structures › User Operating System Interface - GUI\n10\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nUser Operating System Interface - GUI\n• User-friendly desktop metaphor interface\n• Usually mouse, keyboard, and monitor\n• Icons represent files, programs, actions, etc.\n• Various mouse buttons over objects in the interface cause various\nactions providing information, options, execute function, open directory\n• Invented at Xerox PARC\n• Many systems now include both CLI and GUI interfaces\n• Microsoft Windows is GUI with CLI “command” shell\n• Apple Mac OS X is “Aqua” GUI interface with UNIX kernel underneath\nand shells available\n• Unix and Linux have CLI with optional GUI interfaces (e.g., CDE, KDE,\nGNOME)\n11\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTouchscreen Interfaces\n• Touchscreen devices require\nnew interfaces\n• Mouse not possible or not\ndesired\n• Actions and selection based\non gestures\n• Virtual keyboard for text entry\n• Voice commands\nHình: eeeco AT&T LTE 14:10 57% ›\n® 8C)\nMessages Calendar Photos Camera\nStocks iTunes Store Clock\nSettings Calculator App Store Weather\nx@ SB Gea\nSeis <*) ®\n@ = Z\nPodcasts Photography Avalanche VPR\nÐ\nAA. x SA\nMtn Project Dropbox Spotify Travel\nTwitter Instagram Weather NYT Now\nPhone Safari",
+      "Chapter 2 Operating System Structures › The Mac OS X GUI\n12\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nThe Mac OS X GUI\n13\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Calls\n• Programming interface to the services provided by the OS\n• Typically written in a high-level language (e.g., C or C++)\n• Mostly accessed by programs via a high-level Application\nProgramming Interface (API) rather than direct system call use\n• Three most common APIs are Win32 API for Windows, POSIX API\nfor POSIX-based systems (including virtually all versions of UNIX,\nLinux, and Mac OS X), and Java API for the Java Virtual Machine\n(JVM)\n(Note that the system-call names used throughout this text are generic)",
+      "Chapter 2 Operating System Structures › Example of System Calls\n14\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nExample of System Calls\n• System call sequence to copy the contents of one file to another file\nHình: destination file\nExample System Call Sequence\nAcquire input file name\nWrite prompt to screen\nAccept input\nAcquire output file name\nWrite prompt to screen\nAccept input\nOpen the input file\nif file doesn't exist, abort\nCreate output file\nif file exists, abort\nLoop\nRead from input file\nWrite to output file\nUntil read fails\nClose output file\nWrite completion message to screen\nTerminate normally\n16\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Call Implementation\n• Typically, a number associated with each system call\n• System-call interface maintains a table indexed according to these\nnumbers\n• The system call interface invokes the intended system call in OS\nkernel and returns status of the system call and any return values\n• The caller need know nothing about how the system call is\nimplemented\n• Just needs to obey API and understand what OS will do as a result call\n• Most details of OS interface are hidden from programmer by API\n• Managed by run-time support library (set of functions built into libraries\nincluded with compiler)",
+      "Chapter 2 Operating System Structures › API – System Call – OS Relationship\n17\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nAPI – System Call – OS Relationship\nIndex of open()\nIndex table\nHình: user application\nopen()\nuser\nmode\nsystem call interface\nkernel\nmode\nopen()\nImplementation\nIndex of open() | C= of open()\nsystem call\nIndex table return\n18\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Call Parameter Passing\n• Often, more information is required than simply identity of desired\nsystem call\n• Exact type and amount of information vary according to OS and call\n• Three general methods used to pass parameters to the OS\n• Simplest: pass the parameters in registers\n• In some cases, may be more parameters than registers\n• Parameters stored in a block, or table, in memory, and address of block\npassed as a parameter in a register\n• This approach taken by Linux and Solaris\n• Parameters placed, or pushed, onto the stack (see Memory structure) by\nthe program and popped off the stack by the operating system\n• Block and stack methods do not limit the number or length of parameters\nbeing passed",
+      "Chapter 2 Operating System Structures › Parameter Passing via Table\n19\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nParameter Passing via Table\nHình: X: parameters\nfor call\nload address X\nsystem call 13\nuser program\nuse parameters\nfrom table X\noperating system\ncode for\nsystem\ncall 13\n20\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTypes of System Calls\n• Process control\n• create process, terminate process\n• end, abort process execution\n• load, execute\n• get process attributes, set process attributes\n• wait for time, wait event, signal event\n• allocate and free memory\n• dump memory if error\n• debugger for determining bugs, single step execution\n• Locks for managing access to shared data between processes",
+      "Chapter 2 Operating System Structures › Types of System Calls (cont.)\n21\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTypes of System Calls (cont.)\n• File management\n• create file, delete file\n• open, close file\n• read, write, reposition\n• get and set file attributes\n• Device management\n• request device, release device\n• read, write, reposition\n• get device attributes, set device attributes\n• logically attach or detach devices\n22\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTypes of System Calls (Cont.)\n• Information maintenance\n• get time or date, set time or date\n• get system data, set system data\n• get and set process, file, or device attributes\n• Communications\n• create, delete communication connection\n• send, receive messages if using message passing model to host name or\nprocess name\n• Shared-memory model create and gain access to memory regions\n• transfer status information\n• attach and detach remote devices",
+      "Chapter 2 Operating System Structures › Types of System Calls (Cont.)\n23\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTypes of System Calls (Cont.)\n• Protection\n• Control access to resources\n• Get and set permissions\n• Allow and deny user access\n24\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nExamples of Windows and Unix System Calls\nHình: EXAMPLES OF WINDOWS AND UNIX SYSTEM CALLS\nThe following illustrates various equivalent system calls for Windows and\nUNIX operating systems.\nWindows\nProcess CreateProcess()\ncontrol ExitProcess()\nWaitForSingleObject()\nFile CreateFile()\nmanagement ReadFile()\nWriteFile()\nCloseHandle()\nDevice SetConsoleMode()\nmanagement ReadConsole()\nWriteConsole()\nInformation GetCurrentProcessID()\nmaintenance SetTimer ()\nSleep()\nCommunications CreatePipe()\nCreateFileMapping()\nMapView0fFile(\nProtection SetFileSecurity()\nInitlializeSecurityDescriptor()\nSetSecurityDescriptorGroup()\nUnix\nfork()\nexit()\nwait()\nopen()\nread()\nwrite()\nclose()\nioctl()\nread()\nwrite()\ngetpid()\nalarm()\nsleep()\npipe()\nshm_open ()\nmmap ()\nchmod()\numask()\nchown()",
+      "Chapter 2 Operating System Structures › Standard C Library Example\n25\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nStandard C Library Example\n• C program invoking printf() library call, which calls write()\nsystem call\nHình: THE STANDARD C LIBRARY\nThe standard C library provides a portion of the system-call interface for\nmany versions of UNIX and Linux. As an example, let’s assume a C pro-\ngram invokes the printf () statement. The C library intercepts this call and\ninvokes the necessary system call (or calls) in the operating system—in this\ninstance, the system call. The C library takes the value returned by\nwrite() and passes it back to the user program:\n#include <stdio.h>\nint main()\nprintf (\"Greetings\");\nreturn 0;\nuser\nmode\nstandard C library\nkernel\nmode\nwrite()\nwrite()\nsystem call\n28\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Services\n• System programs provide a convenient environment for program\ndevelopment and execution. They can be divided into:\n• File manipulation\n• Status information sometimes stored in a file\n• Programming language support\n• Program loading and execution\n• Communications\n• Background services\n• Application programs\n• Most users’view of the operation system is defined by system\nprograms, not the actual system calls",
+      "Chapter 2 Operating System Structures › Linkers and Loaders\n32\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nLinkers and Loaders\n• Source code compiled into object files designed to be loaded into any\nphysical memory location – relocatable object file\n• Linker combines these (also, brings in libraries) into single binary\nexecutable file\n• Program resides on secondary storage as binary executable and\nmust be brought into memory by loader to be executed\n• Relocation assigns final addresses to program parts and adjusts code\nand data in program to match those addresses\n• Modern general purpose systems don’t link libraries into executables\n• Rather, dynamically linked libraries (in Windows, DLLs) are loaded as\nneeded, shared by all that use the same version of that same library\n• Object, executable files have standard formats, so\noperating system knows how to load and start them\n33\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nThe Role of the Linker and Loader\nHình: other\nobject\nfiles\nsource\nprogram\nexecutable\nfile\nỶ\nprogram\nin memory\ngcc\nmain.c\ngcc -c main.c\n| generates\nmain.o\n-O main main.o\n{ generates\nmain\n./main\n-1lm",
+      "Chapter 2 Operating System Structures\n38\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Structure\n• General-purpose OS is very large program\n• Various ways to structure ones\n• Simple structure – MS-DOS\n• More complex – UNIX\n• Layered – an abstraction\n• Microkernel – Mach\n39\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMonolithic Structure – Original UNIX\n• UNIX – limited by hardware functionality, the original UNIX operating\nsystem had limited structuring. The UNIX OS consists of two\nseparable parts\n• Systems programs\n• Kernel\n• Consists of everything below the system-call interface and above the physical\nhardware\n• Provides the file system, CPU scheduling, memory management, and other\noperating-system functions; a large number of functions for one level",
+      "Chapter 2 Operating System Structures › Traditional UNIX System Structure\n40\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTraditional UNIX System Structure\n• Beyond simple but not fully layered\nHình: kernel\n(the users)\nshells and commands\ncompilers and interpreters\nsystem libraries\nsystem-call interface to the kernel\nsignals terminal file system\nhandling\nswapping block I/O\ncharacter I/O system\nsystem\nterminal drivers disk and tape drivers\nCPU scheduling\npage replacement\ndemand paging\nvirtual memory\nkernel interface to the hardware\nterminal controllers device controllers memory controllers\nterminals disks and tapes physical memory\n41\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nLinux System Structure\n• Monolithic plus modular design\nHình: applications\nglibc standard c library\nsystem-call interface\nfile CPU\nsystems scheduler\nnetworks memory\n(TCP/IP) manager\nblock character\ndevices devices\nỶ Ỷ",
+      "Chapter 2 Operating System Structures › Layered Approach\n42\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nLayered Approach\n• The operating system is\ndivided into a number of\nlayers (levels), each built\non top of lower layers.\nThe bottom layer (layer 0),\nis the hardware; the\nhighest (layer N) is the\nuser interface.\n• With modularity, layers\nare selected such that\neach uses functions\n(operations) and services\nof only lower-level layers\n43\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMicrokernels\n• Moves as much from the kernel into user space\n• Mach is an example of microkernel\n• Mac OS X kernel (i.e., Darwin) partly based on Mach\n• Communication takes place between user modules using message\npassing model\n• Benefits\n• Easier to extend a microkernel\n• Easier to port the operating system to new architectures\n• More reliable (less code is running in kernel mode), more secure\n• Detriments: Performance overhead of user space to kernel space\ncommunication",
+      "Chapter 2 Operating System Structures › Microkernel System Structure\n44\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMicrokernel System Structure\nHình: application file user\nprogram system mode\na a a\n: messages : : messages :\ninterprocess memory CPU kernel\ncommunication managment scheduling mode\nmicrokernel\n45\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nModules\n• Many modern operating systems implement Loadable Kernel\nModules (LKMs)\n• Uses object-oriented approach\n• Each core component is separate\n• Each talks to the others over known interfaces\n• Each is loadable as needed within the kernel\n• Overall, similar to layers but with more flexible\n• Linux, Solaris, etc.",
+      "Chapter 2 Operating System Structures › Hybrid Systems\n46\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nHybrid Systems\n• Most modern operating systems are actually not one pure model\n• Hybrid combines multiple approaches to address performance, security,\nusability needs\n• Linux and Solaris kernels in kernel address space, so monolithic, plus\nmodular for dynamic loading of functionality\n• Windows mostly monolithic, plus microkernel for different subsystem\npersonalities\n• Apple Mac OS X hybrid, layered, Aqua UI plus Cocoa programming\nenvironment\n• Below is kernel consisting of Mach microkernel and BSD Unix parts, plus\nI/O kit and dynamically loadable modules (called kernel extensions)\n47\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nmacOS and iOS Structure\nHình: Ỷ\nuser experience\napplication frameworks\ncore frameworks\nkernel environment (Darwin)",
+      "Chapter 2 Operating System Structures › Darwin\n48\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nDarwin\nHình: applications\nlibrary interface\nMach BSD (POSIX)\ntraps system calls\nmemory\nscheduling management\n53\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nBuilding and Booting Linux\n• Download Linux source code (http://www.kernel.org)\n• Configure kernel via “make menuconfig”\n• Compile the kernel using “make”\n• Produces vmlinuz, the kernel image\n• Compile kernel modules via “make modules”\n• Install kernel modules into vmlinuz via “make modules_install”\n• Install new kernel on the system via “make install”",
+      "Chapter 2 Operating System Structures › Performance Tuning\n56\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nPerformance Tuning\n• Improve performance by removing bottlenecks\n• OS must provide means of computing and displaying measures of\nsystem behavior\n• For example, “top” Linux program or Windows Task Manager\nHình: Task Manager\nFile Options View\nProcesses [Performance] App history Startup Users Details Services\ncpu\nR| 16561 CPU\nIntel(R) Core(TM) i5-2520M CPU @ 2.50GHz\nMemory\n18/38 GB (50%)\nDisk 0 (C)\n28%\nEthernet\nWi-Fi\nlA 30 : 360 Kbps\nBluetooth\n14% 1.65GHz\n112 1550 49904\n143:08:39:26\nFewer details | © Open Resource Monitor"
+    ]
+  },
+  "reference": {
+    "coverage": "complete",
+    "chunk_ids": [
+      "2b9829e3-7b75-4d7a-bf49-4fbe6cfd32d4",
+      "57bcc929-847f-471b-8301-992e4177f75b",
+      "73915e18-2aed-4184-aae8-cb1450820186",
+      "c14081dd-f7b4-44b9-a749-01b422a7f9f1",
+      "96a36a04-3a8c-42eb-b8c9-b292694f9bd2",
+      "bf3fe550-8638-48eb-ba1e-3275007ea929",
+      "10632d41-6bb5-4654-92b9-c70820d2fb52",
+      "22f4875c-8875-4a78-80d5-20bcb2e335b7",
+      "658dc010-e492-4318-8396-d2f7e382e7f8",
+      "cb8159b7-8132-4190-b926-01426508d1cd",
+      "5cdc3bba-1560-4cdb-9807-28f2af4ba253",
+      "b99f6a38-0857-4329-9f01-595b656197e1",
+      "90cdcb42-4a70-4118-90a7-53efbe57394c",
+      "468c926d-8ac4-48a3-b5b4-619849d8a854",
+      "c5aec856-700b-4b03-a6fe-abfac996cc50",
+      "1dd2086c-b349-4e54-bdf0-c8efd34916ef",
+      "3b02cc53-18fc-4d11-b078-e7675c6bc6d8",
+      "1009ffcb-3e9f-4e36-98bc-055de51f2ba5",
+      "168471a4-b204-47ae-97ce-9f75028596b2",
+      "6b29653f-af66-44d5-84b8-43bfc0b2d60e",
+      "8a5eae6e-429c-4b49-9da7-d8e171ab8e89",
+      "01f97bf4-4178-4beb-9b50-c86567630f10"
+    ],
+    "total_chunks": 22
+  },
+  "claim_citations": null
+}

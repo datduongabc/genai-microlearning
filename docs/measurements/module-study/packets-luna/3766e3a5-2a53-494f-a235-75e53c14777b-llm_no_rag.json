@@ -1,0 +1,274 @@
+{
+  "pair_id": "3766e3a5-2a53-494f-a235-75e53c14777b",
+  "group": "llm_no_rag",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Giới thiệu về Lập trình Hướng đối tượng (Introduction to OOP)",
+    "bloom_level": "understand",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể giải thích cách lập trình hướng đối tượng tổ chức thiết kế phần mềm quanh các đối tượng và vai trò của bốn nguyên tắc cốt lõi.",
+    "sub_objectives": [
+      "Giải thích cách đối tượng kết hợp dữ liệu và hành vi trong thiết kế phần mềm.",
+      "Giải thích cách đóng gói và kế thừa hỗ trợ bảo vệ dữ liệu và tái sử dụng mã.",
+      "Giải thích cách đa hình và trừu tượng hóa giúp linh hoạt hóa chương trình và giảm độ phức tạp."
+    ],
+    "content_markdown": "## Đối tượng kết hợp dữ liệu và hành vi trong thiết kế phần mềm\n- Lập trình hướng đối tượng tổ chức phần mềm quanh các **đối tượng**: những đơn vị mô hình hóa thực thể hoặc khái niệm trong bài toán.\n- Mỗi đối tượng kết hợp:\n  - **Dữ liệu** mô tả trạng thái, chẳng hạn thuộc tính của một tài khoản.\n  - **Hành vi** mô tả việc đối tượng có thể thực hiện, thường được thể hiện bằng các phương thức.\n- **Lớp** là khuôn mẫu mô tả dữ liệu và hành vi chung; các đối tượng được tạo từ lớp có thể mang trạng thái riêng.\n- Cách tổ chức này giúp nhóm những gì thuộc về cùng một khái niệm, qua đó làm rõ trách nhiệm của từng phần trong phần mềm.\n\n## Đóng gói và kế thừa hỗ trợ bảo vệ dữ liệu và tái sử dụng mã\n- **Đóng gói** gom dữ liệu cùng hành vi liên quan vào một đối tượng, đồng thời kiểm soát cách phần khác của chương trình truy cập hoặc thay đổi trạng thái bên trong.\n  - Việc giới hạn truy cập và cung cấp các thao tác phù hợp giúp bảo vệ trạng thái khỏi những thay đổi không hợp lệ.\n  - Người dùng đối tượng có thể làm việc qua giao diện được cung cấp mà không cần biết chi tiết cài đặt bên trong.\n- **Kế thừa** cho phép lớp mới dựa trên lớp hiện có để tiếp nhận hoặc mở rộng dữ liệu và hành vi.\n  - Nhờ dùng lại phần chung, kế thừa có thể giảm việc lặp mã và biểu diễn quan hệ giữa các loại đối tượng.\n  - Kế thừa không tự nó bảo vệ dữ liệu; vai trò kiểm soát truy cập thuộc về đóng gói.\n\n## Đa hình và trừu tượng hóa giúp chương trình linh hoạt và giảm độ phức tạp\n- **Đa hình** cho phép các đối tượng thuộc những kiểu khác nhau phản hồi cùng một thao tác theo cách phù hợp với kiểu của chúng.\n  - Mã gọi có thể làm việc với một kiểu hoặc giao diện chung, thay vì phải biết chi tiết của từng cách thực hiện.\n  - Điều này hỗ trợ mở rộng chương trình: có thể bổ sung cách thực hiện mới mà ít phải thay đổi phần gọi chung.\n- **Trừu tượng hóa** tập trung vào những đặc điểm và thao tác cần thiết, đồng thời ẩn bớt chi tiết không cần thiết ở một mức sử dụng nhất định.\n  - Người thiết kế xác định phần nào cần được nhìn thấy qua giao diện, phần nào có thể để bên trong.\n  - Nhờ giảm lượng chi tiết người dùng phải nắm cùng lúc, trừu tượng hóa giúp quản lý độ phức tạp.\n- Hai nguyên tắc bổ trợ nhau: trừu tượng hóa xác định cách tương tác chung; đa hình cho phép nhiều kiểu đối tượng thực hiện cách tương tác đó theo những cách riêng.",
+    "slides": [
+      {
+        "title": "Đối tượng tổ chức phần mềm quanh dữ liệu và hành vi",
+        "bullets": [
+          "Đối tượng mô hình hóa thực thể hoặc khái niệm trong bài toán.",
+          "Dữ liệu mô tả trạng thái; hành vi thể hiện qua các phương thức.",
+          "Nhóm dữ liệu và hành vi liên quan giúp làm rõ trách nhiệm trong phần mềm."
+        ]
+      },
+      {
+        "title": "Lớp là khuôn mẫu tạo đối tượng",
+        "bullets": [
+          "Lớp mô tả dữ liệu và hành vi chung.",
+          "Các đối tượng tạo từ cùng một lớp có thể mang trạng thái riêng."
+        ]
+      },
+      {
+        "title": "Đóng gói kiểm soát trạng thái bên trong",
+        "bullets": [
+          "Gom dữ liệu và hành vi liên quan vào một đối tượng.",
+          "Giới hạn truy cập, cung cấp thao tác phù hợp để bảo vệ trạng thái.",
+          "Người dùng làm việc qua giao diện mà không cần biết chi tiết cài đặt."
+        ]
+      },
+      {
+        "title": "Kế thừa tiếp nhận và mở rộng phần chung",
+        "bullets": [
+          "Lớp mới dựa trên lớp hiện có để tiếp nhận hoặc mở rộng dữ liệu và hành vi.",
+          "Dùng lại phần chung giúp giảm lặp mã và biểu diễn quan hệ giữa các loại đối tượng.",
+          "Kế thừa không tự bảo vệ dữ liệu; kiểm soát truy cập thuộc về đóng gói."
+        ]
+      },
+      {
+        "title": "Đa hình cho phép nhiều cách thực hiện",
+        "bullets": [
+          "Các kiểu đối tượng khác nhau có thể phản hồi cùng một thao tác theo cách riêng.",
+          "Mã gọi dùng kiểu hoặc giao diện chung, không cần biết chi tiết từng cách thực hiện.",
+          "Có thể bổ sung cách thực hiện mới mà ít thay đổi phần gọi chung."
+        ]
+      },
+      {
+        "title": "Trừu tượng hóa giảm chi tiết cần nắm",
+        "bullets": [
+          "Tập trung vào đặc điểm và thao tác cần thiết; ẩn bớt chi tiết không cần thiết.",
+          "Giao diện xác định phần cần nhìn thấy và phần có thể để bên trong.",
+          "Giảm lượng chi tiết phải nắm cùng lúc, giúp quản lý độ phức tạp."
+        ]
+      },
+      {
+        "title": "Trừu tượng hóa và đa hình bổ trợ nhau",
+        "bullets": [
+          "Trừu tượng hóa xác định cách tương tác chung.",
+          "Đa hình cho phép nhiều kiểu đối tượng thực hiện cách tương tác đó theo cách riêng."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Nhóm phát triển một ứng dụng quản lý tài khoản. Họ cần xác định phần nào chịu trách nhiệm lưu trạng thái tài khoản và phần nào cung cấp thao tác để làm việc với trạng thái đó.",
+        "analysis": "Bước 1: Tạo lớp `TaiKhoan` làm khuôn mẫu, mô tả dữ liệu chung là số dư và hành vi chung là xem số dư.\nBước 2: Tạo hai đối tượng từ lớp `TaiKhoan`; mỗi đối tượng có trạng thái số dư riêng, dù cùng được tạo theo một khuôn mẫu.\nBước 3: Khi cần xem số dư của một đối tượng, gọi phương thức xem số dư của chính đối tượng đó.\nKết luận: Mỗi đối tượng kết hợp dữ liệu mô tả trạng thái với hành vi liên quan; lớp mô tả phần chung, còn từng đối tượng mang trạng thái riêng."
+      },
+      {
+        "context": "Một nhóm phát triển phần mềm gửi thông báo qua hai cách: thư điện tử và tin nhắn. Nhóm muốn phần gọi gửi thông báo dùng cùng một thao tác mà không cần biết chi tiết riêng của từng cách gửi.",
+        "analysis": "Bước 1: Xác định thao tác chung `guiThongBao` trong giao diện mà phần gọi sẽ sử dụng.\nBước 2: Tạo các đối tượng gửi qua thư điện tử và tin nhắn, mỗi đối tượng thực hiện thao tác `guiThongBao` theo cách riêng phù hợp với kiểu của nó.\nBước 3: Cho phần gọi sử dụng thao tác chung này với các đối tượng tương ứng, thay vì viết phần gọi phụ thuộc vào chi tiết của từng cách gửi.\nKết luận: Trừu tượng hóa làm rõ cách tương tác chung và ẩn bớt chi tiết; đa hình cho phép các kiểu đối tượng khác nhau phản hồi cùng thao tác theo cách riêng. Lỗi cần tránh là cho rằng phần gọi phải biết chi tiết từng cách thực hiện."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Cách diễn giải nào nêu đúng mối quan hệ giữa dữ liệu, hành vi và đối tượng trong lập trình hướng đối tượng?",
+        "choices": [
+          "Đối tượng gom dữ liệu mô tả trạng thái; các thao tác xử lý trạng thái được đặt ngoài đối tượng và được gọi riêng.",
+          "Đối tượng gắn trạng thái với những phương thức thể hiện việc nó có thể làm; lớp mô tả phần chung để tạo các đối tượng có trạng thái riêng.",
+          "Đối tượng gắn trạng thái với các phương thức; những đối tượng cùng lớp dùng chung trạng thái do lớp mô tả.",
+          "Đối tượng là khuôn mẫu xác định dữ liệu và phương thức chung; lớp là thực thể mang trạng thái cụ thể trong chương trình."
+        ],
+        "correct_index": 1,
+        "explanation": "“Đối tượng gắn trạng thái với những phương thức thể hiện việc nó có thể làm; lớp mô tả phần chung để tạo các đối tượng có trạng thái riêng” là đúng: dữ liệu mô tả trạng thái, hành vi mô tả việc đối tượng có thể thực hiện, còn đối tượng tạo từ lớp có thể có trạng thái riêng. “Đối tượng gom dữ liệu mô tả trạng thái; các thao tác xử lý trạng thái được đặt ngoài đối tượng và được gọi riêng” sai vì tài liệu nói mỗi đối tượng kết hợp cả dữ liệu lẫn hành vi. “Đối tượng là khuôn mẫu xác định dữ liệu và phương thức chung; lớp là thực thể mang trạng thái cụ thể trong chương trình” đảo vai trò: lớp là khuôn mẫu, còn đối tượng được tạo từ lớp. “Đối tượng gắn trạng thái với các phương thức; những đối tượng cùng lớp dùng chung trạng thái do lớp mô tả” sai vì tài liệu nêu các đối tượng tạo từ lớp có thể mang trạng thái riêng."
+      },
+      {
+        "stem": "Cách diễn giải nào nêu đúng mối liên hệ giữa đóng gói, kế thừa, bảo vệ dữ liệu và tái sử dụng mã?",
+        "choices": [
+          "Đóng gói gom dữ liệu với hành vi liên quan, còn kế thừa thiết lập quyền truy cập vào trạng thái của lớp cha; nhờ vậy, kế thừa đảm nhiệm việc bảo vệ dữ liệu và dùng lại phần chung.",
+          "Đóng gói dựa trên lớp hiện có để dùng lại hành vi, còn kế thừa cung cấp giao diện thao tác có kiểm soát để bảo vệ trạng thái của đối tượng.",
+          "Đóng gói gom dữ liệu với hành vi liên quan, và sự kết hợp này đủ để bảo vệ trạng thái; kế thừa tiếp nhận hoặc mở rộng phần chung nhằm giảm lặp mã.",
+          "Đóng gói kiểm soát cách truy cập và thay đổi trạng thái qua các thao tác phù hợp, còn kế thừa tiếp nhận hoặc mở rộng phần chung của lớp hiện có để giảm lặp mã."
+        ],
+        "correct_index": 3,
+        "explanation": "“Đóng gói kiểm soát cách truy cập và thay đổi trạng thái qua các thao tác phù hợp, còn kế thừa tiếp nhận hoặc mở rộng phần chung của lớp hiện có để giảm lặp mã” là đúng: đóng gói kiểm soát truy cập để bảo vệ trạng thái, còn kế thừa hỗ trợ dùng lại phần chung. “Đóng gói gom dữ liệu với hành vi liên quan, còn kế thừa thiết lập quyền truy cập vào trạng thái của lớp cha; nhờ vậy, kế thừa đảm nhiệm việc bảo vệ dữ liệu và dùng lại phần chung” sai vì tài liệu nêu kiểm soát truy cập thuộc về đóng gói, không phải vai trò tự thân của kế thừa. “Đóng gói dựa trên lớp hiện có để dùng lại hành vi, còn kế thừa cung cấp giao diện thao tác có kiểm soát để bảo vệ trạng thái của đối tượng” sai vì đã đổi chỗ vai trò: dùng lại phần chung thuộc về kế thừa, còn kiểm soát truy cập thuộc về đóng gói. “Đóng gói gom dữ liệu với hành vi liên quan, và sự kết hợp này đủ để bảo vệ trạng thái; kế thừa tiếp nhận hoặc mở rộng phần chung nhằm giảm lặp mã” sai vì chỉ gom dữ liệu và hành vi chưa nêu việc giới hạn truy cập, vốn là điều giúp bảo vệ trạng thái."
+      },
+      {
+        "stem": "Cách diễn giải nào nêu đúng vì sao phối hợp đa hình và trừu tượng hóa vừa hỗ trợ thay đổi cách xử lý, vừa giúp quản lý độ phức tạp của chương trình?",
+        "choices": [
+          "Trừu tượng hóa làm giao diện gọn, còn đa hình chỉ phát huy sau khi nơi gọi xác định kiểu cụ thể; vì thế mỗi cách xử lý mới đòi hỏi cập nhật các nhánh gọi.",
+          "Đa hình chủ yếu tái sử dụng cài đặt từ lớp cha để các kiểu có hành vi giống nhau; trừu tượng hóa giữ giao diện gọn, nên linh hoạt đến từ việc kế thừa cách làm chung.",
+          "Mã sử dụng chỉ cần dựa vào thao tác chung; giao diện giới hạn điều cần biết, còn mỗi kiểu tự đáp ứng thao tác ấy, nên có thể thêm cách xử lý mà ít sửa nơi gọi.",
+          "Mã sử dụng chỉ cần dựa vào thao tác chung; đa hình giới hạn điều cần biết, còn trừu tượng hóa để mỗi kiểu tự đáp ứng thao tác ấy, nên có thể thêm cách xử lý mà ít sửa nơi gọi."
+        ],
+        "correct_index": 2,
+        "explanation": "«Mã sử dụng chỉ cần dựa vào thao tác chung; giao diện giới hạn điều cần biết, còn mỗi kiểu tự đáp ứng thao tác ấy, nên có thể thêm cách xử lý mà ít sửa nơi gọi» diễn đạt đúng sự phối hợp: trừu tượng hóa giúp tập trung vào phần cần thiết, còn đa hình cho phép các kiểu khác nhau đáp ứng cùng thao tác. «Mã sử dụng chỉ cần dựa vào thao tác chung; đa hình giới hạn điều cần biết, còn trừu tượng hóa để mỗi kiểu tự đáp ứng thao tác ấy, nên có thể thêm cách xử lý mà ít sửa nơi gọi» đảo vai trò của hai nguyên tắc. «Đa hình chủ yếu tái sử dụng cài đặt từ lớp cha để các kiểu có hành vi giống nhau; trừu tượng hóa giữ giao diện gọn, nên linh hoạt đến từ việc kế thừa cách làm chung» gán việc tái sử dụng cài đặt cho đa hình, trong khi nội dung bài học nêu đó là vai trò của kế thừa. «Trừu tượng hóa làm giao diện gọn, còn đa hình chỉ phát huy sau khi nơi gọi xác định kiểu cụ thể; vì thế mỗi cách xử lý mới đòi hỏi cập nhật các nhánh gọi» trái với nội dung bài học: mã gọi có thể làm việc với kiểu hoặc giao diện chung thay vì cần biết chi tiết của từng cách thực hiện."
+      }
+    ],
+    "practice": {
+      "stem": "Cách diễn giải nào mô tả đúng mối quan hệ giữa cách lập trình hướng đối tượng tổ chức phần mềm và vai trò của bốn nguyên tắc cốt lõi?",
+      "choices": [
+        "Phần mềm xoay quanh lớp như những đơn vị cụ thể giữ trạng thái riêng; đối tượng cung cấp hành vi tương ứng, còn bốn nguyên tắc lần lượt hỗ trợ kiểm soát truy cập, dùng lại mã, cách thực hiện riêng và giảm chi tiết cần nắm.",
+        "Phần mềm xoay quanh các đối tượng kết hợp dữ liệu và hành vi; đóng gói kiểm soát truy cập, kế thừa dùng lại hoặc mở rộng phần chung, đa hình cho phép các kiểu thực hiện cùng thao tác theo cách riêng, còn trừu tượng hóa làm rõ tương tác cần thiết.",
+        "Phần mềm xoay quanh các đối tượng kết hợp dữ liệu và hành vi; đóng gói hỗ trợ dùng lại phần chung, kế thừa kiểm soát truy cập trạng thái, đa hình cho phép các kiểu thực hiện cùng thao tác theo cách riêng, còn trừu tượng hóa làm rõ tương tác cần thiết.",
+        "Phần mềm xoay quanh các đối tượng kết hợp dữ liệu và hành vi; đóng gói kiểm soát truy cập, kế thừa dùng lại hoặc mở rộng phần chung, trừu tượng hóa cho phép các kiểu thực hiện cùng thao tác theo cách riêng, còn đa hình làm rõ tương tác cần thiết."
+      ],
+      "correct_index": 1,
+      "explanation": "“Phần mềm xoay quanh các đối tượng kết hợp dữ liệu và hành vi; đóng gói kiểm soát truy cập, kế thừa dùng lại hoặc mở rộng phần chung, đa hình cho phép các kiểu thực hiện cùng thao tác theo cách riêng, còn trừu tượng hóa làm rõ tương tác cần thiết.” là đáp án đúng: nội dung bài học gắn đối tượng với cả dữ liệu lẫn hành vi, đồng thời phân biệt đúng vai trò của bốn nguyên tắc. “Phần mềm xoay quanh lớp như những đơn vị cụ thể giữ trạng thái riêng; đối tượng cung cấp hành vi tương ứng, còn bốn nguyên tắc lần lượt hỗ trợ kiểm soát truy cập, dùng lại mã, cách thực hiện riêng và giảm chi tiết cần nắm.” nhầm lớp là khuôn mẫu với đối tượng được tạo từ lớp, và tách hành vi khỏi đối tượng. “Phần mềm xoay quanh các đối tượng kết hợp dữ liệu và hành vi; đóng gói hỗ trợ dùng lại phần chung, kế thừa kiểm soát truy cập trạng thái, đa hình cho phép các kiểu thực hiện cùng thao tác theo cách riêng, còn trừu tượng hóa làm rõ tương tác cần thiết.” hoán đổi vai trò của đóng gói và kế thừa: bài học gắn kiểm soát truy cập với đóng gói, còn dùng lại phần chung với kế thừa. “Phần mềm xoay quanh các đối tượng kết hợp dữ liệu và hành vi; đóng gói kiểm soát truy cập, kế thừa dùng lại hoặc mở rộng phần chung, trừu tượng hóa cho phép các kiểu thực hiện cùng thao tác theo cách riêng, còn đa hình làm rõ tương tác cần thiết.” hoán đổi vai trò của đa hình và trừu tượng hóa."
+    },
+    "source_chunks": [
+      "Chap1 Encapsulation\nChapter 1: Object Oriented Programming Revision - Encapsulation\nTP.HCM, 03/01/2025\nAdvanced Programming\nCO2039\nCONTENT\n01\n04\n02\n05\n03\nINTRODUCTION TO OOP\nENCAPSULATION\nHOW ENCAPSULATION WORKS?\nBEST PRACTICES\nCONCLUSION\n2\n06\nEXTENSION: CLASS DIAGRAM",
+      "Chap1 Encapsulation\nINTRODUCTION TO OBJECT ORIENTED PROGRAMMING\n01\n3\nWhat is OOP?\nObject-oriented programming (OOP) is a programming paradigm that organizes software design around objects, which can represent real-world entities or abstract concepts. Each object contains data (attributes or properties) and behavior (methods or functions).\n4",
+      "Chap1 Encapsulation\nKey principles of OOP\nEncapsulation: Bundles data (attributes) and methods (behavior) into a single unit (class) and restricts access to protect data integrity.  Example: A Car object has private attribute speed and a public method getSpeed() to access it. => Protects data integrity by restricting direct access.\n5\nKey principles of OOP\nInheritance: Allows one class to inherit attributes and methods from another, promoting code reuse and hierarchical relationships.  Example: A Truck class can inherit from a Vehicle class. => Promotes code reuse.\n6",
+      "Chap1 Encapsulation\nKey principles of OOP\nPolymorphism: Allows objects to take on many forms, e.g., a single method or class to represent different underlying data types or behaviors.  Example: A draw() method behaves differently for Circle and Rectangle objects. =>Simplifies code and makes it flexible.\n7\nKey principles of OOP\nAbstraction: Hides implementation details and exposes only essential features, simplifying complex systems for the user.  Example: A user presses a car's \"start\" button without needing to understand the engine mechanics. =>Reduce complexity\n8",
+      "Chap1 Encapsulation\nWhy OOP?\nCreate systems that are modular, scalable, reusable, and easier to understand.  Think of a car in the real world. It has:     Attributes: color, brand, speed, fuel capacity.     Behaviors: start, stop, accelerate. Modular -> divides programs into independent, self-contained classes Scalable -> allows new functionality to be added or extended Reusable -> creating generic classes or extending existing classes Easier to understand ->  models real-world entities with objects\n9\nENCAPSULATION\n02\n10",
+      "Chap1 Encapsulation\nWhat is Encapsulation?\nWhen creating new data types (classes) the details of the actual data and the way operations work is hidden from the other programmers who will use those new data types.\nHình: Encapsulation\nIN CAPSULE ation\nClass\nVariables ©@\nMethods\n11\nWhy is Encapsulation important?\nBy controlling how data and methods are accessed or modified, encapsulation ensures:\nData Integrity: Prevents unauthorized or accidental changes to data.\nSecurity: Sensitive data is hidden from unauthorized access.\nEase of Use: Users of the class do not need to understand its internal complexities.\nCode Maintenance: Internal implementation can change without impacting external usage.\n12",
+      "Chap1 Encapsulation\nCore principles of Encapsulation\nData Hiding: The internal state of an object is kept private and can only be accessed through public methods (getters and setters).\nAccess Control: Access specifiers are used to control the visibility of class members:\nprivate: Accessible only within the defining class. default: Accessible only within the same package.\nprotected: Accessible within the same package and by subclasses (even in different packages). public: Accessible from anywhere (any class, any package, and any subclass).\n13\nExample\npublic class Person { // Public: Accessible anywhere public String name;   // Protected: Accessible within the same package or by subclasses protected int age;   // Default (Package-private): Accessible only within the same package String address;   // Private: Accessible only within this class private String password;   // Constructor to initialize the object public Person(String name, int age, String address, String password) { this.name = name; this.age = age; this.address = address; this.password = password; }   // Getter for password to demonstrate controlled access public String getPassword() { return password; }\n14",
+      "Chap1 Encapsulation\nHOW ENCAPSULATION WORKS?\n03\n15\nClass vs struct\nDefining Classes and Objects \n⇒ Can I use Struct instead of Class? Java: no struct C++: class and struct\nHình: structure class\nstruct struct_name class cLass-name\n// struct data members // data\n} // functions\n35\n16\nDefault Access; Struct: Public; Class: Private\nEncapsulation; Struct: Less support; Class: Full support\nUse case; Struct: Light weight objects; Class: All",
+      "Chap1 Encapsulation\nConstructor in Encapsulation\nA constructor is a special function in a class:  \nSame name as the class.  \nNot have a return value.  \nIt is automatically called when an object is created (the programmer does not call it directly).  \nIf no constructor is declared, the program automatically provides a default empty constructor. \n⇒ What is the access modifier for the default constructor?  ⇒ Can we create a private constructor? (Singleton Pattern)\n17\nGetters and Setters\n18\nExample:\npublic class Getset {\nprivate int age;\n// Getter for 'age'\npublic int getAge() {\nreturn age;\n}\n// Setter for 'age' with validation\npublic void setAge(int age) {\nif (age >= 0) {\nthis.age = age;\n} else {\nSystem.out.println(\"Age cannot be negative.\");\n}\n}\npublic static void main(String[] args) {\n}\n}\nGetters and Setters are methods used to access and modify the private fields of a class, adhering to the principles of encapsulation",
+      "Chap1 Encapsulation\nGetters and Setters\n19\nEncapsulation: Protects the internal state of an object.\nControl: Allows you to validate or modify data before it's set.\nConsistency: Helps maintain consistent object state.\nFlexibility: Makes it easier to change the internal implementation without affecting other code.\nReadability: Improves the readability and maintainability of the code.\nAccess Control: Allows creation of read-only or write-only properties.\nDebugging: Enables easy tracking and debugging of changes to the data.\nBEST PRACTICES\n04\n20",
+      "Chap1 Encapsulation\nExercise 1 - Multiple constructor\nCreate a Car class with the following private attributes:\nbrand (string)\nmodel (string)\nyear (int)\nAdd the following:\nA default constructor that sets default values.\nA parameterized constructor to initialize all attributes.\nSetters and getters for all attributes.\nWrite a main function to:\nCreate an object using the default constructor and display its details.\nCreate another object using the parameterized constructor and display its details.\n21\nExercise 2 - Constructor chaining\nCreate a Laptop class with attributes:\nbrand (string)\nmodel (string)\nprice (double)\nAdd the following:\nA default constructor.\nA parameterized constructor to initialize all attributes.\nUse constructor chaining to call one constructor from another.\nWrite a main function to test the class.\n22",
+      "Chap1 Encapsulation\nExercise 3 (Bonus)\nCreate a Library system using encapsulation and constructors.\nCreate a Book class with attributes: title, author, ISBN, price, and stock.\nCreate a Library class with:\nAn array of Book objects.\nMethods to:\nAdd new books.\nSearch for books by title or author.\nBorrow books (reduce stock).\nWrite a main function to simulate library operations.\n23\nCONCLUSION\n05\n24",
+      "Chap1 Encapsulation\nConclusion\nEncapsulation is the foundation of OOP, focusing on bundling data and functions within a class.  \nThe main difference between a class and a struct lies in the level of data security (private/public).  \nA constructor is a special mechanism in OOP that automatically executes when an object is created and can cause errors if not properly designed.\n25\nEXTENSION: \nCLASS DIAGRAM\n06\n26",
+      "Chap1 Encapsulation\nClass diagram\n27\nHình: Circle\ntvarName:type = default-value\n~radius: double = 1.0 denotes private access\n-color:String = \"red\"\n+ denotes public access\n+Circle()\n+Circle(r:double)\n__, tmethodName (parmName : type, ) :retunType\nCan you write a program based on the above class diagram?\nGhi chú: A class called Circle is designed as shown in the following class diagram. It contains:\nTwo private instance variables: radius (of the type double) and color (of the type String), with default value of 1.0 and \"red\", respectively.\nTwo overloaded constructors - a default constructor with no argument, and a constructor which takes a double argument for radius.\nTwo public methods: getRadius() and getArea(), which return the radius and area of this instance, respectively.",
+      "Chap1 Encapsulation\nHands-on exercise\n28\nHình: Ball\n-x: float\n-radius:int\n-xDelta:float ae\n-yDelta: float\nEach move step advances x and y\n” by Ax and Ay. Ax and Ay could be\npositive or negative.\n+Ball(x:float,y: float, radius:int\nxDelta: float, yDelta: float)\n+setX(x: float): void\nt+getY():float\n+setY(y: float): void\n+getRadius():int\n+setXDelta(xDelta: float) : void\n+getYDelta(): float\n+setYDelta(yDelta: float): void\n+move() : void\n+reflectHorizonta1() :void\nt+reflectVertical():voide-\nMove one step:\n/X += Ax; y t= Ay;\n1\n-Ax\n-Ay\nA class called Ball, which models a bouncing ball, is designed as shown in the following class diagram. \nIt contains its radius, x and y position. Each move-step advances the x and y by delta-x and delta-y, respectively. delta-x and delta-y could be positive or negative. \nThe reflectHorizontal() and reflectVertical() methods could be used to bounce the ball off the walls. Write the Ball class. Study the main() on how the ball bounces.\nhttps://www.programiz.com/online-compiler/5VrKcTuK0GRr6\nGhi chú: A class called Circle is designed as shown in the following class diagram. It contains:\nTwo private instance",
+      "Chap1 Encapsulation › Hands-on exercise\nGhi chú: A class called Circle is designed as shown in the following class diagram. It contains:\nTwo private instance variables: radius (of the type double) and color (of the type String), with default value of 1.0 and \"red\", respectively.\nTwo overloaded constructors - a default constructor with no argument, and a constructor which takes a double argument for radius.\nTwo public methods: getRadius() and getArea(), which return the radius and area of this instance, respectively.",
+      "Chap1 Encapsulation\nThank you for your attention!\nhttps://www.cse.hcmut.edu.vn"
+    ]
+  },
+  "reference": {
+    "coverage": "complete",
+    "chunk_ids": [
+      "8ef62d60-d866-4984-a333-1d23e6ff0786",
+      "5a3b2e62-d788-4d50-9b1e-8d50ae8fb154",
+      "3fabcbcf-4fe4-4625-9c84-03a04fc94950",
+      "3da0b834-6ea2-4f21-9c2d-71666be0e0ba",
+      "4521431f-993f-4132-a36e-24bf3c84d3c9",
+      "021b566f-d15c-4188-af55-e9c9a101880b",
+      "18490ef7-3337-40cb-a997-40f1ba0e6753",
+      "6dcf4691-c15e-4f64-9d61-35d122620c53",
+      "321fa2d1-3e85-4fa9-be68-d16afa4ee06c",
+      "3c49d657-7a7a-4886-b6c2-36606da6f586",
+      "781420d6-f628-47b6-988d-e85839807f57",
+      "cf3830b6-990a-4e52-9bd0-81772b79bce8",
+      "065acbfc-5f83-4d11-aa72-8b45317a6beb",
+      "92444d52-03af-4588-bf7f-0ba8bb33897f",
+      "7c849f44-3390-4292-bbf9-3705db33da6d",
+      "4f13a235-aa24-4578-83d7-b413158384a3",
+      "8b340109-a065-4322-bbf2-dae70e837f07"
+    ],
+    "total_chunks": 17
+  },
+  "claim_citations": null
+}

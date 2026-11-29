@@ -1,0 +1,452 @@
+[
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "fcf49f3e-d6b8-4f28-9ef3-ad36f1290671",
+  "cau_hoi": "Trong sơ đồ lớp của Ball, phương thức nào được dùng để phản chiếu bóng theo chiều ngang và nó trả về kiểu dữ liệu gì?",
+  "reference": "Chap1 Encapsulation\nHands-on exercise\n28\nHình: Ball\n-x: float\n-radius:int\n-xDelta:float ae\n-yDelta: float\nEach move step advances x and y\n” by Ax and Ay. Ax and Ay could be\npositive or negative.\n+Ball(x:float,y: float, radius:int\nxDelta: float, yDelta: float)\n+setX(x: float): void\nt+getY():float\n+setY(y: float): void\n+getRadius():int\n+setXDelta(xDelta: float) : void\n+getYDelta(): float\n+setYDelta(yDelta: float): void\n+move() : void\n+reflectHorizonta1() :void\nt+reflectVertical():voide-\nMove one step:\n/X += Ax; y t= Ay;\n1\n-Ax\n-Ay\nA class called Ball, which models a bouncing ball, is designed as shown in the following class diagram. \nIt contains its radius, x and y position. Each move-step advances the x and y by delta-x and delta-y, respectively. delta-x and delta-y could be positive or negative. \nThe reflectHorizontal() and reflectVertical() methods could be used to bounce the ball off the walls. Write the Ball class. Study the main() on how the ball bounces.\nhttps://www.programiz.com/online-compiler/5VrKcTuK0GRr6\nGhi chú: A class called Circle is designed as shown in the following class diagram. It contains:\nTwo private instance",
+  "source_ref": "{\"slide_index\": 28, \"slide_title\": \"Hands-on exercise\", \"part\": 1}",
+  "document": "Chap1_Encapsulation.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "83d656e0-c8df-48f4-9c34-7cec94c8880e",
+  "cau_hoi": "What is the role of the “Adapter” class in the Object Adapter pattern, and how does it interact with both the Client Interface and the Service?",
+  "reference": "Chap5 Design Patterns\nStructure - Object adapter\n15\nHình: «interface»\nClient Interface\n+ method(data)\nZ\\\nClient\n+ method(data) + serviceMethod(specialData)\nspecialData = convertToServiceFormat(data)\nreturn adaptee.serviceMethod(specialData)\nGhi chú: The Client is a class that contains the existing business logic of the program.\nThe Client Interface describes a protocol that other classes must follow to be able to collaborate with the client code.\nThe Service is some useful class (usually 3rd-party or legacy). The client can’t use this class directly because it has an incompatible interface.\nThe Adapter is a class that’s able to work with both the client and the service: it implements the client interface, while wrapping the service object. The adapter receives calls from the client via the client interface and translates them into calls to the wrapped service object in a format it can understand.\nThe client code doesn’t get coupled to the concrete adapter class as long as it works with the adapter via the client interface. Thanks to this, you can introduce new types of adapters into the program without breaking the existing client code. This can be useful when the interface of the service class gets changed or replaced: you can just create a new adapter class without changing the client code.",
+  "source_ref": "{\"slide_index\": 15, \"slide_title\": \"Structure - Object adapter\"}",
+  "document": "Chap5_Design_Patterns.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "528fc8be-f184-4bde-b5a0-6d1f00cc597e",
+  "cau_hoi": "What two problems related to the Single Responsibility Principle does the Singleton pattern aim to solve?",
+  "reference": "Chap5 Design Patterns\nCREATIONAL PATTERNS - SINGLETON\n02\n7\nWhat is Singleton?\nSingleton is a creational design pattern that lets you ensure that a class has only one instance, while providing a global access point to this instance.\nWHY? Solve 2 problems violating Single Responsibility Principle:\nEnsure a single instance\nPrevent multiple instances of a class.\nControl access to shared resources (e.g., database, files).\nProvide global access\nAct like a global variable but prevent accidental overwrites.\nCentralize instance management within one class.\n8",
+  "source_ref": "{\"spans\": [{\"slide_index\": 7, \"slide_title\": \"CREATIONAL PATTERNS - SINGLETON\"}, {\"slide_index\": 8, \"slide_title\": \"What is Singleton?\"}]}",
+  "document": "Chap5_Design_Patterns.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "e9b8f47d-fbeb-450f-8689-c0d2bda81cb7",
+  "cau_hoi": "What is the difference between the two `foo` method signatures `foo(int i, double d)` and `foo(double d, int i)` as described in the polymorphism overview?",
+  "reference": "Chap3 Polymorphism\nPolymorphism overview\nTwo methods have to differ in their names or in the number or types of their parameters.\n5\nExample:\nfoo(int i) and foo(int i, int j) are different\nfoo(int i) and foo(int k) are the same\nfoo(int i, double d) and foo(double d, int i) are different\nOverloading vs. Overriding\n6\nHình: class Dog{\nclass Hound extends Dog{\npublic void sniff(){\nOverriding\nSystem.ou: 1n(\"woo£f \");\nSame Method Name,\nSame parameter\npublic void|\nSystem.out.println(\"bowl\");\nOverloading\nclass Dog{\nSystem.ouE:Ð “weo£—\");\n} Some Method Nome,\nDifferent Parameter\n//overloading method\npublic void\nfor(int i=0; i<num; i++)\nSystem.out.println(\"woo£ \");",
+  "source_ref": "{\"spans\": [{\"slide_index\": 5, \"slide_title\": \"Polymorphism overview\"}, {\"slide_index\": 6, \"slide_title\": \"Overloading vs. Overriding\"}]}",
+  "document": "Chap3_Polymorphism.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "c764189d-9290-4e14-b490-e127095bf9b8",
+  "cau_hoi": "What is the purpose of making the Singleton class’s default constructor private and how does the static getInstance() method ensure that only one instance of the class is ever created?",
+  "reference": "Chap5 Design Patterns\nImplementation\nAll implementations of the Singleton have these two steps in common:\nMake the default constructor private, to prevent other objects from using the new operator with the Singleton class.\nCreate a static creation method that acts as a constructor. Under the hood, this method calls the private constructor to create an object and saves it in a static field. All following calls to this method return the cached object.\n9\nStructure\n10\nHình: instance: Singleton\nSingleton()\n+ getlnstance(: Singleton\nClient\nif (instance == null) {\n// Note: if creating an app with\n// multithreading support, you should\n// place a thread lock here.\ninstance = new Singleton()\nreturn instance\nGhi chú: The Singleton class declares the static method getInstance that returns the same instance of its own class.\nThe Singleton’s constructor should be hidden from the client code. Calling the getInstance method should be the only way of getting the Singleton object.",
+  "source_ref": "{\"spans\": [{\"slide_index\": 9, \"slide_title\": \"Implementation\"}, {\"slide_index\": 10, \"slide_title\": \"Structure\"}]}",
+  "document": "Chap5_Design_Patterns.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "c30cc025-4e46-45a6-9d8f-f7d8c6d9a82a",
+  "cau_hoi": "In the Person class example, which access modifier is applied to the age field?",
+  "reference": "Chap1 Encapsulation\nCore principles of Encapsulation\nData Hiding: The internal state of an object is kept private and can only be accessed through public methods (getters and setters).\nAccess Control: Access specifiers are used to control the visibility of class members:\nprivate: Accessible only within the defining class. default: Accessible only within the same package.\nprotected: Accessible within the same package and by subclasses (even in different packages). public: Accessible from anywhere (any class, any package, and any subclass).\n13\nExample\npublic class Person { // Public: Accessible anywhere public String name;   // Protected: Accessible within the same package or by subclasses protected int age;   // Default (Package-private): Accessible only within the same package String address;   // Private: Accessible only within this class private String password;   // Constructor to initialize the object public Person(String name, int age, String address, String password) { this.name = name; this.age = age; this.address = address; this.password = password; }   // Getter for password to demonstrate controlled access public String getPassword() { return password; }\n14",
+  "source_ref": "{\"spans\": [{\"slide_index\": 13, \"slide_title\": \"Core principles of Encapsulation\"}, {\"slide_index\": 14, \"slide_title\": \"Example\"}]}",
+  "document": "Chap1_Encapsulation.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "8d74d02a-d8df-47ff-bf8d-ed81e3169e3d",
+  "cau_hoi": "What is the term used to describe the issue where methods require compile‑time presence for signature checks, leading to rigid inheritance hierarchies?",
+  "reference": "Chap4 Abstract Interface\nINTERFACE IN DEPTH\n02\n‹#›\nMore in Interfaces (1)\nCompile-Time Dependency Problem:\nNormally, methods from one class to another need compile-time presence for signature checks.\nThis creates rigid inheritance hierarchies, pushing shared functionality higher in the class tree.\nInterfaces to the Rescue:\nAllow dynamic method resolution at runtime.\nDecouple method definitions from the class inheritance hierarchy.\nEnable unrelated classes to implement the same interface.\nKey Benefit: Promote composition over inheritance and avoid the rigidity of deep class hierarchies.\n‹#›",
+  "source_ref": "{\"spans\": [{\"slide_index\": 9, \"slide_title\": \"INTERFACE IN DEPTH\"}, {\"slide_index\": 10, \"slide_title\": \"More in Interfaces (1)\"}]}",
+  "document": "Chap4_Abstract_Interface.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "f930976a-0bc2-4971-9d29-46bf952ea2d5",
+  "cau_hoi": "What is the default access level for members of a struct compared to a class?",
+  "reference": "Chap1 Encapsulation\nHOW ENCAPSULATION WORKS?\n03\n15\nClass vs struct\nDefining Classes and Objects \n⇒ Can I use Struct instead of Class? Java: no struct C++: class and struct\nHình: structure class\nstruct struct_name class cLass-name\n// struct data members // data\n} // functions\n35\n16\nDefault Access; Struct: Public; Class: Private\nEncapsulation; Struct: Less support; Class: Full support\nUse case; Struct: Light weight objects; Class: All",
+  "source_ref": "{\"spans\": [{\"slide_index\": 15, \"slide_title\": \"HOW ENCAPSULATION WORKS?\"}, {\"slide_index\": 16, \"slide_title\": \"Class vs struct\"}]}",
+  "document": "Chap1_Encapsulation.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "710706b2-5018-4d8d-9a9f-30adc986078c",
+  "cau_hoi": "What structural design pattern is defined as a way to convert one interface into another expected by the client, effectively bridging incompatible interfaces?",
+  "reference": "Chap5 Design Patterns\nWhat is Adapter?\nAdapter is a structural design pattern that allows objects with incompatible interfaces to collaborate.\nWHY? Solve compatibility issue - bridge incompatible interfaces\nAllow two incompatible classes to work together.\nConvert one interface into another expected by the client.\n13\nImplementation\nHide complexity: Wrap an object to handle conversion behind the scenes.\nBridge interface: Allow incompatible objects to work together.\nHow it works:\nAdapter provides an interface matching the client’s needs.\nClient calls the adapter’s methods.\nAdapter translates the request and forwards it to the target object.\n14",
+  "source_ref": "{\"spans\": [{\"slide_index\": 13, \"slide_title\": \"What is Adapter?\"}, {\"slide_index\": 14, \"slide_title\": \"Implementation\"}]}",
+  "document": "Chap5_Design_Patterns.pptx"
+ },
+ {
+  "course_id": "53a948f0-cb68-4fb4-8859-fc37d7b07968",
+  "course": "advanced-programming",
+  "chunk_id": "659364ff-9216-44e7-9bc4-edd7f3fc7e98",
+  "cau_hoi": "Which method is cited as an example of polymorphism, demonstrating different behavior for Circle and Rectangle objects?",
+  "reference": "Chap1 Encapsulation\nKey principles of OOP\nPolymorphism: Allows objects to take on many forms, e.g., a single method or class to represent different underlying data types or behaviors.  Example: A draw() method behaves differently for Circle and Rectangle objects. =>Simplifies code and makes it flexible.\n7\nKey principles of OOP\nAbstraction: Hides implementation details and exposes only essential features, simplifying complex systems for the user.  Example: A user presses a car's \"start\" button without needing to understand the engine mechanics. =>Reduce complexity\n8",
+  "source_ref": "{\"spans\": [{\"slide_index\": 7, \"slide_title\": \"Key principles of OOP\"}, {\"slide_index\": 8, \"slide_title\": \"Key principles of OOP\"}]}",
+  "document": "Chap1_Encapsulation.pptx"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "c684ae70-8e9a-4b69-a656-5504d6225ff2",
+  "cau_hoi": "Trong chứng minh dãy \\(a_n = \\frac{2^n}{n!}\\) hội tụ, tại sao tỉ số \\(\\frac{a_{n+1}}{a_n} = \\frac{2}{n+1}\\) luôn nhỏ hơn 1 đối với mọi \\(n > 1\\)?",
+  "reference": "1. Giới hạn dãy số › Chứng minh rằng dãy a_n = 2^n\nCác phương pháp tìm giới hạn của dãy số\nDùng định lý Weierstrass vềsựtồn tại giới hạn của dãy đơn điệu\nVí dụ\nChứng minh rằng dãy a_n = 2^n/(n!) hội tụ và tìm giới\nhạn của nó.\nGiải. Dãy a_n là dãy đơn điệu giảm. Thật vậy, vì\na_(n+1)\na_n\n=\n(2^(n+1))/((n+1)!)\n2^n/(n!) = 2/(n + 1) < 1, ∀n > 1.\nnên a_n_+1 < a_n.\nTS. Lê Xuân Đại (BK TPHCM)\nGIỚI HẠN CỦA DÃY SỐ\nTP. HCM — 2013.\n62 / 77\nCác phương pháp tìm giới hạn của dãy số\nDùng định lý Weierstrass vềsựtồn tại giới hạn của dãy đơn điệu\nDãy a_n bị chặn dưới bởi 0 vì a_n > 0. Như vậy, dãy\na_n đã cho đơn điệu giảm và bị chặn dưới nên nó\nhội tụ.\nGiả sử lim_(n→∞) a_n = a. Ta có a_(n+1) = 2/(n + 1)a_n. Lấy\ngiới hạn 2 vế của đẳng thức này khi n → ∞ ta\nđược\nlim_(n→∞) a_(n+1) = lim_(n→∞) 2/(n + 1). lim_(n→∞) a_n.\nDo đó a = 0.a ⇒ a = 0. Vậy lim_(n→∞) 2^n/(n!) = 0.\nTS. Lê Xuân Đại (BK TPHCM)\nGIỚI HẠN CỦA DÃY SỐ\nTP. HCM — 2013.\n63 / 77",
+  "source_ref": "{\"spans\": [{\"page\": 62, \"heading\": \"Chứng minh rằng dãy a_n = 2^n\", \"extraction_method\": \"text_layer\"}, {\"page\": 63, \"heading\": null, \"extraction_method\": \"text_layer\"}]}",
+  "document": "1. Giới hạn dãy số.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "2c06c0b4-9318-48db-b258-c018cfb6917e",
+  "cau_hoi": "Trong quá trình khảo sát hàm số, công thức tính hệ số a và b của tiệm cận xiên được đưa ra như thế nào?",
+  "reference": "3. Đạo hàm và vi phân\nKhảo sát và vẽđồthịhàm số\nSơ đồ\nCác bước khảo sát hàm sốy = f (x)\nTìm tập xác định\nTìm f ^′(x)\nTìm các điểm x_i(i = 1, 2, . . .) mà tại đó đạo\nhàm bằng 0 hoặc không tồn tại\nLập bảng biến thiên\nNếu đạo hàm đổi dấu từ+ sang - khi qua x_i\nthì hàm sốđạt cực đại tại x_i\nNếu đạo hàm đổi dấu từ- sang + khi qua x_i\nthì hàm sốđạt cực tiểu tại x_i\nTS. Lê Xuân Đại (BK TPHCM)\nĐẠO HÀM VÀ VI PHÂN CỦA HÀM MỘT BIẾN\nTP. HCM — 2013.\n84 / 81\nKhảo sát và vẽđồthịhàm số\nSơ đồ\nTiệm cận\nNếu lim_(x→x0) f (x) = ∞ thì x = x_0 là tiệm cận đứng.\nNếu lim_(x→∞) f (x) = y_0 thì y = y_0 là tiệm cận ngang.\nNếu lim_(x→∞)(f (x) − (ax + b)) = 0 thì y = ax + b là tiệm\ncận xiên. Tìm a, b theo công thức a = lim_(x→∞) (f (x))/x,\nb = lim\n_x_→∞(f (x) −ax)\nChú ý. Trong một sốtrường hợp ta phải chia ra trường\nhợp x → x_0^+, x → x_0^−, x → +∞, x → −∞. Nếu hàm số\ncó tiệm cận ngang về1 phía nào đó thì sẽkhông có tiệm\ncận xiên và ngược lại.\nTS. Lê Xuân Đại (BK TPHCM)\nĐẠO HÀM VÀ VI PHÂN CỦA HÀM MỘT BIẾN\nTP. HCM — 2013.\n85 / 81",
+  "source_ref": "{\"spans\": [{\"page\": 84, \"heading\": null, \"extraction_method\": \"text_layer\"}, {\"page\": 85, \"heading\": null, \"extraction_method\": \"text_layer\"}]}",
+  "document": "3. Đạo hàm và vi phân.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "061dfc7a-fba5-43f7-a51c-77e0b4bafdc5",
+  "cau_hoi": "Trong ví dụ tính giới hạn \\(I=\\displaystyle\\lim_{x\\to0}x^{\\mu}\\ln x\\) với \\(\\mu>0\\), tại bước chuyển đổi thành \\(\\displaystyle\\lim_{x\\to0}\\frac{\\ln x}{x^{-\\mu}}\\), đạo hàm của mẫu số được viết là \\(-\\mu\\,x^{-\\mu-1}\\); vậy đạo hàm của mẫu số ở bước áp dụng quy tắc L’Hôpital là gì?",
+  "reference": "3. Đạo hàm và vi phân\nTìm giới hạn dạng không xác định theo qui tắc L’ Hopital\nNhững dạng không xác định khác\na. Tìm giới hạn dạng không xác định 0.∞\nĐịnh nghĩa\nGiả sử yêu cầu tính giới hạn lim_(x→a) f (x).g(x). Nếu\nnhư lim_(x→a) f (x) = 0 và lim_(x→a) g(x) = ∞ thì đó là dạng\nkhông xác định 0.∞.\nChú ý. Vì f (x).g(x) = (f (x))/(1/(g(x))) = (g(x))/(1/(f (x))) nên dạng\nkhông xác định 0.∞ có thể chuyển về dạng không\nxác định 0/0 và (∞)/(∞)\nTS. Lê Xuân Đại (BK TPHCM)\nĐẠO HÀM VÀ VI PHÂN CỦA HÀM MỘT BIẾN\nTP. HCM — 2013.\n55 / 81\nTìm giới hạn dạng không xác định theo qui tắc L’ Hopital\nNhững dạng không xác định khác\nVí dụ\nTính giới hạn khi µ > 0\nI = lim\n_x_→_0 x^µ. ln x\nI = lim_(x→0) (ln x)/(x^(−µ)) = lim_(x→0) (1/x)/(−µ.x−µ−1) = 0\nTS. Lê Xuân Đại (BK TPHCM)\nĐẠO HÀM VÀ VI PHÂN CỦA HÀM MỘT BIẾN\nTP. HCM — 2013.\n56 / 81",
+  "source_ref": "{\"spans\": [{\"page\": 55, \"heading\": null, \"extraction_method\": \"text_layer\"}, {\"page\": 56, \"heading\": \"I = lim\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "3. Đạo hàm và vi phân.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "d4b9e5b6-4f16-4cb3-890c-4a3c6f212a62",
+  "cau_hoi": "Trong tính chất cơ bản của tích phân suy rộng loại 1, nếu \\(f(x)\\) khả tích trên \\([a,b]\\subset [a,+\\infty)\\) và \\(c>a\\), làm sao để biểu diễn \\(\\int_a^{+\\infty} f(x)\\,dx\\) dưới dạng tổng của hai tích phân hữu hạn?",
+  "reference": "6. Tích phân suy rộng\nTích phân suy rộng loại 1\nTính chất cơ bản của tích phân suy rộng loại 1\nCho f (x) khảtích trên mọi đoạn\n[a, b] ⊂[a, +∞) và c > a. Khi đó tích phân\n∫_a^(+∞)f (x)dx, ∫_c^(+∞)f (x)dx\ncùng hội tụhoặc cùng phân kỳ. Nếu chúng\ncùng hội tụthì\n∫_a^(+∞)f (x)dx = ∫_a^c f (x)dx + ∫_c^(+∞)f (x)dx\nTS. Lê Xuân Đại (BK TPHCM)\nTÍCH PHÂN SUY RỘNG\nTP. HCM — 2013.\n19 / 64\nTích phân suy rộng loại 1\nTính chất cơ bản của tích phân suy rộng loại 1\nNếu tích phân\n∫_a^(+∞)f_1(x)dx, ∫_a^(+∞)f_2(x)dx\nhội tụ thì ∫_a^(+∞)[λ_1f_1(x) + λ_2f_2(x)]dx hội tụ và\n∫_a^(+∞)[λ_1f_1(x) + λ_2f_2(x)]dx = λ_1 ∫_a^(+∞)f_1(x)dx + λ_2 ∫_a^(+∞)f_2(x)dx\nTS. Lê Xuân Đại (BK TPHCM)\nTÍCH PHÂN SUY RỘNG\nTP. HCM — 2013.\n20 / 64",
+  "source_ref": "{\"spans\": [{\"page\": 19, \"heading\": null, \"extraction_method\": \"text_layer\"}, {\"page\": 20, \"heading\": \"Nếu tích phân\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "6. Tích phân suy rộng.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "086954d2-4aea-44f9-a1dc-e9ccdd2c6cf5",
+  "cau_hoi": "Trong bảng công thức tích phân bất định, tích phân ∫ sinh x dx cho kết quả là gì?",
+  "reference": "5. Tích phân bất định\nNguyên hàm và tích phân bất định\nTích phân bất định\n9. ∫ sin xdx = − cos x + C .\n10. ∫ cos xdx = sin x + C .\n11. ∫ dx/2 = tan x + C .\n12. ∫ (cos x dx)/(sin^2 x) = − cot x + C .\n13. ∫ sinh xdx = cosh x + C .\n13. ∫ cosh xdx = sinh x + C .\ndx\n14. ∫ = tanh x + C .\n15. ∫ (cosh x dx)/2^2 = − coth x + C .\n16. ∫ (sinh x dx)/(x^2−a^2) = 1/2a ln |(x−a)/(x+a)| + C .\n17. ∫ dx/(√(x^2±a^2)) = ln |x + √(x^2 ± a^2)| + C .\nTS. Lê Xuân Đại (BK TPHCM)\nTÍCH PHÂN BẤT ĐỊNH\nTP. HCM — 2013.\n8 / 66\nNguyên hàm và tích phân bất định\nTích phân bất định\n(Những tính chất của tính phân bất định)/(Từ định nghĩa tích phân bất định ta trực tiếp)suy\nra những đẳng thức sau:\n1. d ∫ f (x)dx = f (x)dx.\n2. ∫ dF (x) = F (x) + C .\nTS. Lê Xuân Đại (BK TPHCM)\nTÍCH PHÂN BẤT ĐỊNH\nTP. HCM — 2013.\n9 / 66",
+  "source_ref": "{\"spans\": [{\"page\": 8, \"heading\": null, \"extraction_method\": \"text_layer\"}, {\"page\": 9, \"heading\": null, \"extraction_method\": \"text_layer\"}]}",
+  "document": "5. Tích phân bất định.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "e55d07a9-9e0a-467c-87de-384b963f4524",
+  "cau_hoi": "Trong tính chất cơ bản của tích phân xác định, công thức nào cho biết giá trị của ∫_a^a f(x)dx?",
+  "reference": "4. Tích phân xác định › Tính chất cơ bản của tích phân xác định\nTích phân xác định\nTính chất cơ bản\nTính chất cơ bản của tích phân xác định\n∫_b^a f (x)dx = − ∫_a^b f (x)dx\n∫_a^a f (x)dx = 0\n∫_a^b f (x)dx = ∫_a^c f (x)dx + ∫_c^b f (x)dx, ∀c ∈ [a, b].\n∫_a^b[f (x) ± g(x)]dx = ∫_a^b f (x)dx ± ∫_a^b g(x)dx\n∫_a^b C .f (x)dx = C ∫_a^b f (x)dx, ∀C ∈ ℝ\nTS. Lê Xuân Đại (BK TPHCM)\nTÍCH PHÂN XÁC ĐỊNH\nTP. HCM — 2013.\n23 / 36\nPhương pháp tính tích phân xác định\nCông thức Newton-Leibnitz\nCông thức Newton-Leibnitz\n∫_a^b f (x)dx = F (x)|_a^b = F (b) − F (a),\nvới F (x) là nguyên hàm của hàm số f (x).\nTS. Lê Xuân Đại (BK TPHCM)\nTÍCH PHÂN XÁC ĐỊNH\nTP. HCM — 2013.\n24 / 36",
+  "source_ref": "{\"spans\": [{\"page\": 23, \"heading\": \"Tính chất cơ bản của tích phân xác định\", \"extraction_method\": \"text_layer\"}, {\"page\": 24, \"heading\": \"Công thức Newton-Leibnitz\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "4. Tích phân xác định.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "adfb22c5-d7fa-4912-94e1-a7e4275e93a0",
+  "cau_hoi": "Trong việc tính giới hạn \\(\\displaystyle \\lim_{n\\to\\infty}\\frac{5\\cdot2^{n}-3\\cdot5^{\\,n+1}}{100\\cdot2^{n}+2\\cdot5^{\\,n}}\\), tại bước nào và vì lý do gì ta chia tử số và mẫu số cho \\(5^{n}\\) để đưa dãy về dạng \\(\\displaystyle a_n=\\frac{5\\cdot2^{n}/5^{n}-3\\cdot5}{100\\cdot2^{n}/5^{n}+2}\\)?",
+  "reference": "1. Giới hạn dãy số › Tìm giới hạn lim\nCác phương pháp tìm giới hạn của dãy số\nSửdụng giới hạn cơ bản\nVí dụ\nTìm giới hạn lim_(n→∞) (5.2^n − 3.5^(n+1))/(100.2^n + 2.5^n)\nChia tửsốvà mẫu sốcho 5^n ta có\na_n = (5.2^n/5^n − 3.5)/(100.2^n/5^n + 2)\nDo đó lim_(n→∞) a_n = lim_(n→∞) (5.2^n/5^n − 3.5)/(100.2^n/5^n + 2) = −15/2 vì\nn\nlim_(n→∞) 2/5^n = 0.\nTS. Lê Xuân Đại (BK TPHCM) GIỚI HẠN CỦA DÃY SỐ TP. HCM — 2013. 54 / 77",
+  "source_ref": "{\"page\": 54, \"heading\": \"Tìm giới hạn lim\", \"extraction_method\": \"text_layer\"}",
+  "document": "1. Giới hạn dãy số.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "175d10ba-0a7b-4d8e-aae1-45af5e24b243",
+  "cau_hoi": "Trong ví dụ tính tích phân I = ∫_{−1}^{1} \\frac{x^{2}\\arctan x}{\\sqrt{1+x^{2}}}\\,dx, tại sao hàm f(x) = \\frac{x^{2}\\arctan x}{\\sqrt{1+x^{2}}} được xác định là hàm lẻ và kết quả của tích phân bằng 0?",
+  "reference": "4. Tích phân xác định › x^2 arctan x\nPhương pháp tính tích phân xác định\nTính chất của hàm chẵn, hàm lẻ\nVí dụ\nTính tích phân I = ∫_(−1)^1 (x^2 arctan x)/(√(1 + x^2))dx\nHàm số dưới dấu tích phân f (x) = (x^2 arctan x)/(√(1 + x^2)) là\nhàm lẻtrên [−1, 1] nên I = 0.\nTS. Lê Xuân Đại (BK TPHCM)\nTÍCH PHÂN XÁC ĐỊNH\nTP. HCM — 2013.\n35 / 36\nPhương pháp tính tích phân xác định\nTính chất của hàm chẵn, hàm lẻ\nTHANK YOU FOR ATTENTION\nTS. Lê Xuân Đại (BK TPHCM)\nTÍCH PHÂN XÁC ĐỊNH\nTP. HCM — 2013.\n36 / 36",
+  "source_ref": "{\"spans\": [{\"page\": 35, \"heading\": \"x^2 arctan x\", \"extraction_method\": \"text_layer\"}, {\"page\": 36, \"heading\": \"THANK YOU FOR ATTENTION\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "4. Tích phân xác định.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "a9a02d74-477d-4840-b336-e0c677a4b73d",
+  "cau_hoi": "Giá trị của \\(y^{(100)}(1)\\) khi \\(y(x)=\\ln x\\) là bao nhiêu?",
+  "reference": "3. Đạo hàm và vi phân\nKhai triển Taylor - Maclaurint\nMột sốcông thức Maclaurint cơ bản\nVí dụ\nTìm y^(100)(1) với y(x) = ln x.\nĐặt u = x − 1 ⇒ x = u + 1. Khi đó\ny(x) = f (u) = ln(1 + u) =\nu − u^2/2 + . . . + (−1)^(99)(u^(100))/100 + . . . .\nTừ đó suy ra f^(100)(0) = −1/100.100! = −99! ⇒\ny^(100)(1) = f^(100)(0) = −99!\nTS. Lê Xuân Đại (BK TPHCM)\nĐẠO HÀM VÀ VI PHÂN CỦA HÀM MỘT BIẾN\nTP. HCM — 2013.\n74 / 81\nKhai triển Taylor - Maclaurint\nTính giới hạn bằng khai triển Maclaurint\nTính giới hạn bằng khai triển Maclaurint\nTìm giới hạn bằng khai triển Maclaurint đối với\ndạng 0\n0 khi thay VCB tương đương bịtriệt tiêu.\nBước 1. Xác định bậc thấp nhất của VCB ởmẫu.\nBước 2. Khai triển Maclaurint những hàm không\nphải là đa thức đến bậc thấp nhất của\nVCB ởmẫu\nBước 3. Tổng hợp lại rồi tính giới hạn.\nTS. Lê Xuân Đại (BK TPHCM)\nĐẠO HÀM VÀ VI PHÂN CỦA HÀM MỘT BIẾN\nTP. HCM — 2013.\n75 / 81",
+  "source_ref": "{\"spans\": [{\"page\": 74, \"heading\": null, \"extraction_method\": \"text_layer\"}, {\"page\": 75, \"heading\": null, \"extraction_method\": \"text_layer\"}]}",
+  "document": "3. Đạo hàm và vi phân.pdf"
+ },
+ {
+  "course_id": "af7a564f-3470-4b7a-8364-c532d3969f3c",
+  "course": "calculus 1",
+  "chunk_id": "920e74fd-96e8-4aae-803d-405a1a4af827",
+  "cau_hoi": "Trong ví dụ tính giới hạn \\(I = \\lim_{x\\to0}\\frac{\\tan x-\\ln\\left(x+\\sqrt{1+x^{2}}\\right)}{\\sin x-x\\cos x}\\), mẫu số được khai triển Maclaurin thành \\(\\frac{1}{3}x^{3}+o(x^{3})\\); vậy bậc vô cùng nhỏ (VCB) của mẫu số là bao nhiêu?",
+  "reference": "3. Đạo hàm và vi phân\nKhai triển Taylor - Maclaurint\nTính giới hạn bằng khai triển Maclaurint\nVí dụ\nTính giới hạn I = lim\nx→0\n(tan x − ln(x + √(1 + x^2)))/(sin x − x. cos x)\nGiải. Khai triển Maclaurint ở mẫu số trước để xác\nđịnh bậc VCB của mẫu số\nsin x = x − x^3/(3!) + o(x^3), cos x = 1 − x^2/2 + o(x^2).\nVậy sin x − x. cos x = 1/3x^3 + o(x^3).\nTS. Lê Xuân Đại (BK TPHCM)\nĐẠO HÀM VÀ VI PHÂN CỦA HÀM MỘT BIẾN\nTP. HCM — 2013.\n79 / 81",
+  "source_ref": "{\"page\": 79, \"heading\": null, \"extraction_method\": \"text_layer\"}",
+  "document": "3. Đạo hàm và vi phân.pdf"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "5af61084-bd28-461d-a6cb-2a0d63e78aeb",
+  "cau_hoi": "What is used to find a straight line approximation to the function $f$ during an iteration of Newton's method?",
+  "reference": "Week03\nI'm going to use a different color. Start off with theta zero, that's just the first value, first iteration. What we're going to do is look at the function f and then find a line that's just tangent to f. So take the derivative of f and find a line that's just tangent to f. So take that red line. It just touches the function f. And we're going to use, if you will, use a straight line approximation to f and solve for where f touches the horizontal axis. So we're going to solve for the point where this straight line touches the horizontal axis. Okay? And then we're going to set this, and that's one iteration of Newton's method.",
+  "source_ref": "{\"end_ms\": 4221760, \"start_ms\": 4178780}",
+  "document": "Week03.mp4"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "cc8bfc12-7081-4bcc-9707-28e8752ef247",
+  "cau_hoi": "What term in the passage describes the function that becomes convex when you minimize it, and how is it related to the sign flip of the likelihood?",
+  "reference": "Week04\nis like the cost function equivalent of doing maximum likelihood. So you're just flipping a sign. And sort of maximizing, you minimize the negative log likelihood. So the NLL is therefore convex. The expectation of Y What does this mean? Each of the distribution, we start with A of eta, differentiate this with respect to eta, the log partition function with respect to eta, and you get another function with respect to eta, and that function is the mean of the distribution as parameterized by eta. And similarly the variance of Y parameterized by eta is just the second derivative This was the first derivative this was the second derivative",
+  "source_ref": "{\"end_ms\": 2101700, \"start_ms\": 2035220}",
+  "document": "Week04.mp3"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "7e3760ad-899b-4aee-8664-30fe07333992",
+  "cau_hoi": "What is the probability density function called that is repeatedly used when implementing machine learning algorithms, as described in the lecture notes?",
+  "reference": "Week05\nand omit the square brackets to simplify the notation a bit. And the derivation from this step to this step is given in lecture notes. And so, the probability density function for Gaussian looks like this. And this is one of those formulas that, I don't know, when you're implementing these algorithms, You use it over and over. But what I've seen for a lot of people is almost no one, well, very few people start their machine learning and memorize this formula. Just look at it every time you need it. I've used it so many times, I seem to have it steered in my brain by now. But most people don't.",
+  "source_ref": "{\"end_ms\": 717240, \"start_ms\": 673320}",
+  "document": "Week05.mp3"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "eda695fa-dc35-463a-b935-33268bcab017",
+  "cau_hoi": "What is the value of m (the number of training examples) in the dataset described, and which specific exponential learning‑rate values are suggested for testing (e.g., 0.01, 0.02, 0.04, 0.08)?",
+  "reference": "Week02\nand usually try them on an exponential scale. So try 0.01, 0.02, 0.04, 0.08, kind of like a doubling scale or tripling scale, and try a few values and see what value allows you to drive down the learning rate fastest. Okay? Um, let me just, so I just want to visualize this in one other way, which is with the data. So this is, this is the actual dataset. There are there are actually 49 points in this dataset So m the number of training examples is 49 And so if you initialize the parameters to zero that means initializing your hypothesis or initializing a straight line fit to the data",
+  "source_ref": "{\"end_ms\": 2258700, \"start_ms\": 2215940}",
+  "document": "Week02.mp4"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "b220b2c4-30ea-49b4-9168-191f49e73f2e",
+  "cau_hoi": "What happens to the Gaussian density when you change its covariance from the identity matrix to twice the identity, and then increase the off‑diagonal entries from 0 to 0.5?",
+  "reference": "Week05\nNow let's make it fatter. Let's make the covariance 2 times the identity. Then you end up with a wider distribution where the values of, I guess, the axes here, this would be the Z1 and the Z2 axes, the two dimensions of the Gaussian density, right, increases the variance of the density. So let's go back to the standard Gaussian, covariance equal 1, 1. Now, let's try filling around with the off-diagonal entries. So right now, the off-diagonal entries are 0, right? So in this Gaussian density, the off-diagonal elements are 0, 0. Let's increase that to 0.5 and see what happens.",
+  "source_ref": "{\"end_ms\": 854720, \"start_ms\": 816920}",
+  "document": "Week05.mp3"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "63e2ed14-e342-4b57-84f3-01079ff1ef18",
+  "cau_hoi": "What does the term “text classification” refer to when distinguishing between spam and non‑spam emails or categorizing product descriptions like a Roomba listing on eBay?",
+  "reference": "Week05\nhand, you know, Roomba, I'm trying to sell on eBay, how do you take that text that someone wrote of a description and categorize it? Is it an electronics thing? Are they trying to sell a TV? Are they trying to sell clothing? These are examples of text classification problems where you have a piece of text and you want to classify it into one of two categories for spam or non or one of maybe thousands of categories and you're trying to take a product description and classify it into one of the classes. And so the first question we will have is, given an email problem, given an email classification problem,",
+  "source_ref": "{\"end_ms\": 3918740, \"start_ms\": 3883800}",
+  "document": "Week05.mp3"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "ae77cec4-e145-46a0-8292-d6d61d036fe3",
+  "cau_hoi": "What factor determines the size of the neighborhood used to fit the local straight line, and how is this factor described in terms of the Gaussian density’s width?",
+  "reference": "Week03\nRight? Which is why, if you actually have an example that's way out there, you know, is given a weight that's essentially zero, which is why it's weighting only the nearby examples when trying to fit a straight line, right? For making predictions close to this. Okay? Now, so one last thing that I want to mention, which is the question just now, which is how do you choose the width of this Gaussian density? How fat is it? How thin should it be? And this decides how big a neighborhood should you look in order to decide what's the neighborhood of points you should use to fit this local straight line.",
+  "source_ref": "{\"end_ms\": 1016900, \"start_ms\": 975040}",
+  "document": "Week03.mp4"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "e357eb9b-44c8-4c21-a9db-36f6850cdced",
+  "cau_hoi": "What generative learning algorithm is introduced as a motivating example for email spam classification in the discussion of continuous valued features X?",
+  "reference": "Week05\nfresh work for this so you see GDA in the context of continuous valued features X the last thing I want to do today is talk about one more generative learning algorithm called naive base. And I'm going to use as a motivating example, email spam classification, but this is, I guess, our first foray into natural language processing, right? But given a piece of text, like given a piece of email, can you classify this as spam or not spam? Or other examples, actually several years ago, eBay used up a problem of, you know, if someone's trying to sell something, and you write a text description, right? Hey, I have a second",
+  "source_ref": "{\"end_ms\": 3883800, \"start_ms\": 3831580}",
+  "document": "Week05.mp3"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "b5b6b891-fece-4525-8aca-22456d9e6ff1",
+  "cau_hoi": "What are the two axes labeled in the gradient descent visualization, and why does the speaker mention that the actual parameter vector includes a third component even though only two axes are shown?",
+  "reference": "Week02\nand we're going to keep changing theta to reduce j of theta. okay so let me show you a let me show you a visualization of gradient descent and then we'll write out the math so alright let's say you want to minimize some function j of theta and it's important to get the axes right in this diagram So in this diagram, the horizontal axes are theta 0 and theta 1. And what you want to do is find values for theta 0 and theta 1. In our example, it's actually theta 0. theta 1, and theta 2, because theta is three-dimensional, but I can't plot that, so I'm just using theta 0 and theta 1.",
+  "source_ref": "{\"end_ms\": 1205120, \"start_ms\": 1144220}",
+  "document": "Week02.mp4"
+ },
+ {
+  "course_id": "82a8cecd-566b-479d-8c9b-041be93cacb9",
+  "course": "machine-learning",
+  "chunk_id": "c39d5984-366f-49d9-8493-ad44c3dfc18f",
+  "cau_hoi": "What specific term does the passage use to describe the curve that results from evaluating the probability formula across a dense grid on the x‑axis and connecting the resulting points?",
+  "reference": "Week05\nthe chance of this coming from the y equals 1 clause is very small and as you approach this midpoint it increases to 0.5 and it surpasses 0.5 and then beyond a certain point it becomes very very close to 1 and you do this exercise and actually just for every point, for a dense grid on the x-axis, evaluate this formula which will give you a number between 0 and 1 this is probability and go ahead and plot the values, you get a curve like this and it turns out that if you connect up the dots then this is exactly a sigmoid function. The shape of that turns out to be exactly a sigmoid function. And you proved this in the problem sets as well So",
+  "source_ref": "{\"end_ms\": 2852800, \"start_ms\": 2798960}",
+  "document": "Week05.mp3"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "d3496137-b1e2-4d6b-b765-9e610f2e97c2",
+  "cau_hoi": "What are the possible values returned by `pthread_attr_getscope` and how does the program differentiate between `PTHREAD_SCOPE_PROCESS` and `PTHREAD_SCOPE_SYSTEM`?",
+  "reference": "Chapter 5 CPU Scheduling › Pthread Scheduling API\n33\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nPthread Scheduling API\n#include <pthread.h>\n#include <stdio.h>\n#define NUM_THREADS 5\nint main(int argc, char *argv[]) {\n   int i, scope;\n   pthread_t tid[NUM THREADS];\n   pthread_attr_t attr;\n   /* get the default attributes */\n   pthread_attr_init(&attr);\n   /* first inquire on the current scope */\n   if (pthread_attr_getscope(&attr, &scope) != 0)\n      fprintf(stderr, \"Unable to get scheduling scope\\n\");\n   else {\n      if (scope == PTHREAD_SCOPE_PROCESS)\n         printf(\"PTHREAD_SCOPE_PROCESS\");\n      else if (scope == PTHREAD_SCOPE_SYSTEM)\n         printf(\"PTHREAD_SCOPE_SYSTEM\");\n      else\n         fprintf(stderr, \"Illegal scope value.\\n\");\n   }",
+  "source_ref": "{\"page\": 33, \"heading\": \"Pthread Scheduling API\", \"extraction_method\": \"text_layer\"}",
+  "document": "Chapter 5_CPU Scheduling.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "4c4135dc-f091-414a-9e9a-c853ae8945bb",
+  "cau_hoi": "What numeric ranges does the Linux 2.5 scheduler use for real‑time priorities and for nice values?",
+  "reference": "Chapter 5 CPU Scheduling › Linux Scheduling Through Version 2.5\n66\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nLinux Scheduling Through Version 2.5\n•Prior to kernel version 2.5, ran variation of standard UNIX scheduling\nalgorithm\n•Version 2.5 moved to constant order O(1) scheduling time\n•Preemptive, priority based\n•Two priority ranges: time-sharing and real-time\n•Real-time range from 0 to 99 and nice value from 100 to 139\n•Map into global priority with numerically lower values indicating higher priority\n•Higher priority gets larger q\n•Task runnable as long as time left in time slice (active)\n•If no time left (expired), not runnable until all other tasks use their slices\n•All runnable tasks tracked in per-CPU run-queue data structure\n• Two priority arrays (active, expired)\n• Tasks indexed by priority\n• When no more active, arrays are exchanged\n•Worked well, but poor response times for interactive processes\n70\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nLinux Real-time Scheduling\n•Real-time scheduling according to POSIX.1b\n•Real-time tasks have static priorities\n•Real-time plus normal map into global priority scheme\n•Nice value of -20 maps to global priority 100\n•Nice value of +19 maps to priority 139",
+  "source_ref": "{\"spans\": [{\"page\": 58, \"heading\": \"Linux Scheduling Through Version 2.5\", \"extraction_method\": \"text_layer\"}, {\"page\": 59, \"heading\": \"Linux Real-time Scheduling\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "Chapter 5_CPU Scheduling.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "f0c0f2d4-3e3c-412a-b58d-f8824a97d356",
+  "cau_hoi": "What are the two atomic operations defined for a semaphore, and how does the `wait` operation modify the semaphore's value and process list when the resulting value becomes negative?",
+  "reference": "Chapter 6 Synchronization Tools › Semaphore\n38\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSemaphore\n•Synchronization tool that provides more sophisticated ways (than\nmutex locks) for process to synchronize their activities.\n•Semaphore S is an integer variable\n•Can only be accessed via two indivisible (atomic) operations\n•wait() and signal()\n• (Originally called P() and V())\nwait(semaphore *S) {\n   S->value--;\n   if (S->value < 0) {\n      add this process\nto S->list;\n      block();\n   }\n}\nsignal(semaphore *S) {\n   S->value++;\n   if (S->value <= 0) {\n      remove a process P\nfrom S->list;\n      wakeup(P);\n   }\n}\n39\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSemaphore Implementation\nwith no Busy waiting\n•With each semaphore there is an associated waiting queue\n•Each entry in a waiting queue has two data items:\n• value (of type integer)\n• pointer to next record in the list\n•Two operations:\n•block – place the process invoking the operation on the appropriate waiting queue\n•wakeup – remove one of processes in the waiting queue and place it in the ready queue\ntypedef struct {\nint value;\nstruct process *list;\n   } semaphore;",
+  "source_ref": "{\"spans\": [{\"page\": 38, \"heading\": \"Semaphore\", \"extraction_method\": \"text_layer\"}, {\"page\": 39, \"heading\": \"Semaphore Implementation with no Busy waiting\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "Chapter 6_Synchronization Tools.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "9a0210fe-d053-4659-b3b6-cabe48c02cf0",
+  "cau_hoi": "What is the maximum number of usable elements in the bounded buffer implementation that defines `BUFFER_SIZE` as 10?",
+  "reference": "Chapter 3 Processes › Producer-Consumer Problem\n38\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProducer-Consumer Problem\n• Producer-Consumer relationship\n• Paradigm for cooperating processes, producer process produces\ninformation that is consumed by a consumer process\no unbounded-buffer places no practical limit on the size of the buffer\no bounded-buffer assumes that there is a fixed buffer size\n39\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nBounded-Buffer – Shared-Memory Solution\n• Shared data\n#define BUFFER_SIZE 10\ntypedef struct {\n. . .\n} item;\nitem buffer[BUFFER_SIZE];\nint in = 0;\nint out = 0;\n• Solution is correct, but can only use BUFFER_SIZE-1 elements",
+  "source_ref": "{\"spans\": [{\"page\": 37, \"heading\": \"Producer-Consumer Problem\", \"extraction_method\": \"text_layer\"}, {\"page\": 38, \"heading\": \"Bounded-Buffer – Shared-Memory Solution\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "Chapter 3_Processes.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "3ada7406-d706-4e95-b454-ee6cbb33dc93",
+  "cau_hoi": "In the producer code, which condition is used to detect that the circular buffer is full before inserting a new item?",
+  "reference": "Chapter 3 Processes › Producer Process – Shared Memory\n40\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nProducer Process – Shared Memory\nitem next_produced;\nwhile (true) {\n/* produce an item in next produced */\nwhile (((in + 1) % BUFFER_SIZE) == out)\n; /* do nothing */\nbuffer[in] = next_produced;\nin = (in + 1) % BUFFER_SIZE;\n}\n41\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nConsumer Process – Shared Memory\nitem next_consumed;\nwhile (true) {\nwhile (in == out)\n; /* do nothing */\nnext_consumed = buffer[out];\nout = (out + 1) % BUFFER_SIZE;\n/* consume the item in next consumed */\n}",
+  "source_ref": "{\"spans\": [{\"page\": 39, \"heading\": \"Producer Process – Shared Memory\", \"extraction_method\": \"text_layer\"}, {\"page\": 40, \"heading\": \"Consumer Process – Shared Memory\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "Chapter 3_Processes.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "d535dc97-0461-461f-8da7-e153af9c963f",
+  "cau_hoi": "In the example program that calls `fork();` twice in succession, how many processes are created in total?",
+  "reference": "Chapter 3 Processes › C Program Forking A Separate Process: fork()\n25\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nC Program Forking A Separate Process: fork()\nHình: #include <sys/types.h>\n#include <stdio.h>\n#include <unistd.h>\nint main()\npid.t pid;\nd process */\nif (pid < 0) { /* error occurred */\nfprintf(stderr, \"Fork Failed\");\nreturn 1;\nelse if (pid == 0) { /* child process */\nexeclp(\"/bin/1s\",\"1s\",NULL) ;\nelse { /* parent process */\n/* parent will wait for the child to complete */\nprintf(\"Child Complete\") ;\nreturn 0;\n27\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nExample\n• ….\n• int main(){\n•  printf(“Hello \\n”);\n•  1. fork();\n•  2. fork();\n• printf(“Hello \\n”);\n• return 0;\n• }\nHow many processes will be generated?",
+  "source_ref": "{\"spans\": [{\"page\": 25, \"heading\": \"C Program Forking A Separate Process: fork()\", \"extraction_method\": \"text_layer\"}, {\"page\": 26, \"heading\": \"Example\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "Chapter 3_Processes.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "0c536794-f0fa-4737-aee0-1081cd74bb60",
+  "cau_hoi": "Trong ví dụ về Thư viện C chuẩn, hàm printf() cuối cùng sẽ gọi hệ thống gọi nào để thực hiện việc ghi ra?",
+  "reference": "Chapter 2 Operating System Structures › Standard C Library Example\n25\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nStandard C Library Example\n• C program invoking printf() library call, which calls write()\nsystem call\nHình: THE STANDARD C LIBRARY\nThe standard C library provides a portion of the system-call interface for\nmany versions of UNIX and Linux. As an example, let’s assume a C pro-\ngram invokes the printf () statement. The C library intercepts this call and\ninvokes the necessary system call (or calls) in the operating system—in this\ninstance, the system call. The C library takes the value returned by\nwrite() and passes it back to the user program:\n#include <stdio.h>\nint main()\nprintf (\"Greetings\");\nreturn 0;\nuser\nmode\nstandard C library\nkernel\nmode\nwrite()\nwrite()\nsystem call\n28\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Services\n• System programs provide a convenient environment for program\ndevelopment and execution. They can be divided into:\n• File manipulation\n• Status information sometimes stored in a file\n• Programming language support\n• Program loading and execution\n• Communications\n• Background services\n• Application programs\n• Most users’view of the operation system is defined by system\nprograms, not the actual system calls",
+  "source_ref": "{\"spans\": [{\"page\": 22, \"heading\": \"Standard C Library Example\", \"extraction_method\": \"text_layer\"}, {\"page\": 23, \"heading\": \"System Services\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "Chapter 2_Operating System Structures.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "6d80d4a3-9ed8-4459-8d24-323fc970d41a",
+  "cau_hoi": "Which implicit threading approach listed together with thread pools and fork‑join is named Grand Central Dispatch?",
+  "reference": "Chapter 4 Threads & Concurency › Objectives\n3\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nObjectives\n•Identify the basic components of a thread, and contrast threads and\nprocesses\n•Describe the benefits and challenges of designing multithreaded\napplications\n•Illustrate different approaches to implicit threading including thread\npools, fork-join, and Grand Central Dispatch\n•Describe how the Windows and Linux operating systems represent\nthreads\n•Design multithreaded applications using the Pthreads, Java, and\nWindows threading APIs\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMotivation\n•Most modern applications are multithreaded\n•Threads run within application\n•Multiple tasks with the application can be implemented by separate\nthreads\no Update display\no Fetch data\no Spell checking\no Answer a network request\n•Process creation is heavy-weight while thread creation is light-weight\n•Can simplify code, increase efficiency\n•Kernels are generally multithreaded",
+  "source_ref": "{\"spans\": [{\"page\": 3, \"heading\": \"Objectives\", \"extraction_method\": \"text_layer\"}, {\"page\": 4, \"heading\": \"Motivation\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "Chapter 4_Threads & Concurency.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "a5dfc2c9-cee0-4510-b742-a86f433e8856",
+  "cau_hoi": "What is the name of the specific algorithm introduced in Chapter 6 to solve the critical‑section problem?",
+  "reference": "Chapter 6 Synchronization Tools › Chapter 6:  Synchronization Tools\nSilberschatz, Galvin and Gagne ©2018\nOperating System Concepts\nChapter 6:  Synchronization Tools\n2\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nChapter 6: Outline\n•Background\n•The Critical-Section Problem\n•Peterson’s Solution\n•Hardware Support for Synchronization\n•Mutex Locks\n•Semaphores\n•Monitors\n•Liveness\n•Evaluation",
+  "source_ref": "{\"spans\": [{\"page\": 1, \"heading\": \"Chapter 6:  Synchronization Tools\", \"extraction_method\": \"text_layer\"}, {\"page\": 2, \"heading\": \"Chapter 6: Outline\", \"extraction_method\": \"text_layer\"}]}",
+  "document": "Chapter 6_Synchronization Tools.pdf"
+ },
+ {
+  "course_id": "cd503615-d8e9-41e1-9f24-21730f545419",
+  "course": "operating-system",
+  "chunk_id": "80b623a7-6e30-4abb-bcf5-95d0865ffbb5",
+  "cau_hoi": "What priority does the current owner of resource R receive under the priority inheritance protocol when the highest‑priority thread (P₁) is waiting to acquire it?",
+  "reference": "Chapter 6 Synchronization Tools › Priority Inheritance Protocol\n61\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nPriority Inheritance Protocol\n•Consider the scenario with three processes P_1, P_2, and P_3.\n•P_1 has the highest priority, P_2 the next highest, and P_3 the lowest.\n•Assume a resource P_3 is assigned a resource R that P_1 wants. Thus, P_1 must wait for P_3 to finish\nusing the resource.\n•However, P_2 becomes runnable and preempts P_3.\n•What has happened is that P_2 - a process with a lower priority than P_1 - has indirectly prevented P_3\nfrom gaining access to the resource.\n•To prevent this from occurring, a priority inheritance protocol is used.\n•This simply allows the priority of the highest thread waiting to access a shared resource to be\nassigned to the thread currently using the resource.\n•Thus, the current owner of the resource is assigned the priority of the highest priority thread wishing\nto acquire the resource.",
+  "source_ref": "{\"page\": 58, \"heading\": \"Priority Inheritance Protocol\", \"extraction_method\": \"text_layer\"}",
+  "document": "Chapter 6_Synchronization Tools.pdf"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "b51ba2f6-1865-4384-8401-a21c8f46bda3",
+  "cau_hoi": "Tập I bộ Tư bản của C.Mác được xuất bản vào năm nào?",
+  "reference": "Chapter1\n<number>\nII. Các giai đoạn phát triển cơ bản của Chủ nghĩa xã hội khoa học\n1. C.Mác và Ph.Ăngghen phát triển CNXHKH\na. Thời kỳ từ 1848 đến Công xã Pari (1871)\nTổng kết kinh nghiệm PTCM 1848-1851,  phát triển lý luận CNXHKH thông qua các TP:\n“Đấu tranh giai cấp ở Pháp\" (1848 – 1850)\n\"Ngày 18 tháng Sương mù của Luibônapác tơ\" (1851)\n\"Chiến tranh nông dân ở Đức\" (1850)\n\"Cách mạng và phản cách mạng ở Đức\" (1852)\nTập I bộ Tư bản của C.Mác được xuất bản (1867)",
+  "source_ref": "{\"spans\": [{\"slide_index\": 29, \"slide_title\": \"\"}, {\"slide_index\": 30, \"slide_title\": \"\"}]}",
+  "document": "Chapter1.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "00919753-e265-43ce-8efa-0dff2267b6b5",
+  "cau_hoi": "Trong các mục được liệt kê, mục nào nêu ra “xây dựng Đảng trong sạch, vững mạnh”?",
+  "reference": "Chapter 3\nBảy là, xây dựng Nhà nước pháp quyền xã hội chủ nghĩa của nhân dân, do nhân dân, vì nhân dân.\nTám là, xây dựng Đảng trong sạch, vững mạnh\nTám mối quan hệ lớn\nĐổi mới, ổn định và phát triển\nĐổi mới KT và đổi mới chính trị\nGiữa KTTT và định hướng XHCN\nGiữa xây dựng CNXH và bảo vệ Tổ quốc XHCN\nGiữa Đảng lãnh đạo, NN quản lý, ND làm chủ\nĐộc lập, tự chủ và hội nhập quốc tế.\nGiữa tăng trưởng KT và tiến bộ, công bằng XH",
+  "source_ref": "{\"spans\": [{\"slide_index\": 37, \"slide_title\": \"\"}, {\"slide_index\": 38, \"slide_title\": \"\"}]}",
+  "document": "Chapter 3.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "33625a02-8236-43c0-9e50-7727890967fa",
+  "cau_hoi": "Điều kiện kinh tế dẫn đến sự ra đời của chủ nghĩa xã hội là gì?",
+  "reference": "Chapter 3\n“Giai cấp tư sản trong quá trình thống trị chưa đầy một thế kỷ, đã tạo ra những lực lượng sản xuất nhiều hơn và đồ sộ hơn lực lượng sản xuất của tất cả các thế hệ trước kia gộp lại”\n C.Mác và Ph.Ăngghen. (1995). Toàn tập. Tập 4. Hà Nội: Chính trị quốc gia\nChủ nghĩa tư bản là giai đọan phát triển mới của nhân loại\n127\nĐiều kiện chính trị – xã hội \nMâu thuẫn giữa GCCN và GCTS\nSự phát triển về số lượng và chất lượng của giai cấp công nhân\nĐiều kiện ra đời chủ nghĩa xã hội\nĐiều kiện kinh tế \nSự mâu thuẫn giữa LLSX phát triển cao với QHSX lỗi thời",
+  "source_ref": "{\"spans\": [{\"slide_index\": 9, \"slide_title\": \"\"}, {\"slide_index\": 10, \"slide_title\": \"\"}]}",
+  "document": "Chapter 3.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "b57319e7-b6ba-43bd-8913-b65e66aea746",
+  "cau_hoi": "Nội dung kinh tế trong tài liệu bao gồm những nhiệm vụ trọng tâm nào?",
+  "reference": "Chapter2\nNội dung kinh tế \nPhát triển nền KT thị trường định hướng XHCN; đảm bảo tăng trưởng KT đi đôi với tiến bộ, công bằng; đẩy mạnh CNH HĐH\nNội dung chính trị - xã hội\n- Giữ vững bản chất GCCN của Đảng, vai trò tiên phong, gương mẫu của cán bộ, đảng viên\n- Tăng cường xây dựng chỉnh đốn Đảng, ngăn chặn, đẩy lùi sự suy thoái về tư tưởng chính trị, đạo đức, lối sống",
+  "source_ref": "{\"spans\": [{\"slide_index\": 50, \"slide_title\": \"\"}, {\"slide_index\": 51, \"slide_title\": \"\"}]}",
+  "document": "Chapter2.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "d05e9ce0-a78c-43cd-9087-0370fb431d89",
+  "cau_hoi": "Theo C.Mác và Ph.Ăngghen, ba phát kiến vĩ đại được liệt kê trong chương này là gì?",
+  "reference": "Chapter1\n<number>\nb. Ba phát kiến vĩ đại của C.Mác và Ph.Ăngghen\nChủ nghĩa duy vật lịch sử\nHọc thuyết về giá trị thặng dư\nHọc thuyết về SMLS toàn thế giới của GCCN\n1848\nTT.XHCN\nC/hữuNô lệ\nSơ đồ\nc. Tuyên ngôn của ĐCS đánh dấu sự ra đời của \nChủ nghĩa xã hội khoa học\nCNXH\n khoa học\nCNXH\n Không tưởng\nTP Tuyên ngôn của ĐCS \n(Mác – Ăngghen)",
+  "source_ref": "{\"spans\": [{\"slide_index\": 25, \"slide_title\": \"\"}, {\"slide_index\": 26, \"slide_title\": \"\"}]}",
+  "document": "Chapter1.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "37be1c67-1577-4bb2-9749-083b4a4b9ee6",
+  "cau_hoi": "Trong 5 bài học, khái niệm nào được dùng để mô tả việc “đóng vai Marx chống lại Marx” và ai là người đưa ra ý tưởng này?",
+  "reference": "Chapter1\nNăm bài học\n1: Giữ vững vai trò lãnh đạo của Đảng Cộng sản, nhưng phải đảm bảo tính pháp quyền của nhà nước, trong đó có vđ chế ước quyền lực; \n2: Thừa nhận tính đa dạng trong phát triển, không áp đặt mô hình;  không biến hệ thống thành lâu đài bị phong tỏa và rơi vào “hiệu ứng” của chủ nghĩa lạc quan thiếu cơ sở (khái niệm “hiệu ứng xôviết”)\n3: Thống nhất lý luận và thực tiễn, thường xuyên đổi mới, nhận thức lại và tính thích ứng; đối thoại văn hóa thay cho tính một chiều và chủ̉ nghĩa kinh viện mới. \n4: Không đổi mới bằng mọi giá, không rơi vào chủ nghĩa phiêu lưu chính trị, và cũng không “trung thành với nguyên tắc” một cách máy móc\n5: không “đóng vai Marx chống lại Marx” (mượn ý của Derrida), biến bộ máy nhà nước thành nơi trục lợi của một bộ phận lãnh đạo xa dân (cửa quyền, quan liêu).",
+  "source_ref": "{\"slide_index\": 41, \"slide_title\": \"Năm bài học\"}",
+  "document": "Chapter1.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "9b4b2966-cdea-4bfa-b080-0751bccf64db",
+  "cau_hoi": "Trong tác phẩm *Utopia* của Thomas More, ngày làm việc được quy định là bao nhiêu giờ?",
+  "reference": "Chapter1\nChủ nghĩa xã hội không tưởng - phê phán Pháp,  Anh\n1848\nTT.XHCN\nC/hữuNô lệ\nCNXH không tưởng\n(trước Mác)\nCNXH \nkhoa học\nMác – Ăngghen\nTác phẩm Utopia \ncủa Thomas More\nNgày làm việc 6h\nKhông ai sống ở nông thôn\nTrẻ em đi học miễn phí\nKhông có chiến tranh\nHôn nhân một vợ, một chồng\nXóa bỏ tư hữu, thiết lập SH chung\nLuận điểm: “Cừu ăn thịt người”\nThomas More (1478 – 1535)\nThế kỷ XVI",
+  "source_ref": "{\"spans\": [{\"slide_index\": 15, \"slide_title\": \"Chủ nghĩa xã hội không tưởng - phê phán Pháp,  Anh\"}, {\"slide_index\": 16, \"slide_title\": \"\"}]}",
+  "document": "Chapter1.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "a94ec2bd-b00b-45db-aabd-2d9e1704bd92",
+  "cau_hoi": "Theo Hồ Chí Minh, con đường duy nhất để cứu nước và giải phóng dân tộc là gì?",
+  "reference": "Chapter 3\nIII. Quá độ lên chủ nghĩa xã hội ở Việt Nam\n1. Đặc điểm quá độ lên chủ nghĩa xã hội ở Việt Nam là bỏ qua chế độ tư bản chủ nghĩa\nSự lựa chọn con đường đi lên CNXH ở Việt Nam\n“Muốn cứu nước và giải phóng dân tộc, không có con đường nào khác con đường cách mạng vô sản”, “Chỉ có chủ nghĩa xã hội, chủ nghĩa cộng sản mới giải phóng được các dân tộc bị áp bức và những người lao động trên thế giới khỏi ách nô lệ” \nHồ Chí Minh: Toàn tập, Nxb. CTQG, Hà Nội, 2000, t 9, tr.314\nChủ tịch Hồ Chí Minh\n(1890-1969)",
+  "source_ref": "{\"spans\": [{\"slide_index\": 23, \"slide_title\": \"\"}, {\"slide_index\": 24, \"slide_title\": \"\"}]}",
+  "document": "Chapter 3.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "b451f602-a3d9-490e-b1b1-4d4ba7b28765",
+  "cau_hoi": "Trong các giải pháp xây dựng giai cấp công nhân Việt Nam hiện nay, liên minh giai cấp công nhân được đề xuất gắn kết với hai nhóm xã hội nào?",
+  "reference": "Chapter2\n3. Phương hướng và một số giải pháp chủ yếu để xây dựng giai cấp công nhân Việt Nam hiện nay\na. Phương hướng xây dựng giai cấp công nhân Việt Nam hiện nay\nPhát triển về số lượng, chất lượng, nâng cao giác ngộ và bản lĩnh chính trị, trình độ học vấn nghề nghiệp. \nXây dựng giai cấp công nhân yêu nước, yêu chủ nghĩa xã hội, có tinh thần đoàn kết dân tộc, đoàn kết, hợp tác quốc tế\nb. Một số giải pháp xây dựng giai cấp công nhân Việt Nam hiện nay\nMột là, nâng cao nhận thức kiên định quan điểm giai cấp công nhân là giai cấp lãnh đạo cách mạng thông qua đội tiền phong là Đảng Cộng sản Việt Nam\nHai là, xây dựng giai cấp công nhân lớn mạnh gắn với xây dựng và phát huy sức mạnh của liên minh giai cấp công nhân với giai cấp nông dân và đội ngũ trí thức và doanh nhân, dưới sự lãnh đạo của Đảng",
+  "source_ref": "{\"spans\": [{\"slide_index\": 54, \"slide_title\": \"\"}, {\"slide_index\": 55, \"slide_title\": \"\"}]}",
+  "document": "Chapter2.pptx"
+ },
+ {
+  "course_id": "9dd13c1d-ce6e-4a74-b9a5-dfb2979d4d57",
+  "course": "scientific-socialism",
+  "chunk_id": "561f7fbf-1372-4bf4-8e3f-6bcfc034b6cd",
+  "cau_hoi": "Trong triết học Hegel, khái niệm nào luôn sinh ra đối lập và cùng với nó tạo nên một khái niệm mới được gọi là gì?",
+  "reference": "Chapter1\nL.Feuerbach\nTiền đề tư tưởng lý luận\nTriết học cổ điển Đức\nHình: Georg Wilhelm Friedrich Hegel\nGerman philosopher Georg Wilhelm\nFriedrich Hegel proposed that truth\nis reached by a continuing dialectic,\nin which 4 concept (thesis) always\ngives rise to its opposite\n{antithesis}, and the interaction\nbetween these two leads to the\ncreation of a new concept\n{synthesis}. Hegel employed this\ndialectical method in such works as\nThe Phenomenology of Mind (1807)\nto explain history and the evolution\nof ideas.\nyclopedia\nA.Smith (1723-1790)\nD. Ricardo (1772-1823)\nKinh tế chính trị học cổ điển Anh",
+  "source_ref": "{\"spans\": [{\"slide_index\": 13, \"slide_title\": \"\"}, {\"slide_index\": 14, \"slide_title\": \"\"}]}",
+  "document": "Chapter1.pptx"
+ }
+]
