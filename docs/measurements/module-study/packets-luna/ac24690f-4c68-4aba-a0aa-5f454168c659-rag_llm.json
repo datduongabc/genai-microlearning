@@ -1,0 +1,431 @@
+{
+  "pair_id": "ac24690f-4c68-4aba-a0aa-5f454168c659",
+  "group": "rag_llm",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Dịch vụ hệ điều hành (Operating System Services)",
+    "bloom_level": "understand",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể giải thích chức năng của các nhóm dịch vụ hệ điều hành đối với người dùng, chương trình và hoạt động của hệ thống.",
+    "sub_objectives": [
+      "Giải thích cách giao diện người dùng, thực thi chương trình và các thao tác I/O hỗ trợ người dùng và chương trình.",
+      "Giải thích cách thao tác hệ thống tệp và truyền thông hỗ trợ lưu trữ, truy cập và trao đổi thông tin.",
+      "Giải thích vai trò của cấp phát tài nguyên, ghi nhận mức sử dụng, phát hiện lỗi, bảo vệ và bảo mật trong hoạt động của hệ thống."
+    ],
+    "content_markdown": "## Giao diện người dùng, thực thi chương trình và thao tác I/O\n- **Giao diện người dùng** cung cấp cách để người dùng tương tác với hệ điều hành; giao diện có thể là dòng lệnh, đồ họa hoặc màn hình cảm ứng.     \n- **Thực thi chương trình** cho phép hệ thống nạp chương trình vào bộ nhớ, chạy chương trình và kết thúc việc thực thi bình thường hoặc bất thường khi có lỗi.     \n- **Thao tác I/O** hỗ trợ chương trình đang chạy thực hiện các hoạt động vào/ra, có thể liên quan đến tệp hoặc thiết bị I/O.     \n\n## Thao tác hệ thống tệp và truyền thông\n- **Thao tác hệ thống tệp** hỗ trợ chương trình đọc, ghi, tạo, xóa và tìm kiếm tệp hoặc thư mục; hệ điều hành cũng có thể liệt kê thông tin tệp và quản lý quyền.     \n- **Truyền thông** cho phép các tiến trình trao đổi thông tin trên cùng máy tính hoặc giữa các máy tính qua mạng.     \n- Việc trao đổi có thể dùng bộ nhớ chia sẻ hoặc truyền thông điệp; trong mô hình truyền thông điệp, hệ điều hành di chuyển các gói tin.     \n\n## Cấp phát tài nguyên, ghi nhận mức sử dụng, phát hiện lỗi, bảo vệ và bảo mật\n- **Cấp phát tài nguyên** phân phối tài nguyên cho nhiều người dùng hoặc công việc chạy đồng thời; các tài nguyên có thể gồm chu kỳ CPU, bộ nhớ chính, lưu trữ tệp và thiết bị I/O.     \n- **Ghi nhận mức sử dụng** theo dõi người dùng nào sử dụng tài nguyên máy tính, sử dụng bao nhiêu và sử dụng loại tài nguyên nào.     \n- **Phát hiện lỗi** giúp hệ điều hành nhận biết các lỗi có thể xảy ra ở CPU, bộ nhớ, phần cứng, thiết bị I/O hoặc chương trình người dùng; hệ điều hành cần có hành động phù hợp để duy trì hoạt động tính toán chính xác và nhất quán.     \n- Công cụ gỡ lỗi có thể giúp người dùng và lập trình viên sử dụng hệ thống hiệu quả hơn.     \n- **Bảo vệ** kiểm soát quyền truy cập vào tài nguyên hệ thống, giúp chủ sở hữu thông tin kiểm soát việc sử dụng thông tin và hạn chế các tiến trình đồng thời can thiệp lẫn nhau.     \n- **Bảo mật** giúp bảo vệ hệ thống khỏi người bên ngoài; việc này bao gồm xác thực người dùng và ngăn các lần truy cập không hợp lệ vào thiết bị I/O bên ngoài.     ",
+    "slides": [
+      {
+        "title": "Giao diện và thực thi chương trình",
+        "bullets": [
+          "Giao diện người dùng cho phép tương tác với hệ điều hành: dòng lệnh, đồ họa hoặc màn hình cảm ứng.",
+          "Thực thi chương trình gồm nạp vào bộ nhớ, chạy và kết thúc bình thường hoặc khi có lỗi."
+        ]
+      },
+      {
+        "title": "Thao tác I/O và hệ thống tệp",
+        "bullets": [
+          "Thao tác I/O hỗ trợ chương trình đang chạy thực hiện hoạt động vào/ra qua tệp hoặc thiết bị I/O.",
+          "Hệ điều hành hỗ trợ đọc, ghi, tạo, xóa, tìm kiếm tệp hoặc thư mục; có thể liệt kê thông tin và quản lý quyền."
+        ]
+      },
+      {
+        "title": "Truyền thông giữa các tiến trình",
+        "bullets": [
+          "Các tiến trình trao đổi thông tin trên cùng máy tính hoặc giữa các máy tính qua mạng.",
+          "Trao đổi dùng bộ nhớ chia sẻ hoặc truyền thông điệp; hệ điều hành di chuyển các gói tin trong mô hình truyền thông điệp."
+        ]
+      },
+      {
+        "title": "Cấp phát và ghi nhận tài nguyên",
+        "bullets": [
+          "Cấp phát tài nguyên phân phối tài nguyên cho nhiều người dùng hoặc công việc chạy đồng thời.",
+          "Tài nguyên gồm chu kỳ CPU, bộ nhớ chính, lưu trữ tệp và thiết bị I/O.",
+          "Ghi nhận mức sử dụng theo dõi ai dùng tài nguyên, dùng bao nhiêu và dùng loại nào."
+        ]
+      },
+      {
+        "title": "Phát hiện lỗi và hỗ trợ gỡ lỗi",
+        "bullets": [
+          "Hệ điều hành nhận biết lỗi ở CPU, bộ nhớ, phần cứng, thiết bị I/O hoặc chương trình người dùng.",
+          "Hệ điều hành cần hành động phù hợp để duy trì hoạt động tính toán chính xác và nhất quán.",
+          "Công cụ gỡ lỗi giúp người dùng và lập trình viên sử dụng hệ thống hiệu quả hơn."
+        ]
+      },
+      {
+        "title": "Bảo vệ và bảo mật",
+        "bullets": [
+          "Bảo vệ kiểm soát quyền truy cập tài nguyên, giúp chủ sở hữu kiểm soát việc sử dụng thông tin và hạn chế các tiến trình can thiệp lẫn nhau.",
+          "Bảo mật bảo vệ hệ thống khỏi người bên ngoài, gồm xác thực người dùng và ngăn truy cập không hợp lệ vào thiết bị I/O bên ngoài."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Minh dùng máy tính bảng để mở ứng dụng soạn thảo, chỉnh sửa một tài liệu đã lưu rồi lưu lại nội dung mới.",
+        "analysis": "Bước 1: Minh chạm vào biểu tượng ứng dụng trên màn hình cảm ứng; giao diện người dùng giúp Minh tương tác với hệ điều hành.\nBước 2: Hệ điều hành nạp chương trình soạn thảo vào bộ nhớ và cho chương trình chạy.\nBước 3: Khi chương trình đang chạy, chương trình đọc tài liệu và ghi nội dung đã chỉnh sửa; đây là các thao tác I/O liên quan đến tệp.\nBước 4: Khi Minh đóng ứng dụng, hệ điều hành kết thúc việc thực thi chương trình.\nKết luận: Giao diện người dùng hỗ trợ Minh tương tác với hệ điều hành, còn thực thi chương trình và thao tác I/O hỗ trợ chương trình hoạt động với tài liệu."
+      },
+      {
+        "context": "Trong một máy tính ở phòng thực hành, tiến trình A tạo tệp kết quả và ghi dữ liệu vào đó; tiến trình B cần đọc tệp này và nhận thông báo trạng thái từ tiến trình A.",
+        "analysis": "Bước 1: Tiến trình A tạo tệp kết quả; thao tác hệ thống tệp hỗ trợ chương trình tạo tệp.\nBước 2: Tiến trình A ghi dữ liệu vào tệp, sau đó tiến trình B đọc tệp để truy cập thông tin đã lưu.\nBước 3: Tiến trình A gửi thông báo trạng thái cho tiến trình B bằng mô hình truyền thông điệp.\nBước 4: Hệ điều hành di chuyển các gói tin trong mô hình truyền thông điệp để các tiến trình trao đổi thông tin.\nKết luận: Thao tác hệ thống tệp hỗ trợ tạo, ghi và đọc thông tin lưu trữ; truyền thông hỗ trợ các tiến trình trao đổi thông tin trên cùng máy tính."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Cách diễn giải nào nêu đúng mối quan hệ giữa giao diện người dùng, thực thi chương trình và các thao tác I/O trong hệ điều hành?",
+        "choices": [
+          "Giao diện giúp người dùng tương tác; thực thi nạp, chạy và kết thúc chương trình; I/O hỗ trợ chương trình đang chạy trao đổi dữ liệu với tệp hoặc thiết bị.",
+          "Giao diện giúp người dùng tương tác; thực thi nạp, chạy và kết thúc chương trình; thực thi xử lý việc đọc, ghi tệp, còn I/O hỗ trợ chương trình trao đổi dữ liệu với thiết bị.",
+          "Giao diện giúp người dùng tương tác; thực thi nạp, chạy và kết thúc chương trình; I/O giúp người dùng nhập dữ liệu và xem kết quả qua giao diện, còn chương trình đọc, ghi tệp như một phần của thực thi.",
+          "Giao diện giúp người dùng tương tác, đồng thời nạp, chạy và kết thúc chương trình; dịch vụ thực thi trình bày các lựa chọn; I/O hỗ trợ chương trình trao đổi dữ liệu với tệp hoặc thiết bị."
+        ],
+        "correct_index": 0,
+        "explanation": "“Giao diện giúp người dùng tương tác; thực thi nạp, chạy và kết thúc chương trình; I/O hỗ trợ chương trình đang chạy trao đổi dữ liệu với tệp hoặc thiết bị” phân biệt đúng ba chức năng được nêu trong S1. “Giao diện giúp người dùng tương tác, đồng thời nạp, chạy và kết thúc chương trình; dịch vụ thực thi trình bày các lựa chọn; I/O hỗ trợ chương trình trao đổi dữ liệu với tệp hoặc thiết bị” chuyển chức năng thực thi sang giao diện. “Giao diện giúp người dùng tương tác; thực thi nạp, chạy và kết thúc chương trình; thực thi xử lý việc đọc, ghi tệp, còn I/O hỗ trợ chương trình trao đổi dữ liệu với thiết bị” gán thao tác với tệp cho thực thi, trong khi S1 xếp tệp vào những gì I/O có thể liên quan đến. “Giao diện giúp người dùng tương tác; thực thi nạp, chạy và kết thúc chương trình; I/O giúp người dùng nhập dữ liệu và xem kết quả qua giao diện, còn chương trình đọc, ghi tệp như một phần của thực thi” giới hạn I/O vào tương tác qua giao diện, dù S1 mô tả I/O là nhu cầu của chương trình đang chạy."
+      },
+      {
+        "stem": "Cách diễn giải nào nêu đúng mối quan hệ giữa thao tác hệ thống tệp và truyền thông trong việc lưu trữ, truy cập và trao đổi thông tin?",
+        "choices": [
+          "Thao tác hệ thống tệp hỗ trợ tạo, tìm, đọc/ghi và quản lý quyền trên tệp; truyền thông giúp tiến trình trao đổi thông tin bằng vùng nhớ dùng chung hoặc chuyển thông điệp.",
+          "Thao tác hệ thống tệp hỗ trợ lưu và truy cập tệp; truyền thông kết nối các tiến trình trên những máy khác nhau qua mạng, còn tiến trình cùng máy trao đổi qua thao tác trên tệp.",
+          "Thao tác hệ thống tệp chủ yếu giữ dữ liệu; truyền thông đảm nhiệm đọc, tìm và đặt quyền truy cập cho tệp mà chương trình cần sử dụng.",
+          "Thao tác hệ thống tệp quản lý việc lưu và quyền của tệp; truyền thông trao đổi thông tin bằng cách giữ thông điệp thành tệp, còn vùng nhớ dùng chung là một kiểu truy cập hệ thống tệp."
+        ],
+        "correct_index": 0,
+        "explanation": "“Thao tác hệ thống tệp hỗ trợ tạo, tìm, đọc/ghi và quản lý quyền trên tệp; truyền thông giúp tiến trình trao đổi thông tin bằng vùng nhớ dùng chung hoặc chuyển thông điệp” đúng vì S1 và S2 phân biệt thao tác trên tệp với các cách trao đổi thông tin giữa tiến trình, kể cả trên cùng máy và qua mạng. “Thao tác hệ thống tệp chủ yếu giữ dữ liệu; truyền thông đảm nhiệm đọc, tìm và đặt quyền truy cập cho tệp mà chương trình cần sử dụng” đảo chức năng của hai nhóm dịch vụ. “Thao tác hệ thống tệp hỗ trợ lưu và truy cập tệp; truyền thông kết nối các tiến trình trên những máy khác nhau qua mạng, còn tiến trình cùng máy trao đổi qua thao tác trên tệp” bỏ qua việc tiến trình trên cùng máy cũng có thể trao đổi thông tin. “Thao tác hệ thống tệp quản lý việc lưu và quyền của tệp; truyền thông trao đổi thông tin bằng cách giữ thông điệp thành tệp, còn vùng nhớ dùng chung là một kiểu truy cập hệ thống tệp” nhầm các hình thức truyền thông với thao tác quản lý tệp."
+      },
+      {
+        "stem": "Cách diễn giải nào mô tả đúng mối quan hệ giữa cấp phát tài nguyên, ghi nhận mức sử dụng, phát hiện lỗi, bảo vệ và bảo mật trong hoạt động của hệ điều hành?",
+        "choices": [
+          "Cấp phát phân chia tài nguyên cho người dùng hoặc công việc chạy đồng thời; ghi nhận theo dõi mức và loại tài nguyên được dùng; phát hiện lỗi để hệ điều hành xử lý thích hợp; bảo vệ và bảo mật kiểm soát truy cập, xác thực người dùng và chống truy cập không hợp lệ.",
+          "Cấp phát phân chia tài nguyên cho người dùng hoặc công việc chạy đồng thời; ghi nhận theo dõi mức và loại tài nguyên được dùng; phát hiện lỗi để hệ điều hành xử lý thích hợp; bảo vệ và bảo mật tập trung vào xác thực người dùng bên ngoài, còn ghi nhận kiểm soát truy cập tài nguyên và sự can thiệp giữa các tiến trình.",
+          "Ghi nhận phân chia tài nguyên cho người dùng hoặc công việc chạy đồng thời; cấp phát theo dõi mức và loại tài nguyên được dùng; phát hiện lỗi để hệ điều hành xử lý thích hợp; bảo vệ và bảo mật kiểm soát truy cập, xác thực người dùng và chống truy cập không hợp lệ.",
+          "Cấp phát phân chia tài nguyên cho người dùng hoặc công việc chạy đồng thời; ghi nhận theo dõi mức và loại tài nguyên được dùng; phát hiện lỗi giám sát phần cứng, còn lỗi trong chương trình người dùng nằm ngoài phạm vi này; bảo vệ và bảo mật kiểm soát truy cập."
+        ],
+        "correct_index": 0,
+        "explanation": "“Cấp phát phân chia tài nguyên cho người dùng hoặc công việc chạy đồng thời; ghi nhận theo dõi mức và loại tài nguyên được dùng; phát hiện lỗi để hệ điều hành xử lý thích hợp; bảo vệ và bảo mật kiểm soát truy cập, xác thực người dùng và chống truy cập không hợp lệ” là cách diễn giải đúng: S1 mô tả việc phân bổ tài nguyên, theo dõi mức sử dụng, kiểm soát truy cập và xác thực; S2 nêu lỗi có thể xảy ra trong chương trình người dùng và cần được xử lý thích hợp. “Ghi nhận phân chia tài nguyên cho người dùng hoặc công việc chạy đồng thời; cấp phát theo dõi mức và loại tài nguyên được dùng; phát hiện lỗi để hệ điều hành xử lý thích hợp; bảo vệ và bảo mật kiểm soát truy cập, xác thực người dùng và chống truy cập không hợp lệ” đảo ngược vai trò của cấp phát và ghi nhận. “Cấp phát phân chia tài nguyên cho người dùng hoặc công việc chạy đồng thời; ghi nhận theo dõi mức và loại tài nguyên được dùng; phát hiện lỗi giám sát phần cứng, còn lỗi trong chương trình người dùng nằm ngoài phạm vi này; bảo vệ và bảo mật kiểm soát truy cập” sai vì S2 nêu lỗi có thể xảy ra trong chương trình người dùng. “Cấp phát phân chia tài nguyên cho người dùng hoặc công việc chạy đồng thời; ghi nhận theo dõi mức và loại tài nguyên được dùng; phát hiện lỗi để hệ điều hành xử lý thích hợp; bảo vệ và bảo mật tập trung vào xác thực người dùng bên ngoài, còn ghi nhận kiểm soát truy cập tài nguyên và sự can thiệp giữa các tiến trình” gán việc kiểm soát truy cập sai cho ghi nhận; S1 mô tả đó là vai trò của bảo vệ, đồng thời nêu các tiến trình đồng thời không nên can thiệp lẫn nhau."
+      }
+    ],
+    "practice": {
+      "stem": "Một bạn diễn giải các nhóm dịch vụ hệ điều hành bằng lời riêng. Cách diễn giải nào nêu đúng mối quan hệ giữa các nhóm dịch vụ đó?",
+      "choices": [
+        "Giao diện, thực thi, I/O, thao tác tệp, truyền thông, phát hiện lỗi, phân bổ tài nguyên, ghi nhận sử dụng, bảo vệ và an ninh là các bước để nạp, chạy hoặc kết thúc chương trình.",
+        "Giao diện, thực thi, I/O, thao tác tệp, truyền thông và phát hiện lỗi tạo môi trường, dịch vụ hữu ích cho người dùng và chương trình; phân bổ tài nguyên, ghi nhận sử dụng, bảo vệ và an ninh hỗ trợ vận hành hệ thống hiệu quả.",
+        "Giao diện, thực thi, I/O, thao tác tệp, truyền thông và phát hiện lỗi hỗ trợ vận hành hệ thống hiệu quả; phân bổ tài nguyên, ghi nhận sử dụng, bảo vệ và an ninh tạo dịch vụ hữu ích cho người dùng và chương trình.",
+        "Giao diện, thực thi, I/O, thao tác tệp, truyền thông và phát hiện lỗi tạo dịch vụ hữu ích cho người dùng; phân bổ tài nguyên, ghi nhận sử dụng, bảo vệ và an ninh cũng hướng đến riêng người dùng."
+      ],
+      "correct_index": 1,
+      "explanation": "“Giao diện, thực thi, I/O, thao tác tệp, truyền thông và phát hiện lỗi tạo môi trường, dịch vụ hữu ích cho người dùng và chương trình; phân bổ tài nguyên, ghi nhận sử dụng, bảo vệ và an ninh hỗ trợ vận hành hệ thống hiệu quả” nêu đúng cả dịch vụ cho người dùng, chương trình lẫn nhóm chức năng phục vụ vận hành hệ thống. “Giao diện, thực thi, I/O, thao tác tệp, truyền thông và phát hiện lỗi tạo dịch vụ hữu ích cho người dùng; phân bổ tài nguyên, ghi nhận sử dụng, bảo vệ và an ninh cũng hướng đến riêng người dùng” bỏ qua việc hệ điều hành cung cấp dịch vụ cho chương trình. “Giao diện, thực thi, I/O, thao tác tệp, truyền thông và phát hiện lỗi hỗ trợ vận hành hệ thống hiệu quả; phân bổ tài nguyên, ghi nhận sử dụng, bảo vệ và an ninh tạo dịch vụ hữu ích cho người dùng và chương trình” đảo vai trò của hai nhóm. “Giao diện, thực thi, I/O, thao tác tệp, truyền thông, phát hiện lỗi, phân bổ tài nguyên, ghi nhận sử dụng, bảo vệ và an ninh là các bước để nạp, chạy hoặc kết thúc chương trình” gộp các chức năng riêng thành thực thi chương trình; tài liệu phân biệt thực thi chương trình với các dịch vụ và chức năng còn lại."
+    },
+    "source_chunks": [
+      "Chapter 2 Operating System Structures › Chapter 2: Operating-System Structures\nSilberschatz, Galvin and Gagne ©2018\nOperating System Concepts\nChapter 2: Operating-System\nStructures\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services\n• Operating systems provide an environment for execution of programs\nand services to programs and users\n• A set of operating-system services provides functions that are helpful\nto the user:\n• User interface - Almost all operating systems have a user interface (UI).\n• Varies between Command-Line Interface (CLI), Graphical User Interface\n(GUI), Touch-screen\n• Program execution - The system must be able to load a program into\nmemory, to run that program, and end execution, either normally or\nabnormally (indicating error)\n• I/O operations - A running program may require I/O, which may involve a\nfile or an I/O device",
+      "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• File-system manipulation - The file system is of particular interest.\nPrograms need to read and write files and directories, create and delete\nthem, search them, list file Information, permission management.\n• Communications – Processes may exchange information, on the same\ncomputer or between computers over a network\n• Communications may be via shared memory or through message passing\n(packets moved by the OS)\n• Error detection – OS needs to be constantly aware of possible errors\n• May occur in the CPU and memory, hardware, in I/O devices, in user program\n• For each type of error, OS should take the appropriate action to ensure correct\nand consistent computing\n• Debugging facilities can greatly enhance the user’s and programmer’s\nabilities to efficiently use the system",
+      "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• Another set of OS functions exists for ensuring the efficient operation\nof the system itself via resource sharing\n• Resource allocation - When multiple users or multiple jobs running\nconcurrently, resources must be allocated to each of them\n• Many types of resources - CPU cycles, main memory, file storage, I/O devices.\n• Logging - To keep track of which users use how much and what kinds of\ncomputer resources\n• Protection and security - The owners of information stored in a multiuser\nor networked computer system may want to control use of that\ninformation, concurrent processes should not interfere with each other\n• Protection involves ensuring that all access to system resources is controlled\n• Security of the system from outsiders requires user authentication, extends to\ndefending external I/O devices from invalid access attempts\n7\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nA View of Operating System Services\nHình: user and other system programs\nGUI touch screen | command line\nuser interfaces\nsystem calls\nprogram 1/0 file\nf communication\nexecution operations systems\nresource\nallocation\naccounting\nerror\ndetection\nservices\nprotection\nand\nsecurity\noperating system\nhardware",
+      "Chapter 2 Operating System Structures › User Operating System Interface - CLI\n8\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nUser Operating System Interface - CLI\n• CLI or command interpreter allows direct command entry\n• Sometimes implemented in kernel, sometimes by system programs\n• Sometimes multiple flavors implemented – shells\n• Primarily fetches a command from user and executes it\n• Sometimes commands built-in, sometimes just names of programs\n• If the latter, adding new features doesn’t require shell modification",
+      "Chapter 2 Operating System Structures › Bourne Shell Command Interpreter\n9\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nBourne Shell Command Interpreter\nHình: 1. root@r6181-d5-us01:~ (ssh)\nroot@r6181-d5-us01 3§3\nLast login: Thu Jul 14 08:47:01 on ttys002\niMacPro:~ pbg$ ssh root@r6181-d5-us@1\nroot@r6181-d5-us01's password:\nLast login: Thu Jul 14 06:01:11 2016 from 172.16.16.162\n[root@r6181-d5-us@1 ~]# uptime\n06:57:48 up 16 days, 10:52, 3 users, load average: 129.52, 80.33, 56.55\n[root@r6181-d5-us@1 ~]# df -kh\nFilesystem Size Used Avail Use% Mounted on\n/dev/mapper/vg_ks-1v_root\n50G 19G 28G 41% /\ntmpfs 127G 529K 127G 1% /dev/shm\n⁄Zdev/sda1 477M 71M 381M 16% /boot\n⁄Zdev/dssd0000 1.0T 489G 545G 47% /dssd_xfs\ntcp: ⁄⁄192. 168. 150. 1: 3334/orangefs\n12T 5.7T 6.4T 47% /mnt/orangefs\n/dev/gpfs-test 23T 1.1T 22T 5% /mnt/gpfs\n[root@r6181-d5-us01 ~]#\n[root@r6181-d5-us@1 ~]# ps aux | sort -nrk 3,3 | head -n 5\nroot 97653 11.2 6.6 42665344 17520636 ? S<L1 Jul13 166:23",
+      "Chapter 2 Operating System Structures › Bourne Shell Command Interpreter\n~]# ps aux | sort -nrk 3,3 | head -n 5\nroot 97653 11.2 6.6 42665344 17520636 ? S<L1 Jul13 166:23 /usr/Lpp/mmfs/bin/mmfsd\nroot 69849 6.6 0.0 ⁄) 0 ? S 3u112 181:54 [vpthread-1-1]\nroot 69850 6.4 0.0 ⁄) 0? S 3u112 177:42 [vpthread-1-2]\nroot 3829 3.0 0.0 9 9? S Jun27 730:04 [rp_thread 7:0]\nroot 3826 3.0 0.0 @ @? $ Jun27 728:08 [rp_thread 6:0]\n[root@r6181-d5-us@1 ~]# 1s -1 /usr/Lpp/mmfs/bin/mmfsd\n-r-x 1 root root 20667161 Jun 3 2015 /usr/Lpp/mmfs/bin/mmfsd\n[root@r6181-d5-us01 ~]# fj",
+      "Chapter 2 Operating System Structures › User Operating System Interface - GUI\n10\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nUser Operating System Interface - GUI\n• User-friendly desktop metaphor interface\n• Usually mouse, keyboard, and monitor\n• Icons represent files, programs, actions, etc.\n• Various mouse buttons over objects in the interface cause various\nactions providing information, options, execute function, open directory\n• Invented at Xerox PARC\n• Many systems now include both CLI and GUI interfaces\n• Microsoft Windows is GUI with CLI “command” shell\n• Apple Mac OS X is “Aqua” GUI interface with UNIX kernel underneath\nand shells available\n• Unix and Linux have CLI with optional GUI interfaces (e.g., CDE, KDE,\nGNOME)\n11\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTouchscreen Interfaces\n• Touchscreen devices require\nnew interfaces\n• Mouse not possible or not\ndesired\n• Actions and selection based\non gestures\n• Virtual keyboard for text entry\n• Voice commands\nHình: eeeco AT&T LTE 14:10 57% ›\n® 8C)\nMessages Calendar Photos Camera\nStocks iTunes Store Clock\nSettings Calculator App Store Weather\nx@ SB Gea\nSeis <*) ®\n@ = Z\nPodcasts Photography Avalanche VPR\nÐ\nAA. x SA\nMtn Project Dropbox Spotify Travel\nTwitter Instagram Weather NYT Now\nPhone Safari",
+      "Chapter 2 Operating System Structures › The Mac OS X GUI\n12\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nThe Mac OS X GUI\n13\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Calls\n• Programming interface to the services provided by the OS\n• Typically written in a high-level language (e.g., C or C++)\n• Mostly accessed by programs via a high-level Application\nProgramming Interface (API) rather than direct system call use\n• Three most common APIs are Win32 API for Windows, POSIX API\nfor POSIX-based systems (including virtually all versions of UNIX,\nLinux, and Mac OS X), and Java API for the Java Virtual Machine\n(JVM)\n(Note that the system-call names used throughout this text are generic)",
+      "Chapter 2 Operating System Structures › Example of System Calls\n14\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nExample of System Calls\n• System call sequence to copy the contents of one file to another file\nHình: destination file\nExample System Call Sequence\nAcquire input file name\nWrite prompt to screen\nAccept input\nAcquire output file name\nWrite prompt to screen\nAccept input\nOpen the input file\nif file doesn't exist, abort\nCreate output file\nif file exists, abort\nLoop\nRead from input file\nWrite to output file\nUntil read fails\nClose output file\nWrite completion message to screen\nTerminate normally\n16\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Call Implementation\n• Typically, a number associated with each system call\n• System-call interface maintains a table indexed according to these\nnumbers\n• The system call interface invokes the intended system call in OS\nkernel and returns status of the system call and any return values\n• The caller need know nothing about how the system call is\nimplemented\n• Just needs to obey API and understand what OS will do as a result call\n• Most details of OS interface are hidden from programmer by API\n• Managed by run-time support library (set of functions built into libraries\nincluded with compiler)",
+      "Chapter 2 Operating System Structures › API – System Call – OS Relationship\n17\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nAPI – System Call – OS Relationship\nIndex of open()\nIndex table\nHình: user application\nopen()\nuser\nmode\nsystem call interface\nkernel\nmode\nopen()\nImplementation\nIndex of open() | C= of open()\nsystem call\nIndex table return\n18\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Call Parameter Passing\n• Often, more information is required than simply identity of desired\nsystem call\n• Exact type and amount of information vary according to OS and call\n• Three general methods used to pass parameters to the OS\n• Simplest: pass the parameters in registers\n• In some cases, may be more parameters than registers\n• Parameters stored in a block, or table, in memory, and address of block\npassed as a parameter in a register\n• This approach taken by Linux and Solaris\n• Parameters placed, or pushed, onto the stack (see Memory structure) by\nthe program and popped off the stack by the operating system\n• Block and stack methods do not limit the number or length of parameters\nbeing passed",
+      "Chapter 2 Operating System Structures › Parameter Passing via Table\n19\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nParameter Passing via Table\nHình: X: parameters\nfor call\nload address X\nsystem call 13\nuser program\nuse parameters\nfrom table X\noperating system\ncode for\nsystem\ncall 13\n20\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTypes of System Calls\n• Process control\n• create process, terminate process\n• end, abort process execution\n• load, execute\n• get process attributes, set process attributes\n• wait for time, wait event, signal event\n• allocate and free memory\n• dump memory if error\n• debugger for determining bugs, single step execution\n• Locks for managing access to shared data between processes",
+      "Chapter 2 Operating System Structures › Types of System Calls (cont.)\n21\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTypes of System Calls (cont.)\n• File management\n• create file, delete file\n• open, close file\n• read, write, reposition\n• get and set file attributes\n• Device management\n• request device, release device\n• read, write, reposition\n• get device attributes, set device attributes\n• logically attach or detach devices\n22\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTypes of System Calls (Cont.)\n• Information maintenance\n• get time or date, set time or date\n• get system data, set system data\n• get and set process, file, or device attributes\n• Communications\n• create, delete communication connection\n• send, receive messages if using message passing model to host name or\nprocess name\n• Shared-memory model create and gain access to memory regions\n• transfer status information\n• attach and detach remote devices",
+      "Chapter 2 Operating System Structures › Types of System Calls (Cont.)\n23\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTypes of System Calls (Cont.)\n• Protection\n• Control access to resources\n• Get and set permissions\n• Allow and deny user access\n24\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nExamples of Windows and Unix System Calls\nHình: EXAMPLES OF WINDOWS AND UNIX SYSTEM CALLS\nThe following illustrates various equivalent system calls for Windows and\nUNIX operating systems.\nWindows\nProcess CreateProcess()\ncontrol ExitProcess()\nWaitForSingleObject()\nFile CreateFile()\nmanagement ReadFile()\nWriteFile()\nCloseHandle()\nDevice SetConsoleMode()\nmanagement ReadConsole()\nWriteConsole()\nInformation GetCurrentProcessID()\nmaintenance SetTimer ()\nSleep()\nCommunications CreatePipe()\nCreateFileMapping()\nMapView0fFile(\nProtection SetFileSecurity()\nInitlializeSecurityDescriptor()\nSetSecurityDescriptorGroup()\nUnix\nfork()\nexit()\nwait()\nopen()\nread()\nwrite()\nclose()\nioctl()\nread()\nwrite()\ngetpid()\nalarm()\nsleep()\npipe()\nshm_open ()\nmmap ()\nchmod()\numask()\nchown()",
+      "Chapter 2 Operating System Structures › Standard C Library Example\n25\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nStandard C Library Example\n• C program invoking printf() library call, which calls write()\nsystem call\nHình: THE STANDARD C LIBRARY\nThe standard C library provides a portion of the system-call interface for\nmany versions of UNIX and Linux. As an example, let’s assume a C pro-\ngram invokes the printf () statement. The C library intercepts this call and\ninvokes the necessary system call (or calls) in the operating system—in this\ninstance, the system call. The C library takes the value returned by\nwrite() and passes it back to the user program:\n#include <stdio.h>\nint main()\nprintf (\"Greetings\");\nreturn 0;\nuser\nmode\nstandard C library\nkernel\nmode\nwrite()\nwrite()\nsystem call\n28\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nSystem Services\n• System programs provide a convenient environment for program\ndevelopment and execution. They can be divided into:\n• File manipulation\n• Status information sometimes stored in a file\n• Programming language support\n• Program loading and execution\n• Communications\n• Background services\n• Application programs\n• Most users’view of the operation system is defined by system\nprograms, not the actual system calls",
+      "Chapter 2 Operating System Structures › Linkers and Loaders\n32\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nLinkers and Loaders\n• Source code compiled into object files designed to be loaded into any\nphysical memory location – relocatable object file\n• Linker combines these (also, brings in libraries) into single binary\nexecutable file\n• Program resides on secondary storage as binary executable and\nmust be brought into memory by loader to be executed\n• Relocation assigns final addresses to program parts and adjusts code\nand data in program to match those addresses\n• Modern general purpose systems don’t link libraries into executables\n• Rather, dynamically linked libraries (in Windows, DLLs) are loaded as\nneeded, shared by all that use the same version of that same library\n• Object, executable files have standard formats, so\noperating system knows how to load and start them\n33\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nThe Role of the Linker and Loader\nHình: other\nobject\nfiles\nsource\nprogram\nexecutable\nfile\nỶ\nprogram\nin memory\ngcc\nmain.c\ngcc -c main.c\n| generates\nmain.o\n-O main main.o\n{ generates\nmain\n./main\n-1lm",
+      "Chapter 2 Operating System Structures\n38\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Structure\n• General-purpose OS is very large program\n• Various ways to structure ones\n• Simple structure – MS-DOS\n• More complex – UNIX\n• Layered – an abstraction\n• Microkernel – Mach\n39\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMonolithic Structure – Original UNIX\n• UNIX – limited by hardware functionality, the original UNIX operating\nsystem had limited structuring. The UNIX OS consists of two\nseparable parts\n• Systems programs\n• Kernel\n• Consists of everything below the system-call interface and above the physical\nhardware\n• Provides the file system, CPU scheduling, memory management, and other\noperating-system functions; a large number of functions for one level",
+      "Chapter 2 Operating System Structures › Traditional UNIX System Structure\n40\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nTraditional UNIX System Structure\n• Beyond simple but not fully layered\nHình: kernel\n(the users)\nshells and commands\ncompilers and interpreters\nsystem libraries\nsystem-call interface to the kernel\nsignals terminal file system\nhandling\nswapping block I/O\ncharacter I/O system\nsystem\nterminal drivers disk and tape drivers\nCPU scheduling\npage replacement\ndemand paging\nvirtual memory\nkernel interface to the hardware\nterminal controllers device controllers memory controllers\nterminals disks and tapes physical memory\n41\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nLinux System Structure\n• Monolithic plus modular design\nHình: applications\nglibc standard c library\nsystem-call interface\nfile CPU\nsystems scheduler\nnetworks memory\n(TCP/IP) manager\nblock character\ndevices devices\nỶ Ỷ",
+      "Chapter 2 Operating System Structures › Layered Approach\n42\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nLayered Approach\n• The operating system is\ndivided into a number of\nlayers (levels), each built\non top of lower layers.\nThe bottom layer (layer 0),\nis the hardware; the\nhighest (layer N) is the\nuser interface.\n• With modularity, layers\nare selected such that\neach uses functions\n(operations) and services\nof only lower-level layers\n43\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMicrokernels\n• Moves as much from the kernel into user space\n• Mach is an example of microkernel\n• Mac OS X kernel (i.e., Darwin) partly based on Mach\n• Communication takes place between user modules using message\npassing model\n• Benefits\n• Easier to extend a microkernel\n• Easier to port the operating system to new architectures\n• More reliable (less code is running in kernel mode), more secure\n• Detriments: Performance overhead of user space to kernel space\ncommunication",
+      "Chapter 2 Operating System Structures › Microkernel System Structure\n44\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nMicrokernel System Structure\nHình: application file user\nprogram system mode\na a a\n: messages : : messages :\ninterprocess memory CPU kernel\ncommunication managment scheduling mode\nmicrokernel\n45\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nModules\n• Many modern operating systems implement Loadable Kernel\nModules (LKMs)\n• Uses object-oriented approach\n• Each core component is separate\n• Each talks to the others over known interfaces\n• Each is loadable as needed within the kernel\n• Overall, similar to layers but with more flexible\n• Linux, Solaris, etc.",
+      "Chapter 2 Operating System Structures › Hybrid Systems\n46\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nHybrid Systems\n• Most modern operating systems are actually not one pure model\n• Hybrid combines multiple approaches to address performance, security,\nusability needs\n• Linux and Solaris kernels in kernel address space, so monolithic, plus\nmodular for dynamic loading of functionality\n• Windows mostly monolithic, plus microkernel for different subsystem\npersonalities\n• Apple Mac OS X hybrid, layered, Aqua UI plus Cocoa programming\nenvironment\n• Below is kernel consisting of Mach microkernel and BSD Unix parts, plus\nI/O kit and dynamically loadable modules (called kernel extensions)\n47\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nmacOS and iOS Structure\nHình: Ỷ\nuser experience\napplication frameworks\ncore frameworks\nkernel environment (Darwin)",
+      "Chapter 2 Operating System Structures › Darwin\n48\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nDarwin\nHình: applications\nlibrary interface\nMach BSD (POSIX)\ntraps system calls\nmemory\nscheduling management\n53\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nBuilding and Booting Linux\n• Download Linux source code (http://www.kernel.org)\n• Configure kernel via “make menuconfig”\n• Compile the kernel using “make”\n• Produces vmlinuz, the kernel image\n• Compile kernel modules via “make modules”\n• Install kernel modules into vmlinuz via “make modules_install”\n• Install new kernel on the system via “make install”",
+      "Chapter 2 Operating System Structures › Performance Tuning\n56\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nPerformance Tuning\n• Improve performance by removing bottlenecks\n• OS must provide means of computing and displaying measures of\nsystem behavior\n• For example, “top” Linux program or Windows Task Manager\nHình: Task Manager\nFile Options View\nProcesses [Performance] App history Startup Users Details Services\ncpu\nR| 16561 CPU\nIntel(R) Core(TM) i5-2520M CPU @ 2.50GHz\nMemory\n18/38 GB (50%)\nDisk 0 (C)\n28%\nEthernet\nWi-Fi\nlA 30 : 360 Kbps\nBluetooth\n14% 1.65GHz\n112 1550 49904\n143:08:39:26\nFewer details | © Open Resource Monitor"
+    ]
+  },
+  "reference": {
+    "coverage": "complete",
+    "chunk_ids": [
+      "2b9829e3-7b75-4d7a-bf49-4fbe6cfd32d4",
+      "57bcc929-847f-471b-8301-992e4177f75b",
+      "73915e18-2aed-4184-aae8-cb1450820186",
+      "c14081dd-f7b4-44b9-a749-01b422a7f9f1",
+      "96a36a04-3a8c-42eb-b8c9-b292694f9bd2",
+      "bf3fe550-8638-48eb-ba1e-3275007ea929",
+      "10632d41-6bb5-4654-92b9-c70820d2fb52",
+      "22f4875c-8875-4a78-80d5-20bcb2e335b7",
+      "658dc010-e492-4318-8396-d2f7e382e7f8",
+      "cb8159b7-8132-4190-b926-01426508d1cd",
+      "5cdc3bba-1560-4cdb-9807-28f2af4ba253",
+      "b99f6a38-0857-4329-9f01-595b656197e1",
+      "90cdcb42-4a70-4118-90a7-53efbe57394c",
+      "468c926d-8ac4-48a3-b5b4-619849d8a854",
+      "c5aec856-700b-4b03-a6fe-abfac996cc50",
+      "1dd2086c-b349-4e54-bdf0-c8efd34916ef",
+      "3b02cc53-18fc-4d11-b078-e7675c6bc6d8",
+      "1009ffcb-3e9f-4e36-98bc-055de51f2ba5",
+      "168471a4-b204-47ae-97ce-9f75028596b2",
+      "6b29653f-af66-44d5-84b8-43bfc0b2d60e",
+      "8a5eae6e-429c-4b49-9da7-d8e171ab8e89",
+      "01f97bf4-4178-4beb-9b50-c86567630f10"
+    ],
+    "total_chunks": 22
+  },
+  "claim_citations": [
+    {
+      "claim": "**Giao diện người dùng** cung cấp cách để người dùng tương tác với hệ điều hành; giao diện có thể là dòng lệnh, đồ họa hoặc màn hình cảm ứng.",
+      "source_id": "S1",
+      "start": 65,
+      "end": 206,
+      "marker_start": 207,
+      "marker_end": 211,
+      "locator": "{\"spans\": [{\"page\": 1, \"heading\": \"Chapter 2: Operating-System Structures\", \"extraction_method\": \"text_layer\"}, {\"page\": 2, \"heading\": \"Operating System Services\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2b9829e3-7b75-4d7a-bf49-4fbe6cfd32d4",
+      "chunk_content": "Chapter 2 Operating System Structures › Chapter 2: Operating-System Structures\nSilberschatz, Galvin and Gagne ©2018\nOperating System Concepts\nChapter 2: Operating-System\nStructures\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services\n• Operating systems provide an environment for execution of programs\nand services to programs and users\n• A set of operating-system services provides functions that are helpful\nto the user:\n• User interface - Almost all operating systems have a user interface (UI).\n• Varies between Command-Line Interface (CLI), Graphical User Interface\n(GUI), Touch-screen\n• Program execution - The system must be able to load a program into\nmemory, to run that program, and end execution, either normally or\nabnormally (indicating error)\n• I/O operations - A running program may require I/O, which may involve a\nfile or an I/O device",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Thực thi chương trình** cho phép hệ thống nạp chương trình vào bộ nhớ, chạy chương trình và kết thúc việc thực thi bình thường hoặc bất thường khi có lỗi.",
+      "source_id": "S1",
+      "start": 214,
+      "end": 370,
+      "marker_start": 371,
+      "marker_end": 375,
+      "locator": "{\"spans\": [{\"page\": 1, \"heading\": \"Chapter 2: Operating-System Structures\", \"extraction_method\": \"text_layer\"}, {\"page\": 2, \"heading\": \"Operating System Services\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2b9829e3-7b75-4d7a-bf49-4fbe6cfd32d4",
+      "chunk_content": "Chapter 2 Operating System Structures › Chapter 2: Operating-System Structures\nSilberschatz, Galvin and Gagne ©2018\nOperating System Concepts\nChapter 2: Operating-System\nStructures\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services\n• Operating systems provide an environment for execution of programs\nand services to programs and users\n• A set of operating-system services provides functions that are helpful\nto the user:\n• User interface - Almost all operating systems have a user interface (UI).\n• Varies between Command-Line Interface (CLI), Graphical User Interface\n(GUI), Touch-screen\n• Program execution - The system must be able to load a program into\nmemory, to run that program, and end execution, either normally or\nabnormally (indicating error)\n• I/O operations - A running program may require I/O, which may involve a\nfile or an I/O device",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Thao tác I/O** hỗ trợ chương trình đang chạy thực hiện các hoạt động vào/ra, có thể liên quan đến tệp hoặc thiết bị I/O.",
+      "source_id": "S1",
+      "start": 378,
+      "end": 500,
+      "marker_start": 501,
+      "marker_end": 505,
+      "locator": "{\"spans\": [{\"page\": 1, \"heading\": \"Chapter 2: Operating-System Structures\", \"extraction_method\": \"text_layer\"}, {\"page\": 2, \"heading\": \"Operating System Services\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "2b9829e3-7b75-4d7a-bf49-4fbe6cfd32d4",
+      "chunk_content": "Chapter 2 Operating System Structures › Chapter 2: Operating-System Structures\nSilberschatz, Galvin and Gagne ©2018\nOperating System Concepts\nChapter 2: Operating-System\nStructures\n4\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services\n• Operating systems provide an environment for execution of programs\nand services to programs and users\n• A set of operating-system services provides functions that are helpful\nto the user:\n• User interface - Almost all operating systems have a user interface (UI).\n• Varies between Command-Line Interface (CLI), Graphical User Interface\n(GUI), Touch-screen\n• Program execution - The system must be able to load a program into\nmemory, to run that program, and end execution, either normally or\nabnormally (indicating error)\n• I/O operations - A running program may require I/O, which may involve a\nfile or an I/O device",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Thao tác hệ thống tệp** hỗ trợ chương trình đọc, ghi, tạo, xóa và tìm kiếm tệp hoặc thư mục; hệ điều hành cũng có thể liệt kê thông tin tệp và quản lý quyền.",
+      "source_id": "S2",
+      "start": 550,
+      "end": 709,
+      "marker_start": 710,
+      "marker_end": 714,
+      "locator": "{\"page\": 3, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}",
+      "chunk_id": "57bcc929-847f-471b-8301-992e4177f75b",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• File-system manipulation - The file system is of particular interest.\nPrograms need to read and write files and directories, create and delete\nthem, search them, list file Information, permission management.\n• Communications – Processes may exchange information, on the same\ncomputer or between computers over a network\n• Communications may be via shared memory or through message passing\n(packets moved by the OS)\n• Error detection – OS needs to be constantly aware of possible errors\n• May occur in the CPU and memory, hardware, in I/O devices, in user program\n• For each type of error, OS should take the appropriate action to ensure correct\nand consistent computing\n• Debugging facilities can greatly enhance the user’s and programmer’s\nabilities to efficiently use the system",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Truyền thông** cho phép các tiến trình trao đổi thông tin trên cùng máy tính hoặc giữa các máy tính qua mạng.",
+      "source_id": "S2",
+      "start": 717,
+      "end": 828,
+      "marker_start": 829,
+      "marker_end": 833,
+      "locator": "{\"page\": 3, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}",
+      "chunk_id": "57bcc929-847f-471b-8301-992e4177f75b",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• File-system manipulation - The file system is of particular interest.\nPrograms need to read and write files and directories, create and delete\nthem, search them, list file Information, permission management.\n• Communications – Processes may exchange information, on the same\ncomputer or between computers over a network\n• Communications may be via shared memory or through message passing\n(packets moved by the OS)\n• Error detection – OS needs to be constantly aware of possible errors\n• May occur in the CPU and memory, hardware, in I/O devices, in user program\n• For each type of error, OS should take the appropriate action to ensure correct\nand consistent computing\n• Debugging facilities can greatly enhance the user’s and programmer’s\nabilities to efficiently use the system",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Việc trao đổi có thể dùng bộ nhớ chia sẻ hoặc truyền thông điệp; trong mô hình truyền thông điệp, hệ điều hành di chuyển các gói tin.",
+      "source_id": "S2",
+      "start": 836,
+      "end": 969,
+      "marker_start": 970,
+      "marker_end": 974,
+      "locator": "{\"page\": 3, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}",
+      "chunk_id": "57bcc929-847f-471b-8301-992e4177f75b",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• File-system manipulation - The file system is of particular interest.\nPrograms need to read and write files and directories, create and delete\nthem, search them, list file Information, permission management.\n• Communications – Processes may exchange information, on the same\ncomputer or between computers over a network\n• Communications may be via shared memory or through message passing\n(packets moved by the OS)\n• Error detection – OS needs to be constantly aware of possible errors\n• May occur in the CPU and memory, hardware, in I/O devices, in user program\n• For each type of error, OS should take the appropriate action to ensure correct\nand consistent computing\n• Debugging facilities can greatly enhance the user’s and programmer’s\nabilities to efficiently use the system",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Cấp phát tài nguyên** phân phối tài nguyên cho nhiều người dùng hoặc công việc chạy đồng thời; các tài nguyên có thể gồm chu kỳ CPU, bộ nhớ chính, lưu trữ tệp và thiết bị I/O.",
+      "source_id": "S3",
+      "start": 1057,
+      "end": 1234,
+      "marker_start": 1235,
+      "marker_end": 1239,
+      "locator": "{\"spans\": [{\"page\": 4, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}, {\"page\": 5, \"heading\": \"A View of Operating System Services\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "73915e18-2aed-4184-aae8-cb1450820186",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• Another set of OS functions exists for ensuring the efficient operation\nof the system itself via resource sharing\n• Resource allocation - When multiple users or multiple jobs running\nconcurrently, resources must be allocated to each of them\n• Many types of resources - CPU cycles, main memory, file storage, I/O devices.\n• Logging - To keep track of which users use how much and what kinds of\ncomputer resources\n• Protection and security - The owners of information stored in a multiuser\nor networked computer system may want to control use of that\ninformation, concurrent processes should not interfere with each other\n• Protection involves ensuring that all access to system resources is controlled\n• Security of the system from outsiders requires user authentication, extends to\ndefending external I/O devices from invalid access attempts\n7\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nA View of Operating System Services\nHình: user and other system programs\nGUI touch screen | command line\nuser interfaces\nsystem calls\nprogram 1/0 file\nf communication\nexecution operations systems\nresource\nallocation\naccounting\nerror\ndetection\nservices\nprotection\nand\nsecurity\noperating system\nhardware",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Ghi nhận mức sử dụng** theo dõi người dùng nào sử dụng tài nguyên máy tính, sử dụng bao nhiêu và sử dụng loại tài nguyên nào.",
+      "source_id": "S3",
+      "start": 1242,
+      "end": 1369,
+      "marker_start": 1370,
+      "marker_end": 1374,
+      "locator": "{\"spans\": [{\"page\": 4, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}, {\"page\": 5, \"heading\": \"A View of Operating System Services\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "73915e18-2aed-4184-aae8-cb1450820186",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• Another set of OS functions exists for ensuring the efficient operation\nof the system itself via resource sharing\n• Resource allocation - When multiple users or multiple jobs running\nconcurrently, resources must be allocated to each of them\n• Many types of resources - CPU cycles, main memory, file storage, I/O devices.\n• Logging - To keep track of which users use how much and what kinds of\ncomputer resources\n• Protection and security - The owners of information stored in a multiuser\nor networked computer system may want to control use of that\ninformation, concurrent processes should not interfere with each other\n• Protection involves ensuring that all access to system resources is controlled\n• Security of the system from outsiders requires user authentication, extends to\ndefending external I/O devices from invalid access attempts\n7\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nA View of Operating System Services\nHình: user and other system programs\nGUI touch screen | command line\nuser interfaces\nsystem calls\nprogram 1/0 file\nf communication\nexecution operations systems\nresource\nallocation\naccounting\nerror\ndetection\nservices\nprotection\nand\nsecurity\noperating system\nhardware",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Phát hiện lỗi** giúp hệ điều hành nhận biết các lỗi có thể xảy ra ở CPU, bộ nhớ, phần cứng, thiết bị I/O hoặc chương trình người dùng; hệ điều hành cần có hành động phù hợp để duy trì hoạt động tính toán chính xác và nhất quán.",
+      "source_id": "S2",
+      "start": 1377,
+      "end": 1606,
+      "marker_start": 1607,
+      "marker_end": 1611,
+      "locator": "{\"page\": 3, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}",
+      "chunk_id": "57bcc929-847f-471b-8301-992e4177f75b",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• File-system manipulation - The file system is of particular interest.\nPrograms need to read and write files and directories, create and delete\nthem, search them, list file Information, permission management.\n• Communications – Processes may exchange information, on the same\ncomputer or between computers over a network\n• Communications may be via shared memory or through message passing\n(packets moved by the OS)\n• Error detection – OS needs to be constantly aware of possible errors\n• May occur in the CPU and memory, hardware, in I/O devices, in user program\n• For each type of error, OS should take the appropriate action to ensure correct\nand consistent computing\n• Debugging facilities can greatly enhance the user’s and programmer’s\nabilities to efficiently use the system",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Công cụ gỡ lỗi có thể giúp người dùng và lập trình viên sử dụng hệ thống hiệu quả hơn.",
+      "source_id": "S2",
+      "start": 1614,
+      "end": 1700,
+      "marker_start": 1701,
+      "marker_end": 1705,
+      "locator": "{\"page\": 3, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}",
+      "chunk_id": "57bcc929-847f-471b-8301-992e4177f75b",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n5\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• File-system manipulation - The file system is of particular interest.\nPrograms need to read and write files and directories, create and delete\nthem, search them, list file Information, permission management.\n• Communications – Processes may exchange information, on the same\ncomputer or between computers over a network\n• Communications may be via shared memory or through message passing\n(packets moved by the OS)\n• Error detection – OS needs to be constantly aware of possible errors\n• May occur in the CPU and memory, hardware, in I/O devices, in user program\n• For each type of error, OS should take the appropriate action to ensure correct\nand consistent computing\n• Debugging facilities can greatly enhance the user’s and programmer’s\nabilities to efficiently use the system",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Bảo vệ** kiểm soát quyền truy cập vào tài nguyên hệ thống, giúp chủ sở hữu thông tin kiểm soát việc sử dụng thông tin và hạn chế các tiến trình đồng thời can thiệp lẫn nhau.",
+      "source_id": "S3",
+      "start": 1708,
+      "end": 1883,
+      "marker_start": 1884,
+      "marker_end": 1888,
+      "locator": "{\"spans\": [{\"page\": 4, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}, {\"page\": 5, \"heading\": \"A View of Operating System Services\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "73915e18-2aed-4184-aae8-cb1450820186",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• Another set of OS functions exists for ensuring the efficient operation\nof the system itself via resource sharing\n• Resource allocation - When multiple users or multiple jobs running\nconcurrently, resources must be allocated to each of them\n• Many types of resources - CPU cycles, main memory, file storage, I/O devices.\n• Logging - To keep track of which users use how much and what kinds of\ncomputer resources\n• Protection and security - The owners of information stored in a multiuser\nor networked computer system may want to control use of that\ninformation, concurrent processes should not interfere with each other\n• Protection involves ensuring that all access to system resources is controlled\n• Security of the system from outsiders requires user authentication, extends to\ndefending external I/O devices from invalid access attempts\n7\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nA View of Operating System Services\nHình: user and other system programs\nGUI touch screen | command line\nuser interfaces\nsystem calls\nprogram 1/0 file\nf communication\nexecution operations systems\nresource\nallocation\naccounting\nerror\ndetection\nservices\nprotection\nand\nsecurity\noperating system\nhardware",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "**Bảo mật** giúp bảo vệ hệ thống khỏi người bên ngoài; việc này bao gồm xác thực người dùng và ngăn các lần truy cập không hợp lệ vào thiết bị I/O bên ngoài.",
+      "source_id": "S3",
+      "start": 1891,
+      "end": 2048,
+      "marker_start": 2049,
+      "marker_end": 2053,
+      "locator": "{\"spans\": [{\"page\": 4, \"heading\": \"Operating System Services (Cont.)\", \"extraction_method\": \"text_layer\"}, {\"page\": 5, \"heading\": \"A View of Operating System Services\", \"extraction_method\": \"text_layer\"}]}",
+      "chunk_id": "73915e18-2aed-4184-aae8-cb1450820186",
+      "chunk_content": "Chapter 2 Operating System Structures › Operating System Services (Cont.)\n6\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nOperating System Services (Cont.)\n• Another set of OS functions exists for ensuring the efficient operation\nof the system itself via resource sharing\n• Resource allocation - When multiple users or multiple jobs running\nconcurrently, resources must be allocated to each of them\n• Many types of resources - CPU cycles, main memory, file storage, I/O devices.\n• Logging - To keep track of which users use how much and what kinds of\ncomputer resources\n• Protection and security - The owners of information stored in a multiuser\nor networked computer system may want to control use of that\ninformation, concurrent processes should not interfere with each other\n• Protection involves ensuring that all access to system resources is controlled\n• Security of the system from outsiders requires user authentication, extends to\ndefending external I/O devices from invalid access attempts\n7\nOperating System Concepts\nSilberschatz, Galvin and Gagne ©2018\nA View of Operating System Services\nHình: user and other system programs\nGUI touch screen | command line\nuser interfaces\nsystem calls\nprogram 1/0 file\nf communication\nexecution operations systems\nresource\nallocation\naccounting\nerror\ndetection\nservices\nprotection\nand\nsecurity\noperating system\nhardware",
+      "resolution": "resolved"
+    }
+  ]
+}

@@ -172,6 +172,18 @@ def _call_with_rate_limit_retries(alias: str, **request):
             time.sleep(wait)
 
 
+def _no_nul(value):
+    """`value` without U+0000, which PostgreSQL refuses in text and JSONB. A model now and then writes it, raw or as
+    a \\u0000 escape inside JSON, and the whole module it ends up in then fails to save after every call was paid."""
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, list):
+        return [_no_nul(item) for item in value]
+    if isinstance(value, dict):
+        return {_no_nul(key): _no_nul(item) for key, item in value.items()}
+    return value
+
+
 def _completion(**kwargs):
     alias = active_model()
     extra_body = dict(kwargs.pop("extra_body", None) or {})
@@ -226,7 +238,7 @@ async def stream_text(prompt: str, system_instruction: str | None = None, *, ali
             if counted := getattr(chunk, "usage", None):
                 usage["prompt_tokens"] = getattr(counted, "prompt_tokens", None)
                 usage["completion_tokens"] = getattr(counted, "completion_tokens", None)
-        text = chunk.choices[0].delta.content if chunk.choices else None
+        text = _no_nul(chunk.choices[0].delta.content) if chunk.choices else None
         if text:
             if usage is not None and "first_token_seconds" not in usage:
                 usage["first_token_seconds"] = round(time.perf_counter() - start, 3)
@@ -241,7 +253,7 @@ def complete(prompt: str, system_instruction: str | None = None, **kwargs) -> st
         messages.append({"role": "system", "content": system_instruction})
     messages.append({"role": "user", "content": prompt})
     response = _completion(messages=messages, **kwargs)
-    return response.choices[0].message.content
+    return _no_nul(response.choices[0].message.content)
 
 
 def complete_with_image(prompt: str, png: bytes, **kwargs) -> str:
@@ -252,7 +264,7 @@ def complete_with_image(prompt: str, png: bytes, **kwargs) -> str:
         {"type": "image_url", "image_url": {"url": image}},
     ]}]
     response = _completion(messages=messages, **kwargs)
-    return response.choices[0].message.content
+    return _no_nul(response.choices[0].message.content)
 
 
 def transcribe_audio(path: str) -> list[dict]:
@@ -312,7 +324,7 @@ def complete_structured[T: BaseModel](
             # strict=False: model hay để lọt tab, xuống dòng trần vào giữa chuỗi JSON khi viết công
             # thức, và trình đọc nghiêm từ chối cả câu trả lời dù nó vẫn đọc được. Schema vẫn được
             # kiểm đầy đủ ngay sau đó.
-            return response_model.model_validate(json.loads(choice.message.content, strict=False),
+            return response_model.model_validate(_no_nul(json.loads(choice.message.content, strict=False)),
                                                  context=validation_context)
         except (json.JSONDecodeError, ValidationError):
             # Both are ValueError, which the job queue treats as permanent: without asking again here,

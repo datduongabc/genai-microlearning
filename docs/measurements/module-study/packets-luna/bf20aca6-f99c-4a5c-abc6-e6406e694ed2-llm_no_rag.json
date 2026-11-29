@@ -1,0 +1,261 @@
+{
+  "pair_id": "bf20aca6-f99c-4a5c-abc6-e6406e694ed2",
+  "group": "llm_no_rag",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Linear Regression",
+    "bloom_level": "understand",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể giải thích cách Linear Regression dùng hàm chi phí để tìm các tham số cho mô hình đường thẳng và tạo dự đoán từ đầu vào.",
+    "sub_objectives": [
+      "Mô tả dạng mô hình đường thẳng với các tham số theta được dùng trong Linear Regression.",
+      "Giải thích vai trò của hàm chi phí trong việc chọn các tham số theta khớp với dữ liệu.",
+      "Giải thích cách dùng các tham số đã khớp để dự đoán giá trị đầu ra tại một đầu vào x."
+    ],
+    "content_markdown": "## Mô hình đường thẳng và các tham số θ\n- Với một đầu vào `x`, Linear Regression biểu diễn dự đoán bằng đường thẳng:\n  - `ŷ = θ₀ + θ₁x`\n- `ŷ` là giá trị đầu ra dự đoán; `θ₀` là hệ số chặn, quyết định điểm đường thẳng cắt trục đầu ra; `θ₁` là hệ số góc, biểu thị mức thay đổi dự đoán khi `x` tăng một đơn vị.\n- Mỗi cặp giá trị `θ₀`, `θ₁` xác định một đường thẳng khác nhau.\n\n## Vai trò của hàm chi phí trong việc chọn θ\n- Hàm chi phí đo mức độ dự đoán của mô hình lệch khỏi các giá trị đầu ra thực tế trong dữ liệu.\n- Với dữ liệu gồm các cặp `(xᵢ, yᵢ)`, một lựa chọn phổ biến là sai số bình phương trung bình:\n  - `J(θ₀, θ₁) = (1/m) Σᵢ (θ₀ + θ₁xᵢ − yᵢ)²`\n  - `m` là số mẫu; bình phương khiến sai số lớn bị phạt mạnh hơn và tránh việc sai số dương, âm triệt tiêu nhau.\n- Quá trình huấn luyện tìm các giá trị `θ₀`, `θ₁` làm giảm hàm chi phí. Tham số được chọn vì vậy tạo ra đường thẳng khớp với dữ liệu theo tiêu chí đã định, nhưng không nhất thiết đi qua mọi điểm.\n\n## Dùng θ đã khớp để dự đoán tại đầu vào x\n- Sau khi có các tham số đã khớp, thay đầu vào cần dự đoán vào phương trình:\n  - `ŷ = θ₀ + θ₁x`\n- Chẳng hạn, với đầu vào `x = a`, giá trị dự đoán là `ŷ = θ₀ + θ₁a`.\n- Đây là giá trị mô hình ước lượng; độ tin cậy của dự đoán phụ thuộc vào mức độ dữ liệu phù hợp với mô hình và việc đầu vào có nằm trong phạm vi dữ liệu đã quan sát hay không.",
+    "slides": [
+      {
+        "title": "Mô hình đường thẳng và tham số",
+        "bullets": [
+          "Dự đoán từ đầu vào x: ŷ = θ₀ + θ₁x",
+          "θ₀ là hệ số chặn; θ₁ là hệ số góc",
+          "Mỗi cặp θ₀, θ₁ xác định một đường thẳng"
+        ]
+      },
+      {
+        "title": "Hàm chi phí đo sai lệch",
+        "bullets": [
+          "So sánh dự đoán với giá trị đầu ra thực tế",
+          "Sai số bình phương trung bình: J(θ₀, θ₁) = (1/m) Σᵢ (θ₀ + θ₁xᵢ − yᵢ)²",
+          "Bình phương phạt sai số lớn và tránh sai số dương, âm triệt tiêu"
+        ]
+      },
+      {
+        "title": "Huấn luyện để chọn tham số",
+        "bullets": [
+          "Tìm θ₀, θ₁ làm giảm hàm chi phí",
+          "Tham số được chọn tạo đường thẳng khớp với dữ liệu theo tiêu chí đã định",
+          "Đường thẳng không nhất thiết đi qua mọi điểm"
+        ]
+      },
+      {
+        "title": "Dùng tham số đã khớp để dự đoán",
+        "bullets": [
+          "Thay đầu vào cần dự đoán vào ŷ = θ₀ + θ₁x",
+          "Với x = a: ŷ = θ₀ + θ₁a",
+          "Độ tin cậy phụ thuộc vào mức độ phù hợp của dữ liệu và phạm vi đầu vào đã quan sát"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Một cửa hàng ghi lại số giờ nhân viên mới được đào tạo (x) và số đơn hàng họ xử lý trong một ca (y). Hai cặp dữ liệu là (1, 3) và (2, 5). Người quản lý so sánh hai lựa chọn tham số: θ₀ = 1, θ₁ = 2 và θ₀ = 0, θ₁ = 2.",
+        "analysis": "Bước 1: Dùng J(θ₀, θ₁) = (1/m) Σᵢ (θ₀ + θ₁xᵢ − yᵢ)²; ở đây có m = 2 mẫu.\nBước 2: Với θ₀ = 1, θ₁ = 2, dự đoán lần lượt là 3 và 5; do đó J = [(3 − 3)² + (5 − 5)²] / 2 = 0.\nBước 3: Với θ₀ = 0, θ₁ = 2, dự đoán lần lượt là 2 và 4; do đó J = [(2 − 3)² + (4 − 5)²] / 2 = 1.\nBước 4: So sánh hai giá trị chi phí: 0 nhỏ hơn 1, nên trong hai lựa chọn này, cặp θ₀ = 1, θ₁ = 2 khớp với dữ liệu hơn theo tiêu chí đã định.\nKết luận: Hàm chi phí đo mức độ dự đoán lệch khỏi đầu ra thực tế và giúp chọn các tham số θ; ở đây, lựa chọn có chi phí thấp hơn được ưu tiên."
+      },
+      {
+        "context": "Một xưởng đã khớp mô hình Linear Regression để ước lượng số sản phẩm hoàn thành theo số giờ máy hoạt động. Mô hình có θ₀ = 4 và θ₁ = 1,5. Xưởng muốn dự đoán số sản phẩm khi máy hoạt động 6 giờ.",
+        "analysis": "Bước 1: Xác định đầu vào cần dự đoán là x = 6, cùng các tham số đã khớp θ₀ = 4 và θ₁ = 1,5.\nBước 2: Thay các giá trị đó vào phương trình ŷ = θ₀ + θ₁x.\nBước 3: Tính ŷ = 4 + 1,5 × 6 = 13.\nKết luận: Mô hình ước lượng đầu ra là 13 sản phẩm tại x = 6; đây là giá trị dự đoán, không nhất thiết là đầu ra thực tế."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Hai mô hình tuyến tính có cùng θ₀ nhưng θ₁ khác nhau. Cách diễn giải nào mô tả đúng quan hệ giữa chúng theo phương trình dự đoán?",
+        "choices": [
+          "Giá trị dự đoán tại x = 0 bằng nhau; θ₁ khác nhau tạo ra một độ lệch cố định giữa các dự đoán.",
+          "Giá trị dự đoán tại x = 0 bằng nhau; θ₁ khác nhau làm độ dốc khác nhau, nên chênh lệch dự đoán phụ thuộc vào x.",
+          "θ₀ quyết định mức thay đổi theo x, còn θ₁ xác định giá trị dự đoán tại x = 0; vì θ₀ giống nhau, hai đường có cùng độ dốc.",
+          "Hai đường có cùng giao điểm với trục x; θ₁ khác nhau làm thay đổi giá trị dự đoán tại x = 0."
+        ],
+        "correct_index": 1,
+        "explanation": "“Giá trị dự đoán tại x = 0 bằng nhau; θ₁ khác nhau làm độ dốc khác nhau, nên chênh lệch dự đoán phụ thuộc vào x.” là đúng: từ `ŷ = θ₀ + θ₁x`, tại x = 0 giá trị dự đoán là θ₀, còn θ₁ quyết định mức thay đổi theo x. “θ₀ quyết định mức thay đổi theo x, còn θ₁ xác định giá trị dự đoán tại x = 0; vì θ₀ giống nhau, hai đường có cùng độ dốc.” đảo vai trò của hai hệ số. “Hai đường có cùng giao điểm với trục x; θ₁ khác nhau làm thay đổi giá trị dự đoán tại x = 0.” nhầm hệ số chặn, vốn xác định giao điểm với trục đầu ra, và nhầm vai trò của θ₁ tại x = 0. “Giá trị dự đoán tại x = 0 bằng nhau; θ₁ khác nhau tạo ra một độ lệch cố định giữa các dự đoán.” sai vì θ₁ tác động qua x, nên chênh lệch dự đoán phụ thuộc vào x."
+      },
+      {
+        "stem": "Cách diễn giải nào nêu đúng mối quan hệ giữa hàm chi phí và việc chọn các tham số θ trong Linear Regression?",
+        "choices": [
+          "Hàm chi phí mô tả độ khớp sau khi đường thẳng được chọn; θ₀, θ₁ được ấn định từ phân bố đầu vào, còn chi phí tóm tắt kết quả dự đoán.",
+          "Hàm chi phí đo độ lệch giữa dự đoán và giá trị thực tế; huấn luyện chọn cặp θ₀, θ₁ làm giảm độ lệch, xác định đường thẳng khớp theo tiêu chí đó.",
+          "Hàm chi phí so sánh dự đoán với các đầu vào xᵢ; cặp θ₀, θ₁ được ưu tiên khi đường thẳng đưa giá trị dự đoán gần các đầu vào đã quan sát.",
+          "Hàm chi phí ưu tiên cặp θ₀, θ₁ sao cho đường thẳng đi qua điểm đầu ra đại diện; mức khớp được xác định quanh điểm đó thay vì tổng hợp sai lệch trên dữ liệu."
+        ],
+        "correct_index": 1,
+        "explanation": "“Hàm chi phí đo độ lệch giữa dự đoán và giá trị thực tế; huấn luyện chọn cặp θ₀, θ₁ làm giảm độ lệch, xác định đường thẳng khớp theo tiêu chí đó.” là đúng: hàm chi phí đo chênh lệch giữa dự đoán và giá trị đầu ra thực tế, còn huấn luyện tìm các tham số làm giảm chi phí. “Hàm chi phí mô tả độ khớp sau khi đường thẳng được chọn; θ₀, θ₁ được ấn định từ phân bố đầu vào, còn chi phí tóm tắt kết quả dự đoán.” sai vì tài liệu nêu chi phí được dùng trong quá trình huấn luyện để tìm các tham số. “Hàm chi phí so sánh dự đoán với các đầu vào xᵢ; cặp θ₀, θ₁ được ưu tiên khi đường thẳng đưa giá trị dự đoán gần các đầu vào đã quan sát.” sai vì công thức so sánh dự đoán với giá trị đầu ra yᵢ, không phải đầu vào xᵢ. “Hàm chi phí ưu tiên cặp θ₀, θ₁ sao cho đường thẳng đi qua điểm đầu ra đại diện; mức khớp được xác định quanh điểm đó thay vì tổng hợp sai lệch trên dữ liệu.” sai vì hàm chi phí được tính trên các mẫu dữ liệu, và đường thẳng được chọn theo tiêu chí tổng hợp đó; tài liệu cũng lưu ý đường thẳng không nhất thiết đi qua mọi điểm."
+      },
+      {
+        "stem": "Một mô hình Linear Regression đã được huấn luyện trên dữ liệu. Cách diễn giải nào mô tả đúng mối quan hệ giữa các tham số đã khớp, đầu vào x và giá trị dự đoán?",
+        "choices": [
+          "Thay x vào ŷ = θ₀ + θ₁x; θ₁ đặt mức cắt trục đầu ra, còn θ₀ cho biết dự đoán đổi bao nhiêu khi x tăng một đơn vị.",
+          "Thay x vào ŷ = θ₀ + θ₁x; θ₀ đặt mức cắt trục đầu ra, còn θ₁ cho biết dự đoán đổi bao nhiêu khi x tăng một đơn vị.",
+          "Thay x vào đường thẳng đã khớp để đọc ŷ; đường thẳng này đi qua các điểm dữ liệu, nên ŷ trùng đầu ra thực tế tại x.",
+          "Hàm chi phí nhận x cần dự đoán và trực tiếp cho ra ŷ; θ₀, θ₁ dùng để đo độ lệch giữa dự đoán và dữ liệu huấn luyện."
+        ],
+        "correct_index": 1,
+        "explanation": "Thay x vào ŷ = θ₀ + θ₁x; θ₀ đặt mức cắt trục đầu ra, còn θ₁ cho biết dự đoán đổi bao nhiêu khi x tăng một đơn vị. “Thay x vào ŷ = θ₀ + θ₁x; θ₁ đặt mức cắt trục đầu ra, còn θ₀ cho biết dự đoán đổi bao nhiêu khi x tăng một đơn vị” đảo vai trò của hai tham số. “Hàm chi phí nhận x cần dự đoán và trực tiếp cho ra ŷ; θ₀, θ₁ dùng để đo độ lệch giữa dự đoán và dữ liệu huấn luyện” nhầm chức năng của hàm chi phí: hàm này đo độ lệch trên dữ liệu để hỗ trợ chọn tham số. “Thay x vào đường thẳng đã khớp để đọc ŷ; đường thẳng này đi qua các điểm dữ liệu, nên ŷ trùng đầu ra thực tế tại x” sai vì đường thẳng khớp không nhất thiết đi qua các điểm dữ liệu."
+      }
+    ],
+    "practice": {
+      "stem": "Một mô hình Linear Regression được huấn luyện trên các cặp đầu vào và đầu ra, rồi dùng để dự đoán đầu ra tại một giá trị x mới. Cách diễn giải nào mô tả đúng mối quan hệ giữa hàm chi phí, các tham số và phép dự đoán?",
+      "choices": [
+        "Giảm hàm chi phí để chọn θ₀, θ₁ định hình đường thẳng phù hợp; rồi lấy giá trị hàm chi phí ứng với x làm dự đoán đầu ra.",
+        "Giảm hàm chi phí để chọn θ₀, θ₁ định hình đường thẳng phù hợp; θ₀ là hệ số góc, còn θ₁ là hệ số chặn khi tính dự đoán tại x.",
+        "Giảm hàm chi phí để chọn θ₀, θ₁ định hình đường thẳng phù hợp; rồi tính dự đoán tại x bằng θ₀ + θ₁x, với đường thẳng đi qua các điểm dữ liệu.",
+        "Giảm hàm chi phí để chọn θ₀, θ₁ định hình đường thẳng phù hợp; rồi tính dự đoán tại x bằng θ₀ + θ₁x, không nhất thiết đi qua từng điểm dữ liệu."
+      ],
+      "correct_index": 3,
+      "explanation": "“Giảm hàm chi phí để chọn θ₀, θ₁ định hình đường thẳng phù hợp; rồi tính dự đoán tại x bằng θ₀ + θ₁x, không nhất thiết đi qua từng điểm dữ liệu.” đúng vì hàm chi phí giúp chọn tham số, còn dự đoán được tính bằng phương trình đường thẳng; đường thẳng không nhất thiết đi qua mọi điểm. “Giảm hàm chi phí để chọn θ₀, θ₁ định hình đường thẳng phù hợp; rồi lấy giá trị hàm chi phí ứng với x làm dự đoán đầu ra.” sai vì hàm chi phí đo độ lệch trên dữ liệu, còn dự đoán được tính bằng phương trình với θ₀, θ₁. “Giảm hàm chi phí để chọn θ₀, θ₁ định hình đường thẳng phù hợp; θ₀ là hệ số góc, còn θ₁ là hệ số chặn khi tính dự đoán tại x.” sai vì θ₀ là hệ số chặn và θ₁ là hệ số góc. “Giảm hàm chi phí để chọn θ₀, θ₁ định hình đường thẳng phù hợp; rồi tính dự đoán tại x bằng θ₀ + θ₁x, với đường thẳng đi qua các điểm dữ liệu.” sai vì tham số làm giảm hàm chi phí tạo đường thẳng phù hợp theo tiêu chí đã định, nhưng đường thẳng không nhất thiết đi qua các điểm."
+    },
+    "source_chunks": [
+      "Week03\nwhich is always set to 1, and j was the cost function you would minimize. You minimize this as a function of j to find the parameters theta for your straight line fit to the data, okay? So that's what you saw last Wednesday. Now, if... You have a dataset that looks like that where this is the size of a house and this is the price of a house What you saw on Wednesday, last Wednesday, was an algorithm to fit a straight line, right, to this data. So the hypothesis was of the form theta zero plus theta one X, or X, or theta one X one, right, same thing. But with this data set, maybe it actually looks, you know, maybe the data looks a little",
+      "Week03\nAgain, you get to practice implementing locally weighted regression homework, so I'm going to go over the high-level ideas relatively quickly and then let you gain practice in the problem set. All right, so let me redraw that data set. Let me do something like this. Well, all right, so say you have a data set like this. Now, for linear regression, if you want to evaluate h at a certain value of the input, So, to make a prediction at a certain value of x, for linear regression, what you do is you fit theta to minimize this cost function. And then you return theta transpose x. So you fit a straight line, and then if you want to make a prediction at this value x,",
+      "Week03\nNotice there's a minus sign there. And so what you'd like to do is, i.e., you know, choose theta to minimize this term. Right, oh, so sigma squared is just a constant, right? Thank you. No matter what sigma squared is, you know, so if you want to minimize this term, excuse me, if you want to maximize this term, negative of this thing, that's the same as minimizing this term, but this is just J of theta, the cost function you saw earlier for linear regression. Okay? So this little proof shows that choosing the value of theta to minimize the least squares errors, like you saw last Wednesday, that's just finding the maximum likelihood estimate",
+      "Week03\nWhat I'd like to do today is continue our discussion of supervised learning. So, last Wednesday you saw the linear regression algorithm, including both gradient descent, how the formative problem, then gradient descent, and then the normal equations. What I'd like to do today is talk about locally weighted regression, which is a way to modify linear regression to make it fit very non-linear functions, so you aren't just making straight lines. And then we'll talk about a probabilistic interpretation of linear regression, and that will lead us into the first classification algorithm you see in this class, called logistic",
+      "Week03\nJust two differences, I guess. For linear regression, last week I had written this down. Theta j gets updated as theta j minus partial with respect to theta j of j of theta, right? So you saw this on Wednesday. So the two differences between that is, well first instead of j of theta, you're now trying to optimize the log likelihood instead of the squared cost function. And the second change is, previously you were trying to minimize the squared error, that's why we had the minus, and today you're trying to maximize the log-likelihood, which is why there's a plus sign. And so, so gradient descent is trying to climb down this hill,",
+      "Week03\nBut in a parametric learning algorithm, you fit some fixed set of parameters, such as data i to data. And so linear regression, as you saw last Wednesday, is a parametric learning algorithm because there's a fixed set of parameters. The theta i's that you fit to data, and then you're done, right? Locally weighted regression will be our first exposure to a non-parametric learning algorithm. And what that means is that the amount of data slash parameters you need to keep grows. And in this case, it grows linearly with the size of the data, with size of the training set. Okay? So with a parametric learning algorithm,",
+      "Week03\nActually, what you see on Wednesday is this big class of algorithms of which linear regression is one example, logistic regression is another example, and for all of the algorithms in this class, there are no local optimal problems when you derive them this way. So you see that on Wednesday when we talk about generalized linear models. Okay? So actually, before I take your questions, just one question for you to think about. This looks exactly the same as what we figured out for linear regression, right? When, actually, the difference for linear regression was I had a minus sign here, and reverse these two terms. I think I have H theta of Xi minus Yi. If you put the minus sign there and",
+      "Week03\nBut, and then, and then, and then, because it was, no, it's actually different algorithms. All right, any questions? Go ahead. Is there an equivalent for logistic regression to the normal equation? Oh great question Is there an equivalent to normal equations logistic regression Short answer is no So for linear regression the normal equations gives you like a one way to just find the best value of theta. There is no known way to just have a closed form equation that lets you find the best value of theta, which is why you always have to use an algorithm, iterative optimization algorithm, such as gradient descent, or in, we'll see in a second, Newton's method."
+    ]
+  },
+  "reference": {
+    "coverage": "unknown",
+    "chunk_ids": [],
+    "total_chunks": null
+  },
+  "claim_citations": null
+}

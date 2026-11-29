@@ -1,0 +1,260 @@
+{
+  "judges": {
+    "claude-fast": {
+      "means": {
+        "llm_no_rag": {
+          "accuracy": 4.3,
+          "completeness": 4.1,
+          "consistency": 4.7,
+          "hallucination_score": 3.2,
+          "slide_quality": 4.0,
+          "quiz_quality": 4.1,
+          "bloom_fidelity": 4.2,
+          "query_alignment": 4.2,
+          "examples_feedback": 5.0
+        },
+        "rag_llm": {
+          "accuracy": 4.8,
+          "completeness": 4.1,
+          "consistency": 4.2,
+          "hallucination_score": 4.5,
+          "slide_quality": 4.4,
+          "quiz_quality": 4.2,
+          "bloom_fidelity": 4.1,
+          "query_alignment": 4.3,
+          "examples_feedback": 4.9
+        }
+      },
+      "wilcoxon": {
+        "accuracy": {
+          "n": 10,
+          "mean_diff": 0.5,
+          "statistic": 4.0,
+          "p": 0.125,
+          "p_holm": 1.0
+        },
+        "completeness": {
+          "n": 10,
+          "mean_diff": 0.0,
+          "statistic": 1.5,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "consistency": {
+          "n": 10,
+          "mean_diff": -0.5,
+          "statistic": 0.0,
+          "p": 0.25,
+          "p_holm": 1.0
+        },
+        "hallucination_score": {
+          "n": 10,
+          "mean_diff": 1.3,
+          "statistic": 0.0,
+          "p": 0.00390625,
+          "p_holm": 0.03515625
+        },
+        "slide_quality": {
+          "n": 10,
+          "mean_diff": 0.4,
+          "statistic": 0.0,
+          "p": 0.125,
+          "p_holm": 1.0
+        },
+        "quiz_quality": {
+          "n": 10,
+          "mean_diff": 0.1,
+          "statistic": 12.5,
+          "p": 0.984375,
+          "p_holm": 1.0
+        },
+        "bloom_fidelity": {
+          "n": 10,
+          "mean_diff": -0.1,
+          "statistic": 12.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "query_alignment": {
+          "n": 10,
+          "mean_diff": 0.1,
+          "statistic": 2.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "examples_feedback": {
+          "n": 10,
+          "mean_diff": -0.1,
+          "statistic": 0.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        }
+      },
+      "mcnemar": {
+        "n": 10,
+        "rag_only": 0,
+        "no_rag_only": 5,
+        "rag_rate": 0.5,
+        "no_rag_rate": 1.0,
+        "p": 0.0625
+      }
+    },
+    "gemini-flash": {
+      "means": {
+        "llm_no_rag": {
+          "accuracy": 4.7,
+          "completeness": 4.9,
+          "consistency": 4.9,
+          "hallucination_score": 4.2,
+          "slide_quality": 4.9,
+          "quiz_quality": 5.0,
+          "bloom_fidelity": 5.0,
+          "query_alignment": 5.0,
+          "examples_feedback": 5.0
+        },
+        "rag_llm": {
+          "accuracy": 4.8,
+          "completeness": 4.9,
+          "consistency": 4.7,
+          "hallucination_score": 4.8,
+          "slide_quality": 5.0,
+          "quiz_quality": 4.9,
+          "bloom_fidelity": 5.0,
+          "query_alignment": 5.0,
+          "examples_feedback": 4.9
+        }
+      },
+      "wilcoxon": {
+        "accuracy": {
+          "n": 10,
+          "mean_diff": 0.1,
+          "statistic": 1.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "completeness": {
+          "n": 10,
+          "mean_diff": 0.0,
+          "statistic": 0.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "consistency": {
+          "n": 10,
+          "mean_diff": -0.2,
+          "statistic": 0.0,
+          "p": 0.5,
+          "p_holm": 1.0
+        },
+        "hallucination_score": {
+          "n": 10,
+          "mean_diff": 0.6,
+          "statistic": 0.0,
+          "p": 0.125,
+          "p_holm": 1.0
+        },
+        "slide_quality": {
+          "n": 10,
+          "mean_diff": 0.1,
+          "statistic": 0.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "quiz_quality": {
+          "n": 10,
+          "mean_diff": -0.1,
+          "statistic": 0.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "bloom_fidelity": {
+          "n": 10,
+          "mean_diff": 0.0,
+          "statistic": 0.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "query_alignment": {
+          "n": 10,
+          "mean_diff": 0.0,
+          "statistic": 0.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        },
+        "examples_feedback": {
+          "n": 10,
+          "mean_diff": -0.1,
+          "statistic": 0.0,
+          "p": 1.0,
+          "p_holm": 1.0
+        }
+      },
+      "mcnemar": {
+        "n": 10,
+        "rag_only": 0,
+        "no_rag_only": 4,
+        "rag_rate": 0.2,
+        "no_rag_rate": 0.6,
+        "p": 0.125
+      }
+    }
+  },
+  "agreement": {
+    "claude-fast~gemini-flash": {
+      "accuracy": {
+        "n": 20,
+        "spearman": 0.025008989221042315,
+        "kappa": -0.04347826086956519,
+        "ac2": 0.9347382732834805
+      },
+      "completeness": {
+        "n": 20,
+        "spearman": 0.5610836076867822,
+        "kappa": 0.1964285714285715,
+        "ac2": 0.8858049167327517
+      },
+      "consistency": {
+        "n": 20,
+        "spearman": 0.26939673140256987,
+        "kappa": 0.3373493975903613,
+        "ac2": 0.9401767505098572
+      },
+      "hallucination_score": {
+        "n": 20,
+        "spearman": 0.23204774044612853,
+        "kappa": 0.16666666666666663,
+        "ac2": 0.7993981945837513
+      },
+      "slide_quality": {
+        "n": 20,
+        "spearman": 0.11470786693528089,
+        "kappa": 0.025974025974025983,
+        "ac2": 0.9134823359769286
+      },
+      "quiz_quality": {
+        "n": 20,
+        "spearman": 0.08527641042986155,
+        "kappa": 0.010600706713780994,
+        "ac2": 0.8388489208633093
+      },
+      "bloom_fidelity": {
+        "n": 20,
+        "spearman": null,
+        "kappa": 0.0,
+        "ac2": 0.8655953250547844
+      },
+      "query_alignment": {
+        "n": 20,
+        "spearman": null,
+        "kappa": 0.0,
+        "ac2": 0.8945176960444137
+      },
+      "examples_feedback": {
+        "n": 20,
+        "spearman": -0.05263157894736842,
+        "kappa": -0.05263157894736836,
+        "ac2": 0.9931389365351629
+      }
+    }
+  }
+}

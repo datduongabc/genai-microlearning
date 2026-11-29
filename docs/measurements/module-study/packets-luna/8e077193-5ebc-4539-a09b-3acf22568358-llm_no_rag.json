@@ -1,0 +1,297 @@
+{
+  "pair_id": "8e077193-5ebc-4539-a09b-3acf22568358",
+  "group": "llm_no_rag",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Học có giám sát và Hồi quy tuyến tính",
+    "bloom_level": "analyze",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể phân tích cách hồi quy tuyến tính sử dụng dữ liệu huấn luyện để dự đoán giá nhà liên tục bằng cách khớp một hàm tuyến tính và giảm sai số bình phương.",
+    "sub_objectives": [
+      "So sánh đầu ra liên tục của bài toán hồi quy có giám sát với đầu ra rời rạc của bài toán phân loại.",
+      "Chỉ ra mối liên hệ giữa dữ liệu huấn luyện gồm kích thước và giá nhà, thuật toán học và giả thuyết dùng để dự đoán giá nhà mới.",
+      "Phân tích mối liên hệ giữa tham số của giả thuyết, chênh lệch giữa giá dự đoán và giá thực tế, và mục tiêu giảm tổng sai số bình phương."
+    ],
+    "content_markdown": "## 1. So sánh đầu ra của hồi quy và phân loại\n- **Hồi quy có giám sát** dự đoán một giá trị số có thể biến đổi liên tục, chẳng hạn giá nhà. Đầu ra có thể nằm trong một khoảng giá và không chỉ giới hạn ở một số nhãn định trước.\n- **Phân loại có giám sát** dự đoán một lớp hoặc nhãn rời rạc, chẳng hạn nhà thuộc nhóm “giá thấp”, “trung bình” hay “cao”.\n- Điểm phân biệt cốt lõi là loại đầu ra cần dự đoán: **giá trị số liên tục** trong hồi quy, **nhãn lớp** trong phân loại.\n\n## 2. Mối liên hệ giữa dữ liệu huấn luyện, thuật toán học và giả thuyết\n- Mỗi ví dụ trong dữ liệu huấn luyện gồm các đặc trưng đầu vào — ở đây là kích thước nhà — và giá nhà thực tế tương ứng.\n- Thuật toán học sử dụng các cặp dữ liệu này để chọn tham số cho một **giả thuyết tuyến tính**. Với một đặc trưng kích thước, giả thuyết có thể biểu diễn bằng:\n  - Giá dự đoán = hệ số góc × kích thước + hệ số chặn.\n- Sau khi được khớp trên dữ liệu huấn luyện, giả thuyết nhận kích thước của một căn nhà mới làm đầu vào và tạo ra giá dự đoán.\n- Dữ liệu huấn luyện cung cấp căn cứ để khớp giả thuyết; thuật toán xác định tham số; giả thuyết đã khớp được dùng để dự đoán. Dự đoán đáng tin cậy trong phạm vi mà mối quan hệ học được còn phù hợp với dữ liệu mới.\n\n## 3. Mối liên hệ giữa tham số, chênh lệch dự đoán và tổng sai số bình phương\n- Tham số của giả thuyết tuyến tính — hệ số góc và hệ số chặn trong ví dụ một đặc trưng — xác định đường thẳng và do đó ảnh hưởng đến giá dự đoán cho từng căn nhà.\n- Với mỗi ví dụ huấn luyện, **sai số dư** là chênh lệch giữa giá dự đoán và giá thực tế. Thay đổi tham số có thể làm chênh lệch này tăng hoặc giảm.\n- Hồi quy tuyến tính thường khớp tham số bằng cách giảm **tổng bình phương sai số** trên dữ liệu huấn luyện:\n  - Bình phương từng chênh lệch khiến sai số lớn bị phạt mạnh hơn sai số nhỏ.\n  - Cộng các bình phương sai số cho biết mức độ không khớp tổng thể của giả thuyết trên các ví dụ huấn luyện.\n- Vì vậy, phân tích quá trình khớp cần nối ba yếu tố: tham số xác định dự đoán, dự đoán tạo ra sai số so với giá thực tế, và thuật toán điều chỉnh tham số để giảm tổng bình phương các sai số đó.",
+    "slides": [
+      {
+        "title": "Hồi quy dự đoán giá trị liên tục",
+        "bullets": [
+          "Hồi quy dự đoán giá nhà dưới dạng giá trị số liên tục.",
+          "Phân loại dự đoán nhãn rời rạc, như “thấp”, “trung bình” hoặc “cao”.",
+          "Điểm phân biệt là loại đầu ra cần dự đoán."
+        ]
+      },
+      {
+        "title": "Dữ liệu huấn luyện và giả thuyết tuyến tính",
+        "bullets": [
+          "Mỗi ví dụ gồm kích thước nhà và giá nhà thực tế tương ứng.",
+          "Thuật toán học dùng các cặp dữ liệu để chọn tham số cho giả thuyết tuyến tính.",
+          "Với một đặc trưng: Giá dự đoán = hệ số góc × kích thước + hệ số chặn."
+        ]
+      },
+      {
+        "title": "Từ giả thuyết đã khớp đến dự đoán",
+        "bullets": [
+          "Hệ số góc và hệ số chặn xác định đường thẳng, từ đó ảnh hưởng đến giá dự đoán.",
+          "Đưa kích thước một căn nhà mới vào giả thuyết đã khớp để tạo giá dự đoán.",
+          "Dự đoán đáng tin cậy khi mối quan hệ đã học còn phù hợp với dữ liệu mới."
+        ]
+      },
+      {
+        "title": "Tham số tạo ra sai số",
+        "bullets": [
+          "Sai số dư là chênh lệch giữa giá dự đoán và giá thực tế của từng ví dụ.",
+          "Thay đổi tham số có thể làm sai số dư tăng hoặc giảm.",
+          "Tham số xác định dự đoán; dự đoán tạo ra sai số so với giá thực tế."
+        ]
+      },
+      {
+        "title": "Khớp tham số bằng tổng bình phương sai số",
+        "bullets": [
+          "Hồi quy tuyến tính thường điều chỉnh tham số để giảm tổng bình phương sai số trên dữ liệu huấn luyện.",
+          "Bình phương từng sai số khiến sai số lớn bị phạt mạnh hơn sai số nhỏ.",
+          "Tổng các bình phương cho biết mức độ không khớp tổng thể của giả thuyết."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Một nhóm phân tích bất động sản có dữ liệu huấn luyện gồm kích thước và giá thực tế của các căn nhà: (80 m², 2,1 tỷ đồng) và (100 m², 2,5 tỷ đồng). Sau khi dùng thuật toán học trên dữ liệu này, nhóm thu được giả thuyết tuyến tính có hệ số góc 0,02 tỷ đồng/m² và hệ số chặn 0,5 tỷ đồng. Nhóm cần dự đoán giá một căn nhà mới rộng 90 m².",
+        "analysis": "Bước 1: Xác định trong mỗi ví dụ huấn luyện, kích thước nhà là đặc trưng đầu vào và giá thực tế tương ứng là đầu ra cần dự đoán.\nBước 2: Nối dữ liệu huấn luyện với thuật toán học: thuật toán sử dụng các cặp kích thước–giá để chọn tham số cho giả thuyết tuyến tính; ở đây, các tham số đã khớp là hệ số góc 0,02 và hệ số chặn 0,5.\nBước 3: Thay kích thước nhà mới vào giả thuyết: giá dự đoán = 0,02 × 90 + 0,5 = 2,3 tỷ đồng.\nKết luận: Dữ liệu huấn luyện cung cấp căn cứ để thuật toán khớp tham số, còn giả thuyết đã khớp dùng kích thước nhà mới để tạo dự đoán giá. Dự đoán này đáng tin cậy khi mối quan hệ đã học còn phù hợp với dữ liệu mới."
+      },
+      {
+        "context": "Một nhóm đang khớp giả thuyết tuyến tính trên hai căn nhà trong dữ liệu huấn luyện. Nhà thứ nhất rộng 80 m², giá thực tế 2 tỷ đồng; nhà thứ hai rộng 100 m², giá thực tế 4 tỷ đồng. Nhóm so sánh hai lựa chọn tham số: giả thuyết A cho giá dự đoán lần lượt là 2,5 và 3,5 tỷ đồng; giả thuyết B cho giá dự đoán lần lượt là 2,2 và 3,8 tỷ đồng.",
+        "analysis": "Bước 1: Với mỗi căn nhà, tính sai số dư bằng giá dự đoán trừ giá thực tế. Với giả thuyết A, hai sai số là 2,5 − 2 = 0,5 và 3,5 − 4 = −0,5 tỷ đồng.\nBước 2: Bình phương từng sai số của giả thuyết A rồi cộng lại: 0,5² + (−0,5)² = 0,5 tỷ đồng bình phương.\nBước 3: Làm tương tự với giả thuyết B: các sai số là 2,2 − 2 = 0,2 và 3,8 − 4 = −0,2 tỷ đồng; tổng bình phương sai số là 0,2² + (−0,2)² = 0,08 tỷ đồng bình phương.\nKết luận: Trong hai lựa chọn này, giả thuyết B có tổng bình phương sai số trên dữ liệu huấn luyện thấp hơn, nên khớp dữ liệu tốt hơn theo mục tiêu đã nêu. Một lỗi dễ mắc là cộng trực tiếp các sai số có dấu thay vì bình phương từng sai số trước khi cộng."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Hai mô hình dùng cùng dữ liệu đầu vào về mức sử dụng điện của các hộ. Mô hình thứ nhất dự đoán lượng điện là 18,6 kWh; mô hình thứ hai gán mỗi hộ vào một mức “thấp”, “vừa” hoặc “cao”. Cách phân tích nào chỉ ra đúng mối quan hệ giữa đầu vào và loại đầu ra trong hai bài toán?",
+        "choices": [
+          "Mô hình thứ nhất là hồi quy vì dự đoán lượng điện dạng số liên tục; mô hình thứ hai là phân loại vì dự đoán một nhãn trong các mức rời rạc.",
+          "Mô hình thứ nhất là hồi quy; mô hình thứ hai cũng là hồi quy nếu mã hóa ba mức thành các con số để mô hình dự đoán mã số.",
+          "Cả hai mô hình là hồi quy vì các mức thấp, vừa, cao biểu thị lượng điện tăng dần, dù mô hình thứ hai xuất ra tên mức.",
+          "Cả hai mô hình thuộc cùng một loại bài toán vì chúng dùng chung dữ liệu đầu vào về mức sử dụng điện của các hộ."
+        ],
+        "correct_index": 0,
+        "explanation": "“Mô hình thứ nhất là hồi quy vì dự đoán lượng điện dạng số liên tục; mô hình thứ hai là phân loại vì dự đoán một nhãn trong các mức rời rạc.” là đúng: tài liệu phân biệt hai bài toán theo loại đầu ra, không phải theo dữ liệu đầu vào. “Mô hình thứ nhất là hồi quy; mô hình thứ hai cũng là hồi quy nếu mã hóa ba mức thành các con số để mô hình dự đoán mã số.” nhầm nhãn lớp với giá trị số liên tục. “Cả hai mô hình thuộc cùng một loại bài toán vì chúng dùng chung dữ liệu đầu vào về mức sử dụng điện của các hộ.” nhầm đặc trưng đầu vào với loại đầu ra cần dự đoán. “Cả hai mô hình là hồi quy vì các mức thấp, vừa, cao biểu thị lượng điện tăng dần, dù mô hình thứ hai xuất ra tên mức.” nhầm các nhãn rời rạc có thứ tự với giá trị số liên tục."
+      },
+      {
+        "stem": "Dữ liệu huấn luyện gồm các cặp (kích thước, giá thực tế): (80, 198), (100, 248), (120, 298). Thuật toán đang so sánh hai giả thuyết tuyến tính: A: giá = 2,5 × kích thước; B: giá = 2 × kích thước + 48. Khi cần dự đoán giá cho nhà rộng 110 đơn vị, diễn giải nào phân tích đúng mối liên hệ giữa dữ liệu, thuật toán và giả thuyết?",
+        "choices": [
+          "Thuật toán so sánh tổng bình phương sai số, chọn A vì tổng là 12 thay vì 200 của B, rồi giả thuyết A dự đoán giá 275 cho kích thước 110.",
+          "Thuật toán nhận kích thước 110 và trực tiếp xuất giá 275; giả thuyết A lưu các cặp huấn luyện để thuật toán tham chiếu.",
+          "Tổng sai số có dấu của B bằng 0 nên thuật toán chọn B thay cho A; giả thuyết B dự đoán giá 268 cho kích thước 110.",
+          "Các cặp huấn luyện hoạt động như bảng tra cứu; vì kích thước 110 gần 100 hơn 120, giá dự đoán được lấy là 248."
+        ],
+        "correct_index": 0,
+        "explanation": "“Thuật toán so sánh tổng bình phương sai số, chọn A vì tổng là 12 thay vì 200 của B, rồi giả thuyết A dự đoán giá 275 cho kích thước 110.” là đúng: dữ liệu huấn luyện cung cấp các giá thực tế để so sánh, thuật toán chọn tham số qua tổng bình phương sai số, còn giả thuyết đã khớp dùng kích thước mới để dự đoán. “Các cặp huấn luyện hoạt động như bảng tra cứu; vì kích thước 110 gần 100 hơn 120, giá dự đoán được lấy là 248.” nhầm dữ liệu dùng để khớp giả thuyết với việc tra trực tiếp giá nhà mới. “Thuật toán nhận kích thước 110 và trực tiếp xuất giá 275; giả thuyết A lưu các cặp huấn luyện để thuật toán tham chiếu.” hoán đổi vai trò: thuật toán xác định tham số, còn giả thuyết đã khớp tạo dự đoán. “Tổng sai số có dấu của B bằng 0 nên thuật toán chọn B thay cho A; giả thuyết B dự đoán giá 268 cho kích thước 110.” dùng sai tiêu chí; hồi quy tuyến tính giảm tổng bình phương sai số, nên các sai số trái dấu không triệt tiêu nhau."
+      },
+      {
+        "stem": "Hai ví dụ huấn luyện có kích thước nhà lần lượt là 1 và 2, với giá thực tế tương ứng là 3 và 4. Xét hai giả thuyết tuyến tính: H_A(x) = x + 2 và H_B(x) = 4x − 2. Nhận định nào phân tích đúng mối liên hệ giữa tham số, giá dự đoán, sai số dư và mục tiêu khớp trên dữ liệu huấn luyện?",
+        "choices": [
+          "Với H_B, dự đoán là 2 và 6 nên sai số dư là −1 và +2; bình phương rồi cộng được 5, so với 0 của H_A, vì vậy H_A khớp tốt hơn.",
+          "Với H_B, sai số dư là −1 và +2; cộng độ lớn của chúng được 3, nên tổng sai số theo mục tiêu khớp là 3, so với 0 của H_A.",
+          "Hai sai số dư của H_B trái dấu nên bù trừ; cộng chúng được 1, vì thế tổng sai số cần giảm là 1, so với 0 của H_A.",
+          "Nếu đọc hệ số góc như mức giá nền và hệ số chặn như mức tăng mỗi đơn vị, H_B dự đoán 2 và 0; sai số là −1 và −4, tổng bình phương là 17."
+        ],
+        "correct_index": 0,
+        "explanation": "“Với H_B, dự đoán là 2 và 6 nên sai số dư là −1 và +2; bình phương rồi cộng được 5, so với 0 của H_A, vì vậy H_A khớp tốt hơn.” là đúng: tham số xác định dự đoán, dự đoán tạo ra sai số dư, và mục tiêu là giảm tổng bình phương sai số. “Nếu đọc hệ số góc như mức giá nền và hệ số chặn như mức tăng mỗi đơn vị, H_B dự đoán 2 và 0; sai số là −1 và −4, tổng bình phương là 17.” tráo vai trò hai tham số, trong khi công thức nêu hệ số góc nhân với kích thước rồi cộng hệ số chặn. “Hai sai số dư của H_B trái dấu nên bù trừ; cộng chúng được 1, vì thế tổng sai số cần giảm là 1, so với 0 của H_A.” dùng tổng sai số có dấu; bài học yêu cầu bình phương từng sai số trước khi cộng. “Với H_B, sai số dư là −1 và +2; cộng độ lớn của chúng được 3, nên tổng sai số theo mục tiêu khớp là 3, so với 0 của H_A.” cộng độ lớn sai số thay vì bình phương chúng, nên không tính đúng mục tiêu đã nêu."
+      }
+    ],
+    "practice": {
+      "stem": "Một nhóm dùng các cặp dữ liệu gồm kích thước nhà và giá thực tế để khớp đường thẳng bằng cách điều chỉnh hệ số góc và hệ số chặn, rồi dự đoán giá cho nhà mới. Cách phân tích nào mô tả đúng mối quan hệ giữa dữ liệu huấn luyện, thuật toán, giả thuyết, sai số và loại đầu ra?",
+      "choices": [
+        "Các cặp kích thước–giá thực tế làm căn cứ; thuật toán chọn hệ số góc và hệ số chặn để giảm tổng bình phương sai số; giả thuyết đã khớp gán nhãn thấp, trung bình hoặc cao cho nhà mới.",
+        "Các cặp kích thước–giá thực tế làm căn cứ; thuật toán chọn hệ số góc và hệ số chặn để giảm tổng chênh lệch có dấu giữa dự đoán và giá thực tế; giả thuyết đã khớp dự đoán giá số liên tục.",
+        "Các cặp kích thước–giá thực tế làm căn cứ; thuật toán đánh giá đường thẳng, còn giả thuyết tự chọn hệ số góc và hệ số chặn; đường thẳng dự đoán giá số liên tục cho nhà mới.",
+        "Các cặp kích thước–giá thực tế làm căn cứ; thuật toán chọn hệ số góc và hệ số chặn để giảm tổng bình phương sai số; giả thuyết đã khớp dự đoán giá số liên tục cho nhà mới."
+      ],
+      "correct_index": 3,
+      "explanation": "“Các cặp kích thước–giá thực tế làm căn cứ; thuật toán chọn hệ số góc và hệ số chặn để giảm tổng bình phương sai số; giả thuyết đã khớp dự đoán giá số liên tục cho nhà mới.” là đúng: dữ liệu cung cấp căn cứ, thuật toán xác định tham số, và giả thuyết đã khớp dự đoán giá liên tục. “Các cặp kích thước–giá thực tế làm căn cứ; thuật toán chọn hệ số góc và hệ số chặn để giảm tổng bình phương sai số; giả thuyết đã khớp gán nhãn thấp, trung bình hoặc cao cho nhà mới.” nhầm đầu ra liên tục của hồi quy với nhãn lớp của phân loại. “Các cặp kích thước–giá thực tế làm căn cứ; thuật toán đánh giá đường thẳng, còn giả thuyết tự chọn hệ số góc và hệ số chặn; đường thẳng dự đoán giá số liên tục cho nhà mới.” đảo vai trò: thuật toán xác định tham số, còn giả thuyết đã khớp được dùng để dự đoán. “Các cặp kích thước–giá thực tế làm căn cứ; thuật toán chọn hệ số góc và hệ số chặn để giảm tổng chênh lệch có dấu giữa dự đoán và giá thực tế; giả thuyết đã khớp dự đoán giá số liên tục.” sai vì nội dung bài học mô tả việc giảm tổng bình phương sai số, không phải tổng chênh lệch có dấu."
+    },
+    "source_chunks": [
+      "Week02\nSo I think the simplest, maybe the simplest possible learning algorithm, a supervised learning regression problem is linear regression. And to motivate that, rather than using a self-driving car example, which is quite complicated. We'll build up a supervised learning algorithm using a simpler example. So let's say you want to predict or estimate the prices of houses. So the way you build a learning algorithm is start by collecting a data set of houses and their prices. So this is a data set that we collected off Craigslist a little bit back. This is data from Portland, Oregon. but so that's the size of a house in square feet",
+      "Week02\nYou remember the Alvin video, the autonomous driving video that I had shown in class on Monday. For the self-driving car video, that was a supervised learning problem. And the term supervised learning meant that you were given X's, which was a picture of what's in front of the car, and the algorithm had to map that to an output Y, which was the steering direction. and that was a regression problem because the output y that you want is continuous value, right? As opposed to a classification problem where y is discrete. And we'll talk about classification next Monday, but supervised learning regression.",
+      "Week02\nBut so in order to learn a set of parameters, what we'll want to do is choose the parameters theta so that at least for the houses whose prices you know, that the learning algorithm outputs prices that are close to what you know were the correct prices for that set of houses, were the correct asking prices for those houses. And so more formally, in the linear regression algorithm, also called ordinary least squares, with linear regression we will want to minimize I going to build out this equation one piece at a time Minimize the squared difference between what the hypothesis outputs H subscript theta of X minus Y squared So let's say we want to minimize the squared difference between the prediction,",
+      "Week02\nand that's the price of a house in thousands of dollars right and so there a house that is 2 square feet whose asking price was house with that size with that price and so on. And maybe more conventionally, if you plot this data, there's the size, there's the price, So you have some data set like that. And what we'll end up doing today is fill a straight line to this data and go through how to do that. So in supervised learning, the process of supervised learning is that you have a training set, such as the data set that I drew on the left, and you feed this to learning algorithm. And the job of the learning algorithm",
+      "Week02\nSo when designing a learning algorithm, the first thing we'll need to ask is how do you represent the hypothesis H? And in linear regression for the purpose of this lecture we going to say that the hypothesis is going to be that That they'll input size x and output a number as a linear function of the size x. And then the mathematicians in the room will say, technically this is an affine function. It was a linear function, there's no theta 0. So technically, you know, but in machine learning, sometimes they just call this a linear function, but technically it's an affine function. It doesn't matter.",
+      "Week02\nis to output a function to make predictions about housing prices. And by convention, I'm going to call this a function that it outputs a hypothesis. And the job of the hypothesis is, you know, it can input the size of a new house, the size of a different house that you haven't seen yet, and will output the estimated price. Okay? So the job of the learning algorithm is to input a training set and output a hypothesis. The job of the hypothesis is to take as input any size of a house and try to tell you what it thinks should be the price of that house. Now, when designing a learning algorithm,",
+      "Week02\nwhich is H of X, and Y, which is the correct price. and so what we want to do is choose values of theta that minimizes that to fill this out, you know, you have m training examples so I'm going to sum from i equals 1 through m of that squared difference, so this is sum over i equals 1 through all, say, 50 examples you have, right, of the squared difference between what your algorithm predicts and what the true price of the house is. And then finally, by convention, we put a one-half constant there because when we take derivatives to minimize this later, putting one-half there will make some of the math a little bit simpler.",
+      "Week02\nMorning and welcome back. So what we'll see today in class is the first in-depth discussion of a learning algorithm, linear regression. And in particular, over the next, what, hour and a bit, you see a linear regression batch and stochastic gradient descent as an algorithm for fitting linear regression models. and then the normal equations as a way of, as a very efficient way to let you fit linear models. And we're going to define notation and a few concepts today that will lay the foundation for a lot of the work that we'll see the rest of this quarter. So to motivate linear regression, it's kind of, you know, maybe the simplest, one of the simplest learning algorithms."
+    ]
+  },
+  "reference": {
+    "coverage": "unknown",
+    "chunk_ids": [],
+    "total_chunks": null
+  },
+  "claim_citations": null
+}

@@ -1,0 +1,530 @@
+{
+  "pair_id": "aca234bc-a024-425d-878b-c06abe0dd1a5",
+  "group": "rag_llm",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Sự ra đời chủ nghĩa xã hội khoa học",
+    "bloom_level": "analyze",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể phân tích mối liên hệ giữa điều kiện kinh tế - xã hội, các tiền đề tư tưởng lý luận và vai trò của C.Mác, Ph.Ăngghen cùng Tuyên ngôn của Đảng Cộng sản trong sự ra đời của chủ nghĩa xã hội khoa học.",
+    "sub_objectives": [
+      "Phân tích mối liên hệ giữa sự phát triển của nền đại công nghiệp, mâu thuẫn giai cấp ngày càng gay gắt và phong trào đấu tranh của giai cấp công nhân.",
+      "Phân tích giá trị và hạn chế của chủ nghĩa xã hội không tưởng trong việc chuẩn bị tiền đề cho sự phát triển của tư tưởng xã hội chủ nghĩa.",
+      "Phân tích sự chuyển biến lập trường triết học và chính trị của C.Mác, Ph.Ăngghen từ trước năm 1843 đến giai đoạn 1844–1848.",
+      "Phân tích mối liên hệ giữa những vấn đề được trình bày trong Tuyên ngôn của Đảng Cộng sản và ý nghĩa của tác phẩm đối với sự ra đời của chủ nghĩa xã hội khoa học."
+    ],
+    "content_markdown": "## Nội dung\n\n### 1. Mối liên hệ giữa đại công nghiệp, mâu thuẫn giai cấp và phong trào công nhân\n- Cách mạng công nghiệp đã hoàn thành ở Anh vào đầu thế kỷ XIX, đồng thời nền đại công nghiệp phát triển ở Anh, Pháp và Đức.     \n- Sự phát triển của nền đại công nghiệp gắn với những thay đổi trong sản xuất tư bản chủ nghĩa như quy mô sản xuất, năng suất lao động, khả năng quản lý và kinh tế tri thức.     \n- Trong bối cảnh đó, giai cấp vô sản bị bóc lột nặng nề, mâu thuẫn giữa giai cấp vô sản và giai cấp tư sản ngày càng gay gắt; phong trào đấu tranh của công nhân chống giai cấp tư sản ngày càng nhiều.     \n- Các biểu hiện cụ thể gồm khởi nghĩa của công nhân dệt Lyon năm 1831, công nhân Anh đưa Hiến chương đến Quốc hội và công nhân dệt vùng Sơ-lê-din ở Đức.     \n\n### 2. Giá trị và hạn chế của chủ nghĩa xã hội không tưởng\n- Chủ nghĩa xã hội không tưởng thể hiện tinh thần nhân đạo, phê phán và lên án chế độ quân chủ chuyên chế cùng chế độ tư bản chủ nghĩa; các tư tưởng này góp phần chuẩn bị tiền đề lý luận để tư tưởng xã hội chủ nghĩa được kế thừa và phát triển lên trình độ mới, đồng thời thức tỉnh phong trào công nhân và người lao động.      \n- Những đề xuất được nêu trong nguồn gồm xóa bỏ tư hữu, thiết lập sở hữu chung, tổ chức ngày làm việc sáu giờ và bảo đảm trẻ em được đi học miễn phí.     \n- Hạn chế của chủ nghĩa xã hội không tưởng là có khuynh hướng cải tạo xã hội bằng con đường ôn hòa và không phát hiện ra lực lượng xã hội tiên phong thực hiện cuộc cách mạng chuyển từ chủ nghĩa tư bản lên chủ nghĩa xã hội và chủ nghĩa cộng sản.      \n\n### 3. Sự chuyển biến lập trường triết học và chính trị của C.Mác, Ph.Ăngghen\n- Trước năm 1843, C.Mác và Ph.Ăngghen còn chịu ảnh hưởng bởi các quan điểm duy tâm, siêu hình của Hêghen và Phoiơbách.      \n- Trong giai đoạn 1844–1848, hai ông chuyển từ thế giới quan duy tâm sang thế giới quan duy vật, đồng thời chuyển từ lập trường dân chủ cách mạng sang lập trường cộng sản chủ nghĩa.      \n\n### 4. Những vấn đề trong Tuyên ngôn của Đảng Cộng sản và ý nghĩa của tác phẩm\n- Tuyên ngôn của Đảng Cộng sản nêu và phân tích các vấn đề cơ bản: sứ mệnh lịch sử của giai cấp công nhân và vai trò của Đảng Cộng sản; lôgic phát triển tất yếu của xã hội tư sản; vấn đề liên minh giai cấp trong cách mạng xã hội chủ nghĩa.      \n- Về ý nghĩa, nguồn xác định Tuyên ngôn của Đảng Cộng sản đánh dấu sự ra đời của chủ nghĩa xã hội khoa học; nguồn cũng nêu tác phẩm đánh dấu sự ra đời của chủ nghĩa Mác.           ",
+    "slides": [
+      {
+        "title": "Đại công nghiệp và biến đổi sản xuất",
+        "bullets": [
+          "Cách mạng công nghiệp hoàn thành ở Anh vào đầu thế kỷ XIX",
+          "Đại công nghiệp phát triển ở Anh, Pháp và Đức",
+          "Sản xuất tư bản chủ nghĩa thay đổi về quy mô, năng suất và quản lý"
+        ]
+      },
+      {
+        "title": "Mâu thuẫn giai cấp và phong trào công nhân",
+        "bullets": [
+          "Giai cấp vô sản bị bóc lột nặng nề; mâu thuẫn với giai cấp tư sản ngày càng gay gắt",
+          "Phong trào đấu tranh gia tăng: Lyon (1831), phong trào Hiến chương ở Anh và công nhân dệt Sơ-lê-din"
+        ]
+      },
+      {
+        "title": "Giá trị của chủ nghĩa xã hội không tưởng",
+        "bullets": [
+          "Thể hiện tinh thần nhân đạo, phê phán chế độ quân chủ chuyên chế và chế độ tư bản chủ nghĩa",
+          "Góp phần chuẩn bị tiền đề lý luận, thức tỉnh công nhân và người lao động"
+        ]
+      },
+      {
+        "title": "Các đề xuất của chủ nghĩa xã hội không tưởng",
+        "bullets": [
+          "Xóa bỏ tư hữu, thiết lập sở hữu chung",
+          "Tổ chức ngày làm việc sáu giờ; bảo đảm trẻ em được học miễn phí"
+        ]
+      },
+      {
+        "title": "Hạn chế của chủ nghĩa xã hội không tưởng",
+        "bullets": [
+          "Có khuynh hướng cải tạo xã hội bằng con đường ôn hòa",
+          "Chưa phát hiện lực lượng xã hội tiên phong thực hiện cuộc cách mạng lên chủ nghĩa xã hội và chủ nghĩa cộng sản"
+        ]
+      },
+      {
+        "title": "Chuyển biến lập trường của C.Mác và Ph.Ăngghen",
+        "bullets": [
+          "Trước năm 1843: còn chịu ảnh hưởng quan điểm duy tâm, siêu hình của Hêghen và Phoiơbách",
+          "Giai đoạn 1844–1848: chuyển sang thế giới quan duy vật và lập trường cộng sản chủ nghĩa"
+        ]
+      },
+      {
+        "title": "Những vấn đề trong Tuyên ngôn của Đảng Cộng sản",
+        "bullets": [
+          "Sứ mệnh lịch sử của giai cấp công nhân và vai trò của Đảng Cộng sản",
+          "Lôgic phát triển tất yếu của xã hội tư sản",
+          "Liên minh giai cấp trong cách mạng xã hội chủ nghĩa"
+        ]
+      },
+      {
+        "title": "Ý nghĩa của Tuyên ngôn",
+        "bullets": [
+          "Đánh dấu sự ra đời của chủ nghĩa xã hội khoa học",
+          "Đồng thời đánh dấu sự ra đời của chủ nghĩa Mác"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Trong một buổi học về lịch sử phong trào công nhân, nhóm của Mai xem xét trường hợp công nhân dệt Lyon khởi nghĩa năm 1831 cùng bối cảnh nền đại công nghiệp phát triển và giai cấp vô sản bị bóc lột nặng nề.",
+        "analysis": "Bước 1: Xác định điều kiện kinh tế - xã hội: nền đại công nghiệp phát triển ở Anh, Pháp và Đức, gắn với những thay đổi trong sản xuất tư bản chủ nghĩa.\nBước 2: Đối chiếu bối cảnh với vị trí của giai cấp vô sản: công nhân bị bóc lột nặng nề, còn mâu thuẫn giữa giai cấp vô sản và giai cấp tư sản ngày càng gay gắt.\nBước 3: Liên hệ mâu thuẫn đó với biểu hiện đấu tranh được nêu trong bài: khởi nghĩa của công nhân dệt Lyon năm 1831 là một trong những phong trào công nhân chống giai cấp tư sản ngày càng nhiều.\nKết luận: Sự phát triển của đại công nghiệp gắn với mâu thuẫn giai cấp gay gắt và sự gia tăng phong trào đấu tranh của công nhân."
+      },
+      {
+        "context": "Trong buổi thảo luận nhóm về Tuyên ngôn của Đảng Cộng sản, An cần phân loại các vấn đề cơ bản mà tác phẩm trình bày và giải thích ý nghĩa của tác phẩm đối với sự ra đời của chủ nghĩa xã hội khoa học.",
+        "analysis": "Bước 1: Ghi nhận vấn đề về sứ mệnh lịch sử của giai cấp công nhân và vai trò của Đảng Cộng sản.\nBước 2: Xếp lôgic phát triển tất yếu của xã hội tư sản thành một vấn đề cơ bản khác được tác phẩm phân tích.\nBước 3: Ghi nhận vấn đề liên minh giai cấp trong cách mạng xã hội chủ nghĩa.\nBước 4: Đối chiếu các nội dung trên với ý nghĩa được nêu: Tuyên ngôn của Đảng Cộng sản đánh dấu sự ra đời của chủ nghĩa xã hội khoa học.\nKết luận: Các vấn đề tác phẩm trình bày gắn với ý nghĩa của tác phẩm như dấu mốc ra đời của chủ nghĩa xã hội khoa học."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Dựa vào cách trình bày trong S1, nhận định nào phân tích chính xác mối liên hệ giữa nền đại công nghiệp, mâu thuẫn giai cấp và phong trào đấu tranh của công nhân?",
+        "choices": [
+          "S1 trình bày phong trào đấu tranh gia tăng trước, rồi phong trào ấy làm mâu thuẫn giữa vô sản và tư sản gay gắt hơn.",
+          "S1 đặt các ý trong cùng bức tranh điều kiện kinh tế - xã hội, nhưng chưa xác định thứ tự nhân quả giữa chúng.",
+          "S1 xem bóc lột và mâu thuẫn giai cấp là cùng một hiện tượng, còn đấu tranh là biểu hiện của hiện tượng đó.",
+          "S1 trình bày đại công nghiệp dẫn đến thay đổi sản xuất, rồi những thay đổi ấy làm mâu thuẫn và đấu tranh gia tăng."
+        ],
+        "correct_index": 1,
+        "explanation": "S1 liệt kê nền đại công nghiệp, những thay đổi trong phương thức sản xuất tư bản chủ nghĩa, tình trạng bóc lột, mâu thuẫn giai cấp ngày càng gay gắt và phong trào đấu tranh ngày càng nhiều trong phần điều kiện kinh tế - xã hội; nguồn không xác định thứ tự nhân quả giữa các ý. Vì vậy, “S1 đặt các ý trong cùng bức tranh điều kiện kinh tế - xã hội, nhưng chưa xác định thứ tự nhân quả giữa chúng.” là nhận định phù hợp. “S1 trình bày đại công nghiệp dẫn đến thay đổi sản xuất, rồi những thay đổi ấy làm mâu thuẫn và đấu tranh gia tăng.” thêm một chuỗi nhân quả mà nguồn không nêu. “S1 xem bóc lột và mâu thuẫn giai cấp là cùng một hiện tượng, còn đấu tranh là biểu hiện của hiện tượng đó.” gộp những ý được nguồn nêu riêng thành một hiện tượng. “S1 trình bày phong trào đấu tranh gia tăng trước, rồi phong trào ấy làm mâu thuẫn giữa vô sản và tư sản gay gắt hơn.” suy ra quan hệ nhân quả từ cách sắp xếp các ý, điều mà nguồn không xác lập."
+      },
+      {
+        "stem": "Cách diễn giải nào phân tích đúng mối quan hệ giữa giá trị chuẩn bị tư tưởng và hạn chế của chủ nghĩa xã hội không tưởng?",
+        "choices": [
+          "Tinh thần nhân đạo và phê phán xã hội đã xác định lực lượng tiên phong; khuynh hướng ôn hòa là cách thức đưa lực lượng ấy tới chuyển biến xã hội.",
+          "Các luận điểm lý luận đã tạo thành nền tảng hoàn chỉnh cho chủ nghĩa xã hội khoa học; tinh thần nhân đạo và việc thức tỉnh người lao động là kết quả đi kèm.",
+          "Khuynh hướng ôn hòa góp phần chỉ ra con đường chuyển biến xã hội; việc chưa phát hiện lực lượng tiên phong chủ yếu giới hạn tác động thức tỉnh người lao động.",
+          "Tinh thần nhân đạo, phê phán và luận điểm lý luận góp phần chuẩn bị, thức tỉnh người lao động; khuynh hướng ôn hòa và chưa nhận ra lực lượng tiên phong là hạn chế."
+        ],
+        "correct_index": 3,
+        "explanation": "“Tinh thần nhân đạo, phê phán và luận điểm lý luận góp phần chuẩn bị, thức tỉnh người lao động; khuynh hướng ôn hòa và chưa nhận ra lực lượng tiên phong là hạn chế” phân biệt đúng các giá trị được nêu ở S1 với các hạn chế ở S3. “Tinh thần nhân đạo và phê phán xã hội đã xác định lực lượng tiên phong; khuynh hướng ôn hòa là cách thức đưa lực lượng ấy tới chuyển biến xã hội” gán cho trào lưu việc xác định lực lượng mà S3 nói họ chưa phát hiện. “Khuynh hướng ôn hòa góp phần chỉ ra con đường chuyển biến xã hội; việc chưa phát hiện lực lượng tiên phong chủ yếu giới hạn tác động thức tỉnh người lao động” chuyển một hạn chế thành đóng góp, trong khi S1 nêu việc thức tỉnh người lao động là giá trị. “Các luận điểm lý luận đã tạo thành nền tảng hoàn chỉnh cho chủ nghĩa xã hội khoa học; tinh thần nhân đạo và việc thức tỉnh người lao động là kết quả đi kèm” phóng đại vai trò chuẩn bị: S1 nói đến tiền đề lý luận cho sự kế thừa, phát triển tư tưởng lên một trình độ mới, không nói rằng hệ thống lý luận đã hoàn tất."
+      },
+      {
+        "stem": "Một nhóm nghiên cứu biểu diễn sự chuyển biến của C.Mác và Ph.Ăngghen trên hai trục: thế giới quan triết học và lập trường chính trị. Cách diễn giải nào xác định đúng mối liên hệ giữa hai trục và các giai đoạn được nêu trong tài liệu?",
+        "choices": [
+          "Hai trục biểu thị hai chuyển biến nối tiếp: thế giới quan từ duy tâm sang duy vật trước 1843, rồi lập trường chính trị từ dân chủ cách mạng sang cộng sản chủ nghĩa trong giai đoạn 1844–1848.",
+          "Hai trục biểu thị hai chuyển biến khác loại: thế giới quan từ dân chủ cách mạng sang cộng sản chủ nghĩa, lập trường chính trị từ duy tâm sang duy vật; cả hai được đặt trong giai đoạn 1844–1848 so với trước 1843.",
+          "Hai trục là hai cách gọi cho một chuyển biến: từ duy tâm sang cộng sản chủ nghĩa, còn duy vật và dân chủ cách mạng mô tả một lập trường kết hợp trong giai đoạn 1844–1848.",
+          "Hai trục biểu thị hai chuyển biến khác loại: thế giới quan từ duy tâm sang duy vật, lập trường chính trị từ dân chủ cách mạng sang cộng sản chủ nghĩa; cả hai được đặt trong giai đoạn 1844–1848 so với trước 1843."
+        ],
+        "correct_index": 3,
+        "explanation": "“Hai trục biểu thị hai chuyển biến khác loại: thế giới quan từ duy tâm sang duy vật, lập trường chính trị từ dân chủ cách mạng sang cộng sản chủ nghĩa; cả hai được đặt trong giai đoạn 1844–1848 so với trước 1843” là đúng: S1 phân biệt chuyển biến về thế giới quan với chuyển biến về lập trường chính trị, đồng thời đặt cả hai trong giai đoạn 1844–1848. “Hai trục biểu thị hai chuyển biến khác loại: thế giới quan từ dân chủ cách mạng sang cộng sản chủ nghĩa, lập trường chính trị từ duy tâm sang duy vật; cả hai được đặt trong giai đoạn 1844–1848 so với trước 1843” đảo nhầm cách ghép giữa hai trục. “Hai trục là hai cách gọi cho một chuyển biến: từ duy tâm sang cộng sản chủ nghĩa, còn duy vật và dân chủ cách mạng mô tả một lập trường kết hợp trong giai đoạn 1844–1848” gộp các khái niệm thuộc hai phương diện khác nhau. “Hai trục biểu thị hai chuyển biến nối tiếp: thế giới quan từ duy tâm sang duy vật trước 1843, rồi lập trường chính trị từ dân chủ cách mạng sang cộng sản chủ nghĩa trong giai đoạn 1844–1848” sai về trình tự: S1 nêu cả hai chuyển biến ở giai đoạn 1844–1848, đối chiếu với giai đoạn trước 1843."
+      }
+    ],
+    "practice": {
+      "stem": "Dựa trên các tư liệu được cung cấp, cách phân tích nào phân biệt đúng vai trò của bối cảnh kinh tế - xã hội, tư tưởng xã hội chủ nghĩa trước đó, Mác – Ăngghen và Tuyên ngôn của Đảng Cộng sản trong sự ra đời của chủ nghĩa xã hội khoa học?",
+      "choices": [
+        "Tư tưởng xã hội chủ nghĩa trước đó và sự chuyển lập trường của Mác – Ăngghen tạo bối cảnh kinh tế - xã hội; ba phát kiến là dấu mốc, còn Tuyên ngôn trình bày kết quả.",
+        "Đại công nghiệp và xung đột giai cấp vừa là bối cảnh vừa là tiền đề lý luận; tư tưởng xã hội chủ nghĩa chuẩn bị thực tiễn; Mác – Ăngghen chuyển lập trường, Tuyên ngôn ghi nhận chuyển biến.",
+        "Đại công nghiệp và xung đột giai cấp tạo bối cảnh; tư tưởng xã hội chủ nghĩa trước đó góp phần chuẩn bị lý luận; Mác – Ăngghen chuyển lập trường, nêu các phát kiến, còn Tuyên ngôn đánh dấu sự ra đời.",
+        "Đại công nghiệp và xung đột giai cấp tạo bối cảnh; tư tưởng xã hội chủ nghĩa trước đó đã là chủ nghĩa xã hội khoa học; Mác – Ăngghen tiếp nối, còn Tuyên ngôn phổ biến học thuyết đã hình thành."
+      ],
+      "correct_index": 2,
+      "explanation": "“Đại công nghiệp và xung đột giai cấp tạo bối cảnh; tư tưởng xã hội chủ nghĩa trước đó góp phần chuẩn bị lý luận; Mác – Ăngghen chuyển lập trường, nêu các phát kiến, còn Tuyên ngôn đánh dấu sự ra đời” phân biệt đúng các vai trò được nêu trong S2, S4, S5 và S1. “Đại công nghiệp và xung đột giai cấp tạo bối cảnh; tư tưởng xã hội chủ nghĩa trước đó đã là chủ nghĩa xã hội khoa học; Mác – Ăngghen tiếp nối, còn Tuyên ngôn phổ biến học thuyết đã hình thành” sai vì S4 nói tư tưởng trước đó chuẩn bị tiền đề lý luận, còn S1 xác định Tuyên ngôn là dấu mốc ra đời. “Đại công nghiệp và xung đột giai cấp vừa là bối cảnh vừa là tiền đề lý luận; tư tưởng xã hội chủ nghĩa chuẩn bị thực tiễn; Mác – Ăngghen chuyển lập trường, Tuyên ngôn ghi nhận chuyển biến” sai vì S2 nêu các điều kiện kinh tế - xã hội, trong khi giá trị chuẩn bị tiền đề lý luận được nêu ở S4. “Tư tưởng xã hội chủ nghĩa trước đó và sự chuyển lập trường của Mác – Ăngghen tạo bối cảnh kinh tế - xã hội; ba phát kiến là dấu mốc, còn Tuyên ngôn trình bày kết quả” sai vì S2 gắn bối cảnh với nền đại công nghiệp và mâu thuẫn giai cấp; S1 nêu Tuyên ngôn là dấu mốc ra đời."
+    },
+    "source_chunks": [
+      "Chapter1\nChương 1 \nNHẬP MÔN \nCHỦ NGHĨA XÃ HỘI KHOA HỌC\n(Chương trình không chuyên)\nSự ra đời chủ nghĩa xã hội khoa học\nCác giai đoạn phát triển cơ bản của\n chủ nghĩa xã hội khoa học\nĐối tượng, phương pháp và ý nghĩa của việc nghiên cứu chủ nghĩa xã hội khoa học\nI\nII\nIII\nNỘI DUNG",
+      "Chapter1\nChủ nghĩa xã hội khoa học\nTheo nghĩa rộng: Chủ nghĩa xã hội khoa học là chủ nghĩa Mác - Lênin.\nTheo nghĩa hẹp: CNXHKH là một trong ba bộ phận của chủ nghĩa Mác - Lênin\nChủ nghĩa xã hội khoa học là học thuyết khoa học về cuộc đấu tranh giai cấp của giai cấp công nhân và cách mạng XHCN, về các qui luật chính trị - xã hội của công cuộc xây dựng chủ nghĩa xã hội và chủ nghĩa cộng sản",
+      "Chapter1\nI. Sự ra đời của Chủ nghĩa xã hội khoa học\n1. Hoàn cảnh lịch sử ra đời Chủ nghĩa xã hội khoa học\na. Điều kiện kinh tế - xã hội\nCách mạng công nghiệp đã hoàn thành ở Anh\n (đầu tk 19)\nPháp\nĐức\nNền đại công nghiệp\nPTĐT của GCCN chống GCTS ngày càng nhiều\nPTSX TBCN thay đổi (Quy mô sx, NSLĐ, KN quản lý, KTTT)\nGCVS bị bóc lột nặng nề\nGCVS >< GCTS ngày càng gay gắt\nNền đại công nghiệp",
+      "Chapter1\nKhởi nghĩa của CN dệt Lion  năm 1831\n\"Live free working, or die fighting…”\nCông nhân Anh đưa Hiến chương đến Quốc hội\nCông nhân dệt vùng Sơ-lê-din (Đức)",
+      "Chapter1\nHình: KỶ NIỆM\n138 NĂM NGÀY QUỐC TẾ LAO ĐỘNG\n(01/5/1886 01/5/2024)\nHọc thuyết tế bào\nb. Tiền đề khoa học tự nhiên và tư tưởng lý luận",
+      "Chapter1\nHọc thuyết tiến hoá\nCharles Darwin(1809-1882)\nĐịnh luật bảo toàn và chuyển hóa năng lượng",
+      "Chapter1\nL.Feuerbach\nTiền đề tư tưởng lý luận\nTriết học cổ điển Đức\nHình: Georg Wilhelm Friedrich Hegel\nGerman philosopher Georg Wilhelm\nFriedrich Hegel proposed that truth\nis reached by a continuing dialectic,\nin which 4 concept (thesis) always\ngives rise to its opposite\n{antithesis}, and the interaction\nbetween these two leads to the\ncreation of a new concept\n{synthesis}. Hegel employed this\ndialectical method in such works as\nThe Phenomenology of Mind (1807)\nto explain history and the evolution\nof ideas.\nyclopedia\nA.Smith (1723-1790)\nD. Ricardo (1772-1823)\nKinh tế chính trị học cổ điển Anh",
+      "Chapter1\nChủ nghĩa xã hội không tưởng - phê phán Pháp,  Anh\n1848\nTT.XHCN\nC/hữuNô lệ\nCNXH không tưởng\n(trước Mác)\nCNXH \nkhoa học\nMác – Ăngghen\nTác phẩm Utopia \ncủa Thomas More\nNgày làm việc 6h\nKhông ai sống ở nông thôn\nTrẻ em đi học miễn phí\nKhông có chiến tranh\nHôn nhân một vợ, một chồng\nXóa bỏ tư hữu, thiết lập SH chung\nLuận điểm: “Cừu ăn thịt người”\nThomas More (1478 – 1535)\nThế kỷ XVI",
+      "Chapter1\nTHẾ KỶ XIX\nPhê phán CMTS Pháp 1789 (nửa vời, chưa vì lợi ích của đa số…, cần tổng CM = ôn hòa)\nLuận giải về mâu thuẫn giai cấp\nMâu thuẫn quan niệm sở hữu:\n+  Sở hữu có lợi cho toàn XH\n+ Không xóa bỏ tư hữu, chỉ cần xóa phân hóa giàu nghèo\nClaude Henri Saint Simon (1760-1825)\nPhê phán văn minh tư bản (chưa đem lại sự giàu có cho toàn XH), sẽ được thay thế bằng XH mới: “XH đảm bảo”, “XH hài hòa”. \nPhê phán XH Pháp “vô chính phủ của CN”:\nNghèo đói sinh ra chính từ sự thừa thãi\nVăn minh sinh ra chính từ sự dã man\nTrình độ giải phóng phụ nữ là thước đo trình độ giải phóng XH\nThế kỷ XIX\nCharles Fourier (1772 - 1837)",
+      "Chapter1\nXây dựng mô hình thực nghiệm CSCN trên thực tế: công xưởng Nuilanac theo tinh thần: “làm theo năng lực, hưởng theo nhu cầu”.\nXây dựng Luật lao động nhân đạo trong công xưởng\nChủ trương xóa bỏ chế độ tư hữu\nThế kỷ XIX\nRobert Owen(1771-1858)\nGIÁ TRỊ LỊCH SỬ\nChứa đựng tinh thần nhân đạo cao cả.\nThể hiện tinh thần phê phán, lên án chế độ quân chủ chuyên chế và chế độ tư bản chủ nghĩa.\nChuẩn bị tiền đề lý luận (luận điểm, khái niệm…) cho sự kế thừa phát triển tư tưởng xã hội chủ nghĩa lên một trình độ mới.\nThức tỉnh phong trào công nhân và người lao động",
+      "Chapter1\nHẠN CHẾ\nKhuynh hướng đi theo con đường ôn hoà để cải tạo xã hội \nKhông phát hiện ra lực lượng xã hội tiên phong thực hiện cuộc  CM chuyển biến từ chủ nghĩa tư bản lên chủ nghĩa xã hội và chủ nghĩa cộng sản.\n2. Vai trò của Các Mác và Phriđrích Ăngghen\nC.Mac (1818-1883)\nPh. Ăngghen(1820-1895)\nSáng lập CNXH KH\nLãnh tụ của PTCN quốc tế",
+      "Chapter1\na. Sự chuyển biến lập trường triết học và lập trường chính trị\nDuy tâm\nDuy vật\nCMDC\nCSCN\n- Giai đoạn trước 1843: C.Mác và Ph.Ăngghen còn chịu ảnh hưởng bởi các quan điểm duy tâm, siêu hình của Hêghen và Phoiơbách.\n- Giai đoạn từ 1844-1848: C.Mác và Ph.Ăng ghen đã thể hiện rõ sự chuyển biến từ thế giới quan duy tâm sang thế giới quan duy vật, từ lập trường dân chủ cách mạng sang lập trường cộng sản chủ nghĩa.",
+      "Chapter1\n<number>\nb. Ba phát kiến vĩ đại của C.Mác và Ph.Ăngghen\nChủ nghĩa duy vật lịch sử\nHọc thuyết về giá trị thặng dư\nHọc thuyết về SMLS toàn thế giới của GCCN\n1848\nTT.XHCN\nC/hữuNô lệ\nSơ đồ\nc. Tuyên ngôn của ĐCS đánh dấu sự ra đời của \nChủ nghĩa xã hội khoa học\nCNXH\n khoa học\nCNXH\n Không tưởng\nTP Tuyên ngôn của ĐCS \n(Mác – Ăngghen)",
+      "Chapter1\nK. MARX VÀ F. ENGELS\nTUYÊN NGÔN \nCỦA  ĐẢNG CỘNG SẢN\n(C.Mác và Ph.Ăngghen, Toàn tập, t.4, CTQG, HN, 1995)\n\n…Vô sản tất cả các nước đoàn kết lại!\n“Tuyên ngôn của Đảng Cộng sản” đã nêu và phân tích về những vấn đề cơ bản\nSMLS của giai cấp công nhân và vai trò của Đảng cộng sản\nLôgic phát triển tất yếu của xã hội tư sản\nVấn đề liên minh giai cấp trong CMXHCN\nTuyên ngôn của ĐCS đánh dấu sự ra đời của chủ nghĩa Mác.",
+      "Chapter1\n<number>\nII. Các giai đoạn phát triển cơ bản của Chủ nghĩa xã hội khoa học\n1. C.Mác và Ph.Ăngghen phát triển CNXHKH\na. Thời kỳ từ 1848 đến Công xã Pari (1871)\nTổng kết kinh nghiệm PTCM 1848-1851,  phát triển lý luận CNXHKH thông qua các TP:\n“Đấu tranh giai cấp ở Pháp\" (1848 – 1850)\n\"Ngày 18 tháng Sương mù của Luibônapác tơ\" (1851)\n\"Chiến tranh nông dân ở Đức\" (1850)\n\"Cách mạng và phản cách mạng ở Đức\" (1852)\nTập I bộ Tư bản của C.Mác được xuất bản (1867)",
+      "Chapter1\nb. Thời kỳ sau Công xã Pari đến 1895\nTổng kết kinh nghiệm Công xã Pari và phát triển toàn diện CNXHKH thông qua các tác phẩm:\n\" Nội chiến ở Pháp\"\n\"Phê phán cương lĩnh Gô ta\"\n\"Chống Đuy rinh\"\n\"Nguồn gốc của gia đình, của chế độ tư hữu và của NN\"\nHoàn tất bộ \"Tư bản\"\n2. V.I.Lênin vận dụng và phát triển CNXHKH trong điều kiện mới\n2.2.1 Thời kỳ trước Cách mạng tháng Mười Nga\n2.2.2 Thời kỳ sau Cách mạng Tháng Mười Nga đến 1924 (Lênin mất)",
+      "Chapter1\na. Thời kỳ trước Cách mạng Tháng Mười Nga\n“Làm gì?” (1902)\n“Một bước tiến, hai bước lùi” (1904)\n“Nhà nước và cách mạng” (1917)\nQT  tất yếu từ CNTB lên CNXH và CNCS, tiêu biểu:\nĐấu tranh chống các trào lưu phi mác xít\nXây dựng lý luận về đảng cách mạng kiểu mới của giai cấp công nhân\nHoàn chỉnh lý luận về cách mạng xã hội chủ nghĩa và chuyên chính vô sản\nb. Thời kỳ sau Cách mạng Tháng Mười Nga đến 1924 (Lênin mất)\nV.I.Lênin đặc biệt quan tâm đến những vấn đề:\nChuyên chính vô sản\nVề chế độ dân chủ\nVề cải cách hành chính bộ máy NN\nVề cương lĩnh xây dựng CNXH ở nước Nga\nVấn đề dân tộc",
+      "Chapter1\nLênin và vấn đề đổi mới tư duy\nTOÀN TẬP, T. 45; 3/1922 – 3/1923\nBÀN VỀ CHẾ ĐỘ HTX\nNHỮNG BỨC THƯ VÀ BÀI BÁO CUỐI CÙNG\nTHÀ ÍT MÀ TỐT\n…\nCHÍNH SÁCH KINH TẾ MỚI (đọc thêm)\nНовая экономическая политика (НЭП, Eng. New Economic Policy) – đường lối kinh tế, đc vận dụng vào năm 1920 tại Nga và Liên Xô. \nTại ĐH X Đảng CS Nga (b) (14/3/1921) chính sách CSTC (thời nội chiến và can thiệp) bị bãi bỏ. Nội dung chính của NEP: chấm dứt chính sách trưng thu lương thực ở nông thôn, cho phép thị trường và sự tồn tại các hình thức sở hữu, thu hút dòng vốn từ bên ngoài dưới hình thức tô nhượng (concession), thực hiện cải cách tiền tệ (1922 – 1924)...",
+      "Chapter1\nCHÍNH SÁCH KINH TẾ MỚI\n10/1928, bắt đầu thực hiện Kế hoạch 5 năm phát triển kinh tế quốc dân lần 1; ban lãnh đạo xúc tiến đường lối công nghiệp hóa (theo phương châm “đuổi kịp và vượt…”) và hợp tác hóa. NEP chưa chính thức chấm dứt, song trên thực tế đã bị loại bỏ, trước hết trong nông nghiệp (đầu 1929) vì những bất cập, xung đột trong nguồn cung và hình thức cung. \nNEP chỉ kết thúc chính thức vào 11/10/1931 khi nghị quyết về chấm dứt hoàn toàn thương nghiệp tư nhân tại Liên Xô được thông qua. Bắt đầu “quân sự hóa kinh tế” và biến nhà nước xô-viết thành “lâu đài bị phong tỏa”, “sau bức màn sắt”, xã hội khép kín…\n3. Sự vận dụng và phát triển sáng tạo của CNXHKH từ sau khi V.I.Lênin qua đời đến nay",
+      "Chapter1\nTại Liên Xô:  từ năm 1924 đến năm 1953, Liên Xô trở thành một cường quốc XHCN đầu tiên và duy nhất trên toàn cầu.\nJ.Stalin\nNGUYÊN NHÂN VÀ BÀI HỌC\nLưu ý : Nguyên nhân của mọi nguyên nhân là gì?\nbên trong hay bên ngoài? \nVấn đề “diễn biến hòa bình” nên hiểu thế nào?\nVai trò của Đảng cầm quyền? Bộ máy Nhà nước?\n  Thế nào là  nhất nguyên và đa nguyên trong \nchính trị? \nThế nào là chế độ “toàn trị”? Cực quyền? Sự lỏng lẻo của  liên bang\nTư duy lý luận chịu trách nhiệm gì về sự \nsụp đổ mô hình Liên Xô?\nThế nào là chủ nghĩa Marx của Marx \nvà chủ nghĩa Marx bị biến dạng?",
+      "Chapter1\nNăm bài học\n1: Giữ vững vai trò lãnh đạo của Đảng Cộng sản, nhưng phải đảm bảo tính pháp quyền của nhà nước, trong đó có vđ chế ước quyền lực; \n2: Thừa nhận tính đa dạng trong phát triển, không áp đặt mô hình;  không biến hệ thống thành lâu đài bị phong tỏa và rơi vào “hiệu ứng” của chủ nghĩa lạc quan thiếu cơ sở (khái niệm “hiệu ứng xôviết”)\n3: Thống nhất lý luận và thực tiễn, thường xuyên đổi mới, nhận thức lại và tính thích ứng; đối thoại văn hóa thay cho tính một chiều và chủ̉ nghĩa kinh viện mới. \n4: Không đổi mới bằng mọi giá, không rơi vào chủ nghĩa phiêu lưu chính trị, và cũng không “trung thành với nguyên tắc” một cách máy móc\n5: không “đóng vai Marx chống lại Marx” (mượn ý của Derrida), biến bộ máy nhà nước thành nơi trục lợi của một bộ phận lãnh đạo xa dân (cửa quyền, quan liêu).",
+      "Chapter1\nHình: Europe (on modern borders)\nEastern bloc FINLAND 1949-\nSWEDEN ESTONIA\nLATVIA RUS STA\nDENMARK LITHUANIA\nKALININGRAD)\nUNITED’, NETHER BELARUS\nLANDS\nGERMANY\nBELGIUM\nCZECH REP.\nsả 4\nFRANCE Switz. °° (HUNGARY $\nSEV. ROMANIA £\nFoposnia 2, CRIMEA\nHAY, +\nBULGARIA =\nALBANIA* RGIA\nSPAIN\nGREECE TURKEY\nPORTUGAL\n*Until 1968\nCuối thập niên 80 đầu thập niên 90 của thế kỷ XX, mô hình của chế độ xã hội chủ nghĩa của Liên Xô và Đông Âu lần lượt sụp đổ, hệ thống xã hội chủ nghĩa tan rã.\nĐặng Tiểu Bình 邓小平\nMao Trạch Đông\n毛泽东\nHồ Cẩm Đào 胡锦涛\nTập Cận Bình 习近平\nTại Trung Quốc: tiến hành cải cách năm 1978, đã thu được những thành tựu đáng ghi nhận, cả về lý luận và thực tiễn.",
+      "Chapter1\nĐại hội XIX ĐCS TQ đã khẳng định: Xây dựng Trung Quốc trở thành cường quốc hiện đại hóa XHCN giàu mạnh, dân chủ, văn minh, hài hòa, tươi đẹp vào năm 2050; “Nhân dân Trung Quốc sẽ được hưởng sự hạnh phúc và thịnh vượng cao hơn, và dân tộc Trung Quốc sẽ có chỗ đứng cao hơn, vững hơn trên trường quốc tế”, ông Tập nói về tầm nhìn tới năm 2050.\nQuốc kỳ Trung Quốc\nỞ Việt Nam, công cuộc đổi mới do Đảng Cộng sản Việt Nam khởi xướng và lãnh đạo từ Đại hội lần thứ VI (1986), đã thu được những thành tựu to lớn có ý nghĩa lịch sử.",
+      "Chapter1\n- Là những quy luật, tính quy luật chính trị -xã hội của quá trình phát sinh, hình thành và phát triển của hình thái kinh tế -xã hội cộng sản chủ nghĩa mà giai đoạn đầu là chủ nghĩa xã hội.\nIII. Đối tượng, phương pháp và ý nghĩa của việc nghiên cứu CNXHKH\na. Đối tượng nghiên cứu của CNXHKH\n- Là những nguyên tắc cơ bản, những điều kiện, những con đường và hình thức, phương pháp đấu tranh cách mạng của giai cấp công nhân và nhân dân lao động nhằm hiện thực hóa sự chuyển biến từ chủ nghĩa tư bản lên chủ nghĩa xã hội và chủ nghĩa cộng sản.",
+      "Chapter1\nPhương pháp nghiên cứu của CNXHKH\nPhương pháp kết hợp lịch sử - lôgíc\nPhương pháp khảo sát\n và phân tích\nPhương pháp so sánh\nCác phương pháp có \ntính liên ngành\nb. Phương pháp nghiên cứu của CNXHKH\nÝ nghĩa về mặt lý luận\nTrang bị những nhận thức chính trị - xã hội và phương pháp luận khoa học về quá trình tất yếu lịch sử\nĐịnh hướng chính trị - xã hội cho hoạt động thực tiễn của Đảng Cộng sản, Nhà nước xã hội chủ nghĩa và nhân dân\nGíup cho sinh viên có căn cứ nhận thức khoa học để cảnh giác, phân tích đúng và đấu tranh chống lại những quan điểm sai trái, chống phá của các thế lực phản động\nc. Ý nghĩa của việc nghiên cứu CNXHKH",
+      "Chapter1\nÝ nghĩa về mặt thực tiễn\nXây dựng bản lĩnh chính trị cho sinh viên, giúp họ kiên định, tự tin, tiếp tục sự nghiệp xây dựng và bảo vệ Tổ quốc xã hội chủ nghĩa\nGiáo dục niềm tin khoa học cho sinh viên vào mục tiêu, lý tưởng xã hội chủ nghĩa và con đường đi lên chủ nghĩa xã hội của Việt Nam\nc. Ý nghĩa của việc nghiên cứu CNXHKH\nCủng cố bài học\n1. Phân tích vai trò của C.Mác và Ph.Ăngghen trong việc hình thành Chủ nghĩa xã hội khoa học.\n2. Phân tích sự vận dụng và phát triển Chủ nghĩa xã hội khoa học của V.I .Lênin.\n3. Phân tích sự vận dụng và phát triển Chủ nghĩa xã hội khoa học của các Đảng cộng sản và công nhân quốc tế từ sau khi V.I.Lênin qua đời."
+    ]
+  },
+  "reference": {
+    "coverage": "complete",
+    "chunk_ids": [
+      "88537970-18ed-4ecd-80e2-cedb3669b86f",
+      "f4dc7099-fe59-4b34-b052-b1a50c534e80",
+      "9218cdf3-50dc-449b-98e0-5e5ba37d4fdb",
+      "43fa5037-6b63-46c8-9150-0a8c9eb1a963",
+      "08b1b310-36f5-4f88-8fd8-85a1f2d5ea2e",
+      "7ae54f78-31b3-461c-968f-a4e0d092223b",
+      "9fa50110-b4b1-45fb-b172-63b2a3f25dab",
+      "cac1f9cd-ca52-496e-abe7-8951104f1047",
+      "29b2c02b-cf99-4b49-a361-b32e2df5c74d",
+      "eb7e60dc-a785-4d31-8206-fd8acbdba350",
+      "1ec08a28-72f6-4a89-90d3-da2929dc76e7",
+      "c6ef0060-c81c-4df5-91f9-24eacc2e8318",
+      "520ec998-7b32-43e7-a0b2-cd05d4e5a06d",
+      "3ceb9084-eb22-494e-887f-d6879b7fea0b",
+      "500126ef-1b2e-45f0-86cf-5b1353a7cfc1",
+      "9b73d000-8c1d-4159-8618-34a21a303115",
+      "7257f029-40fd-49c4-8d38-d6c827ee9631",
+      "761b8185-324a-4b61-b678-4294b5f8f8ab",
+      "38c1f5c2-98d7-48fe-9697-e3ce40906e08",
+      "156acf5d-666b-41ec-a9e0-88756267f29d",
+      "cfe96d43-5f8c-4f66-a21b-e71bf3305c9f",
+      "3ace1466-8c1d-47b4-aa70-19a157bb0b0d",
+      "3b80f3b3-b218-4f0a-a90f-b72f7528a6bf",
+      "78db57c7-0b70-4257-b5d3-bd41c06310a2",
+      "fc100c32-15a3-49d1-9680-9fd552427e24",
+      "d25b01fd-56dd-4d57-9e18-c3b9dab79a13"
+    ],
+    "total_chunks": 26
+  },
+  "claim_citations": [
+    {
+      "claim": "Cách mạng công nghiệp đã hoàn thành ở Anh vào đầu thế kỷ XIX, đồng thời nền đại công nghiệp phát triển ở Anh, Pháp và Đức.",
+      "source_id": "S3",
+      "start": 99,
+      "end": 221,
+      "marker_start": 222,
+      "marker_end": 226,
+      "locator": "{\"spans\": [{\"slide_index\": 5, \"slide_title\": \"\"}, {\"slide_index\": 6, \"slide_title\": \"\"}]}",
+      "chunk_id": "9218cdf3-50dc-449b-98e0-5e5ba37d4fdb",
+      "chunk_content": "Chapter1\nI. Sự ra đời của Chủ nghĩa xã hội khoa học\n1. Hoàn cảnh lịch sử ra đời Chủ nghĩa xã hội khoa học\na. Điều kiện kinh tế - xã hội\nCách mạng công nghiệp đã hoàn thành ở Anh\n (đầu tk 19)\nPháp\nĐức\nNền đại công nghiệp\nPTĐT của GCCN chống GCTS ngày càng nhiều\nPTSX TBCN thay đổi (Quy mô sx, NSLĐ, KN quản lý, KTTT)\nGCVS bị bóc lột nặng nề\nGCVS >< GCTS ngày càng gay gắt\nNền đại công nghiệp",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Sự phát triển của nền đại công nghiệp gắn với những thay đổi trong sản xuất tư bản chủ nghĩa như quy mô sản xuất, năng suất lao động, khả năng quản lý và kinh tế tri thức.",
+      "source_id": "S3",
+      "start": 229,
+      "end": 400,
+      "marker_start": 401,
+      "marker_end": 405,
+      "locator": "{\"spans\": [{\"slide_index\": 5, \"slide_title\": \"\"}, {\"slide_index\": 6, \"slide_title\": \"\"}]}",
+      "chunk_id": "9218cdf3-50dc-449b-98e0-5e5ba37d4fdb",
+      "chunk_content": "Chapter1\nI. Sự ra đời của Chủ nghĩa xã hội khoa học\n1. Hoàn cảnh lịch sử ra đời Chủ nghĩa xã hội khoa học\na. Điều kiện kinh tế - xã hội\nCách mạng công nghiệp đã hoàn thành ở Anh\n (đầu tk 19)\nPháp\nĐức\nNền đại công nghiệp\nPTĐT của GCCN chống GCTS ngày càng nhiều\nPTSX TBCN thay đổi (Quy mô sx, NSLĐ, KN quản lý, KTTT)\nGCVS bị bóc lột nặng nề\nGCVS >< GCTS ngày càng gay gắt\nNền đại công nghiệp",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Trong bối cảnh đó, giai cấp vô sản bị bóc lột nặng nề, mâu thuẫn giữa giai cấp vô sản và giai cấp tư sản ngày càng gay gắt; phong trào đấu tranh của công nhân chống giai cấp tư sản ngày càng nhiều.",
+      "source_id": "S3",
+      "start": 408,
+      "end": 605,
+      "marker_start": 606,
+      "marker_end": 610,
+      "locator": "{\"spans\": [{\"slide_index\": 5, \"slide_title\": \"\"}, {\"slide_index\": 6, \"slide_title\": \"\"}]}",
+      "chunk_id": "9218cdf3-50dc-449b-98e0-5e5ba37d4fdb",
+      "chunk_content": "Chapter1\nI. Sự ra đời của Chủ nghĩa xã hội khoa học\n1. Hoàn cảnh lịch sử ra đời Chủ nghĩa xã hội khoa học\na. Điều kiện kinh tế - xã hội\nCách mạng công nghiệp đã hoàn thành ở Anh\n (đầu tk 19)\nPháp\nĐức\nNền đại công nghiệp\nPTĐT của GCCN chống GCTS ngày càng nhiều\nPTSX TBCN thay đổi (Quy mô sx, NSLĐ, KN quản lý, KTTT)\nGCVS bị bóc lột nặng nề\nGCVS >< GCTS ngày càng gay gắt\nNền đại công nghiệp",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Các biểu hiện cụ thể gồm khởi nghĩa của công nhân dệt Lyon năm 1831, công nhân Anh đưa Hiến chương đến Quốc hội và công nhân dệt vùng Sơ-lê-din ở Đức.",
+      "source_id": "S4",
+      "start": 613,
+      "end": 763,
+      "marker_start": 764,
+      "marker_end": 768,
+      "locator": "{\"spans\": [{\"slide_index\": 7, \"slide_title\": \"\"}, {\"slide_index\": 8, \"slide_title\": \"\"}]}",
+      "chunk_id": "43fa5037-6b63-46c8-9150-0a8c9eb1a963",
+      "chunk_content": "Chapter1\nKhởi nghĩa của CN dệt Lion  năm 1831\n\"Live free working, or die fighting…”\nCông nhân Anh đưa Hiến chương đến Quốc hội\nCông nhân dệt vùng Sơ-lê-din (Đức)",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Chủ nghĩa xã hội không tưởng thể hiện tinh thần nhân đạo, phê phán và lên án chế độ quân chủ chuyên chế cùng chế độ tư bản chủ nghĩa; các tư tưởng này góp phần chuẩn bị tiền đề lý luận để tư tưởng xã hội chủ nghĩa được kế thừa và phát triển lên trình độ mới, đồng thời thức tỉnh phong trào công nhân và người lao động.",
+      "source_id": "S10",
+      "start": 831,
+      "end": 1149,
+      "marker_start": 1150,
+      "marker_end": 1155,
+      "locator": "{\"spans\": [{\"slide_index\": 19, \"slide_title\": \"Xây dựng mô hình thực nghiệm CSCN trên thực tế: công xưởng Nuilanac theo tinh thần: “làm theo năng lực, hưởng theo nhu cầu”.\\nXây dựng Luật lao động nhân đạo trong công xưởng\\nChủ trương xóa bỏ chế độ tư hữu\"}, {\"slide_index\": 20, \"slide_title\": \"\"}]}",
+      "chunk_id": "eb7e60dc-a785-4d31-8206-fd8acbdba350",
+      "chunk_content": "Chapter1\nXây dựng mô hình thực nghiệm CSCN trên thực tế: công xưởng Nuilanac theo tinh thần: “làm theo năng lực, hưởng theo nhu cầu”.\nXây dựng Luật lao động nhân đạo trong công xưởng\nChủ trương xóa bỏ chế độ tư hữu\nThế kỷ XIX\nRobert Owen(1771-1858)\nGIÁ TRỊ LỊCH SỬ\nChứa đựng tinh thần nhân đạo cao cả.\nThể hiện tinh thần phê phán, lên án chế độ quân chủ chuyên chế và chế độ tư bản chủ nghĩa.\nChuẩn bị tiền đề lý luận (luận điểm, khái niệm…) cho sự kế thừa phát triển tư tưởng xã hội chủ nghĩa lên một trình độ mới.\nThức tỉnh phong trào công nhân và người lao động",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Những đề xuất được nêu trong nguồn gồm xóa bỏ tư hữu, thiết lập sở hữu chung, tổ chức ngày làm việc sáu giờ và bảo đảm trẻ em được đi học miễn phí.",
+      "source_id": "S8",
+      "start": 1158,
+      "end": 1305,
+      "marker_start": 1306,
+      "marker_end": 1310,
+      "locator": "{\"spans\": [{\"slide_index\": 15, \"slide_title\": \"Chủ nghĩa xã hội không tưởng - phê phán Pháp,  Anh\"}, {\"slide_index\": 16, \"slide_title\": \"\"}]}",
+      "chunk_id": "cac1f9cd-ca52-496e-abe7-8951104f1047",
+      "chunk_content": "Chapter1\nChủ nghĩa xã hội không tưởng - phê phán Pháp,  Anh\n1848\nTT.XHCN\nC/hữuNô lệ\nCNXH không tưởng\n(trước Mác)\nCNXH \nkhoa học\nMác – Ăngghen\nTác phẩm Utopia \ncủa Thomas More\nNgày làm việc 6h\nKhông ai sống ở nông thôn\nTrẻ em đi học miễn phí\nKhông có chiến tranh\nHôn nhân một vợ, một chồng\nXóa bỏ tư hữu, thiết lập SH chung\nLuận điểm: “Cừu ăn thịt người”\nThomas More (1478 – 1535)\nThế kỷ XVI",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Hạn chế của chủ nghĩa xã hội không tưởng là có khuynh hướng cải tạo xã hội bằng con đường ôn hòa và không phát hiện ra lực lượng xã hội tiên phong thực hiện cuộc cách mạng chuyển từ chủ nghĩa tư bản lên chủ nghĩa xã hội và chủ nghĩa cộng sản.",
+      "source_id": "S11",
+      "start": 1313,
+      "end": 1555,
+      "marker_start": 1556,
+      "marker_end": 1561,
+      "locator": "{\"spans\": [{\"slide_index\": 21, \"slide_title\": \"\"}, {\"slide_index\": 22, \"slide_title\": \"\"}]}",
+      "chunk_id": "1ec08a28-72f6-4a89-90d3-da2929dc76e7",
+      "chunk_content": "Chapter1\nHẠN CHẾ\nKhuynh hướng đi theo con đường ôn hoà để cải tạo xã hội \nKhông phát hiện ra lực lượng xã hội tiên phong thực hiện cuộc  CM chuyển biến từ chủ nghĩa tư bản lên chủ nghĩa xã hội và chủ nghĩa cộng sản.\n2. Vai trò của Các Mác và Phriđrích Ăngghen\nC.Mac (1818-1883)\nPh. Ăngghen(1820-1895)\nSáng lập CNXH KH\nLãnh tụ của PTCN quốc tế",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Trước năm 1843, C.Mác và Ph.Ăngghen còn chịu ảnh hưởng bởi các quan điểm duy tâm, siêu hình của Hêghen và Phoiơbách.",
+      "source_id": "S12",
+      "start": 1643,
+      "end": 1759,
+      "marker_start": 1760,
+      "marker_end": 1765,
+      "locator": "{\"spans\": [{\"slide_index\": 23, \"slide_title\": \"\"}, {\"slide_index\": 24, \"slide_title\": \"\"}]}",
+      "chunk_id": "c6ef0060-c81c-4df5-91f9-24eacc2e8318",
+      "chunk_content": "Chapter1\na. Sự chuyển biến lập trường triết học và lập trường chính trị\nDuy tâm\nDuy vật\nCMDC\nCSCN\n- Giai đoạn trước 1843: C.Mác và Ph.Ăngghen còn chịu ảnh hưởng bởi các quan điểm duy tâm, siêu hình của Hêghen và Phoiơbách.\n- Giai đoạn từ 1844-1848: C.Mác và Ph.Ăng ghen đã thể hiện rõ sự chuyển biến từ thế giới quan duy tâm sang thế giới quan duy vật, từ lập trường dân chủ cách mạng sang lập trường cộng sản chủ nghĩa.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Trong giai đoạn 1844–1848, hai ông chuyển từ thế giới quan duy tâm sang thế giới quan duy vật, đồng thời chuyển từ lập trường dân chủ cách mạng sang lập trường cộng sản chủ nghĩa.",
+      "source_id": "S12",
+      "start": 1768,
+      "end": 1947,
+      "marker_start": 1948,
+      "marker_end": 1953,
+      "locator": "{\"spans\": [{\"slide_index\": 23, \"slide_title\": \"\"}, {\"slide_index\": 24, \"slide_title\": \"\"}]}",
+      "chunk_id": "c6ef0060-c81c-4df5-91f9-24eacc2e8318",
+      "chunk_content": "Chapter1\na. Sự chuyển biến lập trường triết học và lập trường chính trị\nDuy tâm\nDuy vật\nCMDC\nCSCN\n- Giai đoạn trước 1843: C.Mác và Ph.Ăngghen còn chịu ảnh hưởng bởi các quan điểm duy tâm, siêu hình của Hêghen và Phoiơbách.\n- Giai đoạn từ 1844-1848: C.Mác và Ph.Ăng ghen đã thể hiện rõ sự chuyển biến từ thế giới quan duy tâm sang thế giới quan duy vật, từ lập trường dân chủ cách mạng sang lập trường cộng sản chủ nghĩa.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Tuyên ngôn của Đảng Cộng sản nêu và phân tích các vấn đề cơ bản: sứ mệnh lịch sử của giai cấp công nhân và vai trò của Đảng Cộng sản; lôgic phát triển tất yếu của xã hội tư sản; vấn đề liên minh giai cấp trong cách mạng xã hội chủ nghĩa.",
+      "source_id": "S14",
+      "start": 2036,
+      "end": 2273,
+      "marker_start": 2274,
+      "marker_end": 2279,
+      "locator": "{\"spans\": [{\"slide_index\": 27, \"slide_title\": \"K. MARX VÀ F. ENGELS\"}, {\"slide_index\": 28, \"slide_title\": \"\"}]}",
+      "chunk_id": "3ceb9084-eb22-494e-887f-d6879b7fea0b",
+      "chunk_content": "Chapter1\nK. MARX VÀ F. ENGELS\nTUYÊN NGÔN \nCỦA  ĐẢNG CỘNG SẢN\n(C.Mác và Ph.Ăngghen, Toàn tập, t.4, CTQG, HN, 1995)\n\n…Vô sản tất cả các nước đoàn kết lại!\n“Tuyên ngôn của Đảng Cộng sản” đã nêu và phân tích về những vấn đề cơ bản\nSMLS của giai cấp công nhân và vai trò của Đảng cộng sản\nLôgic phát triển tất yếu của xã hội tư sản\nVấn đề liên minh giai cấp trong CMXHCN\nTuyên ngôn của ĐCS đánh dấu sự ra đời của chủ nghĩa Mác.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Về ý nghĩa, nguồn xác định Tuyên ngôn của Đảng Cộng sản đánh dấu sự ra đời của chủ nghĩa xã hội khoa học; nguồn cũng nêu tác phẩm đánh dấu sự ra đời của chủ nghĩa Mác.",
+      "source_id": "S13",
+      "start": 2282,
+      "end": 2449,
+      "marker_start": 2450,
+      "marker_end": 2455,
+      "locator": "{\"spans\": [{\"slide_index\": 25, \"slide_title\": \"\"}, {\"slide_index\": 26, \"slide_title\": \"\"}]}",
+      "chunk_id": "520ec998-7b32-43e7-a0b2-cd05d4e5a06d",
+      "chunk_content": "Chapter1\n<number>\nb. Ba phát kiến vĩ đại của C.Mác và Ph.Ăngghen\nChủ nghĩa duy vật lịch sử\nHọc thuyết về giá trị thặng dư\nHọc thuyết về SMLS toàn thế giới của GCCN\n1848\nTT.XHCN\nC/hữuNô lệ\nSơ đồ\nc. Tuyên ngôn của ĐCS đánh dấu sự ra đời của \nChủ nghĩa xã hội khoa học\nCNXH\n khoa học\nCNXH\n Không tưởng\nTP Tuyên ngôn của ĐCS \n(Mác – Ăngghen)",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Về ý nghĩa, nguồn xác định Tuyên ngôn của Đảng Cộng sản đánh dấu sự ra đời của chủ nghĩa xã hội khoa học; nguồn cũng nêu tác phẩm đánh dấu sự ra đời của chủ nghĩa Mác.",
+      "source_id": "S14",
+      "start": 2282,
+      "end": 2449,
+      "marker_start": 2455,
+      "marker_end": 2460,
+      "locator": "{\"spans\": [{\"slide_index\": 27, \"slide_title\": \"K. MARX VÀ F. ENGELS\"}, {\"slide_index\": 28, \"slide_title\": \"\"}]}",
+      "chunk_id": "3ceb9084-eb22-494e-887f-d6879b7fea0b",
+      "chunk_content": "Chapter1\nK. MARX VÀ F. ENGELS\nTUYÊN NGÔN \nCỦA  ĐẢNG CỘNG SẢN\n(C.Mác và Ph.Ăngghen, Toàn tập, t.4, CTQG, HN, 1995)\n\n…Vô sản tất cả các nước đoàn kết lại!\n“Tuyên ngôn của Đảng Cộng sản” đã nêu và phân tích về những vấn đề cơ bản\nSMLS của giai cấp công nhân và vai trò của Đảng cộng sản\nLôgic phát triển tất yếu của xã hội tư sản\nVấn đề liên minh giai cấp trong CMXHCN\nTuyên ngôn của ĐCS đánh dấu sự ra đời của chủ nghĩa Mác.",
+      "resolution": "resolved"
+    }
+  ]
+}

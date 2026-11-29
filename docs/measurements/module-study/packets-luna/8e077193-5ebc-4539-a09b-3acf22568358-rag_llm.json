@@ -1,0 +1,496 @@
+{
+  "pair_id": "8e077193-5ebc-4539-a09b-3acf22568358",
+  "group": "rag_llm",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Học có giám sát và Hồi quy tuyến tính",
+    "bloom_level": "analyze",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể phân tích cách hồi quy tuyến tính sử dụng dữ liệu huấn luyện để dự đoán giá nhà liên tục bằng cách khớp một hàm tuyến tính và giảm sai số bình phương.",
+    "sub_objectives": [
+      "So sánh đầu ra liên tục của bài toán hồi quy có giám sát với đầu ra rời rạc của bài toán phân loại.",
+      "Chỉ ra mối liên hệ giữa dữ liệu huấn luyện gồm kích thước và giá nhà, thuật toán học và giả thuyết dùng để dự đoán giá nhà mới.",
+      "Phân tích mối liên hệ giữa tham số của giả thuyết, chênh lệch giữa giá dự đoán và giá thực tế, và mục tiêu giảm tổng sai số bình phương."
+    ],
+    "content_markdown": "## So sánh đầu ra của hồi quy và phân loại\n- Trong học có giám sát, thuật toán nhận đầu vào `X` và ánh xạ chúng đến đầu ra `Y`.     \n- Hồi quy có đầu ra liên tục; phân loại có đầu ra rời rạc. Vì vậy, dự đoán giá nhà là bài toán hồi quy khi giá được biểu diễn dưới dạng giá trị số liên tục.         \n\n## Mối liên hệ giữa dữ liệu huấn luyện, thuật toán học và giả thuyết\n- Dữ liệu huấn luyện về nhà gồm các ví dụ kích thước nhà và giá tương ứng; kích thước là đầu vào, còn giá là đầu ra cần dự đoán.              \n- Thuật toán học nhận tập huấn luyện và tạo ra một giả thuyết. Với hồi quy tuyến tính trong ví dụ này, giả thuyết biểu diễn giá nhà bằng một hàm tuyến tính theo kích thước nhà.         \n- Khi đưa kích thước của một căn nhà mới chưa có trong tập huấn luyện vào giả thuyết, giả thuyết trả về giá ước tính cho căn nhà đó.     \n\n## Mối liên hệ giữa tham số, sai số dự đoán và mục tiêu giảm sai số bình phương\n- Tham số `θ` xác định giả thuyết; thuật toán học chọn các giá trị tham số để tạo dự đoán phù hợp với giá đã biết trong dữ liệu huấn luyện.           \n- Với mỗi ví dụ, chênh lệch giữa giá dự đoán `hθ(x⁽ⁱ⁾)` và giá thực tế `y⁽ⁱ⁾` là sai số dự đoán. Hàm chi phí cộng bình phương các sai số này trên `m` ví dụ: `J(θ) = ½ Σᵢ₌₁ᵐ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)²`.                \n- Do sai số bình phương được tính cho từng ví dụ rồi cộng lại, thay đổi tham số làm thay đổi dự đoán và do đó làm thay đổi tổng sai số bình phương. Mục tiêu của hồi quy tuyến tính là chọn tham số để giảm thiểu hàm chi phí `J(θ)`.                ",
+    "slides": [
+      {
+        "title": "Đầu ra của hồi quy và phân loại",
+        "bullets": [
+          "Học có giám sát ánh xạ đầu vào X đến đầu ra Y",
+          "Hồi quy dự đoán đầu ra liên tục; phân loại dự đoán đầu ra rời rạc",
+          "Giá nhà dạng số liên tục là bài toán hồi quy"
+        ]
+      },
+      {
+        "title": "Dữ liệu huấn luyện và giả thuyết",
+        "bullets": [
+          "Kích thước nhà là đầu vào; giá tương ứng là đầu ra cần dự đoán",
+          "Thuật toán học nhận tập huấn luyện và tạo ra một giả thuyết",
+          "Hồi quy tuyến tính biểu diễn giá nhà bằng hàm tuyến tính theo kích thước"
+        ]
+      },
+      {
+        "title": "Dùng giả thuyết để dự đoán giá",
+        "bullets": [
+          "Đưa kích thước nhà mới vào giả thuyết",
+          "Giả thuyết trả về giá ước tính cho căn nhà đó"
+        ]
+      },
+      {
+        "title": "Tham số và sai số dự đoán",
+        "bullets": [
+          "Tham số θ xác định giả thuyết và các dự đoán",
+          "Sai số là chênh lệch giữa giá dự đoán hθ(x⁽ⁱ⁾) và giá thực tế y⁽ⁱ⁾"
+        ]
+      },
+      {
+        "title": "Giảm tổng sai số bình phương",
+        "bullets": [
+          "Hàm chi phí cộng bình phương sai số trên m ví dụ: J(θ) = ½ Σᵢ₌₁ᵐ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)²",
+          "Thay đổi tham số làm thay đổi dự đoán và tổng sai số bình phương",
+          "Mục tiêu là chọn tham số để giảm thiểu hàm chi phí J(θ)"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Một nhóm phân tích nhà ở ghi lại kích thước và giá tương ứng của một số căn nhà để xây dựng mô hình dự đoán. Chẳng hạn, tập huấn luyện có căn nhà rộng 80 m² giá 2,4 tỷ đồng và căn nhà rộng 100 m² giá 3 tỷ đồng. Nhóm muốn ước tính giá cho một căn nhà mới rộng 90 m².",
+        "analysis": "Bước 1: Xác định đầu vào và đầu ra trong dữ liệu huấn luyện: kích thước nhà là đầu vào, còn giá tương ứng là đầu ra cần dự đoán.\nBước 2: Đưa tập các ví dụ kích thước và giá đã biết vào thuật toán học; thuật toán tạo ra một giả thuyết biểu diễn giá bằng hàm tuyến tính theo kích thước nhà.\nBước 3: Đưa kích thước 90 m² của căn nhà mới vào giả thuyết; giả thuyết trả về giá ước tính cho căn nhà đó.\nKết luận: Dữ liệu huấn luyện được dùng để tạo giả thuyết, rồi giả thuyết dùng kích thước nhà mới để dự đoán giá."
+      },
+      {
+        "context": "Một mô hình hồi quy tuyến tính được đánh giá trên hai căn nhà trong tập huấn luyện. Giá thực tế lần lượt là 300 triệu và 400 triệu đồng. Với bộ tham số θA, mô hình dự đoán 320 triệu và 360 triệu đồng; với bộ tham số θB, mô hình dự đoán 310 triệu và 390 triệu đồng.",
+        "analysis": "Bước 1: Với θA, tính sai số dự đoán cho từng căn: 320 − 300 = 20 triệu và 360 − 400 = −40 triệu đồng.\nBước 2: Bình phương từng sai số rồi cộng: 20² + (−40)² = 2.000 triệu đồng bình phương; do đó J(θA) = ½ × 2.000 = 1.000.\nBước 3: Với θB, tính sai số: 310 − 300 = 10 triệu và 390 − 400 = −10 triệu đồng. Khi đó J(θB) = ½ × [10² + (−10)²] = 100.\nKết luận: Tham số làm thay đổi dự đoán, nên cũng làm thay đổi tổng sai số bình phương; trong hai bộ tham số này, θB cho hàm chi phí thấp hơn. Mục tiêu là chọn tham số để giảm thiểu J(θ)."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Hai hệ thống cùng nhận diện tích nhà làm đầu vào và được học từ dữ liệu nhà đã thu thập. Hệ thống A dự đoán giá nhà; hệ thống B dự đoán một kết quả rời rạc. Nhận định nào phân tích đúng điểm chung và yếu tố phân biệt hai bài toán?",
+        "choices": [
+          "Cả hai là hồi quy vì cùng nhận diện tích nhà dạng số; dạng đầu vào quyết định loại bài toán, còn đầu ra là kết quả dự đoán.",
+          "Cả hai là hồi quy vì cùng học từ tập huấn luyện có đầu vào và đầu ra; cách học có giám sát quyết định loại bài toán.",
+          "Cả hai cùng dùng đầu vào và tập huấn luyện, nhưng A là hồi quy vì giá dự đoán liên tục, còn B là phân loại vì đầu ra rời rạc.",
+          "A là phân loại vì giá là đầu ra rời rạc; B là hồi quy vì kết quả của nó biến thiên liên tục."
+        ],
+        "correct_index": 2,
+        "explanation": "“Cả hai cùng dùng đầu vào và tập huấn luyện, nhưng A là hồi quy vì giá dự đoán liên tục, còn B là phân loại vì đầu ra rời rạc” là nhận định đúng: S1 phân biệt hai loại bài toán dựa trên đầu ra, còn S3–S5 nêu việc dự đoán giá nhà từ diện tích. “Cả hai là hồi quy vì cùng nhận diện tích nhà dạng số; dạng đầu vào quyết định loại bài toán, còn đầu ra là kết quả dự đoán” nhầm dạng đầu vào với tiêu chí phân biệt; nguồn xác định tiêu chí là kiểu đầu ra. “Cả hai là hồi quy vì cùng học từ tập huấn luyện có đầu vào và đầu ra; cách học có giám sát quyết định loại bài toán” nhầm điểm chung của học có giám sát với sự phân biệt giữa hồi quy và phân loại. “A là phân loại vì giá là đầu ra rời rạc; B là hồi quy vì kết quả của nó biến thiên liên tục” đảo ngược mối quan hệ: S1 gắn đầu ra liên tục với hồi quy và đầu ra rời rạc với phân loại."
+      },
+      {
+        "stem": "Một bộ dữ liệu huấn luyện ghi kích thước và giá đã biết của các căn nhà. Khi cần giải thích cách các thành phần phối hợp để dự đoán giá một căn nhà mới, mô tả nào phân biệt đúng vai trò của dữ liệu, thuật toán học và giả thuyết?",
+        "choices": [
+          "Dữ liệu ghép kích thước với giá đã biết; thuật toán chọn tham số dựa trên kích thước, còn giá đã biết dùng để kiểm tra sau khi khớp; giả thuyết nhận kích thước nhà mới và xuất giá ước tính.",
+          "Dữ liệu ghép kích thước với giá đã biết; giả thuyết chọn tham số để thuật toán dự đoán gần các giá đó theo tiêu chí bình phương sai khác; thuật toán nhận kích thước nhà mới và xuất giá ước tính.",
+          "Dữ liệu ghép kích thước với giá đã biết; thuật toán chọn tham số để giả thuyết dự đoán gần các giá đó theo tiêu chí bình phương sai khác; giả thuyết nhận kích thước nhà mới và xuất giá ước tính.",
+          "Dữ liệu ghép kích thước với giá đã biết; thuật toán chọn tham số để giả thuyết giảm độ lệch tuyệt đối so với các giá đó; giả thuyết nhận kích thước nhà mới và xuất giá ước tính."
+        ],
+        "correct_index": 2,
+        "explanation": "“Dữ liệu ghép kích thước với giá đã biết; thuật toán chọn tham số để giả thuyết dự đoán gần các giá đó theo tiêu chí bình phương sai khác; giả thuyết nhận kích thước nhà mới và xuất giá ước tính.” là mô tả đúng: dữ liệu huấn luyện có giá đã biết, thuật toán dùng dữ liệu để chọn tham số, còn giả thuyết dự đoán cho kích thước mới. “Dữ liệu ghép kích thước với giá đã biết; giả thuyết chọn tham số để thuật toán dự đoán gần các giá đó theo tiêu chí bình phương sai khác; thuật toán nhận kích thước nhà mới và xuất giá ước tính.” đảo vai trò của thuật toán học và giả thuyết. “Dữ liệu ghép kích thước với giá đã biết; thuật toán chọn tham số dựa trên kích thước, còn giá đã biết dùng để kiểm tra sau khi khớp; giả thuyết nhận kích thước nhà mới và xuất giá ước tính.” không phù hợp vì giá đã biết được dùng để chọn tham số nhằm làm dự đoán gần giá đúng. “Dữ liệu ghép kích thước với giá đã biết; thuật toán chọn tham số để giả thuyết giảm độ lệch tuyệt đối so với các giá đó; giả thuyết nhận kích thước nhà mới và xuất giá ước tính.” thay tiêu chí bình phương sai khác bằng độ lệch tuyệt đối."
+      },
+      {
+        "stem": "Hai bộ tham số θ_A và θ_B xác định hai giả thuyết tuyến tính. Trên hai ví dụ huấn luyện, sai lệch giữa giá dự đoán và giá thực tế, tính bằng hθ(x) − y, lần lượt là (0, 4) với θ_A và (1, 3) với θ_B. Biết J(θ) = 1/2 tổng bình phương các sai lệch, phân tích nào mô tả đúng mối liên hệ giữa tham số, sai lệch và mục tiêu?",
+        "choices": [
+          "θ_A phù hợp hơn vì sai lệch ở ví dụ huấn luyện đầu tiên bằng 0, còn θ_B có sai lệch bằng 1.",
+          "Hai bộ có tổng sai lệch có dấu bằng 4, nên chúng có cùng giá trị mục tiêu sau khi tính trên tập huấn luyện.",
+          "θ_A cho J bằng 8 còn θ_B cho J bằng 5, vì mỗi bộ xác định sai lệch và mục tiêu cộng bình phương chúng.",
+          "Vì θ biểu thị giá dự đoán, bộ tham số có giá trị nhỏ hơn sẽ tạo giá thấp hơn và mục tiêu nhỏ hơn."
+        ],
+        "correct_index": 2,
+        "explanation": "“θ_A cho J bằng 8 còn θ_B cho J bằng 5, vì mỗi bộ xác định sai lệch và mục tiêu cộng bình phương chúng.” là đúng: tham số xác định giả thuyết, còn mục tiêu dựa trên tổng bình phương chênh lệch giữa dự đoán và giá thực tế trên các ví dụ. “Vì θ biểu thị giá dự đoán, bộ tham số có giá trị nhỏ hơn sẽ tạo giá thấp hơn và mục tiêu nhỏ hơn.” nhầm tham số với giá dự đoán; nguồn mô tả tham số là giá trị được chọn để giả thuyết dự đoán gần giá thực tế hơn. “Hai bộ có tổng sai lệch có dấu bằng 4, nên chúng có cùng giá trị mục tiêu sau khi tính trên tập huấn luyện.” cộng sai lệch có dấu thay vì bình phương từng sai lệch trước khi cộng. “θ_A phù hợp hơn vì sai lệch ở ví dụ huấn luyện đầu tiên bằng 0, còn θ_B có sai lệch bằng 1.” chỉ xét một ví dụ, trong khi mục tiêu tính tổng bình phương sai lệch trên các ví dụ huấn luyện."
+      }
+    ],
+    "practice": {
+      "stem": "Một nhóm dùng dữ liệu gồm diện tích và giá đã biết của các căn nhà để xây dựng mô hình. Phân tích nào mô tả đúng mối quan hệ giữa dữ liệu huấn luyện, đầu vào và đầu ra, mô hình tuyến tính, và tiêu chí chọn tham số?",
+      "choices": [
+        "Vì có các cặp đầu vào–đầu ra đã biết, bài toán được gọi là hồi quy; việc giá Y liên tục chỉ mô tả đầu ra, còn đường thẳng được chọn bằng cách giảm bình phương sai số dự đoán.",
+        "Dùng giá đã biết làm X và diện tích làm Y trong dữ liệu huấn luyện; mô hình tuyến tính dự đoán diện tích và chọn tham số để giảm bình phương chênh lệch giữa diện tích dự đoán với diện tích đã biết.",
+        "Dùng diện tích làm X và giá đã biết làm Y trong dữ liệu huấn luyện; vì giá liên tục, mô hình tuyến tính khớp đường thẳng và chọn tham số để giảm bình phương chênh lệch giữa giá dự đoán với giá đã biết.",
+        "Dùng diện tích làm X và giá đã biết làm Y trong dữ liệu huấn luyện; mô hình tuyến tính khớp đường thẳng bằng cách giảm chênh lệch trực tiếp giữa giá dự đoán và giá đã biết, không dùng bình phương sai số làm tiêu chí."
+      ],
+      "correct_index": 2,
+      "explanation": "“Dùng diện tích làm X và giá đã biết làm Y trong dữ liệu huấn luyện; vì giá liên tục, mô hình tuyến tính khớp đường thẳng và chọn tham số để giảm bình phương chênh lệch giữa giá dự đoán với giá đã biết.” là đáp án đúng: S4 nêu diện tích và giá trong tập huấn luyện, S5 mô tả đầu vào kích thước và đầu ra tuyến tính, còn S3 nêu tiêu chí giảm bình phương chênh lệch. “Vì có các cặp đầu vào–đầu ra đã biết, bài toán được gọi là hồi quy; việc giá Y liên tục chỉ mô tả đầu ra, còn đường thẳng được chọn bằng cách giảm bình phương sai số dự đoán.” nhầm học có giám sát với hồi quy; theo S2, đầu ra liên tục phân biệt hồi quy với phân loại. “Dùng diện tích làm X và giá đã biết làm Y trong dữ liệu huấn luyện; mô hình tuyến tính khớp đường thẳng bằng cách giảm chênh lệch trực tiếp giữa giá dự đoán và giá đã biết, không dùng bình phương sai số làm tiêu chí.” không đúng tiêu chí S3 nêu là bình phương chênh lệch. “Dùng giá đã biết làm X và diện tích làm Y trong dữ liệu huấn luyện; mô hình tuyến tính dự đoán diện tích và chọn tham số để giảm bình phương chênh lệch giữa diện tích dự đoán với diện tích đã biết.” đảo vai trò: S4 nêu diện tích và giá trong dữ liệu, còn S5 mô tả kích thước là đầu vào."
+    },
+    "source_chunks": [
+      "Week02\nSo I think the simplest, maybe the simplest possible learning algorithm, a supervised learning regression problem is linear regression. And to motivate that, rather than using a self-driving car example, which is quite complicated. We'll build up a supervised learning algorithm using a simpler example. So let's say you want to predict or estimate the prices of houses. So the way you build a learning algorithm is start by collecting a data set of houses and their prices. So this is a data set that we collected off Craigslist a little bit back. This is data from Portland, Oregon. but so that's the size of a house in square feet",
+      "Week02\nYou remember the Alvin video, the autonomous driving video that I had shown in class on Monday. For the self-driving car video, that was a supervised learning problem. And the term supervised learning meant that you were given X's, which was a picture of what's in front of the car, and the algorithm had to map that to an output Y, which was the steering direction. and that was a regression problem because the output y that you want is continuous value, right? As opposed to a classification problem where y is discrete. And we'll talk about classification next Monday, but supervised learning regression.",
+      "Week02\nBut so in order to learn a set of parameters, what we'll want to do is choose the parameters theta so that at least for the houses whose prices you know, that the learning algorithm outputs prices that are close to what you know were the correct prices for that set of houses, were the correct asking prices for those houses. And so more formally, in the linear regression algorithm, also called ordinary least squares, with linear regression we will want to minimize I going to build out this equation one piece at a time Minimize the squared difference between what the hypothesis outputs H subscript theta of X minus Y squared So let's say we want to minimize the squared difference between the prediction,",
+      "Week02\nand that's the price of a house in thousands of dollars right and so there a house that is 2 square feet whose asking price was house with that size with that price and so on. And maybe more conventionally, if you plot this data, there's the size, there's the price, So you have some data set like that. And what we'll end up doing today is fill a straight line to this data and go through how to do that. So in supervised learning, the process of supervised learning is that you have a training set, such as the data set that I drew on the left, and you feed this to learning algorithm. And the job of the learning algorithm",
+      "Week02\nSo when designing a learning algorithm, the first thing we'll need to ask is how do you represent the hypothesis H? And in linear regression for the purpose of this lecture we going to say that the hypothesis is going to be that That they'll input size x and output a number as a linear function of the size x. And then the mathematicians in the room will say, technically this is an affine function. It was a linear function, there's no theta 0. So technically, you know, but in machine learning, sometimes they just call this a linear function, but technically it's an affine function. It doesn't matter.",
+      "Week02\nis to output a function to make predictions about housing prices. And by convention, I'm going to call this a function that it outputs a hypothesis. And the job of the hypothesis is, you know, it can input the size of a new house, the size of a different house that you haven't seen yet, and will output the estimated price. Okay? So the job of the learning algorithm is to input a training set and output a hypothesis. The job of the hypothesis is to take as input any size of a house and try to tell you what it thinks should be the price of that house. Now, when designing a learning algorithm,",
+      "Week02\nwhich is H of X, and Y, which is the correct price. and so what we want to do is choose values of theta that minimizes that to fill this out, you know, you have m training examples so I'm going to sum from i equals 1 through m of that squared difference, so this is sum over i equals 1 through all, say, 50 examples you have, right, of the squared difference between what your algorithm predicts and what the true price of the house is. And then finally, by convention, we put a one-half constant there because when we take derivatives to minimize this later, putting one-half there will make some of the math a little bit simpler.",
+      "Week02\nMorning and welcome back. So what we'll see today in class is the first in-depth discussion of a learning algorithm, linear regression. And in particular, over the next, what, hour and a bit, you see a linear regression batch and stochastic gradient descent as an algorithm for fitting linear regression models. and then the normal equations as a way of, as a very efficient way to let you fit linear models. And we're going to define notation and a few concepts today that will lay the foundation for a lot of the work that we'll see the rest of this quarter. So to motivate linear regression, it's kind of, you know, maybe the simplest, one of the simplest learning algorithms."
+    ]
+  },
+  "reference": {
+    "coverage": "unknown",
+    "chunk_ids": [],
+    "total_chunks": null
+  },
+  "claim_citations": [
+    {
+      "claim": "Trong học có giám sát, thuật toán nhận đầu vào `X` và ánh xạ chúng đến đầu ra `Y`.",
+      "source_id": "S2",
+      "start": 45,
+      "end": 127,
+      "marker_start": 128,
+      "marker_end": 132,
+      "locator": "{\"end_ms\": 95960, \"start_ms\": 51820}",
+      "chunk_id": "e41ce616-90d4-4330-b617-f2d9df5c9fb3",
+      "chunk_content": "Week02\nYou remember the Alvin video, the autonomous driving video that I had shown in class on Monday. For the self-driving car video, that was a supervised learning problem. And the term supervised learning meant that you were given X's, which was a picture of what's in front of the car, and the algorithm had to map that to an output Y, which was the steering direction. and that was a regression problem because the output y that you want is continuous value, right? As opposed to a classification problem where y is discrete. And we'll talk about classification next Monday, but supervised learning regression.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Vì vậy, dự đoán giá nhà là bài toán hồi quy khi giá được biểu diễn dưới dạng giá trị số liên tục.",
+      "source_id": "S2",
+      "start": 192,
+      "end": 289,
+      "marker_start": 290,
+      "marker_end": 294,
+      "locator": "{\"end_ms\": 95960, \"start_ms\": 51820}",
+      "chunk_id": "e41ce616-90d4-4330-b617-f2d9df5c9fb3",
+      "chunk_content": "Week02\nYou remember the Alvin video, the autonomous driving video that I had shown in class on Monday. For the self-driving car video, that was a supervised learning problem. And the term supervised learning meant that you were given X's, which was a picture of what's in front of the car, and the algorithm had to map that to an output Y, which was the steering direction. and that was a regression problem because the output y that you want is continuous value, right? As opposed to a classification problem where y is discrete. And we'll talk about classification next Monday, but supervised learning regression.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Vì vậy, dự đoán giá nhà là bài toán hồi quy khi giá được biểu diễn dưới dạng giá trị số liên tục.",
+      "source_id": "S3",
+      "start": 192,
+      "end": 289,
+      "marker_start": 294,
+      "marker_end": 298,
+      "locator": "{\"end_ms\": 138580, \"start_ms\": 96480}",
+      "chunk_id": "47f68c17-da4e-496f-b508-aebee35c4d79",
+      "chunk_content": "Week02\nSo I think the simplest, maybe the simplest possible learning algorithm, a supervised learning regression problem is linear regression. And to motivate that, rather than using a self-driving car example, which is quite complicated. We'll build up a supervised learning algorithm using a simpler example. So let's say you want to predict or estimate the prices of houses. So the way you build a learning algorithm is start by collecting a data set of houses and their prices. So this is a data set that we collected off Craigslist a little bit back. This is data from Portland, Oregon. but so that's the size of a house in square feet",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Dữ liệu huấn luyện về nhà gồm các ví dụ kích thước nhà và giá tương ứng; kích thước là đầu vào, còn giá là đầu ra cần dự đoán.",
+      "source_id": "S3",
+      "start": 371,
+      "end": 497,
+      "marker_start": 498,
+      "marker_end": 502,
+      "locator": "{\"end_ms\": 138580, \"start_ms\": 96480}",
+      "chunk_id": "47f68c17-da4e-496f-b508-aebee35c4d79",
+      "chunk_content": "Week02\nSo I think the simplest, maybe the simplest possible learning algorithm, a supervised learning regression problem is linear regression. And to motivate that, rather than using a self-driving car example, which is quite complicated. We'll build up a supervised learning algorithm using a simpler example. So let's say you want to predict or estimate the prices of houses. So the way you build a learning algorithm is start by collecting a data set of houses and their prices. So this is a data set that we collected off Craigslist a little bit back. This is data from Portland, Oregon. but so that's the size of a house in square feet",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Dữ liệu huấn luyện về nhà gồm các ví dụ kích thước nhà và giá tương ứng; kích thước là đầu vào, còn giá là đầu ra cần dự đoán.",
+      "source_id": "S4",
+      "start": 371,
+      "end": 497,
+      "marker_start": 502,
+      "marker_end": 506,
+      "locator": "{\"end_ms\": 201380, \"start_ms\": 138580}",
+      "chunk_id": "1202358c-a3f3-493e-aca2-ff2979214015",
+      "chunk_content": "Week02\nand that's the price of a house in thousands of dollars right and so there a house that is 2 square feet whose asking price was house with that size with that price and so on. And maybe more conventionally, if you plot this data, there's the size, there's the price, So you have some data set like that. And what we'll end up doing today is fill a straight line to this data and go through how to do that. So in supervised learning, the process of supervised learning is that you have a training set, such as the data set that I drew on the left, and you feed this to learning algorithm. And the job of the learning algorithm",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Dữ liệu huấn luyện về nhà gồm các ví dụ kích thước nhà và giá tương ứng; kích thước là đầu vào, còn giá là đầu ra cần dự đoán.",
+      "source_id": "S12",
+      "start": 371,
+      "end": 497,
+      "marker_start": 506,
+      "marker_end": 511,
+      "locator": "{\"end_ms\": 642280, \"start_ms\": 583680}",
+      "chunk_id": "c2858cc0-29d1-42ff-9f10-61482a489c88",
+      "chunk_content": "Week02\nfrankly, I don't think that's a great name, but I think someone many decades ago wrote a few papers calling it hypotheses, and then others follow, and we're kind of stuck with some of this terminology. But X is called input features, or sometimes it's input attributes, and Y is the output. Yeah. And sometimes we call this the target variable. And so x, y is one training example. And I'm going to use this notation. x superscript i comma y superscript i in parentheses to denote the i training example. So the superscript parentheses i, that's not exponentiation.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Với hồi quy tuyến tính trong ví dụ này, giả thuyết biểu diễn giá nhà bằng một hàm tuyến tính theo kích thước nhà.",
+      "source_id": "S5",
+      "start": 575,
+      "end": 688,
+      "marker_start": 689,
+      "marker_end": 693,
+      "locator": "{\"end_ms\": 248320, \"start_ms\": 201380}",
+      "chunk_id": "cb3e3f7c-f7a0-4280-9674-7b1cdb7ceb71",
+      "chunk_content": "Week02\nis to output a function to make predictions about housing prices. And by convention, I'm going to call this a function that it outputs a hypothesis. And the job of the hypothesis is, you know, it can input the size of a new house, the size of a different house that you haven't seen yet, and will output the estimated price. Okay? So the job of the learning algorithm is to input a training set and output a hypothesis. The job of the hypothesis is to take as input any size of a house and try to tell you what it thinks should be the price of that house. Now, when designing a learning algorithm,",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Với hồi quy tuyến tính trong ví dụ này, giả thuyết biểu diễn giá nhà bằng một hàm tuyến tính theo kích thước nhà.",
+      "source_id": "S7",
+      "start": 575,
+      "end": 688,
+      "marker_start": 693,
+      "marker_end": 697,
+      "locator": "{\"end_ms\": 328060, \"start_ms\": 284060}",
+      "chunk_id": "80c90cfd-45c9-4e17-a4b5-cc8e44c829d7",
+      "chunk_content": "Week02\nSo when designing a learning algorithm, the first thing we'll need to ask is how do you represent the hypothesis H? And in linear regression for the purpose of this lecture we going to say that the hypothesis is going to be that That they'll input size x and output a number as a linear function of the size x. And then the mathematicians in the room will say, technically this is an affine function. It was a linear function, there's no theta 0. So technically, you know, but in machine learning, sometimes they just call this a linear function, but technically it's an affine function. It doesn't matter.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Khi đưa kích thước của một căn nhà mới chưa có trong tập huấn luyện vào giả thuyết, giả thuyết trả về giá ước tính cho căn nhà đó.",
+      "source_id": "S5",
+      "start": 700,
+      "end": 830,
+      "marker_start": 831,
+      "marker_end": 835,
+      "locator": "{\"end_ms\": 248320, \"start_ms\": 201380}",
+      "chunk_id": "cb3e3f7c-f7a0-4280-9674-7b1cdb7ceb71",
+      "chunk_content": "Week02\nis to output a function to make predictions about housing prices. And by convention, I'm going to call this a function that it outputs a hypothesis. And the job of the hypothesis is, you know, it can input the size of a new house, the size of a different house that you haven't seen yet, and will output the estimated price. Okay? So the job of the learning algorithm is to input a training set and output a hypothesis. The job of the hypothesis is to take as input any size of a house and try to tell you what it thinks should be the price of that house. Now, when designing a learning algorithm,",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Tham số `θ` xác định giả thuyết; thuật toán học chọn các giá trị tham số để tạo dự đoán phù hợp với giá đã biết trong dữ liệu huấn luyện.",
+      "source_id": "S10",
+      "start": 919,
+      "end": 1056,
+      "marker_start": 1057,
+      "marker_end": 1062,
+      "locator": "{\"end_ms\": 523260, \"start_ms\": 465320}",
+      "chunk_id": "95c119d3-019a-41e9-bd78-9b42bf73bb32",
+      "chunk_content": "Week02\nthen you can write the hypothesis h of x this way, sum from j equals 0 to 2 or just theta j xj. So same with that equation that you saw to the upper right. And so here, theta becomes a three-dimensional parameter, theta 0, theta 1, theta 2, this index starting from 0, and the features become a three-dimensional feature vector, x0, x1, x2, where x0 is always 1, x1 is the size of the house, and x2 is the number of bedrooms of the house. So to introduce a bit more terminology, theta is called the parameters of the learning algorithm. And the job of the learning algorithm is to choose parameters theta that allows you to make good predictions about prices of houses.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Tham số `θ` xác định giả thuyết; thuật toán học chọn các giá trị tham số để tạo dự đoán phù hợp với giá đã biết trong dữ liệu huấn luyện.",
+      "source_id": "S15",
+      "start": 919,
+      "end": 1056,
+      "marker_start": 1062,
+      "marker_end": 1067,
+      "locator": "{\"end_ms\": 811540, \"start_ms\": 753580}",
+      "chunk_id": "e6d3b89b-8491-4a87-8c84-c85bf39ef784",
+      "chunk_content": "Week02\ndimensional features. Alright. You see this notation multiple times in multiple algorithms throughout this quarter, so if you don't manage to memorize all these symbols right now, don't worry about it. You see them over and over, and they'll become familiar. Alright. All right, so given the data set, and given that this is the way you define the hypothesis, how do you choose the parameters? So the learning algorithm's job is to choose values for parameters theta so that it can output a hypothesis. So how do you choose parameters theta? Well, what we'll do is let's choose theta. such that H of X is close to Y for the training examples.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Hàm chi phí cộng bình phương các sai số này trên `m` ví dụ: `J(θ) = ½ Σᵢ₌₁ᵐ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)²`.",
+      "source_id": "S17",
+      "start": 1165,
+      "end": 1261,
+      "marker_start": 1262,
+      "marker_end": 1267,
+      "locator": "{\"end_ms\": 918220, \"start_ms\": 858480}",
+      "chunk_id": "fb7f2434-443f-40bf-8a29-b37e263b1dc5",
+      "chunk_content": "Week02\nBut so in order to learn a set of parameters, what we'll want to do is choose the parameters theta so that at least for the houses whose prices you know, that the learning algorithm outputs prices that are close to what you know were the correct prices for that set of houses, were the correct asking prices for those houses. And so more formally, in the linear regression algorithm, also called ordinary least squares, with linear regression we will want to minimize I going to build out this equation one piece at a time Minimize the squared difference between what the hypothesis outputs H subscript theta of X minus Y squared So let's say we want to minimize the squared difference between the prediction,",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Hàm chi phí cộng bình phương các sai số này trên `m` ví dụ: `J(θ) = ½ Σᵢ₌₁ᵐ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)²`.",
+      "source_id": "S18",
+      "start": 1165,
+      "end": 1261,
+      "marker_start": 1267,
+      "marker_end": 1272,
+      "locator": "{\"end_ms\": 967620, \"start_ms\": 918420}",
+      "chunk_id": "957bb81f-a426-474c-872a-34c5347e321b",
+      "chunk_content": "Week02\nwhich is H of X, and Y, which is the correct price. and so what we want to do is choose values of theta that minimizes that to fill this out, you know, you have m training examples so I'm going to sum from i equals 1 through m of that squared difference, so this is sum over i equals 1 through all, say, 50 examples you have, right, of the squared difference between what your algorithm predicts and what the true price of the house is. And then finally, by convention, we put a one-half constant there because when we take derivatives to minimize this later, putting one-half there will make some of the math a little bit simpler.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Hàm chi phí cộng bình phương các sai số này trên `m` ví dụ: `J(θ) = ½ Σᵢ₌₁ᵐ (hθ(x⁽ⁱ⁾) − y⁽ⁱ⁾)²`.",
+      "source_id": "S19",
+      "start": 1165,
+      "end": 1261,
+      "marker_start": 1272,
+      "marker_end": 1277,
+      "locator": "{\"end_ms\": 1019240, \"start_ms\": 968020}",
+      "chunk_id": "60b73f30-b4ea-424f-ade7-3d9a8158a6d9",
+      "chunk_content": "Week02\nSo adding a one-half, minimizing that formula should give you the same answer as minimizing one-half of that, but we often put a one-half there since it will make the math a little bit simpler later. And so in linear regression, I'm going to define the cost function j of theta to be equal to that. And we'll find parameters theta that minimizes the cost function j of theta. Okay? And questions I've often gotten is, you know, why squared error? Why not absolute error or just error to the power of 4? We'll talk more about that when we talk about the generalization of linear regression. When we talk about generalized linear models, which we'll do next week,",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Mục tiêu của hồi quy tuyến tính là chọn tham số để giảm thiểu hàm chi phí `J(θ)`.",
+      "source_id": "S17",
+      "start": 1426,
+      "end": 1507,
+      "marker_start": 1508,
+      "marker_end": 1513,
+      "locator": "{\"end_ms\": 918220, \"start_ms\": 858480}",
+      "chunk_id": "fb7f2434-443f-40bf-8a29-b37e263b1dc5",
+      "chunk_content": "Week02\nBut so in order to learn a set of parameters, what we'll want to do is choose the parameters theta so that at least for the houses whose prices you know, that the learning algorithm outputs prices that are close to what you know were the correct prices for that set of houses, were the correct asking prices for those houses. And so more formally, in the linear regression algorithm, also called ordinary least squares, with linear regression we will want to minimize I going to build out this equation one piece at a time Minimize the squared difference between what the hypothesis outputs H subscript theta of X minus Y squared So let's say we want to minimize the squared difference between the prediction,",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Mục tiêu của hồi quy tuyến tính là chọn tham số để giảm thiểu hàm chi phí `J(θ)`.",
+      "source_id": "S18",
+      "start": 1426,
+      "end": 1507,
+      "marker_start": 1513,
+      "marker_end": 1518,
+      "locator": "{\"end_ms\": 967620, \"start_ms\": 918420}",
+      "chunk_id": "957bb81f-a426-474c-872a-34c5347e321b",
+      "chunk_content": "Week02\nwhich is H of X, and Y, which is the correct price. and so what we want to do is choose values of theta that minimizes that to fill this out, you know, you have m training examples so I'm going to sum from i equals 1 through m of that squared difference, so this is sum over i equals 1 through all, say, 50 examples you have, right, of the squared difference between what your algorithm predicts and what the true price of the house is. And then finally, by convention, we put a one-half constant there because when we take derivatives to minimize this later, putting one-half there will make some of the math a little bit simpler.",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Mục tiêu của hồi quy tuyến tính là chọn tham số để giảm thiểu hàm chi phí `J(θ)`.",
+      "source_id": "S19",
+      "start": 1426,
+      "end": 1507,
+      "marker_start": 1518,
+      "marker_end": 1523,
+      "locator": "{\"end_ms\": 1019240, \"start_ms\": 968020}",
+      "chunk_id": "60b73f30-b4ea-424f-ade7-3d9a8158a6d9",
+      "chunk_content": "Week02\nSo adding a one-half, minimizing that formula should give you the same answer as minimizing one-half of that, but we often put a one-half there since it will make the math a little bit simpler later. And so in linear regression, I'm going to define the cost function j of theta to be equal to that. And we'll find parameters theta that minimizes the cost function j of theta. Okay? And questions I've often gotten is, you know, why squared error? Why not absolute error or just error to the power of 4? We'll talk more about that when we talk about the generalization of linear regression. When we talk about generalized linear models, which we'll do next week,",
+      "resolution": "resolved"
+    }
+  ]
+}

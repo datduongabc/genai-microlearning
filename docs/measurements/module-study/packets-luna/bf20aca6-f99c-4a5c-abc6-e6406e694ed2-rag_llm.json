@@ -1,0 +1,295 @@
+{
+  "pair_id": "bf20aca6-f99c-4a5c-abc6-e6406e694ed2",
+  "group": "rag_llm",
+  "generator_model": "openai-fast",
+  "generation_models": [
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    },
+    {
+      "served_model": "openai/gpt-6-luna",
+      "requested_alias": "openai-fast"
+    }
+  ],
+  "packet": {
+    "anon_id": "",
+    "topic": "Linear Regression",
+    "bloom_level": "understand",
+    "learning_objective": "Sau khi hoàn thành module, người học có thể giải thích cách Linear Regression dùng hàm chi phí để tìm các tham số cho mô hình đường thẳng và tạo dự đoán từ đầu vào.",
+    "sub_objectives": [
+      "Mô tả dạng mô hình đường thẳng với các tham số theta được dùng trong Linear Regression.",
+      "Giải thích vai trò của hàm chi phí trong việc chọn các tham số theta khớp với dữ liệu.",
+      "Giải thích cách dùng các tham số đã khớp để dự đoán giá trị đầu ra tại một đầu vào x."
+    ],
+    "content_markdown": "## 1. Mô tả dạng mô hình đường thẳng với các tham số theta được dùng trong Linear Regression\n- Với một đầu vào, mô hình đường thẳng có dạng `hθ(x) = θ₀ + θ₁x`; `θ₀` và `θ₁` là các tham số của mô hình.     \n- Có thể biểu diễn mô hình dưới dạng hàm tuyến tính của các đặc trưng; khi dùng `x₀ = 1`, đặc trưng này được đưa vào cùng các đặc trưng khác.     \n\n## 2. Giải thích vai trò của hàm chi phí trong việc chọn các tham số theta khớp với dữ liệu\n- Hàm chi phí `J(θ)` được tối thiểu hóa theo các tham số `θ` để tìm đường thẳng phù hợp với dữ liệu.     \n- Vì vậy, hàm chi phí cung cấp tiêu chí để chọn các tham số của mô hình dựa trên dữ liệu huấn luyện.     \n\n## 3. Giải thích cách dùng các tham số đã khớp để dự đoán giá trị đầu ra tại một đầu vào x\n- Sau khi khớp các tham số `θ`, thay đầu vào `x` vào mô hình để tạo dự đoán; dạng tổng quát được nêu là `θᵀx`.      \n- Với một đầu vào và mô hình `hθ(x) = θ₀ + θ₁x`, dự đoán là `θ₀ + θ₁x`.          ",
+    "slides": [
+      {
+        "title": "Mô hình đường thẳng trong Linear Regression",
+        "bullets": [
+          "Với một đầu vào: hθ(x) = θ₀ + θ₁x",
+          "θ₀ và θ₁ là các tham số; có thể biểu diễn mô hình qua các đặc trưng, với x₀ = 1"
+        ]
+      },
+      {
+        "title": "Hàm chi phí chọn tham số",
+        "bullets": [
+          "Tối thiểu hóa J(θ) theo θ để tìm đường thẳng phù hợp với dữ liệu",
+          "J(θ) cung cấp tiêu chí chọn tham số dựa trên dữ liệu huấn luyện"
+        ]
+      },
+      {
+        "title": "Dùng mô hình để dự đoán",
+        "bullets": [
+          "Sau khi khớp θ, thay đầu vào x vào mô hình; dạng tổng quát là θᵀx",
+          "Với hθ(x) = θ₀ + θ₁x, dự đoán là θ₀ + θ₁x"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "context": "Một nhóm phân tích có bộ dữ liệu huấn luyện và đang cân nhắc hai bộ tham số cho mô hình đường thẳng. Khi đánh giá hàm chi phí trên dữ liệu này, nhóm ghi nhận J(θ) = 12 cho bộ tham số A và J(θ) = 5 cho bộ tham số B.",
+        "analysis": "Bước 1: So sánh giá trị hàm chi phí của hai bộ tham số trên dữ liệu huấn luyện: bộ A có J(θ) = 12, còn bộ B có J(θ) = 5.\nBước 2: Áp dụng quy tắc tối thiểu hóa J(θ): vì 5 nhỏ hơn 12, chọn bộ tham số B trong hai bộ đang xét.\nKết luận: Hàm chi phí cung cấp tiêu chí dựa trên dữ liệu huấn luyện để chọn các tham số θ; trong trường hợp này, bộ B có giá trị hàm chi phí thấp hơn."
+      },
+      {
+        "context": "Một nhóm đã khớp mô hình đường thẳng để dự đoán thời gian xử lý theo một đầu vào x. Các tham số đã khớp là θ₀ = 2 và θ₁ = 3; nhóm cần dự đoán tại x = 4.",
+        "analysis": "Bước 1: Dùng dạng mô hình với một đầu vào, hθ(x) = θ₀ + θ₁x.\nBước 2: Thay θ₀ = 2, θ₁ = 3 và x = 4 vào mô hình: hθ(4) = 2 + 3 × 4 = 14.\nKết luận: Với các tham số đã khớp, dự đoán tại x = 4 là 14; để tạo dự đoán, cần thay đầu vào vào mô hình."
+      }
+    ],
+    "quiz": [
+      {
+        "stem": "Một mô hình Linear Regression biểu diễn đường thẳng bằng θ₀ + θ₁x. Cách diễn giải nào nêu đúng mối quan hệ giữa các tham số, đầu vào, hàm chi phí và dự đoán?",
+        "choices": [
+          "θ₀ và θ₁ tạo thành biểu thức dự đoán, còn θ₀ + θ₁x là giá trị hàm chi phí được tối thiểu hóa.",
+          "θ₀ và θ₁ giữ nguyên, còn x được điều chỉnh để giảm hàm chi phí trước khi tạo dự đoán.",
+          "θ₀ quy định phần gắn với x, θ₁ là mức nền; hàm chi phí chọn θ, rồi θ đã chọn kết hợp với x để tạo dự đoán.",
+          "θ₀ là mức nền, θ₁ quy định phần gắn với x; hàm chi phí chọn θ, rồi θ đã chọn kết hợp với x để tạo dự đoán."
+        ],
+        "correct_index": 3,
+        "explanation": "θ₀ + θ₁x mô tả đường thẳng: θ₀ là mức nền, còn θ₁ đi cùng đầu vào x. Theo S1, hàm chi phí được tối thiểu hóa để tìm các tham số θ; theo S2, dự đoán được tạo bằng cách kết hợp θ đã khớp với đầu vào. Phương án “θ₀ quy định phần gắn với x, θ₁ là mức nền; hàm chi phí chọn θ, rồi θ đã chọn kết hợp với x để tạo dự đoán” đảo vai trò của hai tham số. Phương án “θ₀ và θ₁ tạo thành biểu thức dự đoán, còn θ₀ + θ₁x là giá trị hàm chi phí được tối thiểu hóa” nhầm biểu thức mô hình với hàm chi phí. Phương án “θ₀ và θ₁ giữ nguyên, còn x được điều chỉnh để giảm hàm chi phí trước khi tạo dự đoán” nhầm đại lượng được điều chỉnh khi tối thiểu hóa hàm chi phí."
+      },
+      {
+        "stem": "Cách diễn giải nào mô tả đúng vai trò của J(theta) khi tìm đường thẳng khớp với dữ liệu trong Linear Regression?",
+        "choices": [
+          "Tối thiểu hóa J(theta) và tối đa hóa likelihood dẫn đến hai lựa chọn theta khác nhau, kể cả khi sai số Gaussian và IID.",
+          "J(theta) cần đạt giá trị lớn nhất; theta ứng với giá trị đó cho đường thẳng khớp dữ liệu hơn.",
+          "J(theta) đánh giá sai số bình phương ứng với các theta; chọn theta làm J nhỏ nhất để tìm đường thẳng khớp dữ liệu.",
+          "J(theta) biến đầu vào thành dự đoán; theta sau đó biểu thị đường thẳng được tạo ra từ các dự đoán ấy."
+        ],
+        "correct_index": 2,
+        "explanation": "J(theta) là tiêu chí dựa trên sai số bình phương để so sánh các giá trị theta; tối thiểu hóa nó giúp tìm tham số cho đường thẳng khớp dữ liệu. Nguồn S2 mô tả việc tối thiểu hóa J để tìm theta cho đường thẳng, còn S1 liên hệ việc này với tối thiểu hóa sai số bình phương. Dưới giả định sai số Gaussian và IID, nguồn S4 cho biết cách làm tương đương với tối đa hóa likelihood. “J(theta) biến đầu vào thành dự đoán; theta sau đó biểu thị đường thẳng được tạo ra từ các dự đoán ấy.” nhầm hàm chi phí với hàm tạo dự đoán. “J(theta) cần đạt giá trị lớn nhất; theta ứng với giá trị đó cho đường thẳng khớp dữ liệu hơn.” đảo ngược yêu cầu tối thiểu hóa chi phí. “Tối thiểu hóa J(theta) và tối đa hóa likelihood dẫn đến hai lựa chọn theta khác nhau, kể cả khi sai số Gaussian và IID.” trái với mối tương đương được nêu trong nguồn."
+      },
+      {
+        "stem": "Một mô hình Linear Regression đã được khớp bằng dữ liệu huấn luyện. Cách diễn giải nào mô tả đúng việc mô hình tạo dự đoán tại một đầu vào x?",
+        "choices": [
+          "Tại mỗi đầu vào cần dự đoán, tối ưu hàm chi phí để tìm θ mới rồi dùng θᵀx.",
+          "Giá trị nhỏ nhất của hàm chi phí tạo ra dự đoán tại x; θ chủ yếu biểu thị độ phù hợp của đường thẳng.",
+          "Khớp θ bằng cách tối thiểu hóa hàm chi phí, rồi kết hợp θ đã khớp với x qua θᵀx để tạo dự đoán.",
+          "Đầu vào x được dùng làm giá trị dự đoán; θ chủ yếu xác định đường thẳng phù hợp với dữ liệu huấn luyện."
+        ],
+        "correct_index": 2,
+        "explanation": "“Khớp θ bằng cách tối thiểu hóa hàm chi phí, rồi kết hợp θ đã khớp với x qua θᵀx để tạo dự đoán” đúng với quy trình trong S2: khớp tham số bằng hàm chi phí trước, sau đó trả về θᵀx. “Giá trị nhỏ nhất của hàm chi phí tạo ra dự đoán tại x; θ chủ yếu biểu thị độ phù hợp của đường thẳng” nhầm hàm chi phí dùng để khớp tham số với giá trị dự đoán. “Đầu vào x được dùng làm giá trị dự đoán; θ chủ yếu xác định đường thẳng phù hợp với dữ liệu huấn luyện” bỏ qua việc kết hợp θ với x để tạo đầu ra. “Tại mỗi đầu vào cần dự đoán, tối ưu hàm chi phí để tìm θ mới rồi dùng θᵀx” nhầm bước khớp tham số với bước dự đoán; S2 nêu việc dùng θ đã khớp để tính đầu ra tại x."
+      }
+    ],
+    "practice": {
+      "stem": "Một bạn giải thích quy trình Linear Regression như sau: mô hình tìm một đường thẳng phù hợp với dữ liệu, rồi dùng đường thẳng đó để dự đoán giá trị đầu ra cho một đầu vào mới. Cách diễn giải nào mô tả chính xác vai trò của hàm chi phí và các tham số trong quy trình này?",
+      "choices": [
+        "Tìm các giá trị theta nhỏ nhất để xác định đường thẳng phù hợp, rồi dùng đường thẳng đó để tính dự đoán.",
+        "Tối thiểu hóa hàm chi phí theo theta để khớp đường thẳng với dữ liệu, rồi dùng theta cùng đầu vào để tính dự đoán.",
+        "Tối thiểu hóa hàm chi phí tại mỗi đầu vào, rồi dùng giá trị hàm chi phí thu được làm dự đoán.",
+        "Chọn theta sao cho sai số bình phương lớn hơn, rồi dùng đường thẳng đã chọn để tính dự đoán."
+      ],
+      "correct_index": 1,
+      "explanation": "Tối thiểu hóa hàm chi phí theo theta giúp tìm các tham số cho đường thẳng khớp dữ liệu; sau đó, theta kết hợp với đầu vào tạo ra dự đoán. Phương án “Tìm các giá trị theta nhỏ nhất để xác định đường thẳng phù hợp, rồi dùng đường thẳng đó để tính dự đoán” nhầm việc tối thiểu hóa hàm chi phí với tối thiểu hóa trực tiếp theta. Phương án “Chọn theta sao cho sai số bình phương lớn hơn, rồi dùng đường thẳng đã chọn để tính dự đoán” đảo ngược mục tiêu tối thiểu hóa sai số. Phương án “Tối thiểu hóa hàm chi phí tại mỗi đầu vào, rồi dùng giá trị hàm chi phí thu được làm dự đoán” nhầm hàm chi phí với phép tính dự đoán bằng theta và đầu vào."
+    },
+    "source_chunks": [
+      "Week03\nwhich is always set to 1, and j was the cost function you would minimize. You minimize this as a function of j to find the parameters theta for your straight line fit to the data, okay? So that's what you saw last Wednesday. Now, if... You have a dataset that looks like that where this is the size of a house and this is the price of a house What you saw on Wednesday, last Wednesday, was an algorithm to fit a straight line, right, to this data. So the hypothesis was of the form theta zero plus theta one X, or X, or theta one X one, right, same thing. But with this data set, maybe it actually looks, you know, maybe the data looks a little",
+      "Week03\nAgain, you get to practice implementing locally weighted regression homework, so I'm going to go over the high-level ideas relatively quickly and then let you gain practice in the problem set. All right, so let me redraw that data set. Let me do something like this. Well, all right, so say you have a data set like this. Now, for linear regression, if you want to evaluate h at a certain value of the input, So, to make a prediction at a certain value of x, for linear regression, what you do is you fit theta to minimize this cost function. And then you return theta transpose x. So you fit a straight line, and then if you want to make a prediction at this value x,",
+      "Week03\nNotice there's a minus sign there. And so what you'd like to do is, i.e., you know, choose theta to minimize this term. Right, oh, so sigma squared is just a constant, right? Thank you. No matter what sigma squared is, you know, so if you want to minimize this term, excuse me, if you want to maximize this term, negative of this thing, that's the same as minimizing this term, but this is just J of theta, the cost function you saw earlier for linear regression. Okay? So this little proof shows that choosing the value of theta to minimize the least squares errors, like you saw last Wednesday, that's just finding the maximum likelihood estimate",
+      "Week03\nWhat I'd like to do today is continue our discussion of supervised learning. So, last Wednesday you saw the linear regression algorithm, including both gradient descent, how the formative problem, then gradient descent, and then the normal equations. What I'd like to do today is talk about locally weighted regression, which is a way to modify linear regression to make it fit very non-linear functions, so you aren't just making straight lines. And then we'll talk about a probabilistic interpretation of linear regression, and that will lead us into the first classification algorithm you see in this class, called logistic",
+      "Week03\nJust two differences, I guess. For linear regression, last week I had written this down. Theta j gets updated as theta j minus partial with respect to theta j of j of theta, right? So you saw this on Wednesday. So the two differences between that is, well first instead of j of theta, you're now trying to optimize the log likelihood instead of the squared cost function. And the second change is, previously you were trying to minimize the squared error, that's why we had the minus, and today you're trying to maximize the log-likelihood, which is why there's a plus sign. And so, so gradient descent is trying to climb down this hill,",
+      "Week03\nBut in a parametric learning algorithm, you fit some fixed set of parameters, such as data i to data. And so linear regression, as you saw last Wednesday, is a parametric learning algorithm because there's a fixed set of parameters. The theta i's that you fit to data, and then you're done, right? Locally weighted regression will be our first exposure to a non-parametric learning algorithm. And what that means is that the amount of data slash parameters you need to keep grows. And in this case, it grows linearly with the size of the data, with size of the training set. Okay? So with a parametric learning algorithm,",
+      "Week03\nActually, what you see on Wednesday is this big class of algorithms of which linear regression is one example, logistic regression is another example, and for all of the algorithms in this class, there are no local optimal problems when you derive them this way. So you see that on Wednesday when we talk about generalized linear models. Okay? So actually, before I take your questions, just one question for you to think about. This looks exactly the same as what we figured out for linear regression, right? When, actually, the difference for linear regression was I had a minus sign here, and reverse these two terms. I think I have H theta of Xi minus Yi. If you put the minus sign there and",
+      "Week03\nBut, and then, and then, and then, because it was, no, it's actually different algorithms. All right, any questions? Go ahead. Is there an equivalent for logistic regression to the normal equation? Oh great question Is there an equivalent to normal equations logistic regression Short answer is no So for linear regression the normal equations gives you like a one way to just find the best value of theta. There is no known way to just have a closed form equation that lets you find the best value of theta, which is why you always have to use an algorithm, iterative optimization algorithm, such as gradient descent, or in, we'll see in a second, Newton's method."
+    ]
+  },
+  "reference": {
+    "coverage": "unknown",
+    "chunk_ids": [],
+    "total_chunks": null
+  },
+  "claim_citations": [
+    {
+      "claim": "Với một đầu vào, mô hình đường thẳng có dạng `hθ(x) = θ₀ + θ₁x`; `θ₀` và `θ₁` là các tham số của mô hình.",
+      "source_id": "S4",
+      "start": 95,
+      "end": 200,
+      "marker_start": 201,
+      "marker_end": 205,
+      "locator": "{\"end_ms\": 176140, \"start_ms\": 124400}",
+      "chunk_id": "f6498c8a-f24f-48ac-894f-61516353d533",
+      "chunk_content": "Week03\nwhich is always set to 1, and j was the cost function you would minimize. You minimize this as a function of j to find the parameters theta for your straight line fit to the data, okay? So that's what you saw last Wednesday. Now, if... You have a dataset that looks like that where this is the size of a house and this is the price of a house What you saw on Wednesday, last Wednesday, was an algorithm to fit a straight line, right, to this data. So the hypothesis was of the form theta zero plus theta one X, or X, or theta one X one, right, same thing. But with this data set, maybe it actually looks, you know, maybe the data looks a little",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Có thể biểu diễn mô hình dưới dạng hàm tuyến tính của các đặc trưng; khi dùng `x₀ = 1`, đặc trưng này được đưa vào cùng các đặc trưng khác.",
+      "source_id": "S3",
+      "start": 208,
+      "end": 347,
+      "marker_start": 348,
+      "marker_end": 352,
+      "locator": "{\"end_ms\": 124280, \"start_ms\": 83940}",
+      "chunk_id": "c5e39661-b0e4-436c-aeb4-5d62de15f0ed",
+      "chunk_content": "Week03\nwe used this notation, x i, y i, to denote a single training example where XI was N plus one dimensional. So if you had two features, the size of a house and the number of bedrooms, then XI would be two plus one, would be three dimensional because we had introduced a new sort of fake feature, X0, which was always set to the value of one. And then YI, in the case of regression, is always a real number. N was the number of training examples, N was the number of features. and this was the hypothesis, right, it's a linear function of the features x, including this feature x0,",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Hàm chi phí `J(θ)` được tối thiểu hóa theo các tham số `θ` để tìm đường thẳng phù hợp với dữ liệu.",
+      "source_id": "S4",
+      "start": 448,
+      "end": 546,
+      "marker_start": 547,
+      "marker_end": 551,
+      "locator": "{\"end_ms\": 176140, \"start_ms\": 124400}",
+      "chunk_id": "f6498c8a-f24f-48ac-894f-61516353d533",
+      "chunk_content": "Week03\nwhich is always set to 1, and j was the cost function you would minimize. You minimize this as a function of j to find the parameters theta for your straight line fit to the data, okay? So that's what you saw last Wednesday. Now, if... You have a dataset that looks like that where this is the size of a house and this is the price of a house What you saw on Wednesday, last Wednesday, was an algorithm to fit a straight line, right, to this data. So the hypothesis was of the form theta zero plus theta one X, or X, or theta one X one, right, same thing. But with this data set, maybe it actually looks, you know, maybe the data looks a little",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Vì vậy, hàm chi phí cung cấp tiêu chí để chọn các tham số của mô hình dựa trên dữ liệu huấn luyện.",
+      "source_id": "S4",
+      "start": 554,
+      "end": 652,
+      "marker_start": 653,
+      "marker_end": 657,
+      "locator": "{\"end_ms\": 176140, \"start_ms\": 124400}",
+      "chunk_id": "f6498c8a-f24f-48ac-894f-61516353d533",
+      "chunk_content": "Week03\nwhich is always set to 1, and j was the cost function you would minimize. You minimize this as a function of j to find the parameters theta for your straight line fit to the data, okay? So that's what you saw last Wednesday. Now, if... You have a dataset that looks like that where this is the size of a house and this is the price of a house What you saw on Wednesday, last Wednesday, was an algorithm to fit a straight line, right, to this data. So the hypothesis was of the form theta zero plus theta one X, or X, or theta one X one, right, same thing. But with this data set, maybe it actually looks, you know, maybe the data looks a little",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Sau khi khớp các tham số `θ`, thay đầu vào `x` vào mô hình để tạo dự đoán; dạng tổng quát được nêu là `θᵀx`.",
+      "source_id": "S11",
+      "start": 752,
+      "end": 860,
+      "marker_start": 861,
+      "marker_end": 866,
+      "locator": "{\"end_ms\": 565540, \"start_ms\": 489240}",
+      "chunk_id": "fae63fe1-92f6-457c-892d-634a2099c3dc",
+      "chunk_content": "Week03\nAgain, you get to practice implementing locally weighted regression homework, so I'm going to go over the high-level ideas relatively quickly and then let you gain practice in the problem set. All right, so let me redraw that data set. Let me do something like this. Well, all right, so say you have a data set like this. Now, for linear regression, if you want to evaluate h at a certain value of the input, So, to make a prediction at a certain value of x, for linear regression, what you do is you fit theta to minimize this cost function. And then you return theta transpose x. So you fit a straight line, and then if you want to make a prediction at this value x,",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Với một đầu vào và mô hình `hθ(x) = θ₀ + θ₁x`, dự đoán là `θ₀ + θ₁x`.",
+      "source_id": "S4",
+      "start": 869,
+      "end": 938,
+      "marker_start": 939,
+      "marker_end": 943,
+      "locator": "{\"end_ms\": 176140, \"start_ms\": 124400}",
+      "chunk_id": "f6498c8a-f24f-48ac-894f-61516353d533",
+      "chunk_content": "Week03\nwhich is always set to 1, and j was the cost function you would minimize. You minimize this as a function of j to find the parameters theta for your straight line fit to the data, okay? So that's what you saw last Wednesday. Now, if... You have a dataset that looks like that where this is the size of a house and this is the price of a house What you saw on Wednesday, last Wednesday, was an algorithm to fit a straight line, right, to this data. So the hypothesis was of the form theta zero plus theta one X, or X, or theta one X one, right, same thing. But with this data set, maybe it actually looks, you know, maybe the data looks a little",
+      "resolution": "resolved"
+    },
+    {
+      "claim": "Với một đầu vào và mô hình `hθ(x) = θ₀ + θ₁x`, dự đoán là `θ₀ + θ₁x`.",
+      "source_id": "S11",
+      "start": 869,
+      "end": 938,
+      "marker_start": 943,
+      "marker_end": 948,
+      "locator": "{\"end_ms\": 565540, \"start_ms\": 489240}",
+      "chunk_id": "fae63fe1-92f6-457c-892d-634a2099c3dc",
+      "chunk_content": "Week03\nAgain, you get to practice implementing locally weighted regression homework, so I'm going to go over the high-level ideas relatively quickly and then let you gain practice in the problem set. All right, so let me redraw that data set. Let me do something like this. Well, all right, so say you have a data set like this. Now, for linear regression, if you want to evaluate h at a certain value of the input, So, to make a prediction at a certain value of x, for linear regression, what you do is you fit theta to minimize this cost function. And then you return theta transpose x. So you fit a straight line, and then if you want to make a prediction at this value x,",
+      "resolution": "resolved"
+    }
+  ]
+}

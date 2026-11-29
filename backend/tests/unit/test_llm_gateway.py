@@ -170,6 +170,19 @@ def test_a_structured_reply_with_a_raw_control_character_in_a_string_is_still_re
     assert "\frac{1}{x}\tvà dòng mới\nở đây" in result.reason
 
 
+def test_a_nul_character_never_leaves_the_gateway(monkeypatch, captured):
+    """PostgreSQL refuses U+0000 in text and JSONB, so one such character in a reply failed a whole module at save."""
+    replies = iter(['{"reason": "a\\u0000b", "ok": true}', "plain\x00text"])
+
+    def fake_completion(**kwargs):
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=next(replies)))])
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+
+    assert llm.complete_structured("kiểm tra", _Formula).reason == "ab"
+    assert llm.complete("kiểm tra") == "plaintext"
+
+
 def test_a_structured_reply_that_breaks_the_schema_is_still_rejected(monkeypatch, captured):
     def fake_completion(**kwargs):
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='{"reason": "x"}'))])
