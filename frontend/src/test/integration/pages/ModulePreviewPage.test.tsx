@@ -797,6 +797,38 @@ describe('ModulePreviewPage - keyboard focus', () => {
 })
 
 describe('ModulePreviewPage - UX-01 chat-edit history', () => {
+  it('allows drafting while history loads and sends the draft to the restored session', async () => {
+    vi.mocked(api.getModule).mockResolvedValue(baseModule)
+    let finishLoading!: (value: Awaited<ReturnType<typeof api.getLatestModuleChat>>) => void
+    vi.mocked(api.getLatestModuleChat).mockReturnValue(new Promise((resolve) => { finishLoading = resolve }))
+    vi.mocked(api.chatEditModule).mockResolvedValue({
+      session_id: 'session-saved', applied: false, reply: 'Đã thêm ví dụ.', edit_count: 0,
+    })
+    renderPage()
+
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Yêu cầu chỉnh sửa' }), 'Thêm ví dụ')
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải lịch sử chỉnh sửa…')
+    const send = screen.getByRole('button', { name: 'Gửi yêu cầu' })
+    expect(send).toBeDisabled()
+    expect(api.chatEditModule).not.toHaveBeenCalled()
+
+    finishLoading({ session_id: 'session-saved', messages: [] })
+    await waitFor(() => expect(send).toBeEnabled())
+    await userEvent.click(send)
+    await waitFor(() => expect(api.chatEditModule).toHaveBeenCalledWith('module-1', 'Thêm ví dụ', 'session-saved'))
+  })
+
+  it('reports a history request failure in Vietnamese', async () => {
+    vi.mocked(api.getModule).mockResolvedValue(baseModule)
+    const response = { status: 500, statusText: 'Internal Server Error', headers: {}, config: {} as InternalAxiosRequestConfig, data: {} } as AxiosResponse
+    vi.mocked(api.getLatestModuleChat).mockRejectedValue(new AxiosError('Request failed with status code 500', 'ERR_BAD_RESPONSE', undefined, undefined, response))
+    renderPage()
+
+    expect(await screen.findByText('Không tải được lịch sử chỉnh sửa trước.')).toBeInTheDocument()
+    expect(screen.queryByText(/Request failed/)).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Yêu cầu chỉnh sửa' })).toBeEnabled()
+  })
+
   it('keeps the current conversation and draft when opening a new conversation fails', async () => {
     vi.mocked(api.getModule).mockResolvedValue(baseModule)
     vi.mocked(api.getLatestModuleChat).mockResolvedValue({

@@ -207,6 +207,28 @@ describe('CourseDetailPage - Moodle linking', () => {
     expect(api.listMoodleCourses).not.toHaveBeenCalled()
   })
 
+  it('keeps the pending confirmation and retries after a failed Moodle status check', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
+      vi.mocked(api.getMoodleAccount)
+        .mockResolvedValueOnce({ email: 'lan@x.edu', status: 'pending', confirmation_url: 'https://moodle.example/confirm/abc' })
+        .mockRejectedValueOnce(axiosFailure(502, 'Moodle không phản hồi'))
+        .mockResolvedValue({ email: 'lan@x.edu', status: 'linked' })
+
+      await act(async () => { renderPage() })
+      expect(screen.getByText(/Chờ xác nhận trong Moodle \(lan@x\.edu\)/)).toBeInTheDocument()
+      await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
+      expect(api.getMoodleAccount).toHaveBeenCalledTimes(2)
+      expect(screen.getByText(/Chờ xác nhận trong Moodle \(lan@x\.edu\)/)).toBeInTheDocument()
+      await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
+      expect(api.getMoodleAccount).toHaveBeenCalledTimes(3)
+      expect(screen.getByRole('combobox', { name: /khóa học moodle/i })).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('hides Moodle controls when unavailable, and allows renaming and deleting the course from its page menu', async () => {
     vi.mocked(api.listCourses)
       .mockResolvedValueOnce([unlinkedCourse])

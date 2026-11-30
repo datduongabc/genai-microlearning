@@ -264,9 +264,7 @@ function ModuleChatPanel({ module, onSaved }: { module: ModuleDetail; onSaved: (
       })
       .catch((err) => {
         if (!controller.signal.aborted) {
-          setLoadError(err instanceof Error && !(err instanceof TypeError)
-            ? err.message
-            : 'Không tải được lịch sử chỉnh sửa trước.')
+          setLoadError(apiErrorMessage(err, 'Không tải được lịch sử chỉnh sửa trước.'))
         }
       })
       .finally(() => {
