@@ -8,6 +8,8 @@ also matched "x = 10" or a year would damage the material it protects."""
 
 import re
 
+from phonenumbers import NumberParseException, is_possible_number, parse
+
 EMAIL = "[đã che email]"
 PHONE = "[đã che số điện thoại]"
 KEY = "[đã che khoá]"
@@ -26,10 +28,11 @@ _KEYS = re.compile(
 )
 # "password = 'hunter22'", "mật khẩu: Abc@123", "API_KEY=...": the value only, and only when it looks like
 # a credential (quoted, or a token with a digit or symbol), so "Password: a secret string" stays prose.
+# An unquoted value that starts with a function call is an expression, including calls with spaced arguments.
 _ASSIGNED = re.compile(
     r"(?i)(?<![a-z])(pass(?:word|wd)?|pwd|mật khẩu|secret|api[_ -]?key|access[_ -]?token|auth[_ -]?token|token)"
     r"(\s*[:=]\s*)(?!\[đã che)"
-    r"""(?:(["'])([^"'\n]{4,})\3|((?=\S*[\d@#$%^&*!_/+=-])\S{6,}))"""
+    r"""(?:(["'])([^"'\n]{4,})\3|(?![a-z_]\w*(?:\.[a-z_]\w*)*\s*\()(?=\S*[\d@#$%^&*!_/+=-])\S{6,})"""
 )
 _EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")
 # Vietnamese mobiles and landlines (0 or +84 first) and other numbers written in the international form.
@@ -46,7 +49,13 @@ def _phone(match: re.Match) -> str:
     if any(len(g) < 2 for g in groups[1:]) or len(number) - len(number.replace(" ", "")) > 4:
         return number
     if number.startswith("+") and not number.startswith("+84"):
-        return PHONE if 8 <= len(digits) <= 15 else number
+        # A leading plus also occurs on integer literals. Require a country calling code and a possible
+        # national number length before treating it as an international phone number.
+        try:
+            possible = is_possible_number(parse(f"+{digits}"))
+        except NumberParseException:
+            return number
+        return PHONE if possible else number
     if number.startswith("+84"):
         national = digits[2:]
     elif digits.startswith("0084"):

@@ -158,14 +158,17 @@ export interface MediaRating {
 }
 // The form holds every kind the same way, its scores keyed by criterion; a module adds the flaws
 // of each of its questions.
-export type RatingForm = MediaRating & { quiz_flaws: QuestionFlaws[] };
+const reviewQuestion = questionFlaws.extend({ reviewed: z.boolean() });
+export type RatingForm = MediaRating & { quiz_flaws: z.infer<typeof reviewQuestion>[] };
 export function ratingFormSchema(kind: PacketKind) {
   return z.object({
     anon_id: z.string(),
     scores: z.object(Object.fromEntries(rubricOf(kind).map((c) => [c.key, dimension]))),
     hallucination_findings: ratingSchema.shape.hallucination_findings,
     overall_notes: z.string(),
-    quiz_flaws: z.array(questionFlaws),
+    quiz_flaws: z.array(reviewQuestion).refine((questions) => questions.every((q) => q.reviewed), {
+      message: "Xác nhận đã kiểm tra từng câu hỏi và bài luyện tập.",
+    }),
   });
 }
 // `questions` is how many questions a module packet has, its quiz and its practice question.
@@ -174,12 +177,15 @@ export function toRatingForm(kind: PacketKind, code: string, rating: Rating | Me
   const blank = { score: NaN, justification: "" };
   const stored = rating && ("scores" in rating ? rating.scores : rating as unknown as Record<string, Dimension>);
   const saved = rating && "quiz_flaws" in rating ? rating.quiz_flaws : [];
-  const quiz_flaws = kind === "module" ? Array.from({ length: questions }, (_, i) =>
-    ({ question: i + 1, flaws: saved.find((q) => q.question === i + 1)?.flaws ?? [] })) : [];
+  const quiz_flaws = kind === "module" ? Array.from({ length: questions }, (_, i) => {
+    const previous = saved.find((q) => q.question === i + 1);
+    return { question: i + 1, flaws: previous?.flaws ?? [], reviewed: previous !== undefined };
+  }) : [];
   const scores: Record<string, Dimension> = Object.fromEntries(
     rubricOf(kind).map((c) => [c.key, stored?.[c.key] ?? { ...blank }]));
-  // Computed from the start, so a packet just opened is not taken for one with unsaved changes.
-  if (quiz_flaws.length) scores.quiz_quality = { ...scores.quiz_quality, score: quizQualityScore(quiz_flaws) };
+  if (quiz_flaws.length) scores.quiz_quality = {
+    ...scores.quiz_quality, score: quiz_flaws.every((q) => q.reviewed) ? quizQualityScore(quiz_flaws) : 0,
+  };
   return {
     anon_id: code,
     scores,
@@ -191,7 +197,8 @@ export function toRatingForm(kind: PacketKind, code: string, rating: Rating | Me
 // A module rating is sent with its criteria at the top, as the module rubric always was.
 export function fromRatingForm(kind: PacketKind, values: RatingForm): Rating | MediaRating {
   const { quiz_flaws, ...media } = values;
-  return kind === "module" ? { ...values.scores, anon_id: values.anon_id, quiz_flaws,
+  return kind === "module" ? { ...values.scores, anon_id: values.anon_id,
+    quiz_flaws: quiz_flaws.map(({ question, flaws }) => ({ question, flaws })),
     hallucination_findings: values.hallucination_findings, overall_notes: values.overall_notes } as Rating : media;
 }
 export const raterEmailsSchema = z.object({

@@ -255,6 +255,24 @@ def test_packet_uses_original_components_and_question_snapshot():
     assert module_packet(module, ["Reference"]) == expected
 
 
+def test_study_packet_hides_question_local_citations_without_touching_its_shared_evidence():
+    module = _lesson()
+    q = module.components[3].questions[0]
+    q.stem = "Dựa vào S1, nhận định nào đúng?"
+    q.choices = {"options": ["S1 mô tả OOP", "Mô tả khác (S1, S2)"]}
+    q.explanation = "Theo S1 và S2, OOP tổ chức mã theo đối tượng."
+    module.components[4].questions[0].explanation = "Evidence [S1][S2]."
+
+    packet = module_packet(module, ["Reference S1"])
+
+    assert packet.quiz[0].stem == "Dựa vào tài liệu, nhận định nào đúng?"
+    assert packet.quiz[0].choices == ["Tài liệu mô tả OOP", "Mô tả khác"]
+    assert packet.quiz[0].explanation == "OOP tổ chức mã theo đối tượng."
+    assert packet.practice.explanation == "Evidence."
+    assert packet.source_chunks == ["Reference S1"]
+    assert q.stem == "Dựa vào S1, nhận định nào đúng?"
+
+
 def test_question_edit_after_manual_quiz_edit_keeps_original_rows():
     module = _lesson()
     component = module.components[3]

@@ -1,0 +1,351 @@
+{
+  "new_15": {
+    "any_module_finding": {
+      "after": 5,
+      "before": 8,
+      "both": 4,
+      "improved": 4,
+      "neither": 6,
+      "p_two_sided_exact": 0.375,
+      "regressed": 1
+    },
+    "example_finding_counts": {
+      "after": 2,
+      "before": 5
+    },
+    "pairs": 15,
+    "prevalence_phrase_examples": {
+      "after": 0,
+      "before": 3
+    },
+    "prevalence_phrase_modules": {
+      "after": 0,
+      "before": 3,
+      "both": 0,
+      "improved": 3,
+      "neither": 12,
+      "p_two_sided_exact": 0.25,
+      "regressed": 0
+    },
+    "primary_example_finding": {
+      "after": 1,
+      "before": 4,
+      "both": 0,
+      "improved": 4,
+      "neither": 10,
+      "p_two_sided_exact": 0.375,
+      "regressed": 1
+    },
+    "scores": {
+      "accuracy": {
+        "after": 4.666666666666667,
+        "before": 4.533333333333333,
+        "change": 0.13333333333333333,
+        "higher": 3,
+        "lower": 1,
+        "tied": 11,
+        "wilcoxon_p_exact_sign_permutation": 0.625,
+        "wilcoxon_p_unadjusted": 0.31731050786291415
+      },
+      "examples_feedback": {
+        "after": 4.733333333333333,
+        "before": 4.666666666666667,
+        "change": 0.06666666666666667,
+        "higher": 2,
+        "lower": 1,
+        "tied": 12,
+        "wilcoxon_p_exact_sign_permutation": 1.0,
+        "wilcoxon_p_unadjusted": 0.5637028616507731
+      },
+      "hallucination_score": {
+        "after": 4.6,
+        "before": 4.266666666666667,
+        "change": 0.3333333333333333,
+        "higher": 5,
+        "lower": 1,
+        "tied": 9,
+        "wilcoxon_p_exact_sign_permutation": 0.1875,
+        "wilcoxon_p_unadjusted": 0.0955807045456294
+      }
+    }
+  },
+  "new_cohort": [
+    {
+      "document_id": "727a4a21-1f51-4ebf-8aca-bbe481504631",
+      "file_sha256": "d1a473083c0e5b21f4524d768f0c69a6f8355fd9d9bcf127b41573e425024fce",
+      "filename": "Chap3_Polymorphism.pptx",
+      "passage_count": 10,
+      "source_hash": "60fc30705db930314d5a179a7b8dfd47db1ea35e7d842cae0cf2a75c0921ffb0",
+      "subject": "advanced-programming"
+    },
+    {
+      "document_id": "586d8a16-ff61-4ebf-bea1-eac054c5872a",
+      "file_sha256": null,
+      "filename": "Chap4_Abstract_Interface.pptx",
+      "passage_count": 11,
+      "source_hash": "cae487c033b6118a0fddf3d6a7e63990577338f4550c25aa9854fbe957dee3ce",
+      "subject": "advanced-programming"
+    },
+    {
+      "document_id": "1fbda3ad-fb67-4389-bc0d-fdb4dcebbbc2",
+      "file_sha256": null,
+      "filename": "Chap5_Design_Patterns.pptx",
+      "passage_count": 18,
+      "source_hash": "59fbaf097f81223abc4616f8dd9733c8c067b42c45a528ef9a7b35ec21949dea",
+      "subject": "advanced-programming"
+    },
+    {
+      "document_id": "a19b24be-c271-4980-ae3a-d7674117f93f",
+      "file_sha256": null,
+      "filename": "3. Đạo hàm và vi phân.pdf",
+      "passage_count": 77,
+      "source_hash": "4acd715c785a6303f968a84930fb8e243ec15db99615ae2ee8dc5a7637ab2e62",
+      "subject": "calculus 1"
+    },
+    {
+      "document_id": "7c7d1003-b0fb-4439-939d-c40c257aef73",
+      "file_sha256": null,
+      "filename": "4. Tích phân xác định.pdf",
+      "passage_count": 21,
+      "source_hash": "7b6aa3845cf45289803ba74698a21ec5932a9081bd4793a0b5a0ecab7dc4bc49",
+      "subject": "calculus 1"
+    },
+    {
+      "document_id": "72f452ea-314b-4fc0-a20f-f868f91c48f5",
+      "file_sha256": null,
+      "filename": "5. Tích phân bất định.pdf",
+      "passage_count": 49,
+      "source_hash": "ab03a5366d7f8aa3a5bfff4f617ad65b21f15e8e0aec94f6a0b644e8c40ed064",
+      "subject": "calculus 1"
+    },
+    {
+      "document_id": "4290ef9d-88a3-43a4-b4f5-cd7272ecc27a",
+      "file_sha256": null,
+      "filename": "6. Tích phân suy rộng.pdf",
+      "passage_count": 50,
+      "source_hash": "7b6798e4f0ad7bc976531691d51a4c0593ba5676a3314d719d261532755775d3",
+      "subject": "calculus 1"
+    },
+    {
+      "document_id": "b7e28bdc-cb71-4d6c-bad8-c95e7482951b",
+      "file_sha256": "0e93616442055b7a224267b90f555f6695180309bae74c60f77c66d8c0b1d3fd",
+      "filename": "Week04.mp3",
+      "passage_count": 80,
+      "source_hash": "aaeebfd0261607ec9e423b0813b4c2c7807f24260d6e891791edca9857dc5eb8",
+      "subject": "machine-learning"
+    },
+    {
+      "document_id": "773dc4c2-9314-470f-adfa-6be28019be37",
+      "file_sha256": null,
+      "filename": "Week05.mp3",
+      "passage_count": 92,
+      "source_hash": "d7fd2dc3b77ec99f4b4b8987c8395216a02baecd9ef5c9d0e39b7d982f0b1913",
+      "subject": "machine-learning"
+    },
+    {
+      "document_id": "18491e28-ef55-4871-8891-14e8d95dc622",
+      "file_sha256": null,
+      "filename": "Mobile Dev - Chapter 1.pdf",
+      "passage_count": 14,
+      "source_hash": "fbf8b0b2431ab0d59ca9d5bfb76a764399f0ecf40f3399132a0766bebc08c110",
+      "subject": "mobile-development"
+    },
+    {
+      "document_id": "1933050b-fe15-4a46-9b07-ab4e824ad92d",
+      "file_sha256": null,
+      "filename": "Chapter 4_Threads & Concurency.pdf",
+      "passage_count": 25,
+      "source_hash": "0794223ef76d86d7f2d5c1b7936ca86effa2bd5cc4dffcac1b4723dc8cb98ca6",
+      "subject": "operating-system"
+    },
+    {
+      "document_id": "2168f2d2-e2ff-45f1-8ff7-128904fbcc73",
+      "file_sha256": "fdd8263b546f2d8d6e65a0c3e9bbb3726afb29a596d7f39bdb83a2b3978239ff",
+      "filename": "Chapter 5_CPU Scheduling.pdf",
+      "passage_count": 34,
+      "source_hash": "c2b4dd159c4b41aca13ebdd64d10980a9fe6dae7424635424e79c32577843725",
+      "subject": "operating-system"
+    },
+    {
+      "document_id": "0260d1e4-e702-4bdb-9b53-9a27eec7b23c",
+      "file_sha256": "42c67da24f05c9772ee25fa0a0a5db7aabca830ecbf9301ac77a0b0c7ec942ef",
+      "filename": "Chapter 6_Synchronization Tools.pdf",
+      "passage_count": 33,
+      "source_hash": "51ce4c907aa886b927d2e7f5ce23a7ea6c6fcae9ce12f7bf4ab3f7f83abe2c87",
+      "subject": "operating-system"
+    },
+    {
+      "document_id": "19ab4a5b-449a-4669-b257-8af0b0db5d0d",
+      "file_sha256": null,
+      "filename": "Chapter 3.pptx",
+      "passage_count": 19,
+      "source_hash": "a135dbd5c77a20bb6c231b43f2b780ae03abdd17c1c146f70c1ae34fc9bd3147",
+      "subject": "scientific-socialism"
+    },
+    {
+      "document_id": "a3679550-6a85-4609-b3d3-7521ac426554",
+      "file_sha256": null,
+      "filename": "Chapter1_.pdf",
+      "passage_count": 11,
+      "source_hash": "ca2a45059bb6bbd52b6d082bb8678682c16c9fd77dc9a19edf85c744228e978f",
+      "subject": "mobile-development"
+    }
+  ],
+  "new_cost": {
+    "baseline": {
+      "calls": 457,
+      "reported_usd": 0.44005557,
+      "with_cost": 457
+    },
+    "generate": {
+      "calls": 30,
+      "reported_usd": 0.04058755,
+      "with_cost": 30
+    },
+    "judge": {
+      "calls": 30,
+      "reported_usd": 0.1579052,
+      "with_cost": 30
+    }
+  },
+  "pilot_10": {
+    "any_module_finding": {
+      "after": 1,
+      "before": 4,
+      "both": 1,
+      "improved": 3,
+      "neither": 6,
+      "p_two_sided_exact": 0.25,
+      "regressed": 0
+    },
+    "example_finding_counts": {
+      "after": 0,
+      "before": 4
+    },
+    "pairs": 10,
+    "prevalence_phrase_examples": {
+      "after": 0,
+      "before": 4
+    },
+    "prevalence_phrase_modules": {
+      "after": 0,
+      "before": 3,
+      "both": 0,
+      "improved": 3,
+      "neither": 7,
+      "p_two_sided_exact": 0.25,
+      "regressed": 0
+    },
+    "primary_example_finding": {
+      "after": 0,
+      "before": 3,
+      "both": 0,
+      "improved": 3,
+      "neither": 7,
+      "p_two_sided_exact": 0.25,
+      "regressed": 0
+    },
+    "scores": {
+      "accuracy": {
+        "after": 4.9,
+        "before": 4.8,
+        "change": 0.1,
+        "higher": 2,
+        "lower": 1,
+        "tied": 7,
+        "wilcoxon_p_exact_sign_permutation": 1.0,
+        "wilcoxon_p_unadjusted": 1.0
+      },
+      "examples_feedback": {
+        "after": 5,
+        "before": 5,
+        "change": 0,
+        "higher": 0,
+        "lower": 0,
+        "tied": 10,
+        "wilcoxon_p_exact_sign_permutation": 1.0,
+        "wilcoxon_p_unadjusted": 1.0
+      },
+      "hallucination_score": {
+        "after": 4.9,
+        "before": 4.6,
+        "change": 0.3,
+        "higher": 3,
+        "lower": 0,
+        "tied": 7,
+        "wilcoxon_p_exact_sign_permutation": 0.25,
+        "wilcoxon_p_unadjusted": 0.25
+      }
+    }
+  },
+  "pooled_25_exploratory": {
+    "any_module_finding": {
+      "after": 6,
+      "before": 12,
+      "both": 5,
+      "improved": 7,
+      "neither": 12,
+      "p_two_sided_exact": 0.0703125,
+      "regressed": 1
+    },
+    "example_finding_counts": {
+      "after": 2,
+      "before": 9
+    },
+    "pairs": 25,
+    "prevalence_phrase_examples": {
+      "after": 0,
+      "before": 7
+    },
+    "prevalence_phrase_modules": {
+      "after": 0,
+      "before": 6,
+      "both": 0,
+      "improved": 6,
+      "neither": 19,
+      "p_two_sided_exact": 0.03125,
+      "regressed": 0
+    },
+    "primary_example_finding": {
+      "after": 1,
+      "before": 7,
+      "both": 0,
+      "improved": 7,
+      "neither": 17,
+      "p_two_sided_exact": 0.0703125,
+      "regressed": 1
+    },
+    "scores": {
+      "accuracy": {
+        "after": 4.76,
+        "before": 4.64,
+        "change": 0.12,
+        "higher": 5,
+        "lower": 2,
+        "tied": 18,
+        "wilcoxon_p_exact_sign_permutation": 0.453125,
+        "wilcoxon_p_unadjusted": 0.25683925795785656
+      },
+      "examples_feedback": {
+        "after": 4.84,
+        "before": 4.8,
+        "change": 0.04,
+        "higher": 2,
+        "lower": 1,
+        "tied": 22,
+        "wilcoxon_p_exact_sign_permutation": 1.0,
+        "wilcoxon_p_unadjusted": 0.5637028616507731
+      },
+      "hallucination_score": {
+        "after": 4.72,
+        "before": 4.4,
+        "change": 0.32,
+        "higher": 8,
+        "lower": 1,
+        "tied": 16,
+        "wilcoxon_p_exact_sign_permutation": 0.03515625,
+        "wilcoxon_p_unadjusted": 0.02092133533779403
+      }
+    }
+  }
+}

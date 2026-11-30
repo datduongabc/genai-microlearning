@@ -45,6 +45,8 @@ function renderPage() {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(api.getMoodleAccount).mockResolvedValue({ email: 'teacher@example.com', status: 'linked' })
+  vi.mocked(api.getLatestModuleChat).mockResolvedValue({ session_id: null, messages: [] })
+  vi.mocked(api.startNewModuleChat).mockResolvedValue('session-fresh')
 })
 
 it('shows citation labels and reveals the original chunk only when opened', async () => {
@@ -791,5 +793,97 @@ describe('ModulePreviewPage - keyboard focus', () => {
     await user.keyboard('{Enter}')
     await waitFor(() => expect(api.updateComponentContent).toHaveBeenCalled())
     await waitFor(() => expect(within(part).getByRole('button', { name: 'Sửa' })).toHaveFocus())
+  })
+})
+
+describe('ModulePreviewPage - UX-01 chat-edit history', () => {
+  it('allows drafting while history loads and sends the draft to the restored session', async () => {
+    vi.mocked(api.getModule).mockResolvedValue(baseModule)
+    let finishLoading!: (value: Awaited<ReturnType<typeof api.getLatestModuleChat>>) => void
+    vi.mocked(api.getLatestModuleChat).mockReturnValue(new Promise((resolve) => { finishLoading = resolve }))
+    vi.mocked(api.chatEditModule).mockResolvedValue({
+      session_id: 'session-saved', applied: false, reply: 'Đã thêm ví dụ.', edit_count: 0,
+    })
+    renderPage()
+
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Yêu cầu chỉnh sửa' }), 'Thêm ví dụ')
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải lịch sử chỉnh sửa…')
+    const send = screen.getByRole('button', { name: 'Gửi yêu cầu' })
+    expect(send).toBeDisabled()
+    expect(api.chatEditModule).not.toHaveBeenCalled()
+
+    finishLoading({ session_id: 'session-saved', messages: [] })
+    await waitFor(() => expect(send).toBeEnabled())
+    await userEvent.click(send)
+    await waitFor(() => expect(api.chatEditModule).toHaveBeenCalledWith('module-1', 'Thêm ví dụ', 'session-saved'))
+  })
+
+  it('reports a history request failure in Vietnamese', async () => {
+    vi.mocked(api.getModule).mockResolvedValue(baseModule)
+    const response = { status: 500, statusText: 'Internal Server Error', headers: {}, config: {} as InternalAxiosRequestConfig, data: {} } as AxiosResponse
+    vi.mocked(api.getLatestModuleChat).mockRejectedValue(new AxiosError('Request failed with status code 500', 'ERR_BAD_RESPONSE', undefined, undefined, response))
+    renderPage()
+
+    expect(await screen.findByText('Không tải được lịch sử chỉnh sửa trước.')).toBeInTheDocument()
+    expect(screen.queryByText(/Request failed/)).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Yêu cầu chỉnh sửa' })).toBeEnabled()
+  })
+
+  it('keeps the current conversation and draft when opening a new conversation fails', async () => {
+    vi.mocked(api.getModule).mockResolvedValue(baseModule)
+    vi.mocked(api.getLatestModuleChat).mockResolvedValue({
+      session_id: 'session-saved',
+      messages: [{ id: 'm1', role: 'user', content: 'Rút gọn slide 1' }],
+    })
+    vi.mocked(api.startNewModuleChat).mockRejectedValueOnce(new Error('Service unavailable'))
+    vi.mocked(api.chatEditModule).mockResolvedValue({
+      session_id: 'session-saved', applied: false, reply: 'Đã thêm ví dụ.', edit_count: 0,
+    })
+    renderPage()
+
+    const field = await screen.findByRole('textbox', { name: 'Yêu cầu chỉnh sửa' })
+    await userEvent.type(field, 'Thêm ví dụ')
+    await userEvent.click(await screen.findByRole('button', { name: 'Cuộc trò chuyện mới' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không mở được cuộc trò chuyện mới.')
+    expect(screen.getByRole('log')).toHaveTextContent('Rút gọn slide 1')
+    expect(field).toHaveValue('Thêm ví dụ')
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
+    await waitFor(() => expect(api.chatEditModule).toHaveBeenCalledWith('module-1', 'Thêm ví dụ', 'session-saved'))
+  })
+
+  it('restores the latest module chat-edit session, continues it, and starts a new conversation on request', async () => {
+    vi.mocked(api.getModule).mockResolvedValue(baseModule)
+    vi.mocked(api.getLatestModuleChat).mockResolvedValue({
+      session_id: 'session-saved',
+      messages: [
+        { id: 'm1', role: 'user', content: 'Rút gọn slide 1' },
+        { id: 'm2', role: 'assistant', content: 'Đã rút gọn slide 1.' },
+      ],
+    })
+    vi.mocked(api.chatEditModule)
+      .mockResolvedValueOnce({ session_id: 'session-saved', applied: false, reply: 'Đã thêm ví dụ.', edit_count: 0 })
+      .mockResolvedValueOnce({ session_id: 'session-fresh', applied: false, reply: 'Bắt đầu mạch mới.', edit_count: 0 })
+
+    renderPage()
+
+    const log = await screen.findByRole('log', { name: 'Lịch sử chỉnh sửa' })
+    await waitFor(() => expect(log).toHaveTextContent('Rút gọn slide 1'))
+    expect(log).toHaveTextContent('Đã rút gọn slide 1.')
+
+    const field = screen.getByRole('textbox', { name: 'Yêu cầu chỉnh sửa' })
+    await userEvent.type(field, 'Thêm ví dụ')
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
+    await waitFor(() => expect(api.chatEditModule).toHaveBeenLastCalledWith('module-1', 'Thêm ví dụ', 'session-saved'))
+    expect(log).toHaveTextContent('Đã thêm ví dụ.')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cuộc trò chuyện mới' }))
+    await waitFor(() => expect(api.startNewModuleChat).toHaveBeenCalledWith('module-1'))
+    expect(log).toHaveTextContent('')
+    expect(screen.queryByRole('button', { name: 'Cuộc trò chuyện mới' })).not.toBeInTheDocument()
+
+    await userEvent.type(field, 'Đổi câu hỏi')
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
+    await waitFor(() => expect(api.chatEditModule).toHaveBeenLastCalledWith('module-1', 'Đổi câu hỏi', 'session-fresh'))
+    expect(log).toHaveTextContent('Bắt đầu mạch mới.')
   })
 })

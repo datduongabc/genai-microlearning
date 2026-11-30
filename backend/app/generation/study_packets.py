@@ -33,6 +33,7 @@ from app.generation.module_generation_pipeline import (
     matching_control,
     run_module_generation,
 )
+from app.generation.quiz_references import quiz_text_for_readers
 from app.llm.gateway import experiment_mode, using_model
 from app.models import Chunk, ComponentType, Job, JobStatus, JobType, Module
 from app.retrieval.search import ChunkScope, retrieve
@@ -162,6 +163,20 @@ def _questions(module: Module, component_type: ComponentType) -> list[QuizQuesti
     ]
 
 
+def blind_module_packet(packet: ModuleContentInput) -> ModuleContentInput:
+    """Clean the learner-visible question fields without changing the evidence or the answer keys."""
+    def blind(question: QuizQuestionInput) -> QuizQuestionInput:
+        stem, choices, explanation = quiz_text_for_readers(question.stem, question.choices, question.explanation)
+        return question.model_copy(update={"stem": stem, "choices": choices, "explanation": explanation})
+
+    return packet.model_copy(update={
+        # Blanking markers keeps offsets used by the claim evaluation outputs.
+        "content_markdown": MARKER.sub(lambda m: " " * len(m[0]), packet.content_markdown),
+        "quiz": [blind(q) for q in packet.quiz],
+        "practice": blind(packet.practice),
+    })
+
+
 def module_packet(module: Module, sources: list[str]) -> ModuleContentInput:
     """Gói của một module đã lưu, như nhau cho cả hai nhóm."""
     quiz = _questions(module, ComponentType.quiz)
@@ -171,20 +186,19 @@ def module_packet(module: Module, sources: list[str]) -> ModuleContentInput:
     content = _component(module, ComponentType.content)
     slides = _component(module, ComponentType.slides)
     examples = _component(module, ComponentType.example)
-    return ModuleContentInput(
+    return blind_module_packet(ModuleContentInput(
         anon_id="",
         topic=module.title,
         bloom_level=module.bloom_level,
         learning_objective=module.learning_objective,
         sub_objectives=list(module.sub_objectives or []),
-        # Blank marker characters so blinded packets hide source codes but preserve Content offsets.
-        content_markdown=MARKER.sub(lambda m: " " * len(m[0]), (_original_content(content).get("markdown") or "")) if content else "",
+        content_markdown=(_original_content(content).get("markdown") or "") if content else "",
         slides=[SlideInput(**s) for s in ((_original_content(slides).get("slides") or []) if slides else [])],
         examples=[ExampleInput(**e) for e in ((_original_content(examples).get("examples") or []) if examples else [])],
         quiz=quiz,
         practice=practice[0],
         source_chunks=sources,
-    )
+    ))
 
 
 def _control_of(db: Session, module: Module, model_alias: str | None, self_check: bool) -> Module:

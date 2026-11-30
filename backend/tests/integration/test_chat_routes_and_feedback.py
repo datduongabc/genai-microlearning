@@ -5,7 +5,7 @@ import uuid
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import func, text
 
 from app.auth.security import create_access_token
 from app.chat import cache as chat_cache
@@ -14,7 +14,7 @@ from app.config import settings
 from app.db import SessionLocal
 from app.ingestion.embeddings import embed_texts
 from app.main import app
-from app.models import ChatMessage, Chunk, Course, CourseMember, Document, DocumentStatus, User
+from app.models import ChatMessage, Chunk, Course, CourseMember, Document, DocumentStatus, FlashcardSet, User
 from app.retrieval import search
 from tests.sse import events as _events
 
@@ -123,6 +123,23 @@ def test_opening_a_document_to_learners_changes_which_saved_answers_they_get(wor
     _, closed = _ask(world, "Heap là gì?")
     # Nothing to search in: not covered, without a model call and not from the saved answer.
     assert closed["content"] == service.NOT_COVERED
+    assert len(calls) == 1
+
+
+def test_a_closed_document_with_published_flashcards_never_reaches_a_learner_through_a_saved_answer(world):
+    """Published flashcards make a closed document's row visible to learners (0059) but not its passages,
+    so a lecturer's saved answer drawn from those passages must not be served to a learner."""
+    ids, calls = world
+    with SessionLocal() as db:
+        db.get(Document, ids["document"]).learner_access = False
+        db.add(FlashcardSet(document_id=ids["document"], course_id=ids["course"], output_language="vi",
+                            model_alias="test", published_at=func.now()))
+        db.commit()
+    _, lecturer = _ask(world, "Heap là gì?", who="owner")
+    assert lecturer["content"] == "Heap là cây nhị phân [S1]."
+    _, learner = _ask(world, "Heap là gì?")
+    assert learner["content"] == service.NOT_COVERED
+    assert learner["citations"] == []
     assert len(calls) == 1
 
 

@@ -11,7 +11,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
@@ -38,8 +38,8 @@ from app.config import settings
 from app.db import RequestSessionLocal, get_db
 from app.ingestion.redaction import redact
 from app.llm.gateway import active_model
-from app.models import ChatMessage, ChatRole, ChatSession, Course, User
-from app.retrieval.search import retrieve_for_chat
+from app.models import ChatMessage, ChatRole, ChatSession, Chunk, Course, User
+from app.retrieval.search import corpus_fingerprint, retrieve_for_chat
 
 router = APIRouter(prefix="/courses/{course_id}/chat", tags=["chat"], dependencies=[Depends(get_current_user)])
 
@@ -108,6 +108,11 @@ class _Turn:
     cache_key: str | None
 
 
+class _CachedAnswer(BaseModel):
+    answer: ChatAnswer
+    chunk_ids: list[uuid.UUID] = Field(min_length=1)
+
+
 def _start_turn(db: Session, course_id: uuid.UUID, payload: ChatRequest, user: User) -> _Turn:
     """Saves the question and closes the session: an answer takes seconds, and must not hold a connection."""
     require_course_reader(db, db.get(Course, course_id), user)
@@ -124,13 +129,9 @@ def _start_turn(db: Session, course_id: uuid.UUID, payload: ChatRequest, user: U
             .order_by(ChatMessage.created_at.desc()).limit(HISTORY_TURNS).all())
     history = [{"role": r.role.value, "content": r.content} for r in reversed(rows)]
     key = None
-    if not history:
-        # The documents this person may read, as row level security shows them: a learner and a lecturer
-        # see different sets, so they never share a saved answer drawn from a document one of them cannot see.
-        documents = db.scalar(text(
-            "SELECT md5(coalesce(string_agg(id::text, ',' ORDER BY id), '')) FROM documents"
-            " WHERE course_id = :course AND status = 'embedded'"), {"course": course_id})
-        key = chat_cache.cache_key(course_id, documents, active_model(), message)
+    # Published media can make a document row visible while its passages stay closed.
+    if not history and settings.chat_cache_seconds and (corpus := corpus_fingerprint(db, course_id)):
+        key = chat_cache.cache_key(course_id, corpus, active_model(), message)
     turn = _Turn(user.id, course_id, session.id, message, history, key)
     db.commit()
     db.close()
@@ -141,6 +142,23 @@ def _user_session(user_id: uuid.UUID) -> Session:
     db = RequestSessionLocal()
     db.info["rls_user_id"] = user_id
     return db
+
+
+def _cached_answer(turn: _Turn, key: str) -> ChatAnswer | None:
+    saved = chat_cache.get(key)
+    if saved is None:
+        return None
+    try:
+        entry = _CachedAnswer.model_validate(saved)
+    except ValidationError:
+        return None
+    # Retrieval runs after the fingerprint in another transaction. Check every passage the model
+    # saw, including ones it did not cite, against the reader's current row-level permissions.
+    with _user_session(turn.user_id) as db:
+        visible = set(db.scalars(select(Chunk.id).where(
+            Chunk.course_id == turn.course_id, Chunk.id.in_(entry.chunk_ids),
+        )))
+    return entry.answer if visible == set(entry.chunk_ids) else None
 
 
 def _search(turn: _Turn, query: str) -> tuple[list, list[float] | None, list[dict]]:
@@ -210,8 +228,7 @@ async def _answer_events(turn: _Turn) -> AsyncIterator[str]:
             yield _event("delta", {"text": reply})
             yield await finish(ChatAnswer(answer=reply, citations=[]), "small_talk")
             return
-        if turn.cache_key and (saved := await asyncio.to_thread(chat_cache.get, turn.cache_key)):
-            answer = ChatAnswer.model_validate(saved)
+        if turn.cache_key and (answer := await asyncio.to_thread(_cached_answer, turn, turn.cache_key)):
             yield _event("delta", {"text": answer.answer})
             yield await finish(answer, "cached")
             return
@@ -249,7 +266,8 @@ async def _answer_events(turn: _Turn) -> AsyncIterator[str]:
                 route = "instructions_withheld"
             elif route == "answered" and turn.cache_key and scores is not None:
                 # Not an answer drawn from unranked passages while Jev was down: it would outlive the outage.
-                await asyncio.to_thread(chat_cache.put, turn.cache_key, part.model_dump())
+                entry = _CachedAnswer(answer=part, chunk_ids=[chunk.id for chunk in chunks])
+                await asyncio.to_thread(chat_cache.put, turn.cache_key, entry.model_dump(mode="json"))
             yield await finish(part, route)
     except Exception:
         # The 200 has already gone out, so this is the only way left to tell the reader.
@@ -303,14 +321,16 @@ class LatestChatResponse(BaseModel):
     messages: list[ChatMessageResponse]
 
 
-def _latest_session(db: Session, course_id: uuid.UUID, user_id: uuid.UUID) -> ChatSession | None:
+def _latest_session(
+    db: Session, course_id: uuid.UUID, user_id: uuid.UUID, module_id: uuid.UUID | None = None,
+) -> ChatSession | None:
     # By its newest message, or when it was opened if it has none yet: "Cuộc trò chuyện mới" opens
     # an empty one, and a reload must bring that back rather than the conversation it replaced.
     used = func.coalesce(func.max(ChatMessage.created_at), ChatSession.created_at)
+    scope = ChatSession.module_id == module_id if module_id is not None else ChatSession.module_id.is_(None)
     return db.scalar(
         select(ChatSession).outerjoin(ChatMessage)
-        .where(ChatSession.course_id == course_id, ChatSession.user_id == user_id,
-               ChatSession.module_id.is_(None))
+        .where(ChatSession.course_id == course_id, ChatSession.user_id == user_id, scope)
         .group_by(ChatSession.id).order_by(used.desc()).limit(1)
     )
 

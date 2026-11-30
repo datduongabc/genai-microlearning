@@ -162,7 +162,7 @@ export function CoursesPage() {
                 {c.moodle_course_id !== null && <div className="course-meta">Đã liên kết khóa học Moodle #{c.moodle_course_id}</div>}
               </div>
               {/* Delete sits behind a menu: a red word on every row pulled the eye to the riskiest action. */}
-              <DropdownMenu>
+              {c.is_owner !== false && <DropdownMenu>
                 <DropdownMenuTrigger className="icon-button" aria-label={`Thao tác khác với ${c.name}`}>
                   <Ellipsis aria-hidden="true" />
                 </DropdownMenuTrigger>
@@ -179,7 +179,7 @@ export function CoursesPage() {
                     <Trash2 aria-hidden="true" />{deletingId === c.id ? "Đang xóa…" : "Xóa môn học"}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
-              </DropdownMenu>
+              </DropdownMenu>}
             </li>
           ))}
         </ul>

@@ -110,10 +110,11 @@ def _evaluation(flaws: list[dict]) -> dict:
 
 def test_the_judge_must_check_every_question_of_the_packet_once():
     context = question_context(_packet())  # two quiz questions and the practice question
-    every = [{"question": n} for n in (1, 2, 3)]
+    every = [{"question": n, "flaws": []} for n in (1, 2, 3)]
     evaluation = ModuleEvaluation.model_validate(_evaluation(every), context=context)
     assert evaluation.quiz_quality.score == 5 and evaluation.accuracy.score == 1
-    for flaws in (every[:2], [*every, {"question": 4}], [every[1], every[0], every[2]]):
+    for flaws in (every[:2], [*every, {"question": 4, "flaws": []}], [every[1], every[0], every[2]],
+                  [{"question": 1}, *every[1:]]):
         with pytest.raises(ValidationError):
             ModuleEvaluation.model_validate(_evaluation(flaws), context=context)
 

@@ -17,6 +17,8 @@ from tests.job_helpers import claimed
 PAGE = """<html><body><h1>Lab 3</h1>
 <p>Liên hệ trợ giảng: tro.giang@hcmut.edu.vn hoặc 0912 345 678.</p>
 <p>Khoá thử: OPENROUTER_API_KEY=sk-or-v1-0123456789abcdef0123456789abcdef</p>
+<p>Cận trên có dấu là +2147483647.</p>
+<pre>token = next_token()</pre>
 <p>Tiến trình chờ CPU nằm trong hàng đợi sẵn sàng.</p></body></html>"""
 
 
@@ -67,8 +69,12 @@ def test_secrets_and_contacts_never_reach_the_stored_text_or_the_next_step(world
     doc_id = _extract(world, "lab3.html", PAGE)
     with SessionLocal() as db:
         doc = db.get(Document, doc_id)
-        stored = doc.raw_text + db.execute(
+        next_step = db.execute(
             text("select payload::text from jobs where document_id = :d"), {"d": doc_id}).scalar_one()
+        stored = doc.raw_text + next_step
+        for example in ("+2147483647", "token = next_token()"):
+            assert example in doc.raw_text
+            assert example in next_step
     for secret in ("tro.giang@hcmut.edu.vn", "0912 345 678", "sk-or-v1-0123456789abcdef"):
         assert secret not in stored
     assert "hàng đợi sẵn sàng" in stored

@@ -71,6 +71,24 @@ curl -H "Authorization: Bearer $access_token" -H 'Content-Type: application/json
   --data-binary @items.json "http://localhost:8000/studies/$study_id/items"
 ```
 
+### Chuẩn bị lại gói cũ để chấm mù
+
+Một số gói cũ chứa mã đoạn như `S1` trong câu hỏi hoặc lời giải.
+Các mã đó thuộc lượt truy hồi riêng của câu, nên không chỉ đến đoạn cùng số trong tài liệu đối chiếu của gói.
+Chạy các lệnh sau từ `backend/` để tạo một bản sao làm sạch và chấm lại bằng hai judge của bộ Luna nếu cần.
+
+```sh
+PYTHONPATH=. uv run python scripts/blind_study_packets.py \
+  ../docs/measurements/module-study/packets-luna --out /tmp/packets-luna-blind
+PYTHONPATH=. uv run python scripts/run_judge.py \
+  /tmp/packets-luna-blind --judges claude-fast,gemini-flash --out /tmp/judge-v3-luna-blind.jsonl
+```
+
+Bản sao giữ tên tệp, mã cặp, khoá đáp án và các đoạn đối chiếu để người chấm và LLM judge dùng chung văn bản.
+Nạp chính thư mục `/tmp/packets-luna-blind` vào một nghiên cứu mới bằng `scripts/import_study_packets.py` trước khi mời người chấm.
+Mỗi bộ văn bản có tệp kết quả riêng để lệnh chấm lại không tiếp tục từ điểm của gói cũ.
+Đợt chấm lại ngày 29/11 đã có [tệp kết quả](measurements/module-study/judge-v3-luna-clean.jsonl).
+
 Mỗi lần nạp xáo lại mã `M01`, `M02`, ... của **toàn bộ** nghiên cứu draft, để
 nhóm nạp sau không luôn nhận dãy mã lớn hơn. Mã trong `packet.anon_id` và
 `study_items.anon_code` luôn khớp nhau. Việc nạp là một transaction và khóa
@@ -128,10 +146,11 @@ thêm đơn vị được nữa (409). Nghiên cứu `closed` từ chối lưu v
 với 409.
 
 Trang **Chấm nghiên cứu** (`/studies`) liệt kê các nghiên cứu được mời cùng
-tiến độ "Đã chấm n/tổng". Trang chấm của một đơn vị hiện mã ẩn danh và chủ đề
-ở đầu trang; gói chấm chia thành các tab, mở sẵn tab đoạn nguồn: đoạn nguồn,
-mục tiêu học tập, nội dung, slide, ví dụ, bài luyện tập, quiz và giải thích
-đáp án, mỗi lần chỉ hiện một tab. Bên cạnh là biểu mẫu chín tiêu chí chấm điểm của rubric, trong đó chất lượng quiz là danh sách lỗi của từng câu, cùng danh sách khẳng định không có căn cứ;
+tiến độ "Đã chấm n/tổng".
+Trang chấm của một đơn vị hiện mã ẩn danh và chủ đề ở đầu trang, rồi mở tab mục tiêu học tập.
+Tab **Đoạn nguồn** cho phép đối chiếu với các đoạn trích đi kèm và nằm cạnh các tab nội dung, slide, ví dụ, bài luyện tập, quiz và giải thích đáp án.
+Biểu mẫu chín tiêu chí có danh sách lỗi để người chấm kiểm tra và xác nhận từng câu trước khi hệ thống tính điểm chất lượng quiz.
+Danh sách khẳng định không có căn cứ nằm dưới các tiêu chí.
 mức Bloom khai báo chỉ hiện cạnh tiêu chí `bloom_fidelity`, không hiện trong gói. Nội dung đang
 nhập không được lưu nháp: khi biểu mẫu có thay đổi chưa lưu, chuyển sang gói
 khác, bấm một liên kết, đăng xuất, tải lại hoặc đóng trang đều hỏi xác nhận

@@ -112,7 +112,10 @@ it("renders the whole anonymous packet and saves/edits all rubric criteria", asy
     await user.type(field, "Có căn cứ");
   // The quiz score is computed from the flaws marked: two on one of the two questions halves it.
   expect(screen.queryByRole("radiogroup", { name: "Điểm Chất lượng quiz" })).not.toBeInTheDocument();
-  expect(screen.getByText("Điểm tự tính: 5/5")).toBeInTheDocument();
+  expect(screen.queryByText("Điểm tự tính: 5/5")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Lưu đánh giá" }));
+  expect(api.saveRating).not.toHaveBeenCalled();
+  expect(await screen.findByRole("alert", { name: "" })).toHaveTextContent(/Xác nhận đã kiểm tra/);
   const first = screen.getByText("Câu 1").closest("details")!;
   // Each question is named with its stem, so the rater need not look it up in the Quiz tab.
   expect(first.querySelector("summary")).toHaveTextContent("Câu 1Câu hỏi");
@@ -120,6 +123,11 @@ it("renders the whole anonymous packet and saves/edits all rubric criteria", asy
   await user.click(within(first).getByLabelText("Dùng từ tuyệt đối (luôn luôn, không bao giờ, tất cả)"));
   await user.click(within(first).getByLabelText("Có phương án nhiễu vô lý"));
   expect(screen.getByText("2 lỗi")).toBeInTheDocument();
+  await user.click(within(first).getByLabelText("Đã kiểm tra Câu 1"));
+  expect(screen.queryByText("Điểm tự tính: 3/5")).not.toBeInTheDocument();
+  const practice = screen.getByText("Bài luyện tập", { selector: ".flaw-question > span:first-child" }).closest("details")!;
+  await user.click(within(practice).getByText("Bài luyện tập"));
+  await user.click(within(practice).getByLabelText("Đã kiểm tra Bài luyện tập"));
   expect(screen.getByText("Điểm tự tính: 3/5")).toBeInTheDocument();
   await user.click(screen.getByText("Ghi chú chung"));
   await user.type(screen.getByLabelText("Ghi chú tổng quan"), "Tổng quan");
@@ -161,8 +169,7 @@ it("shows breadcrumb, tabs, Bloom placement, hidden quiz answers, missing counte
   expect(trail).toHaveTextContent("Nghiên cứu / Nghiên cứu / M01");
 
   expect(screen.getByText("Mục tiêu con")).toBeVisible();
-  // Raters check against the reference file; a tab of passages meant nothing to them.
-  expect(screen.queryByRole("tab", { name: /Đoạn nguồn/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: "Đoạn nguồn" })).toBeInTheDocument();
   expect(screen.queryByText("Nguồn đối chiếu")).not.toBeInTheDocument();
   screen.getByRole("tab", { name: "Mục tiêu" }).focus();
   await user.keyboard("{ArrowRight}");
@@ -182,6 +189,8 @@ it("shows breadcrumb, tabs, Bloom placement, hidden quiz answers, missing counte
       expect(screen.queryByText("Lời giải")).not.toBeInTheDocument();
     } else if (tab.textContent === "Giải thích đáp án") {
       expect(screen.getAllByLabelText("Đáp án đúng")).toHaveLength(2);
+    } else if (tab.textContent === "Đoạn nguồn") {
+      expect(within(panel).getByText("Nguồn đối chiếu")).toBeVisible();
     }
   }
 

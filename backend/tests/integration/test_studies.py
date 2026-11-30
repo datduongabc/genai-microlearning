@@ -250,7 +250,8 @@ def rating_values():
     return ModuleEvaluation(anon_id="M01", **{field: score for field in (
         "accuracy", "completeness", "consistency", "hallucination_score", "slide_quality",
         "quiz_quality", "bloom_fidelity", "query_alignment", "examples_feedback")},
-        quiz_flaws=[{"question": 1}, {"question": 2}], overall_notes="Overall").model_dump(exclude={"anon_id"})
+        quiz_flaws=[{"question": 1, "flaws": []}, {"question": 2, "flaws": []}],
+        overall_notes="Overall").model_dump(exclude={"anon_id"})
 
 
 def test_loading_freezes_after_a_human_rating_or_leaving_draft(world):
@@ -478,6 +479,25 @@ def test_loads_exported_pairs_without_their_modules_and_pairs_them(world):
     assert again.status_code == 409
 
 
+def test_loads_blinded_questions_from_legacy_exports_without_changing_the_evidence(world):
+    sid = create_study(world)
+    pair = uuid.uuid4()
+    rag, control = _imported(pair, "rag_llm"), _imported(pair, "llm_no_rag")
+    rag["packet"]["quiz"][0]["explanation"] = "According to S2, X is the answer."
+    rag["packet"]["content_markdown"] = "X is a concept [S1]."
+    for item in (rag, control):
+        item["packet"]["source_chunks"] = ["Example of the state S1"]
+
+    response = load(world, sid, imported_packets=[rag, control])
+
+    assert response.status_code == 201, response.text
+    blinded = next(item["packet"] for item in response.json() if item["group"] == "rag_llm")
+    assert blinded["quiz"][0]["explanation"] == "X is the answer."
+    assert blinded["source_chunks"] == ["Example of the state S1"]
+    assert len(blinded["content_markdown"]) == len(rag["packet"]["content_markdown"])
+    assert "[S1]" not in blinded["content_markdown"]
+
+
 def test_refuses_an_imported_pair_that_is_not_one_rag_and_one_no_rag(world):
     sid = create_study(world)
     pair = uuid.uuid4()
@@ -486,6 +506,19 @@ def test_refuses_an_imported_pair_that_is_not_one_rag_and_one_no_rag(world):
     twice = load(world, sid, imported_packets=[_imported(pair, "rag_llm"), _imported(pair, "rag_llm")])
 
     assert alone.status_code == 422 and twice.status_code == 422
+
+
+def test_an_imported_pair_cannot_give_raters_different_reference_passages(world):
+    sid = create_study(world)
+    pair = uuid.uuid4()
+    rag = _imported(pair, "rag_llm")
+    control = _imported(pair, "llm_no_rag")
+    control["packet"]["source_chunks"] = []
+
+    response = load(world, sid, imported_packets=[rag, control])
+
+    assert response.status_code == 422
+    assert "same source passages" in response.text
 
 
 def test_candidates_list_the_admins_rag_modules_and_where_they_stand(world):

@@ -129,9 +129,10 @@ def test_quiz_quality_is_computed_from_the_flaws_of_every_question(blind):
     body['quiz_flaws'][0]['flaws'] = ['vague_terms', 'absolute_terms']
     saved = client.put(path, headers=blind['teacher_headers'], json=body)
     assert saved.status_code == 200 and saved.json()['quiz_quality']['score'] == 3
-    # Every question of the packet is checked once: one left out, or one that is not there, is refused.
-    for flaws in ([{'question': 1}], [{'question': 1}, {'question': 2}, {'question': 3}],
-                  [{'question': 1}, {'question': 2, 'flaws': ['not_a_flaw']}]):
+    # Each question requires an explicit list, even when the rater did not flag any flaws.
+    every = [{'question': 1, 'flaws': []}, {'question': 2, 'flaws': []}]
+    for flaws in (every[:1], [*every, {'question': 3, 'flaws': []}],
+                  [every[0], {'question': 2}], [every[0], {'question': 2, 'flaws': ['not_a_flaw']}]):
         response = client.put(path, headers=blind['teacher_headers'], json={**body, 'quiz_flaws': flaws})
         assert response.status_code == 422, flaws
 
@@ -156,7 +157,7 @@ def test_a_study_on_an_older_rubric_takes_no_new_module_rating_and_keeps_its_res
     mine = next(i for i in second['items'] if i['id'] == item['id'])['rating']
     assert mine['accuracy'] == {'score': 4, 'justification': 'v1'} and 'examples_feedback' not in mine
     assert client.get(f'/studies/{sid}/results/raters/1.csv', headers=blind['headers']).text.splitlines()[0] == (
-        'anon_id,' + ','.join(k for k in DIMENSIONS if k != 'examples_feedback') + ',hallucination_notes')
+        'anon_id,' + ','.join(k for k in DIMENSIONS if k != 'examples_feedback') + ',hallucination_notes,pair_id,group')
 
 
 def test_database_blind_projection_and_rating_rls(blind):

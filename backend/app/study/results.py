@@ -81,18 +81,24 @@ def evaluation_of(rating: Rating, anon_code: str) -> dict:
                                      if key != "anon_id" and getattr(rating, key) is not None}}
 
 
-def rater_csv(ratings: list[tuple[StudyItem, Rating]], criteria: list[str] = CRITERIA) -> str:
+def rater_csv(ratings: list[tuple[StudyItem, Rating]], criteria: list[str] = CRITERIA,
+              pairs: dict[str, str] | None = None) -> str:
     """One rater's file in the format of docs/rubric.md section 5, which analyze_study.py reads."""
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
-    writer.writerow(["anon_id", *criteria, "hallucination_notes"])
+    writer.writerow(["anon_id", *criteria, "hallucination_notes", "pair_id", "group"])
     # Module packets only: analyze_study.py compares RAG to no-RAG on the module rubric.
     for item, rating in ratings:
         if rating.scores is not None:
             continue
         writer.writerow([item.anon_code, *(getattr(rating, c)["score"] for c in criteria),
-                         finding_notes(rating.hallucination_findings)])
+                         finding_notes(rating.hallucination_findings), _analysis_pair(item, pairs), item.group])
     return out.getvalue()
+
+
+def _analysis_pair(item: StudyItem, pairs: dict[str, str] | None) -> str:
+    # Preserve the exported packet identity across a study's reblinding to M01, M02, ... .
+    return str(item.pair_id) if item.pair_id is not None else (pairs or {}).get(item.anon_code, item.anon_code)
 
 
 def rater_names(db: Session, emails) -> dict[str, str]:
@@ -130,7 +136,7 @@ def judge_jsonl(db: Session, study_id: uuid.UUID) -> str:
         return ""
     pairs, _ = pair_ids(list(db.scalars(select(StudyItem).where(StudyItem.study_id == study_id))))
     return "".join(json.dumps({
-        "anon_id": item.anon_code, "pair_id": pairs[item.anon_code], "group": item.group,
+        "anon_id": item.anon_code, "pair_id": _analysis_pair(item, pairs), "group": item.group,
         "judge": rating.judge_alias, "judge_model": rating.judge_model,
         "evaluation": evaluation_of(rating, item.anon_code),
     }, ensure_ascii=False) + "\n" for item, rating in rows)

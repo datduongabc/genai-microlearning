@@ -181,8 +181,12 @@ def test_rater_csv_is_the_file_the_analysis_reads(blind, tmp_path):
     path = tmp_path / "rater.csv"
     path.write_text(response.text, encoding="utf-8")
     assert {code: s["accuracy"] for code, s in analyze_study.load_human(str(path)).items()} == {c: 3 for c in codes}
-    row = next(csv.DictReader(io.StringIO(response.text)))
-    assert row["hallucination_notes"] == "content: Unsupported (No source)"
+    items = {item["anon_code"]: item for item in blind["items"]}
+    for row in csv.DictReader(io.StringIO(response.text)):
+        item = items[row["anon_id"]]
+        assert row["hallucination_notes"] == "content: Unsupported (No source)"
+        assert row["group"] == item["group"]
+        assert row["pair_id"] == (item["pair_id"] or item["anon_code"])
 
 
 def test_a_rater_number_nobody_has_is_not_found(blind):

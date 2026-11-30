@@ -2,10 +2,17 @@
 Book and Quiz (app/api/moodle.py) and the SCORM package (app/export/scorm.py)."""
 
 import html
+import re
+import xml.etree.ElementTree as ET
 
 import markdown
 import nh3
+from markdown.extensions import Extension
+from markdown.inlinepatterns import InlineProcessor
+from markdown.util import AtomicString
 
+from app.generation.inline_citations import MARKER_GROUP
+from app.generation.quiz_references import quiz_text_for_readers
 from app.models import ComponentType, Module, ModuleComponent
 
 # LLM output is untrusted content (a source document could carry a prompt
@@ -13,6 +20,27 @@ from app.models import ComponentType, Module, ModuleComponent
 # strip anything outside this allowlist before it's stored as raw HTML in
 # Moodle (a Book chapter is FORMAT_HTML and quiz text is PARAM_RAW, both rendered unescaped).
 _ALLOWED_TAGS = {"h1", "h2", "h3", "p", "ul", "ol", "li", "strong", "em", "b", "i", "br", "code", "pre", "blockquote"}
+
+_CONTENT_CITATIONS = re.compile(rf"[ \t]*{MARKER_GROUP.pattern}")
+_MATH = (
+    r"(?<!\\)(?:\$\$(?P<display>.+?)\$\$|(?<!\$)\$(?![\s$])(?P<inline>(?:\\.|[^$\\\n])+?)(?<!\s)\$(?![$\d])"
+    r"|\\\((?P<native_inline>.+?)\\\)|\\\[(?P<native_display>.+?)\\\])"
+)
+
+
+class _MoodleMath(InlineProcessor):
+    def handleMatch(self, match: re.Match, data: str):
+        display = match["display"] or match["native_display"]
+        markup = rf"\[{display}\]" if display else rf"\({match['inline'] or match['native_inline']}\)"
+        span = ET.Element("span")
+        span.text = AtomicString(markup)
+        return span, match.start(), match.end()
+
+
+class _MoodleMathExtension(Extension):
+    def extendMarkdown(self, md):
+        # Code spans take precedence. Protect TeX from Markdown emphasis and backslash escapes.
+        md.inlinePatterns.register(_MoodleMath(_MATH), "moodle_math", 185)
 
 
 def clean_html(html_text: str) -> str:
@@ -42,7 +70,7 @@ def objective_html(module: Module) -> str:
     return "".join(parts)
 
 
-def build_book_chapters(module: Module) -> list[dict]:
+def build_book_chapters(module: Module, *, moodle_math: bool = False) -> list[dict]:
     """The module as short Book chapters: objective, content, one sub-chapter per slide under a
     "Slide" chapter, the examples. The explanations are left out on purpose: each explains the
     answer of one question, so it belongs to that question's feedback, not to the reading before it."""
@@ -57,9 +85,10 @@ def build_book_chapters(module: Module) -> list[dict]:
         add("Mục tiêu học tập", objective_html(module), "Mục tiêu học tập")
 
     content = find_component(module, ComponentType.content)
-    text = (content.content.get("markdown") or "") if content else ""
+    text = _CONTENT_CITATIONS.sub("", content.content.get("markdown") or "") if content else ""
     if text.strip():
-        add("Nội dung", markdown.markdown(text), "Nội dung")
+        extensions = [_MoodleMathExtension()] if moodle_math else []
+        add("Nội dung", markdown.markdown(text, extensions=extensions), "Nội dung")
 
     slides_component = find_component(module, ComponentType.slides)
     slides = (slides_component.content.get("slides") or []) if slides_component else []
@@ -101,15 +130,22 @@ def build_questions(component: ModuleComponent, explanations: dict[int, str] | N
     """The questions as Moodle wants them, each with the explanation the learner sees after
     answering: the teacher's edited one when there is one, otherwise the one it was made with."""
     explanations = explanations or {}
-    return [
-        {
-            "stem": clean_html(q.stem),
-            "choices": [clean_html(c) for c in q.choices.get("options", [])],
+
+    def text_html(value: str) -> str:
+        return html.escape(value, quote=False).replace("\n", "<br>")
+
+    questions = []
+    for q in component.questions:
+        stem, choices, explanation = quiz_text_for_readers(
+            q.stem, q.choices.get("options", []), explanations.get(q.position) or q.explanation or "",
+        )
+        questions.append({
+            "stem": text_html(stem),
+            "choices": [text_html(choice) for choice in choices],
             "correct_index": int(q.answer_key),
-            "explanation": clean_html(explanations.get(q.position) or q.explanation or ""),
-        }
-        for q in component.questions
-    ]
+            "explanation": text_html(explanation),
+        })
+    return questions
 
 
 def failing_questions(module: Module) -> list[str]:

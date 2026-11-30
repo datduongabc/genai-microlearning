@@ -160,8 +160,8 @@ run "the_page_may_talk_only_to_itself_and_the_uploads_bucket" {
     error_message = "Links leak only the origin, and the page cannot ask for the camera"
   }
   assert {
-    condition     = strcontains(aws_cloudfront_response_headers_policy.security.security_headers_config[0].content_security_policy[0].content_security_policy, "media-src 'self' blob: https://up.s3.ap-southeast-1.amazonaws.com;")
-    error_message = "Videos play from a presigned bucket link, or from a blob without S3: ${aws_cloudfront_response_headers_policy.security.security_headers_config[0].content_security_policy[0].content_security_policy}"
+    condition     = strcontains(aws_cloudfront_response_headers_policy.security.security_headers_config[0].content_security_policy[0].content_security_policy, "media-src 'self' blob: data: https://up.s3.ap-southeast-1.amazonaws.com;")
+    error_message = "Videos play from a presigned bucket link or a blob, with an inline WebVTT captions track: ${aws_cloudfront_response_headers_policy.security.security_headers_config[0].content_security_policy[0].content_security_policy}"
   }
   assert {
     condition = alltrue([

@@ -1,12 +1,11 @@
-"""Create a study on a running deployment and load exported packet files into it, as they are.
+"""Create a study on a running deployment and load exported packet files into it.
 
     ADMIN_EMAIL=... ADMIN_PASSWORD=... uv run python scripts/import_study_packets.py \
         https://<host>/api ../docs/measurements/module-study/packets --name "Rubric module RAG vs không RAG"
 
-No model is called: the packets are the files the claim measurements were made on
-(docs/measurements/2026-11-07-module-study-pairs.md). Raters are invited afterwards on the
-admin page. Only the packet, its pair, group and provenance are sent; the exported reference
-and claim citations stay on disk.
+No model is called. For legacy packets, first run blind_study_packets.py and use the same copy
+for import and model judging. Invite raters afterwards on the admin page. Only the packet,
+its pair, group and provenance are sent; the exported reference and claim citations stay on disk.
 """
 import argparse
 import json

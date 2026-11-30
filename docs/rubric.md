@@ -189,8 +189,12 @@ Cùng bảng mà pipeline sinh dùng (`BLOOM_VERB_TABLE` và `BLOOM_LEVEL_ANCHOR
 2. **Đọc tài liệu nguồn trước.** Mỗi gói kèm các đoạn tài liệu nguồn. `accuracy` và hallucination chỉ đối chiếu với các đoạn này, không với hiểu biết riêng của bạn.
 3. **Đọc hết module** (chủ đề, Learning Objective và các mục tiêu con, nội dung, slide, ví dụ, từng câu quiz cùng lời giải, bài luyện tập) rồi mới cho điểm. Mức Bloom khai báo chỉ hiện cạnh tiêu chí `bloom_fidelity`; dùng nó khi chấm `bloom_fidelity` và độ khó quiz.
 4. **Cho điểm nguyên từ 1 đến 5** theo các mức neo ở mục 3. Không chắc giữa hai mức thì chọn mức trung gian 2 hoặc 4.
-   Riêng `quiz_quality`: đánh dấu lỗi của từng câu, điểm tự tính (mục 3.6). Trong ứng dụng, mỗi câu hiện kèm đề bài và danh sách 19 lỗi để đánh dấu.
-5. **Ghi lại hallucination** trong cột `hallucination_notes`: mỗi câu không có căn cứ một dòng, kèm vị trí. Cột này không vào thống kê điểm nhưng giúp đối chiếu với danh sách của mô hình chấm.
+   Riêng `quiz_quality`: đánh dấu lỗi của từng câu, điểm tự tính (mục 3.6).
+   Trong ứng dụng, mỗi câu hiện kèm đề bài và danh sách 19 lỗi để đánh dấu.
+   Xác nhận đã kiểm tra từng câu Quiz và bài luyện tập trước khi lưu, kể cả câu không có lỗi.
+5. **Ghi lại hallucination** trong cột `hallucination_notes`: mỗi câu không có căn cứ một dòng, kèm vị trí.
+   Kiểm định McNemar dùng cột này để xác định gói có ít nhất một phát hiện.
+   Ô trống là không có phát hiện.
 6. **Hiệu chuẩn trước khi chấm thật.** Chấm thử hai gói không nằm trong mẫu, rồi đối chiếu với người nghiên cứu để thống nhất cách hiểu các mức neo. Không sửa điểm của gói thật sau khi đã xem điểm của mô hình chấm.
 7. **Mỗi người chấm một tệp CSV riêng**, mã hoá UTF-8, dòng đầu là tên cột:
 
@@ -231,13 +235,20 @@ PYTHONPATH=. uv run python scripts/analyze_study.py study/inapp/judge.jsonl \
     --out study/report.json
 ```
 
-Có hai hệ mã ẩn danh, không được trộn. Nghiên cứu trong ứng dụng đánh mã M01, M02, ... cho các gói; `export_human_ratings.py` ghi đúng mã đó cho cả người chấm lẫn mô hình chấm. `run_judge.py` (bước 2) đánh mã `M-` cộng 8 ký tự hex, cố định theo tên tệp gói; chỉ ghép tệp `.jsonl` của nó với CSV của người chấm đã chấm chính các tệp gói đó. Đưa một tệp người chấm không có mã nào trùng với tệp của mô hình chấm thì `analyze_study.py` dừng với lỗi, thay vì báo độ đồng thuận rỗng.
+Ứng dụng hiển thị mã `M01`, `M02`, ...; `run_judge.py` tạo mã `M-` theo tên tệp gói.
+Tệp CSV do quản trị viên xuất có thêm `pair_id` và `group` để `analyze_study.py` ghép đúng gói giữa hai hệ mã.
+Chỉ so kết quả trên cùng phiên bản nội dung gói.
+Khi đã chỉnh nội dung để bỏ mã nguồn nội bộ, chấm lại các gói đó bằng Judge vào một tệp JSONL mới trước khi đối chiếu với điểm người chấm.
+Điểm cũ vẫn là kết quả của bản từng được chấm, dù hai bản có cùng `pair_id` và `group`.
+Với CSV cũ thiếu hai cột này, dùng `judge.jsonl` có mã hiển thị trùng hoặc xuất lại CSV từ nghiên cứu.
+Có thể chạy `analyze_study.py --human study/inapp/rater-1.csv` để phân tích riêng đánh giá của người chấm khi CSV có đủ hai cột.
 
 `analyze_study.py` báo cáo:
 
-- **Điểm trung bình** mỗi tiêu chí của từng nhóm, theo từng mô hình chấm.
+- **Điểm trung bình** mỗi tiêu chí của từng nhóm, theo từng mô hình và người chấm.
 - **Wilcoxon signed-rank hai phía** trên các cặp (rag_llm trừ llm_no_rag) cho từng tiêu chí, kèm p đã hiệu chỉnh Holm cho 9 tiêu chí. Dùng Wilcoxon vì điểm là thang thứ bậc và mẫu nhỏ, không giả định phân phối chuẩn.
 - **McNemar chính xác** cho tỉ lệ module có ít nhất một hallucination giữa hai nhóm, trên các cặp.
+  Wilcoxon và McNemar báo riêng cho từng người chấm và dùng các cặp có đủ điểm hoặc ghi nhận tương ứng.
 - **Spearman, kappa trọng số bậc hai và AC2 của Gwet trọng số bậc hai** (thang 1-5) cho từng tiêu chí, giữa hai mô hình chấm, giữa mỗi mô hình chấm với từng người, và giữa từng cặp người chấm.
   AC2 được báo kèm kappa vì khi điểm dồn về một đầu thang, kappa có thể thấp dù hai bên gần như đồng ý ("kappa paradox"), còn AC2 ít đổi theo phân bố điểm hơn (Quarfoot & Levine 2016).
   Ví dụ đã kiểm trong test: 10 gói, 8 gói hai bên cùng cho 5 và 2 gói lệch một mức cho AC2 = 0,985 nhưng kappa = -0,111.

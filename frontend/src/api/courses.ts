@@ -5,6 +5,7 @@ export interface Course {
   name: string
   created_at: string
   moodle_course_id: number | null
+  is_owner?: boolean
 }
 
 export async function listCourses() {

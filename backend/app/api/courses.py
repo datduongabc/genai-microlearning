@@ -57,7 +57,8 @@ def create_course(
     db.add(course)
     db.commit()
     db.refresh(course)
-    return {"id": course.id, "name": course.name, "created_at": course.created_at, "moodle_course_id": None}
+    return {"id": course.id, "name": course.name, "created_at": course.created_at, "moodle_course_id": None,
+            "is_owner": True}
 
 
 @router.patch("/{course_id}")
@@ -70,7 +71,7 @@ def rename_course(
     course.name = payload.name
     db.commit()
     return {"id": course.id, "name": course.name, "created_at": course.created_at,
-            "moodle_course_id": course.moodle_course_id}
+            "moodle_course_id": course.moodle_course_id, "is_owner": True}
 
 
 @router.get("")
@@ -84,7 +85,8 @@ def list_courses(db: Session = Depends(get_db), current_user: User = Depends(get
         .all()
     )
     return [
-        {"id": c.id, "name": c.name, "created_at": c.created_at, "moodle_course_id": c.moodle_course_id}
+        {"id": c.id, "name": c.name, "created_at": c.created_at, "moodle_course_id": c.moodle_course_id,
+         "is_owner": c.owner_id == current_user.id}
         for c in courses
     ]
 
