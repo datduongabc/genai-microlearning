@@ -36,8 +36,10 @@ Ràng buộc BẮT BUỘC:
    bước đánh số, mỗi bước một dòng ("Bước 1: …", "Bước 2: …", 2-5 bước).
    Mỗi bước làm một việc người học có thể tự làm theo: áp dụng định nghĩa,
    quy tắc hay công thức nào của Content, vào dữ kiện nào của bối cảnh, ra kết
-   quả gì. Dòng cuối "Kết luận: …" nối kết quả với khái niệm trong Content, và
-   nêu một lỗi người học hay mắc ở một bước nếu Content có nói tới.
+   quả gì. Dòng cuối "Kết luận: …" nối kết quả với khái niệm trong Content.
+   Nếu cần nhắc một điểm cần tránh, nêu lựa chọn sai dưới dạng giả định trong chính tình huống
+   và giải thích hệ quả bằng quy tắc đã cho. Không khẳng định lỗi đó phổ biến
+   hoặc người học thường mắc phải.
 4. Bối cảnh (tên người, tình huống, số liệu của bài toán) được tự nghĩ ra,
    nhưng mọi KIẾN THỨC dùng trong các bước (định nghĩa, tính chất, quy tắc,
    công thức) phải có trong Content hoặc tài liệu được cung cấp. Không thêm
@@ -78,8 +80,8 @@ def generate_example(
     lo: LearningObjective, content: str, context_chunks: list[Chunk] | None,
     output_language: OutputLanguage = "vi", custom_instructions: str = "",
 ) -> ExampleOutput:
-    """One call, no self-check round: the schema fixes the count (exactly 2, at most one per sub-objective),
-    and an example may invent its situation, so there is no source to hold it against.
+    """One call, no self-check round. The schema fixes the count at two. The prompt permits
+    invented situations while requiring the reasoning to follow the supplied material.
     `context_chunks=None` is the no-RAG arm: the same prompt without the source block."""
     sub_objectives_text = "\n".join(f"- {so}" for so in lo.sub_objectives)
     prompt = (

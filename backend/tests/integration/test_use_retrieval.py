@@ -255,6 +255,17 @@ def test_each_step_sends_both_arms_the_same_instruction_but_for_the_source_rules
     assert seen == set(STEP_BODIES)
 
 
+def test_worked_examples_explain_the_consequence_of_a_wrong_step_without_claiming_it_is_common(document, llm):
+    _, _, rag_calls, control_calls = _pair(document, llm)
+
+    for calls in (rag_calls, control_calls):
+        instruction, = [c["system"] for c in calls if c["model"] == "ExampleOutput"]
+        assert "lựa chọn sai dưới dạng giả định trong chính tình huống" in instruction
+        assert "giải thích hệ quả bằng quy tắc đã cho" in instruction
+        assert "Không khẳng định lỗi đó phổ biến" in instruction
+        assert "nêu một lỗi người học hay mắc" not in instruction
+
+
 def test_the_control_logs_no_source_based_evaluation(document, llm):
     _, control_id, _, _ = _pair(document, llm)
 
