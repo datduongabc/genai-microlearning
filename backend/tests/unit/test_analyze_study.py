@@ -17,6 +17,7 @@ cách hàm đang cài đặt:
   một đầu thang làm kappa sụp dù hai bên gần như đồng ý.
 """
 
+import csv
 import json
 
 import pytest
@@ -161,6 +162,30 @@ def test_the_report_covers_both_judges_and_the_human(tmp_path, study):
     assert report["judges"]["a"]["wilcoxon"]["accuracy"]["p"] == pytest.approx(0.125)
     assert report["agreement"]["a~b"]["accuracy"]["kappa"] == pytest.approx(1.0)
     assert report["agreement"]["a~human"]["accuracy"]["n"] == 8
+
+
+def test_display_codes_join_external_judgements_and_human_tests_use_only_rated_pairs(tmp_path, study):
+    judge = _write(tmp_path / "external.jsonl", _lines_of(study, "external"))
+    human = tmp_path / "rater-1.csv"
+    with human.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["anon_id", "accuracy", "completeness", "hallucination_notes", "pair_id", "group"])
+        for n, row in enumerate(reversed(study), start=1):
+            writer.writerow([f"M{n:02d}", row.scores["accuracy"], 3 if n <= 3 else "",
+                             "One unsupported claim" if row.hallucinated else "", row.pair_id, row.group])
+        writer.writerow(["M99", 5, 4, "", "an incomplete pair", "rag_llm"])
+    out = tmp_path / "report.json"
+
+    analyze_study.main([judge, "--human", str(human), "--out", str(out)])
+
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["agreement"]["external~rater-1"]["accuracy"]["n"] == 8
+    human_report = report["humans"]["rater-1"]
+    assert human_report["wilcoxon"]["accuracy"]["n"] == 4
+    assert human_report["wilcoxon"]["accuracy"]["p"] == pytest.approx(0.125)
+    assert human_report["wilcoxon"]["completeness"]["n"] == 1
+    assert human_report["mcnemar"]["no_rag_only"] == 4
+    assert human_report["mcnemar"]["p"] == pytest.approx(0.125)
 
 
 def test_one_file_holding_two_judges_is_split_by_judge(tmp_path, study):

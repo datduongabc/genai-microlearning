@@ -16,6 +16,7 @@ from app.generation import module_generation_pipeline as pipeline
 from app.generation import quiz_graph as quiz
 from app.generation.example import Example, ExampleOutput
 from app.generation.objective import LearningObjective
+from app.generation.quiz_references import quiz_text_for_readers
 from app.models import ComponentType, Job, JobStatus
 from app.retrieval.search import ChunkScope
 
@@ -29,7 +30,7 @@ def question(**updates):
         reasoning="Compare the options with S1.",
         choices=["Hide implementation details", "Derive a class from a parent",
                  "Bundle state with operations", "Dispatch by runtime object type"],
-        correct_index=0, explanation="S1 describes abstraction.",
+        correct_index=0, explanation="Abstraction hides implementation details.",
     ).model_copy(update=updates)
 
 
@@ -85,6 +86,49 @@ def test_moderately_long_key_giveaway_is_caught():
                           "Derive a class from its parent", "Bundle object state and methods",
                           "Dispatch by the runtime type"])
     assert quiz._syntax_iwf_check(q)
+
+
+def test_generation_retries_when_a_learner_field_exposes_internal_source_labels(monkeypatch):
+    bad = question(explanation="According to S1, abstraction hides implementation details.")
+    calls = []
+
+    def model(prompt, schema, **kwargs):
+        assert schema is quiz.QuizQuestion
+        calls.append((prompt, kwargs["system_instruction"]))
+        return bad if len(calls) == 1 else question()
+
+    monkeypatch.setattr(quiz, "complete_structured", model)
+    monkeypatch.setattr(quiz, "retrieve", lambda *args, **kwargs: [])
+
+    result = quiz.generate_quiz_question(None, uuid.uuid4(), "Abstraction", LO, self_check=False)
+
+    assert len(calls) == 2
+    assert "stem" in calls[1][0] and "explanation" in calls[1][0]
+    assert result["passed"] and result["question"].explanation == question().explanation
+    assert "S1" in result["question"].reasoning
+
+
+def test_questions_keep_technical_identifiers_when_hiding_source_references():
+    stem = "Which state follows S1 when f(S1) returns \'S2\'?"
+    choices = ["S1", "S2", "S3", "S4"]
+    explanation = "According to S2, use `arr[S1]` and $S1=S2$ for the transition."
+
+    cleaned = quiz_text_for_readers(stem, choices, explanation)
+
+    assert cleaned == (stem, choices, "Use `arr[S1]` and $S1=S2$ for the transition.")
+    assert quiz_text_for_readers(*cleaned) == cleaned
+
+
+def test_generation_hides_labels_on_a_failed_question_even_after_retries_run_out(monkeypatch):
+    bad = question(stem="As described in S1, which is abstraction?", explanation="According to S2, it hides details.")
+    monkeypatch.setattr(quiz, "complete_structured", lambda *args, **kwargs: bad)
+    monkeypatch.setattr(quiz, "retrieve", lambda *args, **kwargs: [])
+
+    result = quiz.generate_quiz_question(None, uuid.uuid4(), "Abstraction", LO, self_check=False)
+
+    assert not result["passed"]
+    assert "S1" not in result["question"].stem and "S2" not in result["question"].explanation
+    assert "S1" in result["question"].reasoning
 
 
 @pytest.mark.parametrize("extreme", [

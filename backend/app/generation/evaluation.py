@@ -104,7 +104,7 @@ ItemWritingFlaw = Literal[tuple(ITEM_WRITING_FLAWS)]  # type: ignore[valid-type]
 
 class QuestionFlaws(BaseModel):
     question: int = Field(ge=1, description="So thu tu cau: 1..so cau quiz, cau cuoi la practice")
-    flaws: list[ItemWritingFlaw] = Field(default_factory=list)
+    flaws: list[ItemWritingFlaw] = Field(description="Liet ke loi da kiem tra; dung [] neu khong co loi")
 
 
 def quiz_quality_score(flaws: list[QuestionFlaws]) -> int:

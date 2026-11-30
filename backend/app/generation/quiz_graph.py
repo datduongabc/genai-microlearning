@@ -35,6 +35,7 @@ from app.generation.common import (
     system_instruction,
 )
 from app.generation.objective import LearningObjective
+from app.generation.quiz_references import has_quiz_reference, quiz_text_for_readers
 from app.llm.gateway import complete_structured
 from app.retrieval.search import ChunkScope
 from app.retrieval.search import retrieve_for_generation as retrieve
@@ -199,7 +200,9 @@ Quy trình BẮT BUỘC (đúng thứ tự):
 """
 
 _QUESTION_SOURCE_RULES = """8. Tài liệu là các đoạn nguồn (SOURCE CHUNK): CHỈ được dùng thông tin THỰC SỰ
-   có trong nguồn — không thêm dữ kiện ngoài nguồn.
+   có trong nguồn, không thêm dữ kiện ngoài nguồn. Chỉ ghi mã đoạn nguồn như S1 hoặc [S1] trong
+   reasoning. Trong stem, choices và explanation, diễn đạt trực tiếp nội dung cần dùng để
+   câu hỏi và lời giải đọc được độc lập; không nhắc đến mã nguồn hay thứ tự các đoạn truy hồi.
 """
 
 # Nhánh không RAG: câu hỏi đọc bài học (Content) thay cho đoạn truy hồi.
@@ -346,6 +349,8 @@ def _syntax_iwf_check(question: QuizQuestion) -> list[str]:
         issues.append("Câu hỏi bỏ trống ở giữa để điền: viết thành một câu hỏi trọn vẹn")
     if _POSITIONAL.search(question.explanation):
         issues.append("Lời giải gọi phương án theo số thứ tự hoặc chữ cái: gọi bằng chính nội dung của phương án")
+    if any(has_quiz_reference(value) for value in (question.stem, *question.choices, question.explanation)):
+        issues.append("stem, choices hoặc explanation chứa mã đoạn nguồn nội bộ: diễn đạt trực tiếp nội dung; chỉ dùng mã trong reasoning")
     for i, choice in enumerate(question.choices):
         lowered = choice.lower()
         if any(w in lowered for w in ABSOLUTE_WORDS):
@@ -574,6 +579,9 @@ def generate_quiz_question(
     question, check, failed = _best_attempt(
         generate, lambda q: _verify_question(q, lo, material, mode, self_check, sourced, query)
     )
+    # A draft can exhaust its retries. Keep it marked failed but hide the local labels from learners.
+    stem, choices, explanation = quiz_text_for_readers(question.stem, question.choices, question.explanation)
+    question = question.model_copy(update={"stem": stem, "choices": choices, "explanation": explanation})
     return {
         "question": question,
         "passed": not failed,

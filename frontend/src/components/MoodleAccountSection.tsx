@@ -13,17 +13,22 @@ const LABEL: Record<MoodleAccountState, string> = {
   unavailable: "Chưa kết nối Moodle",
 };
 
-export function MoodleAccountSection({ onStatus }: { onStatus?: (status: MoodleAccountState) => void }) {
-  const [answer, setAnswer] = useState<MoodleAccount | null>(null);
+export function MoodleAccountSection({ initialAccount, onStatus }: {
+  initialAccount?: MoodleAccount;
+  onStatus?: (status: MoodleAccountState) => void;
+}) {
+  const [answer, setAnswer] = useState<MoodleAccount | null>(initialAccount ?? null);
   const [reloads, setReloads] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialAccount?.error ?? null);
   const requestVersion = useRef(0);
+  const skipNextReload = useRef(false);
   const status = answer?.status ?? "unknown";
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof emailSchema>>({
     resolver: zodResolver(emailSchema),
   });
 
   useEffect(() => {
+    if (initialAccount && reloads === 0) return;
     let cancelled = false;
     const version = requestVersion.current;
     Promise.resolve(getMoodleAccount()).then(
@@ -34,15 +39,21 @@ export function MoodleAccountSection({ onStatus }: { onStatus?: (status: MoodleA
       },
       (err) => {
         if (cancelled || version !== requestVersion.current) return;
-        setAnswer(null);
+        setAnswer((previous) => previous?.status === "pending" ? previous : null);
         setError(apiErrorMessage(err, "Không kiểm tra được tài khoản Moodle."));
       },
     );
     return () => { cancelled = true; };
-  }, [reloads]);
+  }, [initialAccount, reloads]);
 
   useEffect(() => {
-    const reload = () => setReloads((n) => n + 1);
+    const reload = () => {
+      if (skipNextReload.current) {
+        skipNextReload.current = false;
+        return;
+      }
+      setReloads((n) => n + 1);
+    };
     window.addEventListener(MOODLE_ACCOUNT_CHANGED_EVENT, reload);
     return () => window.removeEventListener(MOODLE_ACCOUNT_CHANGED_EVENT, reload);
   }, []);
@@ -58,8 +69,11 @@ export function MoodleAccountSection({ onStatus }: { onStatus?: (status: MoodleA
   async function submit(values: z.infer<typeof emailSchema>) {
     requestVersion.current += 1;
     setError(null);
-    try { setAnswer(await requestMoodleLink(values.email)); }
-    catch (err) { setError(apiErrorMessage(err, "Không gửi được yêu cầu liên kết Moodle.")); }
+    try {
+      setAnswer(await requestMoodleLink(values.email));
+      skipNextReload.current = true;
+      window.dispatchEvent(new Event(MOODLE_ACCOUNT_CHANGED_EVENT));
+    } catch (err) { setError(apiErrorMessage(err, "Không gửi được yêu cầu liên kết Moodle.")); }
   }
 
   return (

@@ -114,6 +114,22 @@ def test_generated_text_cannot_add_a_script_to_the_package(owner):
     assert "<script>" not in archive.read("imsmanifest.xml").decode()
 
 
+def test_module_export_preserves_plain_text_operators_and_generic_types(owner):
+    stem = "Tìm cực trị khi 0<x<1 và y>0"
+    explanation = "#include <iostream>\nstd::vector<int> v;"
+    module_id = owner.module(
+        learning_objective="LO",
+        components=[
+            (ComponentType.content, {"markdown": "Nội dung tham khảo [S1][S2]."}, []),
+            (ComponentType.quiz, {"questions": [{"passed": True}]}, [(stem, explanation)]),
+        ],
+    )
+    _, page, data = unpack(export(owner, module_id))
+    assert page.select_one("#quiz-0 .stem").get_text() == stem
+    assert BeautifulSoup(data["quiz"][0]["explanation"], "html.parser").get_text("\n") == explanation
+    assert "[S1]" not in page.get_text() and "[S2]" not in page.get_text()
+
+
 def test_only_the_owner_can_export(owner):
     module_id = full_module(owner)
     with SessionLocal() as db:

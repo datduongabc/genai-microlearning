@@ -14,7 +14,7 @@ from litellm.litellm_core_utils.exception_mapping_utils import exception_type
 from app.generation.study_packets import StudyFile
 from app.llm.judge import eligible_judges, model_family
 from app.study.judge import check_packet_budget, is_context_window_error, judge_pair
-from scripts import run_judge
+from scripts import blind_study_packets, run_judge
 from tests.judge_helpers import GATEWAY, _evaluation, _packet
 
 
@@ -76,6 +76,29 @@ def test_the_judge_sees_an_anonymous_code_that_does_not_name_the_group(tmp_path,
     assert len(set(codes)) == 4
     assert not any("rag" in code or "cap" in code for code in codes)
     assert {line["anon_id"] for line in _lines(out)} == set(codes)
+
+
+def test_offline_blinding_keeps_filenames_provenance_and_same_question_for_both_raters(tmp_path, judge):
+    original = tmp_path / "original"
+    original.mkdir()
+    _write_pairs(original, pairs=1)
+    legacy_path = next(original.glob("*-rag_llm.json"))
+    legacy = json.loads(legacy_path.read_text(encoding="utf-8"))
+    legacy["packet"]["quiz"][0]["explanation"] = "According to S2, X is the answer."
+    legacy_path.write_text(json.dumps(legacy), encoding="utf-8")
+    out = tmp_path / "blind"
+
+    assert blind_study_packets.blind_folder(original, out) == 2
+    run_judge.main([str(out), "--out", str(tmp_path / "ratings.jsonl")])
+
+    assert sorted(p.name for p in original.iterdir()) == sorted(p.name for p in out.iterdir())
+    cleaned = json.loads((out / legacy_path.name).read_text(encoding="utf-8"))
+    assert {k: v for k, v in cleaned.items() if k != "packet"} == {k: v for k, v in legacy.items() if k != "packet"}
+    assert json.loads(legacy_path.read_text(encoding="utf-8")) == legacy
+    rated = [call["packet"] for call in judge if call["packet"].anon_id == run_judge.anon_code(legacy_path)]
+    assert len(rated) == 2
+    assert all(packet.quiz[0].explanation == "X is the answer." for packet in rated)
+    assert cleaned["packet"]["source_chunks"] == legacy["packet"]["source_chunks"]
 
 
 def test_a_judge_of_the_same_family_as_the_generator_is_never_called(tmp_path, judge):

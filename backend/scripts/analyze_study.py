@@ -18,7 +18,9 @@ mô hình chấm:
 Giữa từng cặp mô hình chấm, và giữa mỗi mô hình chấm với người: Spearman, kappa trọng số bậc hai và AC2
 của Gwet trọng số bậc hai trên thang 1-5, ghép theo mã ẩn danh. Một chỉ số không xác định (ví dụ mọi điểm bằng nhau) ghi là null.
 
-Lặp --human cho mỗi người chấm (scripts/export_human_ratings.py xuất sẵn mỗi người một tệp). Từ hai
+Lặp --human cho mỗi người chấm (scripts/export_human_ratings.py xuất sẵn mỗi người một tệp). Các tệp
+có pair_id và group ghép được với điểm chấm ngoài ứng dụng dù mã hiển thị khác nhau. Wilcoxon và
+McNemar được tính riêng cho từng người, trên các cặp đủ dữ liệu. Từ hai
 người trở lên còn có đồng thuận giữa từng cặp người và độ tin cậy của cả nhóm: Krippendorff's alpha
 thứ bậc trên mọi điểm, Fleiss' kappa trên các gói ai cũng chấm, và alpha khi thêm mỗi mô hình chấm
 vào nhóm người như một người chấm nữa.
@@ -42,6 +44,8 @@ from app.study.results import CRITERIA
 # CRITERIA là chín tiêu chí chấm điểm của rubric v3, theo đúng thứ tự của rubric. Danh sách
 # hallucination_findings, được phân tích bằng McNemar chứ không bằng điểm.
 SCALE = range(1, 6)
+ItemKey = tuple[str, str]
+MODULE_GROUPS = {"rag_llm", "llm_no_rag", "human"}
 
 
 @dataclass(frozen=True)
@@ -50,7 +54,11 @@ class Judged:
     pair_id: str
     group: str
     scores: dict[str, int]
-    hallucinated: bool
+    hallucinated: bool | None
+
+    @property
+    def key(self) -> ItemKey:
+        return self.pair_id, self.group
 
 
 def load_judgements(paths: list[str]) -> dict[str, list[Judged]]:
@@ -71,6 +79,9 @@ def load_judgements(paths: list[str]) -> dict[str, list[Judged]]:
                 scores={c: getattr(evaluation, c).score for c in CRITERIA},
                 hallucinated=bool(evaluation.hallucination_findings),
             )
+    for judge, rows in by_judge.items():
+        if len({r.key for r in rows.values()}) != len(rows):
+            raise SystemExit(f"Mô hình chấm {judge} có nhiều dòng cho cùng một gói (pair_id, group).")
     return {judge: list(rows.values()) for judge, rows in by_judge.items()}
 
 
@@ -82,7 +93,11 @@ def group_means(rows: list[Judged]) -> dict[str, dict[str, float]]:
     means: dict[str, dict[str, float]] = {}
     for group in sorted({r.group for r in rows}):
         members = [r for r in rows if r.group == group]
-        means[group] = {c: sum(r.scores[c] for r in members) / len(members) for c in CRITERIA}
+        means[group] = {}
+        for criterion in CRITERIA:
+            scores = [r.scores[criterion] for r in members if criterion in r.scores]
+            if scores:
+                means[group][criterion] = sum(scores) / len(scores)
     return means
 
 
@@ -107,8 +122,10 @@ def compare_groups(rows: list[Judged]) -> dict[str, dict]:
     matched = pairs(rows)
     result = {}
     for c in CRITERIA:
-        diffs = [rag.scores[c] - no_rag.scores[c] for rag, no_rag in matched]
-        if any(diffs):
+        diffs = [rag.scores[c] - no_rag.scores[c] for rag, no_rag in matched if c in rag.scores and c in no_rag.scores]
+        if not diffs:
+            statistic, p = None, None
+        elif any(diffs):
             test = stats.wilcoxon(diffs)
             statistic, p = float(test.statistic), float(test.pvalue)
         else:
@@ -116,15 +133,16 @@ def compare_groups(rows: list[Judged]) -> dict[str, dict]:
             statistic, p = 0.0, 1.0
         result[c] = {
             "n": len(diffs), "mean_diff": sum(diffs) / len(diffs) if diffs else None,
-            "statistic": statistic, "p": p,
+            "statistic": statistic, "p": p, "p_holm": None,
         }
-    for c, adjusted in zip(CRITERIA, holm([result[c]["p"] for c in CRITERIA]), strict=True):
+    tested = [c for c in CRITERIA if result[c]["p"] is not None]
+    for c, adjusted in zip(tested, holm([result[c]["p"] for c in tested]), strict=True):
         result[c]["p_holm"] = adjusted
     return result
 
 
 def mcnemar_hallucination(rows: list[Judged]) -> dict:
-    matched = pairs(rows)
+    matched = [(r, n) for r, n in pairs(rows) if r.hallucinated is not None and n.hallucinated is not None]
     rag_only = sum(1 for rag, no_rag in matched if rag.hallucinated and not no_rag.hallucinated)
     no_rag_only = sum(1 for rag, no_rag in matched if no_rag.hallucinated and not rag.hallucinated)
     discordant = rag_only + no_rag_only
@@ -133,7 +151,7 @@ def mcnemar_hallucination(rows: list[Judged]) -> dict:
         "n": len(matched), "rag_only": rag_only, "no_rag_only": no_rag_only,
         "rag_rate": sum(r.hallucinated for r, _ in matched) / len(matched) if matched else None,
         "no_rag_rate": sum(n.hallucinated for _, n in matched) / len(matched) if matched else None,
-        "p": float(p),
+        "p": float(p) if matched else None,
     }
 
 
@@ -227,7 +245,7 @@ def fleiss_kappa(counts: list[list[int]]) -> float | None:
     return None if expected == 1 else (observed - expected) / (1 - expected)
 
 
-def reliability(raters: dict[str, dict[str, dict[str, int]]]) -> dict[str, dict]:
+def reliability(raters: dict[str, dict[str | ItemKey, dict[str, int]]]) -> dict[str, dict]:
     """Độ tin cậy của cả nhóm người chấm cho từng tiêu chí: alpha thứ bậc của Krippendorff trên mọi
     điểm đã cho (chịu được ô thiếu), và kappa của Fleiss trên các gói mà ai cũng chấm, như góp ý yêu
     cầu. Fleiss coi thang 1-5 là danh nghĩa nên thường thấp hơn alpha thứ bậc trên cùng dữ liệu."""
@@ -253,7 +271,11 @@ def scores_by_code(rows: list[Judged]) -> dict[str, dict[str, int]]:
     return {r.anon_id: r.scores for r in rows}
 
 
-def agreement(first: dict[str, dict[str, int]], second: dict[str, dict[str, int]]) -> dict[str, dict]:
+def scores_by_item(rows: list[Judged]) -> dict[ItemKey, dict[str, int]]:
+    return {r.key: r.scores for r in rows}
+
+
+def agreement(first: dict[str | ItemKey, dict[str, int]], second: dict[str | ItemKey, dict[str, int]]) -> dict[str, dict]:
     """Chỉ số đồng thuận cho từng tiêu chí mà cả hai bên cùng chấm, ghép theo mã ẩn danh."""
     result = {}
     for c in CRITERIA:
@@ -268,9 +290,9 @@ def agreement(first: dict[str, dict[str, int]], second: dict[str, dict[str, int]
     return result
 
 
-def load_human(path: str) -> dict[str, dict[str, int]]:
-    """CSV của người chấm: cột anon_id và một cột cho mỗi tiêu chí đã chấm (bỏ trống thì không tính)."""
-    ratings: dict[str, dict[str, int]] = {}
+def _human_rows(path: str) -> list[Judged]:
+    """A blank score is missing. A blank notes cell records no finding, unless the column is absent."""
+    ratings: dict[str, Judged] = {}
     with open(path, encoding="utf-8-sig", newline="") as handle:
         for line, row in enumerate(csv.DictReader(handle), start=2):
             code = (row.get("anon_id") or "").strip()
@@ -278,6 +300,10 @@ def load_human(path: str) -> dict[str, dict[str, int]]:
                 raise SystemExit(f"{path}:{line}: thiếu anon_id")
             if code in ratings:
                 raise SystemExit(f"{path}:{line}: anon_id {code} xuất hiện hai lần; mỗi tệp chỉ một người chấm")
+            pair = (row.get("pair_id") or "").strip()
+            group = (row.get("group") or "").strip()
+            if (pair or group) and (not pair or group not in MODULE_GROUPS):
+                raise SystemExit(f"{path}:{line}: cần cả pair_id và group hợp lệ")
             scores = {}
             for c in CRITERIA:
                 value = (row.get(c) or "").strip()
@@ -286,18 +312,49 @@ def load_human(path: str) -> dict[str, dict[str, int]]:
                 if not value.isdigit() or int(value) not in SCALE:
                     raise SystemExit(f"{path}:{line}: {c} = {value!r}, phải là số nguyên từ 1 đến 5")
                 scores[c] = int(value)
-            ratings[code] = scores
-    return ratings
+            notes = row.get("hallucination_notes")
+            ratings[code] = Judged(code, pair, group, scores, bool(notes.strip()) if notes is not None else None)
+    return list(ratings.values())
 
 
-def _load_humans(paths: list[str]) -> dict[str, dict[str, dict[str, int]]]:
+def load_human(path: str) -> dict[str, dict[str, int]]:
+    """Read scores by display code, for callers that do not need pair metadata."""
+    return scores_by_code(_human_rows(path))
+
+
+def _load_humans(paths: list[str], judges: dict[str, list[Judged]]) -> dict[str, list[Judged]]:
     """Mỗi tệp một người chấm, đặt tên theo tên tệp không đuôi."""
-    humans = {}
+    humans: dict[str, list[Judged]] = {}
+    judged_codes: dict[str, set[ItemKey]] = {}
+    for rows in judges.values():
+        for row in rows:
+            judged_codes.setdefault(row.anon_id, set()).add(row.key)
+    judged_keys = {key for keys in judged_codes.values() for key in keys}
     for path in paths:
         name = Path(path).stem
         if name in humans:
             raise SystemExit(f"{path}: hai tệp người chấm cùng tên {name!r}; đổi tên một tệp")
-        humans[name] = load_human(path)
+        aligned = []
+        for row in _human_rows(path):
+            if row.pair_id:
+                aligned.append(row)
+                continue
+            candidates = judged_codes.get(row.anon_id, set())
+            if len(candidates) > 1:
+                raise SystemExit(f"{path}: mã {row.anon_id} không duy nhất; xuất lại CSV có pair_id và group.")
+            # A legacy CSV can use an exact display code from the matching judge export. Keep
+            # unmatched legacy rows for agreement among humans without treating them as paired.
+            pair, group = next(iter(candidates), (row.anon_id, ""))
+            aligned.append(Judged(row.anon_id, pair, group, row.scores, row.hallucinated))
+        keys = {r.key for r in aligned}
+        if len(keys) != len(aligned):
+            raise SystemExit(f"{path}: có nhiều dòng cho cùng một gói (pair_id, group).")
+        if judged_keys and not keys & judged_keys:
+            raise SystemExit(f"{path}: không ghép được gói nào với mô hình chấm. Xuất CSV có pair_id và group "
+                             "hoặc dùng judge.jsonl cùng nghiên cứu có chung mã hiển thị.")
+        if not judged_keys and any(not r.group for r in aligned):
+            raise SystemExit(f"{path}: nếu không có tệp Judge, CSV cần có pair_id và group.")
+        humans[name] = aligned
     return humans
 
 
@@ -305,17 +362,20 @@ def _print_report(report: dict) -> None:
     def fmt(value) -> str:
         return "-" if value is None else f"{value:.3f}"
 
-    for name, judge in report["judges"].items():
-        means = judge["means"]
-        print(f"\n== Mô hình chấm: {name}")
+    results = ((role, name, result)
+               for role, rows in (("Mô hình chấm", report["judges"]), ("Người chấm", report.get("humans", {})))
+               for name, result in rows.items())
+    for role, name, result in results:
+        means = result["means"]
+        print(f"\n== {role}: {name}")
         print(f"{'tiêu chí':<22}{'rag_llm':>9}{'no_rag':>9}{'chênh':>8}{'n':>4}{'p':>8}{'p Holm':>8}")
         for c in CRITERIA:
-            w = judge["wilcoxon"][c]
+            w = result["wilcoxon"][c]
             print(
                 f"{c:<22}{fmt(means.get('rag_llm', {}).get(c)):>9}{fmt(means.get('llm_no_rag', {}).get(c)):>9}"
                 f"{fmt(w['mean_diff']):>8}{w['n']:>4}{fmt(w['p']):>8}{fmt(w['p_holm']):>8}"
             )
-        m = judge["mcnemar"]
+        m = result["mcnemar"]
         print(
             f"Có hallucination: rag_llm {fmt(m['rag_rate'])}, llm_no_rag {fmt(m['no_rag_rate'])}; "
             f"chỉ RAG {m['rag_only']}, chỉ không RAG {m['no_rag_only']}, McNemar p = {fmt(m['p'])} (n = {m['n']})"
@@ -377,46 +437,42 @@ def analyze_claims(paths: list[str]) -> dict:
     return result
 
 
+def _pair_report(rows: list[Judged]) -> dict:
+    return {"means": group_means(rows), "wilcoxon": compare_groups(rows), "mcnemar": mcnemar_hallucination(rows)}
+
+
 def main(argv: list[str] | None = None) -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("judges", nargs="+", help="các tệp .jsonl của scripts/run_judge.py")
+    parser.add_argument("judges", nargs="*", help="các tệp .jsonl của scripts/run_judge.py")
     parser.add_argument("--human", action="append", help="CSV điểm của một người chấm; lặp lại cho mỗi người")
     parser.add_argument("--claims", nargs="+", help="R9 JSONL from run_claim_judge.py")
     parser.add_argument("--out", type=Path, help="ghi thêm báo cáo dạng JSON vào tệp này")
     args = parser.parse_args(argv)
+    if not (args.judges or args.human or args.claims):
+        parser.error("cần ít nhất một tệp điểm Judge, --human hoặc --claims")
 
     loaded = load_judgements(args.judges)
-    report = {"judges": {}, "agreement": {}}
+    human_rows = _load_humans(args.human or [], loaded)
+    report = {"judges": {name: _pair_report(rows) for name, rows in loaded.items()}, "agreement": {}}
+    if human_rows:
+        report["humans"] = {name: _pair_report(rows) for name, rows in human_rows.items()}
     if args.claims:
         report["claims"] = analyze_claims(args.claims)
-    for name, rows in loaded.items():
-        report["judges"][name] = {
-            "means": group_means(rows), "wilcoxon": compare_groups(rows), "mcnemar": mcnemar_hallucination(rows),
-        }
     names = sorted(loaded)
+    judges = {name: scores_by_item(rows) for name, rows in loaded.items()}
+    humans = {name: scores_by_item(rows) for name, rows in human_rows.items()}
     for first, second in itertools.combinations(names, 2):
-        report["agreement"][f"{first}~{second}"] = agreement(
-            scores_by_code(loaded[first]), scores_by_code(loaded[second])
-        )
-    humans = _load_humans(args.human or [])
-    judged_codes = {r.anon_id for rows in loaded.values() for r in rows}
-    for rater, human in humans.items():
-        if not human.keys() & judged_codes:
-            sys.exit(
-                f"Người chấm {rater} không có mã ẩn danh nào trùng với tệp của mô hình chấm. Mã M01, M02, ... "
-                "của nghiên cứu trong ứng dụng (export_human_ratings.py) và mã M-xxxxxxxx của run_judge.py "
-                "là hai hệ khác nhau: dùng judge.jsonl xuất cùng các tệp rater-N.csv, không trộn hai hệ."
-            )
+        report["agreement"][f"{first}~{second}"] = agreement(judges[first], judges[second])
     for name in names:
         for rater, human in humans.items():
-            report["agreement"][f"{name}~{rater}"] = agreement(scores_by_code(loaded[name]), human)
+            report["agreement"][f"{name}~{rater}"] = agreement(judges[name], human)
     for first, second in itertools.combinations(sorted(humans), 2):
         report["agreement"][f"{first}~{second}"] = agreement(humans[first], humans[second])
     if len(humans) >= 2:
         report["reliability"] = {"humans": reliability(humans)}
         for name in names:
-            report["reliability"][f"humans+{name}"] = reliability({**humans, name: scores_by_code(loaded[name])})
+            report["reliability"][f"humans+{name}"] = reliability({**humans, f"judge:{name}": judges[name]})
 
     _print_report(report)
     if args.out:

@@ -316,6 +316,31 @@ def test_nothing_active_from_the_source_reaches_moodle(published, moodle, hostil
         assert "<" not in chapter["title"]
 
 
+def test_moodle_preserves_question_text_and_prepares_book_math_for_the_filter(published, moodle):
+    stem = "Tìm cực trị khi 0<x<1 và y>0"
+    explanation = "Theo S2, dùng std::vector<int>."
+    content = r"Xét $x_1<x_2$ [S1][S2], \(y_1>0\) và `print('$x$ !')`; giá $5 đến $10." "\n\n$$x^2=1$$"
+    module_id = published.module(
+        learning_objective="LO",
+        components=[
+            (ComponentType.content, {"markdown": content}, []),
+            (ComponentType.quiz, {"questions": [{"passed": True}]}, [(stem, explanation)]),
+        ],
+    )
+
+    assert published.publish(module_id).status_code == 200
+    question = _quizzes(moodle)[0]["questions"][0]
+    assert _text(question["stem"]) == stem
+    assert _text(question["explanation"]) == "Dùng std::vector<int>."
+    chapter = _book(moodle)["chapters"][1]["content"]
+    assert "[S1]" not in chapter and "[S2]" not in chapter
+    assert r"\(x_1<x_2\)" in _text(chapter)
+    assert r"\(y_1>0\)" in _text(chapter)
+    assert r"\[x^2=1\]" in _text(chapter)
+    assert "$5 đến $10" in _text(chapter)
+    assert BeautifulSoup(chapter, "html.parser").code.get_text() == "print('$x$ !')"
+
+
 def test_the_book_is_named_after_the_module_and_a_tag_in_the_title_is_not_passed_on(published, moodle):
     module_id = published.module(
         learning_objective="Mục tiêu", components=[(ComponentType.content, {"markdown": "x"}, [])]

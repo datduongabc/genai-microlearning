@@ -88,7 +88,7 @@ def invalidate_sparse_cache(course_id: UUID) -> None:
             del _bm25_cache[key]
 
 
-def _corpus_fingerprint(db: Session, course_id: UUID, scope: ChunkScope | None) -> str | None:
+def corpus_fingerprint(db: Session, course_id: UUID, scope: ChunkScope | None = None) -> str | None:
     """Changes whenever a chunk is added or removed; chunk text is never edited in place. None when
     this session sees no chunks, which is also what row level security gives a non-owner."""
     ids = func.string_agg(cast(Chunk.id, String), aggregate_order_by(literal_column("''"), Chunk.id))
@@ -96,7 +96,7 @@ def _corpus_fingerprint(db: Session, course_id: UUID, scope: ChunkScope | None) 
 
 
 def _bm25_index(db: Session, course_id: UUID, scope: ChunkScope | None) -> tuple[BM25Okapi, list[UUID]] | None:
-    fingerprint = _corpus_fingerprint(db, course_id, scope)
+    fingerprint = corpus_fingerprint(db, course_id, scope)
     if fingerprint is None:
         return None
     key = (course_id, scope)

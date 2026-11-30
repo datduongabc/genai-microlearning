@@ -17,6 +17,7 @@ from app.generation.evaluation import (
     _build_prompt,
     judge_module,
 )
+from app.generation.study_packets import blind_module_packet
 from app.jobs.queue import hold, is_terminal_error, jittered_backoff
 from app.llm import gateway
 from app.llm.catalog import GatewayUnavailable, fetch_model_info
@@ -151,7 +152,7 @@ def run_study_judge_step(queued: Job) -> None:
             members = [item] if item.pair_id is None else list(db.scalars(select(StudyItem).where(
                 StudyItem.study_id == item.study_id, StudyItem.pair_id == item.pair_id).order_by(StudyItem.anon_code)))
             by_id = {m.id: m for m in members}
-            packets = {m.id: ModuleContentInput.model_validate(m.packet) for m in members}
+            packets = {m.id: blind_module_packet(ModuleContentInput.model_validate(m.packet)) for m in members}
             rated = {m.id: set() for m in members}
             for r in db.scalars(select(Rating).where(Rating.study_item_id.in_(by_id), Rating.rater_kind == "llm_judge")):
                 rated[r.study_item_id].add(r.judge_alias)

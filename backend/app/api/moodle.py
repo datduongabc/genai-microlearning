@@ -75,7 +75,7 @@ def publish_to_moodle(
 
     # An unlinked account cannot publish, even when its course link is retained.
     actor_user_id = require_moodle_user_id(current_user)
-    chapters = build_book_chapters(module)
+    chapters = build_book_chapters(module, moodle_math=True)
     if not chapters:
         raise HTTPException(status_code=422, detail="Mô-đun chưa có nội dung nào để đẩy lên Moodle.")
     # Held until this request commits: a double click or a second tab would otherwise pass the

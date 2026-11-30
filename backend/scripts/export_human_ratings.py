@@ -8,9 +8,9 @@ rater-2, ... theo thứ tự email, để luận văn không lộ ai đã chấm
 chỉ in ra màn hình cho người nghiên cứu.
 
 Điểm của mô hình chấm trong ứng dụng (rater_kind = 'llm_judge') ghi vào judge.jsonl, đúng dạng dòng của
-run_judge.py và cùng mã ẩn danh M01, M02, ... với các CSV, nên ghép được với người chấm. Gói rag_llm
-được ghép cặp với gói llm_no_rag có cùng Learning Objective và mục tiêu con (bản đối chứng dùng lại LO
-của module RAG); gói không có cặp mang mã cặp là chính mã ẩn danh của nó.
+run_judge.py và cùng mã hiển thị với các CSV. Cả hai loại tệp mang pair_id và group để ghép được
+với kết quả Judge chấm ngoài ứng dụng. Gói rag_llm cũ không có pair_id được ghép với gói llm_no_rag
+có cùng Learning Objective và mục tiêu con; gói không có cặp mang mã cặp là mã hiển thị của nó.
 
 Rồi phân tích cả nhóm, gồm độ tin cậy giữa các người chấm (Krippendorff, Fleiss):
 
@@ -51,7 +51,7 @@ def export(study_id: uuid.UUID, out: Path) -> list[Path]:
     with SessionLocal() as db:
         humans = human_ratings(db, study_id)
         criteria = criteria_of(db.get(Study, study_id))
-        _pair_ids(list(db.scalars(select(StudyItem).where(StudyItem.study_id == study_id))))
+        pairs = _pair_ids(list(db.scalars(select(StudyItem).where(StudyItem.study_id == study_id))))
         judge = judge_jsonl(db, study_id)
     out.mkdir(parents=True, exist_ok=True)
     written = []
@@ -63,7 +63,7 @@ def export(study_id: uuid.UUID, out: Path) -> list[Path]:
     # Same numbering as the admin page: by email among raters who rated at least one packet.
     for n, (email, ratings) in enumerate(humans.items(), start=1):
         path = out / f"rater-{n}.csv"
-        path.write_text(rater_csv(ratings, criteria), encoding="utf-8", newline="")
+        path.write_text(rater_csv(ratings, criteria, pairs), encoding="utf-8", newline="")
         print(f"{path.name}: {email} ({len(ratings)} gói)")
         written.append(path)
     return written

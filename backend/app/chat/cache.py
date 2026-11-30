@@ -2,9 +2,8 @@
 things ("Deadlock là gì?") again and again; the second asker gets the saved answer at once, without a search
 or a model call.
 
-The key holds everything an answer depends on: the course, the exact set of documents the asker may read
-(a learner and a lecturer see different sets, and a document added, removed or opened changes it), the
-model, and the question with its spacing and case evened out. A follow-up question is never cached: its
+The key includes the course, the fingerprint of the search passages the asker may read, the model, and
+the question with its spacing and case evened out. A follow-up question is never cached: its
 meaning depends on the conversation before it.
 
 Valkey holds the answers when the API runs as several tasks (AWS), so every task shares them; locally, a
@@ -22,7 +21,7 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-_VERSION = "chat-answer:v1"
+_VERSION = "chat-answer:v2"
 _LOCAL_LIMIT = 2000
 _local: OrderedDict[str, tuple[float, str]] = OrderedDict()
 _local_lock = threading.Lock()
@@ -42,9 +41,9 @@ def _redis():
     return _client
 
 
-def cache_key(course_id, documents_version: str, model: str, question: str) -> str:
+def cache_key(course_id, corpus_version: str, model: str, question: str) -> str:
     normal = re.sub(r"\s+", " ", question.casefold()).strip().rstrip("?!.。 ")
-    raw = json.dumps([str(course_id), documents_version, model, normal], ensure_ascii=False)
+    raw = json.dumps([str(course_id), corpus_version, model, normal], ensure_ascii=False)
     return f"{_VERSION}:{hashlib.sha256(raw.encode()).hexdigest()}"
 
 

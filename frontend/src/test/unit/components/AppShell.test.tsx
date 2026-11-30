@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from '../../../components/AppShell'
 import * as AuthHookModule from '../../../auth/useAuth'
 import * as api from '../../../api'
+import { openAccountMenu } from '../../../lib/accountMenu'
 
 vi.mock('../../../api', async importOriginal => ({
   ...await importOriginal<typeof import('../../../api')>(),
@@ -96,6 +97,18 @@ describe('AppShell', () => {
     await screen.findByText('moodle@school.edu')
     await userEvent.click(screen.getByRole('heading', { name: 'Trang' }))
     expect(screen.queryByRole('region', { name: 'Tài khoản' })).not.toBeInTheDocument()
+  })
+
+  it('focuses the Moodle field if the account shortcut is used while the menu is already open', async () => {
+    vi.mocked(api.getMoodleAccount).mockResolvedValue({ status: 'not_linked', email: '' })
+    renderShell()
+    await userEvent.click(screen.getByRole('button', { name: /Giảng viên/ }))
+    const field = await screen.findByLabelText('Email Moodle')
+
+    act(() => openAccountMenu())
+
+    await waitFor(() => expect(field).toHaveFocus())
+    expect(api.getMoodleAccount).toHaveBeenCalledOnce()
   })
   it('requires confirmation before unlinking and notifies other Moodle views on success', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)

@@ -50,18 +50,18 @@ export function RatingForm({
     handleSubmit,
     reset,
     setValue,
-    formState: { errors, isSubmitting, isDirty },
+    formState: { errors, isSubmitted, isSubmitting, isDirty },
   } = useForm<RatingValues>({
     resolver: zodResolver(ratingFormSchema(kind)),
     defaultValues: toRatingForm(kind, code, rating, questions.length),
   });
   const values = useWatch({ control });
   const quizFlaws = useWatch({ control, name: "quiz_flaws" });
-  // The quiz score is not chosen: it follows the flaws marked, as the server computes it too.
+  const remainingQuestions = quizFlaws.filter((q) => !q.reviewed).length;
   useEffect(() => {
     if (kind !== "module" || !quizFlaws.length) return;
-    setValue("scores.quiz_quality.score", quizQualityScore(quizFlaws), { shouldDirty: true });
-  }, [kind, quizFlaws, setValue]);
+    setValue("scores.quiz_quality.score", remainingQuestions ? 0 : quizQualityScore(quizFlaws), { shouldValidate: isSubmitted });
+  }, [kind, quizFlaws, remainingQuestions, isSubmitted, setValue]);
   const { fields, append, remove } = useFieldArray({ control, name: "hallucination_findings" });
   // Unsaved input is not kept as a draft, so leaving it (another item, another page, logging
   // out, a reload or closing the tab) asks first. Links and the logout button are caught here
@@ -123,22 +123,31 @@ export function RatingForm({
           {criterion.key === "bloom_fidelity" && <p className="small muted">Mức Bloom đặt ra: {BLOOM_LABELS[bloomLevel] ?? bloomLevel}</p>}
           <p className="rubric-question">{criterion.question}</p>
           {kind === "module" && criterion.key === "quiz_quality" ? <div className="question-flaws">
-            {quizFlaws.map((q, n) => <details key={q.question} className="question-flaw">
-              <summary>
-                <span className="flaw-question"><span>{n === quizFlaws.length - 1 ? "Bài luyện tập" : `Câu ${q.question}`}</span>
-                  <span className="muted" title={questions[n]}>{questions[n]}</span></span>
-                <span className={q.flaws.length > 1 ? "flaw-count danger-text" : "flaw-count muted"}>
-                  {q.flaws.length ? `${q.flaws.length} lỗi` : "Không lỗi"}</span>
-              </summary>
-              <div className="flaw-options">
-                {ITEM_WRITING_FLAWS.map(([key, label]) => <label key={key}>
-                  <input type="checkbox" value={key} {...register(`quiz_flaws.${n}.flaws`)} />
-                  <span>{label}</span>
-                </label>)}
-              </div>
-            </details>)}
-            <p className="small"><strong>Điểm tự tính: {values.scores?.quiz_quality?.score}/5</strong>
-              {" "}<span className="muted">(câu có tối đa một lỗi là đạt)</span></p>
+            {quizFlaws.map((q, n) => {
+              const questionLabel = n === quizFlaws.length - 1 ? "Bài luyện tập" : `Câu ${q.question}`;
+              return <details key={q.question} className="question-flaw">
+                <summary>
+                  <span className="flaw-question"><span>{questionLabel}</span>
+                    <span className="muted" title={questions[n]}>{questions[n]}</span></span>
+                  <span className={q.flaws.length > 1 ? "flaw-count danger-text" : "flaw-count muted"}>
+                    {q.flaws.length ? `${q.flaws.length} lỗi` : q.reviewed ? "Không lỗi" : "Chưa kiểm tra"}</span>
+                </summary>
+                <div className="flaw-options">
+                  {ITEM_WRITING_FLAWS.map(([key, label]) => <label key={key}>
+                    <input type="checkbox" value={key} {...register(`quiz_flaws.${n}.flaws`)} />
+                    <span>{label}</span>
+                  </label>)}
+                  <label>
+                    <input type="checkbox" aria-label={`Đã kiểm tra ${questionLabel}`} {...register(`quiz_flaws.${n}.reviewed`)} />
+                    <strong>Đã kiểm tra</strong>
+                  </label>
+                </div>
+              </details>;
+            })}
+            {remainingQuestions ?
+              <p className="small muted">Còn {remainingQuestions} câu chưa xác nhận.</p> :
+              <p className="small"><strong>Điểm tự tính: {values.scores?.quiz_quality?.score}/5</strong>
+                {" "}<span className="muted">(câu có tối đa một lỗi là đạt)</span></p>}
           </div> : <Controller control={control} name={`scores.${criterion.key}.score`} render={({ field }) => (
             <div className="scores" role="radiogroup" aria-label={`Điểm ${criterion.label}`}>
               {[1, 2, 3, 4, 5].map((n) => <label key={n}>
@@ -150,7 +159,9 @@ export function RatingForm({
           )} />}
           {errors.scores?.[criterion.key]?.score && (
             <p role="alert" className="danger-text">
-              Vui lòng chọn điểm nguyên từ 1 đến 5.
+              {kind === "module" && criterion.key === "quiz_quality" && remainingQuestions
+                ? "Xác nhận đã kiểm tra từng câu hỏi và bài luyện tập."
+                : "Vui lòng chọn điểm nguyên từ 1 đến 5."}
             </p>
           )}
           <label className="mt-3 block text-sm">

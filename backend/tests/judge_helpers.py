@@ -34,5 +34,5 @@ def _evaluation(anon_id: str, score: int = 4) -> ModuleEvaluation:
         anon_id=anon_id, accuracy=dim, completeness=dim, consistency=dim, hallucination_score=dim,
         slide_quality=dim, quiz_quality=dim, bloom_fidelity=dim, query_alignment=dim, examples_feedback=dim,
         # _packet() has one quiz question and the practice question; no flaw, so quiz_quality is 5.
-        quiz_flaws=[{"question": 1}, {"question": 2}], overall_notes="",
+        quiz_flaws=[{"question": 1, "flaws": []}, {"question": 2, "flaws": []}], overall_notes="",
     )

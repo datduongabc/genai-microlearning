@@ -96,8 +96,8 @@ resource "aws_cloudfront_response_headers_policy" "security" {
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self' data:",      # fonts are self-hosted; Vite inlines one small KaTeX font
         "img-src 'self' data: blob:", # slide previews come down with the token and show as blobs
-        # Videos play from a presigned GET on the bucket, or without S3 from a blob of the API file.
-        "media-src 'self' blob: https://${aws_s3_bucket.uploads.bucket_regional_domain_name}",
+        # Videos play from a presigned GET on the bucket or a blob of the API file. Captions use inline WebVTT.
+        "media-src 'self' blob: data: https://${aws_s3_bucket.uploads.bucket_regional_domain_name}",
         "connect-src 'self' https://${aws_s3_bucket.uploads.bucket_regional_domain_name}",
         "object-src 'none'",
         "base-uri 'self'",

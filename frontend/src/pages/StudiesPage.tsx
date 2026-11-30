@@ -134,13 +134,12 @@ function PacketVideo({ studyId, itemId }: { studyId: string; itemId: string }) {
 }
 
 function ModulePacketView({ packet: p }: { packet: ModulePacket }) {
-  // No tab of source passages: raters check against the reference file, the document itself.
   const [tab, setTab] = useState("objectives");
   const tabs = [
     { id: "objectives", label: "Mục tiêu" }, { id: "content", label: "Nội dung" },
     { id: "slides", label: "Slide" }, { id: "examples", label: "Ví dụ" },
     { id: "practice", label: "Luyện tập" }, { id: "quiz", label: "Quiz" },
-    { id: "answers", label: "Giải thích đáp án" },
+    { id: "answers", label: "Giải thích đáp án" }, { id: "sources", label: "Đoạn nguồn" },
   ];
   return (
     <article className="packet ui-card">
@@ -203,6 +202,14 @@ function ModulePacketView({ packet: p }: { packet: ModulePacket }) {
       {tab === "answers" && <section><h2 className="font-semibold">Giải thích đáp án</h2>
         <h3>Luyện tập</h3><Question question={p.practice} explanation />
         <h3>Quiz</h3>{p.quiz.map((question, i) => <Question key={i} question={question} explanation />)}
+      </section>}
+      {tab === "sources" && <section>
+        <h2 className="font-semibold">Đoạn nguồn đối chiếu</h2>
+        {p.source_chunks.length ? <ul className="mt-3 space-y-4">
+          {p.source_chunks.map((passage, index) => (
+            <li className="module-source-passage" key={index}>{passage}</li>
+          ))}
+        </ul> : <p className="small muted">Gói này chưa có đoạn nguồn đối chiếu.</p>}
       </section>}
       </Tabs>
     </article>

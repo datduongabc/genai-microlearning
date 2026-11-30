@@ -27,6 +27,7 @@ from app.generation.module_generation_pipeline import (
     learning_objective_of,
     normalize_generation_payload,
 )
+from app.generation.study_packets import blind_module_packet
 from app.jobs.queue import enqueue_job
 from app.models import (
     Course,
@@ -47,7 +48,7 @@ from app.study.items import MODULE_GROUPS, assign_codes, existing_pair, shuffle_
 from app.study.judge import validate_judge
 from app.study.media import MediaEvaluation, MediaKind, media_candidates, media_item, next_code, packet_model
 from app.study.references import attach_source
-from app.study.results import criteria_of, human_ratings, judge_jsonl, media_csv, rater_csv, study_results
+from app.study.results import criteria_of, human_ratings, judge_jsonl, media_csv, pair_ids, rater_csv, study_results
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/studies", tags=["studies"])
@@ -60,7 +61,7 @@ class CreateStudy(BaseModel):
 
 
 class ImportedPacket(BaseModel):
-    """One exported packet file (scripts/export_study_pair.py), loaded as it was rated and measured."""
+    """One exported packet file (scripts/export_study_pair.py), with study provenance."""
     pair_id: uuid.UUID
     group: Literal["rag_llm", "llm_no_rag"]
     generator_model: str | None = None
@@ -78,8 +79,11 @@ class LoadItems(BaseModel):
         if not self.module_ids and not self.human_packets and not self.imported_packets:
             raise ValueError("Provide module_ids, human_packets or imported_packets")
         groups: dict[uuid.UUID, list[str]] = {}
+        sources: dict[uuid.UUID, list[str]] = {}
         for item in self.imported_packets:
             groups.setdefault(item.pair_id, []).append(item.group)
+            if item.packet.source_chunks != sources.setdefault(item.pair_id, item.packet.source_chunks):
+                raise ValueError("Both packets of an imported pair must use the same source passages")
         # A pair is one RAG packet and one no-RAG packet: anything else could not be compared.
         if any(sorted(g) != ["llm_no_rag", "rag_llm"] for g in groups.values()):
             raise ValueError("Each imported pair needs exactly one rag_llm and one llm_no_rag packet")
@@ -150,7 +154,9 @@ def _kind(packet: dict) -> str:
 
 def _packet_out(packet: dict) -> dict:
     kind = _kind(packet)
-    return (ModuleContentInput if kind == "module" else packet_model(kind)).model_validate(packet).model_dump()
+    if kind == "module":
+        return blind_module_packet(ModuleContentInput.model_validate(packet)).model_dump()
+    return packet_model(kind).model_validate(packet).model_dump()
 
 
 def _rating_out(rating: Rating, anon_code: str, kind: str = "module"):
@@ -290,7 +296,8 @@ def rater_file(study_id: uuid.UUID, number: int, db: Session = Depends(get_db)):
     raters = list(human_ratings(db, study_id).values())
     if not 1 <= number <= len(raters):
         raise HTTPException(status_code=404, detail="No rater with this number has rated yet")
-    return Response(rater_csv(raters[number - 1], criteria_of(study)), media_type="text/csv; charset=utf-8",
+    pairs, _ = pair_ids(_items(db, study_id))
+    return Response(rater_csv(raters[number - 1], criteria_of(study), pairs), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="rater-{number}.csv"'})
 
 
@@ -417,8 +424,8 @@ def load_items(study_id: uuid.UUID, body: LoadItems, db: Session = Depends(get_d
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     if {p.pair_id for p in body.imported_packets} & {item.pair_id for item in items}:
         raise HTTPException(status_code=409, detail="Pair already loaded")
-    additions.extend(StudyItem(group="human", packet=packet.model_dump()) for packet in body.human_packets)
-    additions.extend(StudyItem(group=p.group, pair_id=p.pair_id, packet=p.packet.model_dump(),
+    additions.extend(StudyItem(group="human", packet=blind_module_packet(packet).model_dump()) for packet in body.human_packets)
+    additions.extend(StudyItem(group=p.group, pair_id=p.pair_id, packet=blind_module_packet(p.packet).model_dump(),
                                generator_model=p.generator_model, generation_models=p.generation_models)
                      for p in body.imported_packets)
     for item in additions:
