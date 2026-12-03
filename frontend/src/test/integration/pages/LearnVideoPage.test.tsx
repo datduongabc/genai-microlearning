@@ -204,6 +204,7 @@ describe('LearnVideoPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được video')
     expect(screen.getByRole('link', { name: 'Về trang học' })).toHaveAttribute('href', '/learn/course-1')
+    expect(document.title).toBe('Không tải được video - GENAILMS')
   })
 
   it('works at 390 px wide', async () => {

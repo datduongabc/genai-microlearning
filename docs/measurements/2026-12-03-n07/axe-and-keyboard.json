@@ -1,0 +1,124 @@
+{
+ "pages": [
+  {
+   "path": "/login",
+   "landed": "/login",
+   "title": "Đăng nhập - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/register",
+   "landed": "/register",
+   "title": "Tạo tài khoản - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/courses",
+   "landed": "/courses",
+   "title": "Môn học - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/courses/d82e1f23-127d-480f-8470-302790e15bce",
+   "landed": "/courses/d82e1f23-127d-480f-8470-302790e15bce",
+   "title": "operating-system - GENAILMS",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "path": "/modules/ae6272c1-32c3-4f2b-b7e2-33602c393933",
+   "landed": "/modules/ae6272c1-32c3-4f2b-b7e2-33602c393933",
+   "title": "Mô-đun: Dịch vụ hệ điều hành (Operating System Services) - GENAILMS",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "path": "/flashcard-sets/60af07e8-db3a-4c90-9e52-b4733645dd23",
+   "landed": "/flashcard-sets/60af07e8-db3a-4c90-9e52-b4733645dd23",
+   "title": "Flashcard: FCFS và Round Robin - GENAILMS",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "path": "/videos/d6759d7d-ffdc-4fc4-b123-e94125c2054d",
+   "landed": "/videos/d6759d7d-ffdc-4fc4-b123-e94125c2054d",
+   "title": "Video: FCFS và Round Robin - GENAILMS",
+   "violations": [],
+   "incomplete": [
+    "color-contrast",
+    "video-caption"
+   ]
+  },
+  {
+   "path": "/studies",
+   "landed": "/studies",
+   "title": "Nghiên cứu - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/studies/179b8195-09b8-4818-bdba-68da474cee6e",
+   "landed": "/studies/179b8195-09b8-4818-bdba-68da474cee6e",
+   "title": "Nghiên cứu - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/admin",
+   "landed": "/admin",
+   "title": "Quản trị - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/learn/d82e1f23-127d-480f-8470-302790e15bce",
+   "landed": "/learn/d82e1f23-127d-480f-8470-302790e15bce",
+   "title": "Học theo tài liệu môn học - GENAILMS",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "path": "/learn/d82e1f23-127d-480f-8470-302790e15bce/flashcards/60af07e8-db3a-4c90-9e52-b4733645dd23",
+   "landed": "/learn/d82e1f23-127d-480f-8470-302790e15bce/flashcards/60af07e8-db3a-4c90-9e52-b4733645dd23",
+   "title": "FCFS và Round Robin - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/learn/d82e1f23-127d-480f-8470-302790e15bce/videos/d6759d7d-ffdc-4fc4-b123-e94125c2054d",
+   "landed": "/learn/d82e1f23-127d-480f-8470-302790e15bce/videos/d6759d7d-ffdc-4fc4-b123-e94125c2054d",
+   "title": "Không tải được video - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/learn/d82e1f23-127d-480f-8470-302790e15bce/videos/cf809ecc-78b2-408e-b8f9-927ebfd70c34",
+   "landed": "/learn/d82e1f23-127d-480f-8470-302790e15bce/videos/cf809ecc-78b2-408e-b8f9-927ebfd70c34",
+   "title": "FCFS và Round Robin - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  }
+ ],
+ "keyboard": {
+  "markers": 16,
+  "citation_open_after_enter": "true",
+  "focus_after_open": "H2|module-source-title|Nguồn [1]Chapter 2_Operating System Stru",
+  "focus_after_close": "BUTTON|citation-marker|Nguồn 1",
+  "focus_after_edit_opens": "TEXTAREA|w-full rounded border border-gray-300 p-3 font-mono text-sm outline-none focus:border-accent|Nội dung",
+  "cancel_buttons": 1,
+  "focus_after_cancel": "BUTTON|ui-button self-start|Sửa",
+  "course_status_texts": [],
+  "retry_buttons": 0
+ }
+}

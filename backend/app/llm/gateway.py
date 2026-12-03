@@ -184,6 +184,63 @@ def _no_nul(value):
     return value
 
 
+# A model writes LaTeX in a JSON string with one backslash. \left or \sum are not JSON escapes and failed the
+# whole reply; they become literal backslashes here. Valid JSON is left as it is.
+_JSON_ESCAPE = re.compile(r'\\(u[0-9a-fA-F]{4}|.)', re.DOTALL)
+
+
+def _keep_tex_backslashes(raw: str) -> str:
+    return _JSON_ESCAPE.sub(lambda m: m[0] if len(m[1]) == 5 or m[1] in '"\\/bfnrt' else "\\" + m[0], raw)
+
+
+# \b, \f, \n, \r and \t are JSON escapes, so \backslash, \frac, \neq, \right or \text came out as control
+# characters. Each is restored only when the rest of a command's name follows (the escape took its first letter).
+# A backspace or form feed before a letter is never text. Nor is a tab or carriage return before a command name,
+# so both are restored outside formulas too (a $5 price can hide where a formula starts), except a tab with only
+# whitespace before it on its line: that one indents code.
+_TAB_TEX = r"\t(?=(?:extbf|extit|extrm|ext|imes|heta|herefore|anh|an|au|frac|ilde|riangle|op|o)(?![A-Za-z]))"
+_RETURN_TEX = r"\r(?=(?:ightarrow|ight|angle|floor|ceil|ho)(?![A-Za-z]))"
+_ALWAYS_TEX = re.compile(r"[\x08\x0c](?=[A-Za-z])|" + _TAB_TEX + "|" + _RETURN_TEX)
+_N_TEX = r"(?:abla|eq|ewline|exists|otin|ot|eg|leq|geq|mid|subseteq|supseteq|rightarrow|leftarrow)(?![A-Za-z])"
+# A line break before a word is often the model's own, so it counts only inside a formula. TeX refuses a blank line
+# in a formula, so two $ with one between them are not a formula, such as a price and a $ in code below it. A second
+# break before a command name that is no English word (abla, eq) is a decoded \n of \nabla or \neq, not a blank
+# line; before "exists" or "mid" it reads as a new paragraph.
+_N_NOT_WORD = r"(?:abla|eq|ewline|otin|leq|geq|subseteq|supseteq|rightarrow|leftarrow)(?![A-Za-z])"
+_IN_FORMULA = rf"(?:(?!\n[ \t]*\n(?!{_N_NOT_WORD}))[^$])+?"
+_MATH_SPAN = re.compile(
+    rf"\$\${_IN_FORMULA}\$\$|\$(?![ $]){_IN_FORMULA}(?<! )\$(?![$\d])|\\\({_IN_FORMULA}\\\)|\\\[{_IN_FORMULA}\\\]"
+)
+# Right after $$ or \[, "\ne", "\nu" and "\rm" read the same as a line break opening the formula with the variable
+# e, u or m. That opening is the likelier one (e^x, a substitution u = ...), so it stays a line break there.
+_TEX_IN_MATH = re.compile(
+    _TAB_TEX + "|" + _RETURN_TEX
+    + rf"|\n(?={_N_TEX})"
+    r"|(?<!\$\$)(?<!\\\[)(?:\r(?=m(?![A-Za-z]))|\n(?=[ue](?![A-Za-z])))"
+)
+_CONTROL_LETTER = {"\x08": "b", "\x0c": "f", "\t": "t", "\r": "r", "\n": "n"}
+
+
+def _command(match: re.Match) -> str:
+    return "\\" + _CONTROL_LETTER[match[0]]
+
+
+def _indents(text: str, at: int) -> bool:
+    return text[at] == "\t" and not text[text.rfind("\n", 0, at) + 1:at].strip(" \t")
+
+
+def _restore_tex(value):
+    """`value` with the LaTeX commands that JSON decoding turned into control characters written back."""
+    if isinstance(value, str):
+        value = _MATH_SPAN.sub(lambda span: _TEX_IN_MATH.sub(_command, span[0]), value)
+        return _ALWAYS_TEX.sub(lambda m: m[0] if _indents(value, m.start()) else _command(m), value)
+    if isinstance(value, list):
+        return [_restore_tex(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _restore_tex(item) for key, item in value.items()}
+    return value
+
+
 def _completion(**kwargs):
     alias = active_model()
     extra_body = dict(kwargs.pop("extra_body", None) or {})
@@ -324,7 +381,8 @@ def complete_structured[T: BaseModel](
             # strict=False: model hay để lọt tab, xuống dòng trần vào giữa chuỗi JSON khi viết công
             # thức, và trình đọc nghiêm từ chối cả câu trả lời dù nó vẫn đọc được. Schema vẫn được
             # kiểm đầy đủ ngay sau đó.
-            return response_model.model_validate(_no_nul(json.loads(choice.message.content, strict=False)),
+            parsed = json.loads(_keep_tex_backslashes(choice.message.content), strict=False)
+            return response_model.model_validate(_restore_tex(_no_nul(parsed)),
                                                  context=validation_context)
         except (json.JSONDecodeError, ValidationError):
             # Both are ValueError, which the job queue treats as permanent: without asking again here,

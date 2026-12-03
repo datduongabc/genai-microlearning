@@ -167,7 +167,26 @@ def test_a_structured_reply_with_a_raw_control_character_in_a_string_is_still_re
     result = llm.complete_structured("kiểm tra", _Formula)
 
     assert result.ok is True
-    assert "\frac{1}{x}\tvà dòng mới\nở đây" in result.reason
+    # JSON reads the model's \f of \frac as a form feed; the command is put back, the real tab and line stay.
+    assert r"\frac{1}{x}" + "\tvà dòng mới\nở đây" in result.reason
+
+
+def test_latex_commands_that_json_read_as_control_characters_come_back(monkeypatch, captured):
+    """\\b, \\f, \\n, \\r and \\t are JSON escapes, so \\backslash, \\text or \\neq written with one backslash
+    reached the lesson as a backspace, a tab or a line break, and Moodle showed "ext" and "rac" in their place.
+    A line break outside a formula is the model's own and stays, and so is one right after $$ before a lone e or u,
+    which reads the same as \\ne or \\nu: the opening variable is the likelier one there."""
+    reply = ('{"reason": "Với $\\text{N}$, $a \\neq b$, $\\theta \\to 0$ và $\\left(x\\right)$, '
+             'X \\backslash a; dòng\\nhai; $$\\ne = mc^2$$ $$\\text{x}$$ $$\\nabla f = 0$$; giá $5 cho $\\text{N}$; $5 ($\\theta$); $5\\n$\\text{M}$ và $\\nexists x$; $$\\nu^2$$; mã:\\n\\tfrac = 1\\n\\t\\tto = 2\\n  \\ttext = 3; $$a\\n\\theta$$; Giá $5\\n\\n\\tfrac = \\"$USD\\"; $$\\n\\nabla f = 0\\n$$; Giá mẫu: $5.\\n\\nexists = \\"$\\" in price", "ok": true}')
+
+    def fake_completion(**kwargs):
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=reply))])
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+
+    reason = llm.complete_structured("kiểm tra", _Formula).reason
+
+    assert reason == r"Với $\text{N}$, $a \neq b$, $\theta \to 0$ và $\left(x\right)$, X \backslash a; dòng" + "\nhai; $$\ne = mc^2$$ $$\\text{x}$$ $$\\nabla f = 0$$; giá $5 cho $\\text{N}$; $5 ($\\theta$); $5" + "\n" + r"$\text{M}$ và $\nexists x$; $$" + "\nu^2$$; mã:\n\tfrac = 1\n\t\tto = 2\n  \ttext = 3; $$a\n" + r"\theta$$; Giá $5" + '\n\n\tfrac = "$USD"; $$\n' + r"\nabla f = 0" + '\n$$; Giá mẫu: $5.\n\nexists = "$" in price'
 
 
 def test_a_nul_character_never_leaves_the_gateway(monkeypatch, captured):

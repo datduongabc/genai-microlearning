@@ -16,6 +16,8 @@ export function LearnVideoPage() {
 function LearnVideoWatch({ courseId, videoId }: { courseId?: string; videoId?: string }) {
   const [video, setVideo] = useState<LearnVideo | null>(null);
   const [failed, setFailed] = useState(false);
+  // Named before the video is there too: a learner on a hidden video hears which page failed.
+  useDocumentTitle(failed ? "Không tải được video" : "Bài giảng");
 
   useEffect(() => {
     let cancelled = false;
