@@ -16,7 +16,7 @@ class teacher_courses extends external_api {
 
     public static function execute(int $user_id): array {
         self::validate_context(\context_system::instance());
-        require_capability('moodle/site:config', \context_system::instance());
+        require_capability('local/lms_bridge:use', \context_system::instance());
         $params = self::validate_parameters(self::execute_parameters(), ['user_id' => $user_id]);
         return \local_lms_bridge\course_access::teacher_courses($params['user_id']);
     }

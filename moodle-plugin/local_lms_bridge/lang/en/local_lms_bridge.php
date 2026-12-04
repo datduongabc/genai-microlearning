@@ -2,6 +2,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'LMS Bridge';
+$string['lms_bridge:use'] = 'Use the LMS Bridge web service';
 $string['privacy:metadata'] = 'LMS Bridge stores Moodle account confirmation requests with the requesting app account name and email.';
 
 $string['invaliduser'] = 'No single active Moodle account matches this email.';

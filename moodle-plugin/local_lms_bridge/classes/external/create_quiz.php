@@ -51,7 +51,7 @@ class create_quiz extends external_api {
 
     public static function execute(int $courseid, string $name, array $questions, int $actorid, int $sectionnum = 0,
             string $behaviour = 'deferredfeedback'): int {
-        global $CFG, $DB, $USER;
+        global $CFG, $DB;
         require_once($CFG->dirroot . '/course/modlib.php');
         require_once($CFG->dirroot . '/question/engine/bank.php');
         require_once($CFG->dirroot . '/mod/quiz/locallib.php');
@@ -65,17 +65,38 @@ class create_quiz extends external_api {
             'behaviour'  => $behaviour,
         ]);
 
+        require_capability('local/lms_bridge:use', \context_system::instance());
+
         if (!in_array($params['behaviour'], self::BEHAVIOURS, true)) {
             throw new \invalid_parameter_exception(
                 'behaviour phai la mot trong: ' . implode(', ', self::BEHAVIOURS)
             );
+        }
+        if ($params['courseid'] == SITEID) {
+            throw new \invalid_parameter_exception('courseid must not be the site course');
+        }
+        if ($params['sectionnum'] < 0) {
+            throw new \invalid_parameter_exception('sectionnum must be non-negative');
+        }
+        if (empty($params['questions'])) {
+            throw new \invalid_parameter_exception('questions must not be empty');
+        }
+        foreach ($params['questions'] as $index => $question) {
+            $choices = array_values($question['choices']);
+            if (count($choices) < 2) {
+                throw new \invalid_parameter_exception("questions[{$index}].choices must contain at least 2 items");
+            }
+            if ($question['correct_index'] < 0 || $question['correct_index'] >= count($choices)) {
+                throw new \invalid_parameter_exception("questions[{$index}].correct_index is out of range");
+            }
         }
 
         $course = get_course($params['courseid']);
         $context = \context_course::instance($course->id);
         self::validate_context($context);
         \local_lms_bridge\course_access::require_author($params['actorid'], $context);
-        require_capability('mod/quiz:addinstance', $context);
+        require_capability('mod/quiz:addinstance', $context, $params['actorid']);
+        require_capability('moodle/question:add', $context, $params['actorid']);
 
         $module = $DB->get_record('modules', ['name' => 'quiz'], '*', MUST_EXIST);
         // One write or none: a question Moodle refuses part way would otherwise leave a quiz with the questions
@@ -99,7 +120,7 @@ class create_quiz extends external_api {
     }
 
     private static function create(\stdClass $course, \stdClass $module, array $params): int {
-        global $DB, $USER;
+        global $DB;
 
         $data = new \stdClass();
         $data->course = $course->id;
@@ -153,8 +174,8 @@ class create_quiz extends external_api {
             // Moodle doi dang "idcategory,idcontext" chu khong phai mot so.
             $form->category = $category->id . ',' . $bankcontext->id;
             $form->name = $params['name'] . ' Q' . ($index + 1);
-            $form->questiontext = ['text' => $question['stem'], 'format' => FORMAT_HTML];
-            $form->generalfeedback = ['text' => $question['explanation'], 'format' => FORMAT_HTML];
+            $form->questiontext = ['text' => clean_text($question['stem'], FORMAT_HTML), 'format' => FORMAT_HTML];
+            $form->generalfeedback = ['text' => clean_text($question['explanation'], FORMAT_HTML), 'format' => FORMAT_HTML];
             $form->defaultmark = 1;
             $form->penalty = 0;
             // single = 1: dung mot dap an dung, khop voi cach he thong sinh cau hoi.
@@ -170,8 +191,8 @@ class create_quiz extends external_api {
                 $form->{$truong} = ['text' => '', 'format' => FORMAT_HTML];
             }
 
-            foreach ($question['choices'] as $i => $choice) {
-                $form->answer[$i] = ['text' => $choice, 'format' => FORMAT_HTML];
+            foreach (array_values($question['choices']) as $i => $choice) {
+                $form->answer[$i] = ['text' => clean_text($choice, FORMAT_HTML), 'format' => FORMAT_HTML];
                 $form->fraction[$i] = ($i === $question['correct_index']) ? 1.0 : 0.0;
                 $form->feedback[$i] = ['text' => '', 'format' => FORMAT_HTML];
             }
@@ -179,8 +200,20 @@ class create_quiz extends external_api {
             $created = new \stdClass();
             $created->category = $category->id;
             $created->qtype = 'multichoice';
-            $created->createdby = $USER->id;
+            $created->createdby = $params['actorid'];
             $created = $qtypeobj->save_question($created, $form);
+            // save_question() overwrites createdby, modifiedby, and question_bank_entries.ownerid with $USER->id.
+            if ((int) $created->createdby !== $params['actorid']) {
+                $DB->update_record('question', (object) [
+                    'id' => $created->id,
+                    'createdby' => $params['actorid'],
+                    'modifiedby' => $params['actorid'],
+                ]);
+                $entryid = $DB->get_field('question_versions', 'questionbankentryid', ['questionid' => $created->id]);
+                if ($entryid) {
+                    $DB->set_field('question_bank_entries', 'ownerid', $params['actorid'], ['id' => $entryid]);
+                }
+            }
 
             quiz_add_quiz_question($created->id, $quiz);
         }

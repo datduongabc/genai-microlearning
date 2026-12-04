@@ -103,19 +103,78 @@ final class create_quiz_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $quizcount = $DB->count_records('quiz');
         $modulecount = $DB->count_records('course_modules');
-        // The second question has one choice, which Moodle refuses after the quiz and the first question exist.
+        // The second question marks a blank choice as the correct answer, which Moodle refuses after the quiz and Q1 exist.
         $questions = [
             ['stem' => 'Q1?', 'choices' => ['A', 'B'], 'correct_index' => 0, 'explanation' => ''],
-            ['stem' => 'Q2?', 'choices' => ['A'], 'correct_index' => 0, 'explanation' => ''],
+            ['stem' => 'Q2?', 'choices' => ['A', '   '], 'correct_index' => 1, 'explanation' => ''],
         ];
 
         try {
             create_quiz::execute($course->id, 'Half', $questions, $USER->id);
-            $this->fail('A question with one choice was accepted');
+            $this->fail('A question Moodle refuses was accepted');
         } catch (\moodle_exception $exception) {
             // A retry from the app creates the quiz again, so a half-made one must not stay visible to students.
             $this->assertEquals($quizcount, $DB->count_records('quiz'));
             $this->assertEquals($modulecount, $DB->count_records('course_modules'));
+        }
+    }
+
+    public function test_question_html_is_sanitized_and_attributed_to_actor(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $teacher = $this->getDataGenerator()->create_user();
+        $course = $this->getDataGenerator()->create_course();
+        $teacherrole = $DB->get_field('role', 'id', ['shortname' => 'editingteacher'], MUST_EXIST);
+        $this->getDataGenerator()->enrol_user($teacher->id, $course->id, $teacherrole);
+
+        $questions = [[
+            'stem' => '<p>Stem</p><script>alert(1)</script>',
+            'choices' => [
+                '<p>Wrong</p><img src="x" onerror="alert(2)">',
+                '<p>Right</p><a href="javascript:alert(3)">link</a>',
+            ],
+            'correct_index' => 1,
+            'explanation' => '<p>Why</p><script>alert(4)</script>',
+        ]];
+
+        create_quiz::execute($course->id, 'Sanitized Quiz', $questions, $teacher->id);
+        $question = $DB->get_record('question', ['name' => 'Sanitized Quiz Q1'], '*', MUST_EXIST);
+        $this->assertEquals($teacher->id, (int) $question->createdby);
+        $this->assertStringContainsString('<p>Stem</p>', $question->questiontext);
+        $this->assertStringNotContainsString('<script', strtolower($question->questiontext));
+        $this->assertStringContainsString('<p>Why</p>', $question->generalfeedback);
+        $this->assertStringNotContainsString('<script', strtolower($question->generalfeedback));
+
+        $answers = array_values($DB->get_records('question_answers', ['question' => $question->id], 'id ASC'));
+        $this->assertCount(2, $answers);
+        $this->assertStringNotContainsString('onerror', strtolower($answers[0]->answer));
+        $this->assertStringNotContainsString('javascript:', strtolower($answers[1]->answer));
+    }
+
+    public function test_rejects_invalid_quiz_boundaries(): void {
+        global $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $valid = [['stem' => 'Q?', 'choices' => ['A', 'B'], 'correct_index' => 0, 'explanation' => '']];
+
+        $cases = [
+            'SITEID' => [SITEID, $valid, 0],
+            'negative sectionnum' => [$course->id, $valid, -1],
+            'empty questions' => [$course->id, [], 0],
+            'fewer than 2 choices' => [$course->id, [['stem' => 'Q?', 'choices' => ['Only'], 'correct_index' => 0, 'explanation' => '']], 0],
+            'negative correct_index' => [$course->id, [['stem' => 'Q?', 'choices' => ['A', 'B'], 'correct_index' => -1, 'explanation' => '']], 0],
+            'out-of-range correct_index' => [$course->id, [['stem' => 'Q?', 'choices' => ['A', 'B'], 'correct_index' => 2, 'explanation' => '']], 0],
+        ];
+
+        foreach ($cases as $label => [$cid, $qs, $sec]) {
+            try {
+                create_quiz::execute($cid, 'Bad ' . $label, $qs, $USER->id, $sec);
+                $this->fail("Case '{$label}' was accepted");
+            } catch (\invalid_parameter_exception $e) {
+                $this->assertNotEmpty($e->getMessage());
+            }
         }
     }
 }

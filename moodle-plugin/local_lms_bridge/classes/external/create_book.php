@@ -51,11 +51,25 @@ class create_book extends external_api {
             'sectionnum' => $sectionnum,
         ]);
 
+        require_capability('local/lms_bridge:use', \context_system::instance());
+
+        if ($params['courseid'] == SITEID) {
+            throw new \invalid_parameter_exception('courseid must not be the site course');
+        }
+        if ($params['sectionnum'] < 0) {
+            throw new \invalid_parameter_exception('sectionnum must be non-negative');
+        }
+        foreach ($params['chapters'] as $index => $chapter) {
+            if (!in_array($chapter['subchapter'], [0, 1], true)) {
+                throw new \invalid_parameter_exception("chapters[{$index}].subchapter must be 0 or 1");
+            }
+        }
+
         $course = get_course($params['courseid']);
         $context = \context_course::instance($course->id);
         self::validate_context($context);
         \local_lms_bridge\course_access::require_author($params['actorid'], $context);
-        require_capability('moodle/course:manageactivities', $context);
+        require_capability('mod/book:addinstance', $context, $params['actorid']);
 
         $module = $DB->get_record('modules', ['name' => 'book'], '*', MUST_EXIST);
         // One write or none: a chapter refused part way would otherwise leave a book without the rest, visible to
@@ -107,7 +121,7 @@ class create_book extends external_api {
             $row->pagenum = $pagenum++;
             $row->subchapter = $chapter['subchapter'];
             $row->title = $chapter['title'];
-            $row->content = $chapter['content'];
+            $row->content = clean_text($chapter['content'], FORMAT_HTML);
             $row->contentformat = FORMAT_HTML;
             $row->hidden = 0;
             $row->timecreated = time();

@@ -41,4 +41,63 @@ final class create_book_test extends \advanced_testcase {
             $this->assertEquals($modulecount, $DB->count_records('course_modules'));
         }
     }
+
+    public function test_chapter_html_is_sanitized_before_storage(): void {
+        global $DB, $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $chapters = [[
+            'title' => 'Safe title',
+            'content' => '<p>Safe body</p><script>alert(1)</script><img src="x" onerror="alert(2)">',
+            'subchapter' => 0,
+        ]];
+
+        $cmid = create_book::execute($course->id, 'Sanitized Book', $chapters, $USER->id);
+        $cm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+        $chapter = $DB->get_record('book_chapters', ['bookid' => $cm->instance], '*', MUST_EXIST);
+
+        $this->assertStringContainsString('<p>Safe body</p>', $chapter->content);
+        $this->assertStringNotContainsString('<script', strtolower($chapter->content));
+        $this->assertStringNotContainsString('onerror', strtolower($chapter->content));
+    }
+
+    public function test_rejects_site_course_negative_section_and_invalid_subchapter(): void {
+        global $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $validchapters = [['title' => 'Ch 1', 'content' => '<p>Hi</p>', 'subchapter' => 0]];
+
+        // Site home course (SITEID) must be rejected.
+        try {
+            create_book::execute(SITEID, 'Home Book', $validchapters, $USER->id);
+            $this->fail('SITEID was accepted');
+        } catch (\invalid_parameter_exception $e) {
+            $this->assertNotEmpty($e->getMessage());
+        }
+
+        // Negative sectionnum must be rejected.
+        try {
+            create_book::execute($course->id, 'Neg Section', $validchapters, $USER->id, -1);
+            $this->fail('Negative sectionnum was accepted');
+        } catch (\invalid_parameter_exception $e) {
+            $this->assertNotEmpty($e->getMessage());
+        }
+
+        // Subchapter outside {0, 1} must be rejected.
+        foreach ([-1, 2] as $badsubchapter) {
+            try {
+                create_book::execute(
+                    $course->id,
+                    'Bad Subchapter',
+                    [['title' => 'Ch 1', 'content' => '<p>Hi</p>', 'subchapter' => $badsubchapter]],
+                    $USER->id
+                );
+                $this->fail("subchapter={$badsubchapter} was accepted");
+            } catch (\invalid_parameter_exception $e) {
+                $this->assertNotEmpty($e->getMessage());
+            }
+        }
+    }
 }

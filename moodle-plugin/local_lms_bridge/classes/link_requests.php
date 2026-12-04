@@ -5,8 +5,14 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Consent belongs to the signed-in Moodle user, never the caller supplying an email. */
 final class link_requests {
+    public static function prune(int $maxage = DAYSECS): void {
+        global $DB;
+        $DB->delete_records_select('local_lms_bridge_requests', 'timecreated < :cutoff', ['cutoff' => time() - $maxage]);
+    }
+
     public static function create(string $appaccount, string $email, string $appemail, string $appname): array {
         global $DB, $USER;
+        self::prune();
         $users = $DB->get_records_sql('SELECT id FROM {user} WHERE LOWER(email) = :email AND deleted = 0 AND suspended = 0',
             ['email' => strtolower(trim($email))]);
         // Unmatched and ambiguous emails get the same opaque request and expiry.
@@ -66,8 +72,10 @@ final class link_requests {
         }
         $status = $accept ? 'confirmed' : 'rejected';
         // Only the first decision wins, even if both buttons are submitted concurrently.
-        $DB->set_field_select('local_lms_bridge_requests', 'status', $status,
-            'id = :id AND status = :pending', ['id' => $request->id, 'pending' => 'pending']);
+        $DB->execute(
+            'UPDATE {local_lms_bridge_requests} SET status = :status, timemodified = :now WHERE id = :id AND status = :pending',
+            ['status' => $status, 'now' => time(), 'id' => $request->id, 'pending' => 'pending']
+        );
         return $DB->get_field('local_lms_bridge_requests', 'status', ['id' => $request->id], MUST_EXIST);
     }
 }
