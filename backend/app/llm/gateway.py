@@ -70,13 +70,21 @@ def pinned() -> bool:
 
 
 @contextlib.contextmanager
-def capture_models():
+def capture_models(*, inherit: bool = False):
     calls: list[dict] = []
     token = _model_calls.set(calls)
     try:
         yield calls
     finally:
         _model_calls.reset(token)
+        if inherit:
+            replay_models(calls)
+
+
+def replay_models(calls: list[dict]) -> None:
+    captured = _model_calls.get()
+    if captured is not None:
+        captured.extend(calls)
 
 
 def recorded_models() -> list[dict]:

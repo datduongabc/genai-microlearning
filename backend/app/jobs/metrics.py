@@ -33,7 +33,11 @@ def queue_counts(db) -> dict[str, float]:
                func.extract("epoch", func.now() - func.min(Job.run_after)))
         .where(Job.status == JobStatus.queued, Job.run_after <= func.now())
     ).one()
-    running = db.scalar(select(func.count()).where(Job.status == JobStatus.running))
+    running, oldest_running = db.execute(
+        select(func.count(), func.extract(
+            "epoch", func.now() - func.min(func.coalesce(Job.started_at, Job.locked_at)),
+        )).where(Job.status == JobStatus.running)
+    ).one()
     # Two services, two signals: the general workers report both, since the render service is at
     # zero tasks when nothing waits for it and could not report that something does.
     return {
@@ -41,11 +45,12 @@ def queue_counts(db) -> dict[str, float]:
         "RenderJobsReady": float(render_ready),
         "JobsRunning": float(running),
         "OldestReadyJobAgeSeconds": float(oldest or 0.0),
+        "OldestRunningJobAgeSeconds": max(0.0, float(oldest_running or 0.0)),
     }
 
 
 def emf_line(values: dict[str, float], *, timestamp_ms: int | None = None) -> str:
-    units = {"OldestReadyJobAgeSeconds": "Seconds"}
+    units = {"OldestReadyJobAgeSeconds": "Seconds", "OldestRunningJobAgeSeconds": "Seconds"}
     return json.dumps({
         "_aws": {
             "Timestamp": timestamp_ms if timestamp_ms is not None else int(time.time() * 1000),

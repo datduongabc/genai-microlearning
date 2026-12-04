@@ -2,7 +2,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_course_reader
@@ -18,34 +18,35 @@ from app.video.render import rendered_captions
 router = APIRouter(prefix="/learn", tags=["learn"], dependencies=[Depends(get_current_user)])
 
 
-def _document(document: Document) -> dict:
-    return {"id": document.id, "filename": document.filename}
-
-
 @router.get("/courses/{course_id}/items")
 def list_items(course_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     require_course_reader(db, db.get(Course, course_id), current_user)
     # Filtered here as well as by row level security: the owner previewing the page passes the policy for
     # every row, drafts included, and must see what a learner sees.
     sets = db.execute(
-        select(FlashcardSet, Document).join(Document, Document.id == FlashcardSet.document_id)
+        select(FlashcardSet.id, FlashcardSet.focus, FlashcardSet.published_at,
+               func.jsonb_array_length(FlashcardSet.cards).label("card_count"),
+               Document.id.label("document_id"), Document.filename)
+        .join(Document, Document.id == FlashcardSet.document_id)
         .where(FlashcardSet.course_id == course_id, FlashcardSet.published_at.is_not(None))
         .order_by(Document.filename, FlashcardSet.created_at)
     ).all()
     videos = db.execute(
-        select(Video, Document).join(Document, Document.id == Video.document_id)
+        select(Video.id, Video.focus, Video.duration_seconds, Video.published_at,
+               Document.id.label("document_id"), Document.filename)
+        .join(Document, Document.id == Video.document_id)
         .where(Video.course_id == course_id, Video.published_at.is_not(None))
         .order_by(Document.filename, Video.created_at)
     ).all()
     return {
         "flashcard_sets": [
-            {"id": s.id, "focus": s.focus, "card_count": len(s.cards), "published_at": s.published_at,
-             "document": _document(d)} for s, d in sets
+            {"id": s.id, "focus": s.focus, "card_count": s.card_count, "published_at": s.published_at,
+             "document": {"id": s.document_id, "filename": s.filename}} for s in sets
         ],
         "videos": [
             {"id": v.id, "focus": v.focus, "duration_seconds": v.duration_seconds,
-             "published_at": v.published_at, "document": _document(d)}
-            for v, d in videos
+             "published_at": v.published_at, "document": {"id": v.document_id, "filename": v.filename}}
+            for v in videos
         ],
     }
 

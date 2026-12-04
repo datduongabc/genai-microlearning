@@ -21,7 +21,7 @@ def attach_source(db: Session, study_id: uuid.UUID, items: list[StudyItem], docu
                                              StudyFile.status == "ready"))
     if file is None:
         doc = db.get(Document, document_id)
-        source, key = upload_store(), upload_key(document_id, doc.filename)
+        source, key = upload_store(), doc.storage_key or upload_key(document_id, doc.filename)
         size = source.size(key)
         if size is None:
             return

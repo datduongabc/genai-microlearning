@@ -399,6 +399,18 @@ def test_the_module_and_its_job_being_done_are_one_commit(document_world, seen, 
 def test_a_job_run_again_after_a_failure_pays_only_for_the_steps_not_yet_done(document_world, seen, monkeypatch):
     """A worker stopped part way, or a step that failed, used to make the module again from the
     objective: every model call that had succeeded was paid for a second time."""
+    from types import SimpleNamespace
+
+    import litellm
+
+    from app.llm import gateway
+
+    served = "provider/original"
+    monkeypatch.setattr(litellm, "completion", lambda **_: SimpleNamespace(
+        model=served, choices=[SimpleNamespace(message=SimpleNamespace(content="test"))],
+        usage=SimpleNamespace(prompt_tokens=11, completion_tokens=7),
+        _hidden_params={"additional_headers": {"llm_provider-x-litellm-response-cost": "0.005"}},
+    ))
     calls = {"objective": 0, "content": 0, "example": 0, "quiz": []}
     fail = {"example": True, "question": "second"}
 
@@ -408,6 +420,7 @@ def test_a_job_run_again_after_a_failure_pays_only_for_the_steps_not_yet_done(do
             if fail.get(name):
                 fail[name] = False
                 raise RuntimeError(f"{name} stopped")
+            gateway.complete("Checkpoint provenance test")
             return real(*args, **kwargs)
         return call
 
@@ -421,6 +434,7 @@ def test_a_job_run_again_after_a_failure_pays_only_for_the_steps_not_yet_done(do
         if fail["question"] == query:
             fail["question"] = None
             raise RuntimeError("question stopped")
+        gateway.complete("Checkpoint question test")
         return real_quiz(db, course_id, query, *args, **kwargs)
     monkeypatch.setattr(pipeline, "generate_quiz_question", quiz)
 
@@ -430,9 +444,10 @@ def test_a_job_run_again_after_a_failure_pays_only_for_the_steps_not_yet_done(do
                   document_id=document_world["doc"])
         db.add(job)
         db.commit()
-        for stop in ("example stopped", "question stopped"):
+        for stop, next_model in (("example stopped", "provider/retry"), ("question stopped", "provider/final")):
             with pytest.raises(RuntimeError, match=stop):
                 pipeline.run_module_generation_step(job)
+            served = next_model
         pipeline.run_module_generation_step(job)
 
         db.expire_all()
@@ -443,6 +458,21 @@ def test_a_job_run_again_after_a_failure_pays_only_for_the_steps_not_yet_done(do
         module = db.get(Module, db.get(Job, job.id).module_id)
         quiz_part = next(c for c in module.components if c.type == ComponentType.quiz)
         assert len(quiz_part.questions) == 2
+        assert [call["served_model"] for call in module.generation_models] == [
+            "provider/original", "provider/original", "provider/retry",
+            "provider/retry", "provider/retry", "provider/final",
+        ]
+        summary = module.generation_timings["summary"]
+        for stage in ("learning_objective", "content", "example"):
+            assert summary[stage]["llm_calls"] == 1
+            assert summary[stage]["prompt_tokens"] == 11
+        assert summary["questions"]["llm_calls"] == 3
+        assert module.generation_timings["total_seconds"] >= sum(stage["seconds"] for stage in summary.values()) - 0.001
+        assert sum(span.get("cost_usd", 0) for span in module.generation_timings["spans"]) == pytest.approx(0.03)
+        checkpoint = pipeline.Checkpoint(db, job)
+        with gateway.capture_models() as restored_models:
+            assert checkpoint.get("content") == checkpoint.get("content")
+        assert [call["served_model"] for call in restored_models] == ["provider/original"]
     finally:
         db.close()
 
@@ -463,3 +493,35 @@ def test_a_generated_module_keeps_the_time_of_every_stage(document_world, seen):
     assert [s["stage"] for s in timings["spans"] if s["kind"] == "stage"] == STAGES
     assert set(timings["summary"]) == set(STAGES)
     assert timings["total_seconds"] >= sum(timings["summary"][s]["seconds"] for s in STAGES) - 1e-6
+
+
+def test_a_released_generation_cannot_write_a_checkpoint(document_world, seen, monkeypatch):
+    from app.jobs.queue import LostJob, release_jobs_of
+
+    with SessionLocal() as db:
+        old = Job(job_type=JobType.module_generation, step="generate", status=JobStatus.running,
+                  locked_by="stopping-generator", document_id=document_world["doc"])
+        db.add(old)
+        db.commit()
+        db.refresh(old)
+        db.expunge(old)
+
+    generate = pipeline.generate_content
+
+    def generate_after_handoff(*args, **kwargs):
+        result = generate(*args, **kwargs)
+        assert release_jobs_of(["stopping-generator"]) == 1
+        with SessionLocal() as db:
+            new = db.get(Job, old.id)
+            new.status = JobStatus.running
+            new.locked_by = "replacement-generator"
+            new.checkpoint = {"replacement": {"saved": True}}
+            db.commit()
+        return result
+
+    monkeypatch.setattr(pipeline, "generate_content", generate_after_handoff)
+    with pytest.raises(LostJob):
+        pipeline.run_module_generation_step(old)
+
+    with SessionLocal() as db:
+        assert db.get(Job, old.id).checkpoint == {"replacement": {"saved": True}}

@@ -259,3 +259,26 @@ def staging_dir() -> Path:
     directory = Path(settings.upload_storage_dir if settings.upload_store == "local" else tempfile.gettempdir())
     directory.mkdir(parents=True, exist_ok=True)
     return directory
+
+
+def sealed_upload_key(key: str) -> str:
+    return f"sealed/{key}"
+
+
+def completed_upload(store: UploadStore, key: str) -> tuple[str, int | None]:
+    """Return the key and size to record. A presigned POST can only write the input key."""
+    size = store.size(key)
+    if size is None or not isinstance(store, S3UploadStore):
+        return key, size
+
+    from botocore.exceptions import ClientError
+
+    sealed_key = sealed_upload_key(key)
+    try:
+        copy_file(store, key, store, sealed_key)
+    except ClientError as error:
+        if error.response.get("Error", {}).get("Code") != "NoSuchKey":
+            raise
+        return key, None
+    # Validate the actual copy, since the browser can still write the input after its HEAD.
+    return sealed_key, store.size(sealed_key)

@@ -9,11 +9,12 @@ from app.api.deletion import check_study_references, commit_deletion, refuse_whi
 from app.api.deps import get_current_user, is_course_author, require_author, require_authored_course
 from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
-from app.models import Course, CourseMember, Document, Module, User
+from app.jobs.file_deletions import schedule_file_deletions, schedule_upload_deletion
+from app.models import Course, CourseMember, Document, DocumentStatus, Module, User
 from app.moodle import client as moodle_client
 from app.moodle.accounts import require_course_author, teacher_courses
 from app.moodle.errors import MOODLE_FAILURES, moodle_failure
-from app.storage import delete_media_files, media_keys_for_course, upload_key, upload_store
+from app.storage import media_keys_for_course, upload_key
 
 router = APIRouter(prefix="/courses", tags=["courses"], dependencies=[Depends(get_current_user)])
 
@@ -142,18 +143,21 @@ def delete_course(
     unlink_moodle_course above.
     """
     course = _get_owned_course(course_id, db, current_user)
+    # Lock in the same order as upload completion before collecting the files and jobs.
+    if db.scalar(select(Course.id).where(Course.id == course_id).with_for_update()) is None:
+        raise HTTPException(status_code=404, detail="Course not found")
+    documents = db.execute(
+        select(Document.id, Document.filename, Document.status, Document.storage_key, Document.created_at)
+        .where(Document.course_id == course_id).order_by(Document.id).with_for_update()
+    ).all()
     check_study_references(db, db.scalars(select(Module.id).where(Module.course_id == course_id)))
-    refuse_while_working(db, select(Document.id).where(Document.course_id == course_id))
-    # A document whose pipeline never finished still has its upload; see delete_document.
-    storage_keys = [upload_key(doc_id, filename) for doc_id, filename in
-                    db.execute(select(Document.id, Document.filename).where(Document.course_id == course_id))]
-    media_keys = media_keys_for_course(db, course_id)
+    refuse_while_working(db, [doc.id for doc in documents])
+    for doc in documents:
+        schedule_upload_deletion(db, "uploads", upload_key(doc.id, doc.filename), doc.storage_key,
+                                 awaiting=doc.status == DocumentStatus.awaiting_upload, created_at=doc.created_at)
+    schedule_file_deletions(db, "media", media_keys_for_course(db, course_id))
     db.delete(course)
     commit_deletion(db)
-    store = upload_store()
-    for key in storage_keys:
-        store.delete(key)
-    delete_media_files(media_keys)
     return {"status": "deleted"}
 
 

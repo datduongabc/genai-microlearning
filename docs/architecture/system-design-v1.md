@@ -113,10 +113,10 @@ Lần hết credit Jev cũng cho thấy job không lỗi khi Jev lỗi, nhưng c
 
 | Biến | Giá trị trên AWS | Tác dụng |
 | --- | --- | --- |
-| `UPLOAD_STORE`, `UPLOAD_S3_BUCKET` | `s3`, tên bucket | API ghi tệp vào `uploads/<document id><đuôi>`, worker tải về thư mục tạm để đọc, xóa object sau khi embed. Xóa tài liệu hoặc môn học cũng xóa object. Thiếu bucket thì tiến trình không khởi động |
+| `UPLOAD_STORE`, `UPLOAD_S3_BUCKET` | `s3`, tên bucket | Trình duyệt POST vào `uploads/<document id><đuôi>`, API chốt bản sao trong `uploads/sealed/` trước khi tạo job, và worker giữ bản sao làm nguồn nghiên cứu tới khi nhận yêu cầu dọn tệp |
 | `LOG_FORMAT` | `json` | Mỗi dòng log là một JSON có `time`, `level`, `logger`, `message`, kể cả log của uvicorn. `message` giữ nguyên chữ, nên metric filter `jev_fallback` chạy như cũ |
 | `WORKER_SHUTDOWN_GRACE_SECONDS` | `100` trên `worker` | Thời gian job đang chạy được để xong khi task dừng, dưới `stopTimeout` 120 s của Fargate. Hết thời gian thì job được trả về hàng đợi |
-| `QUEUE_METRICS` | `true` trên `worker` | Mỗi phút ghi một dòng EMF vào stdout: `JobsReady` (job đến hạn), `JobsRunning`, `OldestReadyJobAgeSeconds`, namespace lấy từ `QUEUE_METRICS_NAMESPACE`: mặc định `Microlearning/Jobs`, trên AWS là `Microlearning/<environment>/Jobs` để `demo`, `staging` và `production` không lẫn số liệu. Job đang chờ backoff không tính vào `JobsReady`, vì worker mới cũng không lấy được nó. Chạy trong thread riêng, để vẫn báo khi mọi thread đang bận job dài |
+| `QUEUE_METRICS` | `true` trên `worker` | Mỗi phút ghi một dòng EMF vào stdout: `JobsReady` (job đến hạn), `JobsRunning`, `OldestReadyJobAgeSeconds`, `OldestRunningJobAgeSeconds` (tính từ lúc nhận lease hiện tại), namespace lấy từ `QUEUE_METRICS_NAMESPACE`: mặc định `Microlearning/Jobs`, trên AWS là `Microlearning/<environment>/Jobs` để `demo`, `staging` và `production` không lẫn số liệu. Job đang chờ backoff không tính vào `JobsReady`, vì worker mới cũng không lấy được nó. Chạy trong thread riêng, để vẫn báo khi mọi thread đang bận job dài |
 
 Hai endpoint kiểm tra, cố ý khác nhau:
 
@@ -129,7 +129,9 @@ Ba điểm chỉ lộ ra khi tách task hoặc chạy trên RDS, đã sửa:
 
 - **Migration không chạy được trên RDS.** PostgreSQL 16 chỉ cho role có `BYPASSRLS` đổi thuộc tính này, kể cả sang `NOBYPASSRLS`, mà user master của RDS không phải superuser. Giả lập bằng một role có `CREATEROLE` nhưng không phải superuser: migration 0001 lỗi `permission denied to alter role`. Giờ worker được miễn RLS bằng policy `TO app_worker USING (true)` trên từng bảng (migration 0025), ở mọi môi trường, và không role ứng dụng nào còn `BYPASSRLS`. Quyền theo bảng của worker vẫn giữ nguyên. Một test bắt bảng RLS mới nào thiếu policy này.
 - **`/ready` treo 87 s khi DB nhận kết nối mà không trả lời** (thử bằng cách pause container DB). `connect_timeout` và `statement_timeout` không cắt được trường hợp này. Giờ phép thử chạy trong thread có hạn chót 2 s, và không mở phép thử thứ hai khi phép thử trước còn treo.
-- **Scale-in giết job đang chạy.** Job nằm ở `running` tới khi sweeper trả lại sau 15 phút, và token đã tiêu bị tiêu lại. Giờ worker có job thì bật scale-in protection của ECS, và khi bị dừng thì trả job chưa xong về hàng đợi ngay.
+- **Scale-in giết job đang chạy.** Job nằm ở `running` tới khi luồng quét phát hiện đã mất heartbeat trong 5 phút.
+  Các bước đã lưu checkpoint được dùng lại.
+  Giờ worker có job thì bật scale-in protection của ECS, và khi bị dừng thì trả job chưa xong về hàng đợi ngay.
 
 ## Chi phí
 

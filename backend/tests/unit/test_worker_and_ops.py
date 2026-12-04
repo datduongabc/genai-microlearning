@@ -149,38 +149,49 @@ def test_worker_run_and_main_wire_signals_start_stop_and_protection_join(monkeyp
 
 
 @pytest.mark.parametrize(("worker_queue", "expected"), [
-    ("render", ["sweep"]),
-    ("general", ["sweep", "purge", "rosters"]),
+    ("render", {"sweep"}),
+    ("general", {"sweep", "purge", "rosters"}),
 ])
 def test_render_workers_sweep_but_leave_s3_maintenance_to_general_workers(monkeypatch, worker_queue, expected):
     from app.jobs import queue as job_queue
 
     calls: list[str] = []
     swept = threading.Event()
+    rosters_synced = threading.Event()
+    stop = threading.Event()
 
     def sweep():
         calls.append("sweep")
         swept.set()
 
+    def sync_rosters():
+        calls.append("rosters")
+        rosters_synced.set()
+
     monkeypatch.setattr(settings, "worker_queue", worker_queue)
+    monkeypatch.setattr(settings, "worker_pool_size", 1)
+    monkeypatch.setattr(settings, "queue_metrics", False)
+    monkeypatch.setattr(job_queue, "_stop_event", stop)
+    monkeypatch.setattr(job_queue, "_worker_threads", [])
+    monkeypatch.setattr(job_queue, "_worker_ids", [])
     monkeypatch.setattr(job_queue, "claim_next_job", lambda worker_id: None)
     monkeypatch.setattr(job_queue, "sweep_stuck_jobs", sweep)
     monkeypatch.setattr(job_queue, "purge_old_records", lambda: calls.append("purge"))
-    monkeypatch.setattr(job_queue, "sync_rosters", lambda: calls.append("rosters"))
-    monkeypatch.setattr(job_queue, "SWEEP_INTERVAL_SECONDS", 0)
+    monkeypatch.setattr(job_queue, "sync_rosters", sync_rosters)
+    monkeypatch.setattr(job_queue, "SWEEP_INTERVAL_SECONDS", 0.01)
     monkeypatch.setattr(job_queue, "MAINTENANCE_FIRST_RUN_DELAY_SECONDS", 0)
     monkeypatch.setattr(job_queue, "POLL_INTERVAL_SECONDS", 0.01)
-    job_queue._stop_event.clear()
-    thread = threading.Thread(target=job_queue._worker_loop, args=("w",), kwargs={"run_sweeper": True}, daemon=True)
-    thread.start()
+    job_queue.start_worker()
     try:
         assert swept.wait(timeout=5)
+        if worker_queue == "general":
+            assert rosters_synced.wait(timeout=5)
     finally:
-        job_queue._stop_event.set()
-        thread.join(timeout=5)
-        job_queue._stop_event.clear()
+        stop.set()
+        for thread in job_queue._worker_threads:
+            thread.join(timeout=5)
 
-    assert sorted(set(calls)) == sorted(expected)
+    assert set(calls) == expected
 
 
 # --- CloudWatch EMF metrics -----------------------------------------------------------------------
@@ -272,21 +283,17 @@ def test_a_field_json_cannot_encode_does_not_lose_the_line():
 
 
 def test_an_empty_queue_reports_zero_age():
-    class EmptyQueue:
-        def execute(self, _):
-            class Row:
-                def one(self):
-                    return 0, 0, None
-            return Row()
+    from unittest.mock import Mock
 
-        def scalar(self, _):
-            return 0
+    db = Mock()
+    db.execute.side_effect = [Mock(**{"one.return_value": (0, 0, None)}), Mock(**{"one.return_value": (0, None)})]
 
-    assert metrics.queue_counts(EmptyQueue()) == {
+    assert metrics.queue_counts(db) == {
         "JobsReady": 0.0,
         "RenderJobsReady": 0.0,
         "JobsRunning": 0.0,
         "OldestReadyJobAgeSeconds": 0.0,
+        "OldestRunningJobAgeSeconds": 0.0,
     }
 
 

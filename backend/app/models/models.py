@@ -152,6 +152,7 @@ class Document(Base):
     status: Mapped[DocumentStatus] = mapped_column(
         Enum(DocumentStatus), default=DocumentStatus.uploaded
     )
+    storage_key: Mapped[str | None] = mapped_column(Text)
     raw_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     extraction_warnings: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     # Whether the course's learners may ask about it: the database hides a closed document from them
@@ -438,13 +439,24 @@ class Job(Base):
     # datetime aware raise TypeError thẳng (bắt được qua test thật, không
     # phải đoán trước).
     run_after: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     locked_by: Mapped[str | None] = mapped_column(nullable=True)
     last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Set when the job fails: true when the system failed it (attempts used up on errors worth retrying,
     # or stuck), so the lecturer is not shown last_error's exception text. See migration 0028.
     system_failure: Mapped[bool] = mapped_column(default=False, server_default=false())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    superseded: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = created_at_column()
+
+
+class FileDeletion(Base):
+    __tablename__ = "file_deletions"
+
+    store: Mapped[str] = mapped_column(Text, primary_key=True)
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    not_before: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
 class RefreshToken(Base):

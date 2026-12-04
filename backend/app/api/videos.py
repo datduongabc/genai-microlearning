@@ -470,6 +470,16 @@ def generate_video(
     return {"id": video.id, "job_id": job.id}
 
 
+def _video_for_job(db: Session, video_id: uuid.UUID, user: User) -> Video:
+    video = _owned_video(db, video_id, user)
+    # Deletion locks the document before cascading to its videos. Take the FK's lock
+    # before locking the video, so enqueueing cannot hold the locks in reverse order.
+    if db.scalar(select(Document.id).where(Document.id == video.document_id)
+                 .with_for_update(read=True, key_share=True)) is None:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    return _owned_video(db, video_id, user, lock=True)
+
+
 def _refuse_while_busy(db: Session, video: Video) -> None:
     # The video row is locked by the caller, so two clicks cannot both pass this.
     job = _job_in_flight(db, video)
@@ -486,7 +496,7 @@ def queue_illustrations(
 ):
     """Queues the drawing of the scenes asked for. Every picture counts against the day's limit,
     and the job is given the scenes counted, so what is drawn is what was counted."""
-    video = _owned_video(db, video_id, current_user, lock=True)
+    video = _video_for_job(db, video_id, current_user)
     _refuse_while_busy(db, video)
     scenes = [Scene.model_validate(s) for s in video.scenes]
     try:
@@ -513,7 +523,7 @@ def queue_illustrations(
 def queue_render(video_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Queues a render of the draft as it is. What would fail the render at its start (too long, a
     picture missing) is refused here, before anything is counted."""
-    video = _owned_video(db, video_id, current_user, lock=True)
+    video = _video_for_job(db, video_id, current_user)
     _refuse_while_busy(db, video)
     scenes = [Scene.model_validate(s) for s in video.scenes]
     problems = prepare_for_render(scenes) + lost_pictures(scenes)

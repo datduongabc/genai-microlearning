@@ -1,9 +1,9 @@
 from fastapi import HTTPException
 from sqlalchemy import select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
-from app.models import Job, JobStatus
+from app.models import Job, JobStatus, Module
 
 
 def check_study_references(db: Session, module_ids) -> None:
@@ -28,6 +28,18 @@ def refuse_while_working(db: Session, document_ids) -> None:
     """409 while a job of these documents is running: it would keep calling paid models after its
     rows are gone, then drop the result, and a render would leave its file behind. A queued job is
     deleted with them before any worker takes it, so a file uploaded by mistake can go at once."""
-    busy = db.scalar(select(Job.id).where(Job.document_id.in_(document_ids), Job.status == JobStatus.running).limit(1))
-    if busy is not None:
-        raise HTTPException(status_code=409, detail="Tài liệu đang được xử lý hoặc đang sinh nội dung, vui lòng chờ xong rồi xóa.")
+    message = "Tài liệu đang được xử lý hoặc đang sinh nội dung, vui lòng chờ xong rồi xóa."
+    jobs = select(Job.status).where(
+        Job.document_id.in_(document_ids)
+        | Job.module_id.in_(select(Module.id).where(Module.document_id.in_(document_ids)))
+    ).order_by(Job.id)
+    try:
+        # Claim and retry take the same row lock. If one already holds it, do not wait while
+        # holding a document lock, since a worker finishing a step may need the document.
+        statuses = db.scalars(jobs.with_for_update(nowait=True)).all()
+    except OperationalError as error:
+        if getattr(error.orig, "sqlstate", None) != "55P03":
+            raise
+        raise HTTPException(status_code=409, detail=message) from error
+    if JobStatus.running in statuses:
+        raise HTTPException(status_code=409, detail=message)

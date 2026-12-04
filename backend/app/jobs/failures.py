@@ -39,18 +39,22 @@ def status_error(job: Job) -> str | None:
     return lecturer_message(job) if job.status == JobStatus.failed else None
 
 
+def newer_job_matches(newer):
+    return (
+        newer.document_id == Job.document_id,
+        newer.job_type == Job.job_type,
+        # Per set and per video: one document has many, and set B made again does not fix set A.
+        newer.payload["flashcard_set_id"].astext.is_not_distinct_from(Job.payload["flashcard_set_id"].astext),
+        newer.payload["video_id"].astext.is_not_distinct_from(Job.payload["video_id"].astext),
+        newer.created_at > Job.created_at,
+    )
+
+
 def _open_failure_filter():
-    newer = aliased(Job)
     return (
         Job.status == JobStatus.failed,
-        ~exists().where(
-            newer.document_id == Job.document_id,
-            newer.job_type == Job.job_type,
-            # Per set and per video: one document has many, and set B made again does not fix set A.
-            newer.payload["flashcard_set_id"].astext.is_not_distinct_from(Job.payload["flashcard_set_id"].astext),
-            newer.payload["video_id"].astext.is_not_distinct_from(Job.payload["video_id"].astext),
-            newer.created_at > Job.created_at,
-        ),
+        ~Job.superseded,
+        ~exists().where(*newer_job_matches(aliased(Job))),
     )
 
 

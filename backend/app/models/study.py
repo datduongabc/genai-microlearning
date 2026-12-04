@@ -67,6 +67,7 @@ class StudyFile(Base):
     id: Mapped[uuid.UUID] = uuid_pk()
     study_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("studies.id", ondelete="CASCADE"), index=True)
     filename: Mapped[str]
+    storage_key: Mapped[str | None] = mapped_column(Text)
     size: Mapped[int] = mapped_column(BigInteger)
     status: Mapped[str] = mapped_column(default="awaiting_upload", server_default="awaiting_upload")
     # The course document it was copied from, so a study copies each document once (alembic 0047).

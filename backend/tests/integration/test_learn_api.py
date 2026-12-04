@@ -246,3 +246,27 @@ def test_published_items_of_a_document_closed_to_the_chat_keep_their_labels_but_
                           {"d": world["doc"]}).scalar() == 0
     finally:
         db.close()
+
+
+def test_summary_endpoints_do_not_fetch_full_content(world):
+    from sqlalchemy import event
+
+    from app.db import request_engine
+
+    columns = set()
+
+    def collect_columns(_conn, cursor, *_args):
+        columns.update(column.name for column in cursor.description or ())
+
+    event.listen(request_engine, "after_cursor_execute", collect_columns)
+    try:
+        learner = client.get(f"/learn/courses/{world['course']}/items", headers=headers(world["member"]))
+        lecturer = client.get("/documents", params={"course_id": world["course"]}, headers=headers(world["owner"]))
+    finally:
+        event.remove(request_engine, "after_cursor_execute", collect_columns)
+
+    assert learner.status_code == lecturer.status_code == 200
+    assert learner.json()["flashcard_sets"][0]["card_count"] == 1
+    assert lecturer.json()[0]["module_count"] == 0
+    unwanted = {"raw_text", "cards", "scenes", "documents_raw_text", "modules_title"}
+    assert columns.isdisjoint(unwanted), columns & unwanted
