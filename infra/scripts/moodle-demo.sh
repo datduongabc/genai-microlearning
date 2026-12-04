@@ -20,7 +20,7 @@
 #
 # The first run on an address also registers this Moodle in the deployed database (a one-off ECS
 # task), puts the token in SSM and writes the address into infra/terraform/demo.moodle.tfvars
-# (loaded by tf.sh for demo only); one infra/scripts/deploy.sh then hands it to the api and worker.
+# (loaded by tf.sh for demo only); one infra/scripts/deploy.sh then hands it to the api.
 # Later runs do none of that.
 #
 #   TOOL_URL=https://...   the tool's address, instead of Terraform's output `url`

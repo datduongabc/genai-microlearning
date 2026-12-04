@@ -238,7 +238,7 @@ class Settings(BaseSettings):
     @field_validator("typesafe_api_key", "moodle_token", "lti_private_key", mode="before")
     @classmethod
     def _treat_unset_placeholder_as_empty(cls, value: object) -> object:
-        if isinstance(value, str) and value.strip().lower() == SSM_UNSET_PLACEHOLDER:
+        if isinstance(value, str) and value == SSM_UNSET_PLACEHOLDER:
             return ""
         return value
 

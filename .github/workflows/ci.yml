@@ -129,6 +129,8 @@ jobs:
       - run: bash -n ../scripts/tf.sh
       - run: bash ../scripts/tf.test.sh
       - run: bash -n ../scripts/moodle-demo.sh
+      - run: bash ../scripts/deploy.test.sh
+      - run: bash ../scripts/moodle-demo.test.sh
       - run: bash ../scripts/stack-power.test.sh
 
   moodle-plugin:

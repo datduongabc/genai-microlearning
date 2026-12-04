@@ -210,7 +210,7 @@ Kho ECR cũng bị xóa cùng image, nên lần dựng sau bắt đầu lại t�
 - **Worker không về 0.** Chính worker báo độ sâu hàng đợi. Không còn worker nào thì không có metric, và không gì scale nó lên lại. Biến `worker.min` bị chặn ở mức tối thiểu 1.
 - **Scale-in không giết job.** Worker có job đang chạy xin ECS bảo vệ (`app/jobs/ecs_protection.py`). Khi task bị dừng vì deploy, worker cho job 100 s để xong, rồi trả job về hàng đợi mà không tính là một lần thử. Trước đây job đó phải chờ sweeper 5 phút (`STUCK_THRESHOLD_SECONDS`).
 - **Địa chỉ client.** Uvicorn chỉ tin VPC (ALB) và dải IP của CloudFront, nên rate limit theo IP thấy đúng địa chỉ người dùng mà người dùng không giả được. Tin `*` thì client tự ghi được `X-Forwarded-For`.
-- **CloudFront tới ALB là HTTP.** HTTPS ở chặng này cần tên miền và chứng chỉ riêng. Chặng người dùng tới CloudFront vẫn là HTTPS.
+- **CloudFront tới ALB mặc định là HTTP.** Muốn HTTPS ở chặng này, đặt `alb_domain_name` và `alb_acm_certificate_arn` (chứng chỉ ACM cùng region với ALB). Terraform không tạo bản ghi DNS cho `alb_domain_name`, nên phải tự trỏ tên miền đó về ALB. Chặng người dùng tới CloudFront vẫn là HTTPS.
 - **Ngân sách theo môi trường.** `aws_budgets_budget.monthly` chỉ đếm chi phí có tag `Environment` của môi trường đó.
   AWS chỉ lọc được theo tag này sau khi nó được bật làm cost allocation tag, và Terraform không làm việc đó.
   Một lần cho mỗi tài khoản, sau lần `apply` đầu: AWS Billing, Cost allocation tags, chọn `Environment`, Activate (hoặc `aws ce update-cost-allocation-tags-status --cost-allocation-tags-status TagKey=Environment,Status=Active`).

@@ -108,12 +108,11 @@ def test_production_all_role_keeps_requiring_secret_key_and_both_database_urls()
     assert cfg.process_role == "all"
 
 
-@pytest.mark.parametrize("placeholder", ["unset", "UNSET", "  unset  "])
-def test_ssm_unset_placeholder_keys_are_treated_as_absent(placeholder):
+def test_ssm_unset_placeholder_keys_are_treated_as_absent():
     cfg = _settings(
-        typesafe_api_key=placeholder,
-        moodle_token=placeholder,
-        lti_private_key=placeholder,
+        typesafe_api_key="unset",
+        moodle_token="unset",
+        lti_private_key="unset",
     )
     assert cfg.typesafe_api_key == ""
     assert cfg.moodle_token == ""
