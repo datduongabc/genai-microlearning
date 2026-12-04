@@ -382,3 +382,47 @@ def test_study_migration_round_trip():
             assert not conn.scalar(text("SELECT has_table_privilege('app_worker', 'ratings', 'DELETE')"))
             assert conn.scalar(text("SELECT has_table_privilege('app_worker', 'study_items', 'SELECT')"))
             assert not conn.scalar(text("SELECT has_table_privilege('app_worker', 'study_items', 'UPDATE')"))
+
+
+# --- 0060 LTI course authority ---
+
+
+def test_0060_keeps_access_whose_lti_or_admin_origin_history_cannot_tell():
+    """A course an admin handed over before 0060 must not become Moodle-managed, or roster sync revokes the grant.
+
+    Oracle: the recorded decision for B12 - pre-0060 owners and teacher members have no recorded
+    provenance, so they stay locally granted; learner memberships only ever came from LTI.
+    """
+    with _temp_database("lti_course_authority") as (url, engine):
+        _alembic(url, "upgrade", "0059_learner_source_places")
+        first, second, learner, platform, course = (uuid.uuid4() for _ in range(5))
+        with engine.begin() as conn:
+            for user_id in (first, second, learner):
+                conn.execute(text("INSERT INTO users (id, email, name, hashed_password) VALUES (:id, :email, 'x', 'x')"),
+                             {"id": user_id, "email": f"{user_id}@lti.invalid"})
+            conn.execute(text("INSERT INTO lti_platforms (id, issuer, client_id, auth_login_url, jwks_url) "
+                              "VALUES (:id, 'https://lms.test', 'tool', 'https://lms.test/auth', 'https://lms.test/jwks')"),
+                         {"id": platform})
+            for user_id in (first, second, learner):
+                conn.execute(text("INSERT INTO lti_identities (id, platform_id, sub, user_id) VALUES (:id, :p, :sub, :u)"),
+                             {"id": uuid.uuid4(), "p": platform, "sub": str(user_id), "u": user_id})
+            # The first instructor's launch made the course and its context together, then an admin handed
+            # it to the second instructor and kept the first as a teacher (0050 left source = 'lti').
+            conn.execute(text("INSERT INTO courses (id, name, owner_id, created_at) VALUES (:id, 'C', :owner, now())"),
+                         {"id": course, "owner": second})
+            conn.execute(text("INSERT INTO lti_contexts (id, platform_id, deployment_id, context_id, course_id, created_at) "
+                              "VALUES (:id, :p, '1', '42', :c, now())"), {"id": uuid.uuid4(), "p": platform, "c": course})
+            conn.execute(text("INSERT INTO course_members (course_id, user_id, source, role) VALUES "
+                              "(:c, :first, 'lti', 'teacher'), (:c, :learner, 'lti', 'learner')"),
+                         {"c": course, "first": first, "learner": learner})
+
+        _alembic(url, "upgrade", "0060_lti_course_authority")
+        with engine.connect() as conn:
+            assert conn.scalar(text("SELECT lti_owner_role FROM courses WHERE id = :c"), {"c": course}) is None
+            sources = dict(conn.execute(text("SELECT user_id, source FROM course_members WHERE course_id = :c"),
+                                        {"c": course}).all())
+        assert sources == {first: "legacy", learner: "lti"}
+
+        _alembic(url, "downgrade", "0059_learner_source_places")
+        with engine.connect() as conn:
+            assert set(conn.scalars(text("SELECT source FROM course_members WHERE course_id = :c"), {"c": course})) == {"lti"}
