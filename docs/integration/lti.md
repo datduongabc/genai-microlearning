@@ -123,12 +123,13 @@ Kiểm tra trên id_token:
 ## Rời lớp
 
 Mỗi lần mở công cụ cập nhật vai trò do Moodle cấp trong khóa học đó.
-Nếu một giảng viên mở lại với vai trò `Learner`, họ mất quyền soạn nội dung của khóa và vẫn xem được nội dung dành cho sinh viên.
+Nếu một giảng viên mở lại với vai trò `Learner`, họ mất quyền soạn nội dung do Moodle cấp cho khóa và vẫn xem được nội dung dành cho sinh viên.
 Với khóa do LTI tạo, bản ghi chủ khóa vẫn dùng để bàn giao khóa, còn quyền soạn và sửa khóa theo vai trò từ Moodle.
 Quyền sở hữu được cấp trong ứng dụng và quyền giảng viên được giữ khi quản trị viên bàn giao khóa có hiệu lực độc lập với Moodle.
 Trước migration 0060, lịch sử bàn giao khóa không được lưu trong DB, nên không phân biệt được quyền do Moodle cấp với quyền do quản trị viên cấp.
 Vì vậy migration 0060 coi mọi khóa đã có là khóa sở hữu trong ứng dụng và đổi các dòng giảng viên `course_members.source = 'lti'` đã có thành `legacy`.
-Đồng bộ danh sách lớp không thu hồi các quyền này khi giảng viên bị rút khỏi khóa Moodle; chỉ khóa và quyền giảng viên được tạo sau migration 0060 mới bị thu hồi tự động.
+Đồng bộ danh sách lớp không thu hồi các quyền này khi giảng viên bị rút khỏi khóa Moodle, và launch với vai trò `Learner` cũng không hạ quyền của chủ khóa có trước migration 0060 hay dòng giảng viên `legacy`.
+Chỉ khóa và quyền giảng viên được tạo sau migration 0060 mới bị thu hồi hoặc hạ quyền tự động.
 
 Worker dùng Names and Role Provisioning Services 2.0 (`backend/app/lti/roster.py`) để phát hiện thay đổi kể cả khi thành viên chưa mở lại công cụ.
 
@@ -158,8 +159,8 @@ Worker dùng Names and Role Provisioning Services 2.0 (`backend/app/lti/roster.p
 - **Đồng bộ thành viên:** `backend/tests/integration/test_lti_roster.py` dùng LMS giả, kiểm assertion bằng chính key set mà công cụ công bố: gỡ người đã rời, ghi danh bị tạm ngưng, vai trò không được phục vụ, đọc nhiều trang, mỗi chu kỳ đọc một lần, và các trường hợp không được gỡ ai.
 - **Cookie bên thứ ba bị chặn (2026-12-04):** Chromium 158 headless chạy với `--test-third-party-cookie-phaseout` mở công cụ trong iframe của một LMS thử nghiệm qua HTTPS cục bộ (`lms.localhost` nhúng `tool.localhost`).
   LMS thử nghiệm ký một launch LTI hợp lệ bằng khóa của fixture, rồi trình duyệt đi qua đúng các endpoint login, launch và đổi mã phiên của công cụ.
-  Trong iframe, cookie đối chứng không phân vùng bị chặn (`control_cookie=False`) nhưng launch vẫn trả 303 và trang hiện "Course session verified".
-  Khi mở trực tiếp ở tab chính, launch cũng trả 303 với `control_cookie=True`.
+  Trong iframe, cookie đối chứng `SameSite=None; Secure` không phân vùng bị chặn (`control_cookie=False`), nhưng launch vẫn trả 303, đổi mã phiên thành công và ảnh chụp accessibility hiện "Course session verified".
+  Khi mở trực tiếp ở tab chính, launch cũng trả 303, đổi mã phiên thành công và cookie đối chứng có mặt (`control_cookie=True`).
   Lần chạy này không kiểm Safari; trình duyệt chặn cả cookie đã phân vùng phải mở công cụ trong cửa sổ mới.
 - **Trình duyệt thật:** `devops/browser-e2e` (2026-11-07) cho Chromium đóng giảng viên và sinh viên, đi qua Moodle 5.2 tới tận trang của frontend.
 
