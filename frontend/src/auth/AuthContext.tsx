@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import * as authApi from "../api";
-import { storedAuth } from "../api/client";
+import { clearStoredAuth, saveStoredAuth, storedAuth } from "../api/client";
 import { AuthContext, type AuthState } from "./useAuth";
 
 function readStoredAuth(): AuthState {
@@ -12,9 +12,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (state.token) {
-      localStorage.setItem("auth", JSON.stringify(state));
+      saveStoredAuth(state);
     } else {
-      localStorage.removeItem("auth");
+      clearStoredAuth();
     }
   }, [state]);
 

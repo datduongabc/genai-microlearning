@@ -113,6 +113,32 @@ describe('CourseChat', () => {
     expect(container.querySelector('img')).toBeNull()
   })
 
+  it('renders external markdown links as plain text while keeping inline citation buttons clickable', async () => {
+    fetchMock.mockResolvedValueOnce(stream(event('done', saved('Xem [bản giả](https://phish.example/moodle) tại [S1].'))))
+    const { container } = render(<CourseChat courseId="course-1" />)
+
+    await ask('Hỏi')
+    expect(await screen.findByText('bản giả')).toBeInTheDocument()
+    expect(container.querySelector('a')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Nguồn 1' })).toBeInTheDocument()
+  })
+
+  it('caps oversized KaTeX rules via maxSize and stops excessive macro expansion via maxExpand', async () => {
+    // 255 macro expansions: allowed under KaTeX's default maxExpand (1000), rejected under maxExpand: 100.
+    const macro = '\\def\\a{x}\\def\\b{\\a\\a}\\def\\c{\\b\\b}\\def\\d{\\c\\c}\\def\\e{\\d\\d}\\def\\f{\\e\\e}\\def\\g{\\f\\f}\\def\\h{\\g\\g}\\h'
+    fetchMock.mockResolvedValueOnce(stream(event('done', saved(
+      `Công thức $\\rule{10000em}{10000em}$ và \$${macro}$ xong.`,
+    ))))
+    const { container } = render(<CourseChat courseId="course-1" />)
+
+    await ask('Hỏi')
+    await waitFor(() => expect(container.querySelector('.katex-rule')).not.toBeNull())
+    const rule = container.querySelector('.katex-rule') as HTMLElement
+    expect(rule.style.borderRightWidth).toBe('10em')
+    expect(rule.style.borderTopWidth).toBe('10em')
+    expect(container.querySelector('.katex-error')).not.toBeNull()
+  })
+
   it('shows a formula the model got wrong as its source, and the rest of the answer', async () => {
     fetchMock.mockResolvedValueOnce(stream(event('done', saved('Trước $\\frac{1}{$ sau.'))))
     const { container } = render(<CourseChat courseId="course-1" />)
@@ -134,7 +160,7 @@ describe('CourseChat', () => {
     expect(screen.getByRole('button', { name: 'Nguồn 1: Chương 3, trang 4' })).toBeInTheDocument()
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('/api/courses/course-1/chat/stream')
-    expect(init.headers.Authorization).toBe('Bearer old')
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer old')
 
     await ask('Còn gì nữa?')
     await screen.findByText('Có.')
@@ -234,7 +260,7 @@ describe('CourseChat', () => {
     await ask('Hỏi')
 
     await screen.findByText('Đã trả lời.')
-    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer new')
+    expect(new Headers(fetchMock.mock.calls[1][1].headers).get('Authorization')).toBe('Bearer new')
     post.mockRestore()
   })
 
@@ -347,5 +373,25 @@ describe('parseChatEvents', () => {
 
   it('reports a garbled frame as a broken connection instead of a JSON error', () => {
     expect(() => parseChatEvents('event: delta\ndata: {"text": "a\n\n')).toThrow('Mất kết nối trước khi có đủ câu trả lời')
+  })
+
+  it('parses CRLF-delimited SSE frames including a CRLF split across chunks', () => {
+    const crlf = 'event: session\r\ndata: {"session_id":"s1"}\r\n\r\nevent: delta\r\ndata: {"text":"hi"}\r\n\r\n'
+    expect(parseChatEvents(crlf)).toEqual({
+      events: [
+        { name: 'session', data: { session_id: 's1' } },
+        { name: 'delta', data: { text: 'hi' } },
+      ],
+      rest: '',
+    })
+
+    // Split right between the trailing \r and \n of the frame separator.
+    const frame = 'event: delta\r\ndata: {"text":"split"}\r\n\r\n'
+    const first = parseChatEvents(frame.slice(0, -1))
+    expect(first.events).toEqual([])
+    expect(parseChatEvents(first.rest + frame.slice(-1))).toEqual({
+      events: [{ name: 'delta', data: { text: 'split' } }],
+      rest: '',
+    })
   })
 })

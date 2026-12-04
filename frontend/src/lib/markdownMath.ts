@@ -11,7 +11,7 @@ export const modelMarkdownProps: Options = {
   remarkPlugins: [remarkMath],
   // throwOnError false: a formula the model got wrong is shown as its source in red, not as an
   // error that blanks the whole answer.
-  rehypePlugins: [[rehypeKatex, { throwOnError: false }]],
+  rehypePlugins: [[rehypeKatex, { throwOnError: false, maxSize: 10, maxExpand: 100 }]],
   // An image loads with no click, so text injected through an uploaded document, such as
   // ![](https://host/?q=<the question>), would send the learner's words to that host.
   disallowedElements: ['img'],

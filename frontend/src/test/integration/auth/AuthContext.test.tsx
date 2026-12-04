@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../../auth/AuthContext'
 import { useAuth } from '../../../auth/useAuth'
+import { clearStoredAuth, storedAuth } from '../../../api/client'
 import * as api from '../../../api'
 
 vi.mock('../../../api')
@@ -20,8 +21,14 @@ function Probe() {
 }
 
 beforeEach(() => {
+  clearStoredAuth()
   localStorage.clear()
   vi.clearAllMocks()
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  clearStoredAuth()
 })
 
 describe('AuthProvider', () => {
@@ -104,5 +111,37 @@ describe('AuthProvider', () => {
     await userEvent.click(screen.getByText('logout'))
 
     expect(api.logout).toHaveBeenCalledWith('refresh-456')
+  })
+
+  it('works with in-memory fallback when localStorage throws SecurityError in an embedded iframe', async () => {
+    const blocked = () => {
+      throw new DOMException('Blocked', 'SecurityError')
+    }
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked)
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(blocked)
+    vi.mocked(api.login).mockResolvedValue({
+      access_token: 'iframe-tok',
+      refresh_token: 'iframe-refresh',
+      token_type: 'bearer',
+      user: { id: '1', email: 'a@b.com', name: 'A', is_admin: false },
+    })
+    vi.mocked(api.logout).mockResolvedValue(undefined)
+
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    )
+
+    expect(screen.getByTestId('token')).toHaveTextContent('no-token')
+    await userEvent.click(screen.getByText('login'))
+    await waitFor(() => expect(screen.getByTestId('token')).toHaveTextContent('iframe-tok'))
+    expect(storedAuth()).toMatchObject({ token: 'iframe-tok', refreshToken: 'iframe-refresh' })
+
+    await userEvent.click(screen.getByText('logout'))
+    await waitFor(() => expect(screen.getByTestId('token')).toHaveTextContent('no-token'))
+    expect(api.logout).toHaveBeenCalledWith('iframe-refresh')
+    expect(storedAuth()).toBeNull()
   })
 })

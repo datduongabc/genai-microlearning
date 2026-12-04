@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, apiErrorMessage, blobErrorMessage, fetchWithAuth, navigation } from '../../../api/client'
+import { api, apiErrorMessage, blobErrorMessage, clearStoredAuth, fetchWithAuth, navigation } from '../../../api/client'
 
 function failure(status: number, data: unknown = {}, requestConfig?: InternalAxiosRequestConfig) {
   const config = requestConfig ?? ({ headers: {} } as InternalAxiosRequestConfig)
@@ -67,11 +67,13 @@ describe('blobErrorMessage', () => {
 
 describe('fetchWithAuth', () => {
   beforeEach(() => {
+    clearStoredAuth()
     localStorage.clear()
     vi.restoreAllMocks()
   })
 
   afterEach(() => {
+    clearStoredAuth()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
@@ -87,9 +89,9 @@ describe('fetchWithAuth', () => {
 
     const res = await fetchWithAuth('/courses/c1/chat', { method: 'POST', headers: { 'X-Test': '1' } })
     expect(res.status).toBe(200)
-    expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/courses/c1/chat', expect.objectContaining({
-      headers: { 'X-Test': '1', Authorization: 'Bearer fresh' },
-    }))
+    const retryHeaders = new Headers(fetchMock.mock.calls[1][1].headers)
+    expect(retryHeaders.get('X-Test')).toBe('1')
+    expect(retryHeaders.get('Authorization')).toBe('Bearer fresh')
     expect(navSpy).not.toHaveBeenCalled()
 
     localStorage.setItem('auth', JSON.stringify({ token: 'expired', refreshToken: null }))
@@ -97,6 +99,29 @@ describe('fetchWithAuth', () => {
     const rejected = await fetchWithAuth('/courses/c1/chat', { method: 'POST' })
     expect(rejected.status).toBe(401)
     expect(navSpy).toHaveBeenCalledOnce()
+  })
+
+  it('keeps headers supplied as a Headers instance or tuple list alongside Authorization', async () => {
+    localStorage.setItem('auth', JSON.stringify({ token: 'tok', refreshToken: 'rt' }))
+    const fetchMock = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await fetchWithAuth('/courses/c1/chat', {
+      method: 'POST',
+      headers: new Headers({ 'X-Trace': 'abc', 'Content-Type': 'application/json' }),
+    })
+    const fromHeaders = new Headers(fetchMock.mock.calls[0][1].headers)
+    expect(fromHeaders.get('X-Trace')).toBe('abc')
+    expect(fromHeaders.get('Content-Type')).toBe('application/json')
+    expect(fromHeaders.get('Authorization')).toBe('Bearer tok')
+
+    await fetchWithAuth('/courses/c1/chat', {
+      method: 'POST',
+      headers: [['X-Tuple', 'yes']],
+    })
+    const fromTuples = new Headers(fetchMock.mock.calls[1][1].headers)
+    expect(fromTuples.get('X-Tuple')).toBe('yes')
+    expect(fromTuples.get('Authorization')).toBe('Bearer tok')
   })
 })
 
@@ -112,6 +137,7 @@ describe('the session refresh behind every request', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    clearStoredAuth()
     localStorage.clear()
     seen = []
     toLogin = vi.spyOn(navigation, 'toLogin').mockImplementation(() => {})
@@ -130,6 +156,7 @@ describe('the session refresh behind every request', () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    clearStoredAuth()
     api.defaults.adapter = originalAdapter
   })
 
@@ -193,6 +220,49 @@ describe('the session refresh behind every request', () => {
     expect(toLogin).not.toHaveBeenCalled()
   })
 
+  it.each([429, 408])('keeps the session when refresh is rate-limited or times out (%i)', async (status) => {
+    store('stale', 'refresh-1')
+    refresh.mockRejectedValue(failure(status))
+
+    const settled = api.get('/courses').catch((error) => error)
+    await vi.advanceTimersByTimeAsync(1000)
+
+    await settled
+    expect(localStorage.getItem('auth')).not.toBeNull()
+    expect(toLogin).not.toHaveBeenCalled()
+  })
+
+  it('keeps the renewed tokens in memory when localStorage.setItem throws', async () => {
+    store('stale', 'refresh-1')
+    refresh.mockResolvedValue({ data: { access_token: 'good', refresh_token: 'refresh-2' } })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    })
+
+    const first = await api.get('/courses')
+    expect(first.status).toBe(200)
+    expect(seen).toEqual(['Bearer stale', 'Bearer good'])
+    expect(toLogin).not.toHaveBeenCalled()
+
+    const second = await api.get('/courses')
+    expect(second.status).toBe(200)
+    expect(seen).toEqual(['Bearer stale', 'Bearer good', 'Bearer good'])
+  })
+
+  it('still navigates to login when localStorage.removeItem throws while ending the session', async () => {
+    store('stale', 'refresh-1')
+    refresh.mockRejectedValue(failure(401))
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError')
+    })
+
+    const settled = api.get('/courses').catch((error) => error)
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect((await settled).response.status).toBe(401)
+    expect(toLogin).toHaveBeenCalledOnce()
+  })
+
   it('carries on with the tokens another tab stored when that tab spent the refresh token first', async () => {
     store('stale', 'refresh-1')
     refresh.mockImplementation(async () => {
@@ -229,5 +299,22 @@ describe('the session refresh behind every request', () => {
 
     await settled
     expect(refresh).not.toHaveBeenCalled()
+    expect(toLogin).not.toHaveBeenCalled()
+    expect(localStorage.getItem('auth')).not.toBeNull()
+  })
+
+  it('does not refresh or redirect to login when /lti/session rejects an expired launch code', async () => {
+    store('stale', 'refresh-1')
+    api.defaults.adapter = async (config) => {
+      throw failure(401, { detail: 'Phiên mở công cụ đã hết hạn.' }, config)
+    }
+
+    const settled = api.post('/lti/session', { code: 'expired' }).catch((error) => error)
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect((await settled).response.status).toBe(401)
+    expect(refresh).not.toHaveBeenCalled()
+    expect(toLogin).not.toHaveBeenCalled()
+    expect(localStorage.getItem('auth')).not.toBeNull()
   })
 })

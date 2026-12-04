@@ -2,18 +2,40 @@ import axios, { type InternalAxiosRequestConfig } from 'axios'
 
 export const api = axios.create({ baseURL: '/api' })
 
-interface StoredAuth {
+export interface StoredAuth {
   token: string | null
   refreshToken: string | null
 }
 
+let memoryAuth: Record<string, unknown> | null = null
+
 // The login this browser keeps, as AuthContext wrote it, or null when there is none or it cannot be read.
 export function storedAuth(): Record<string, unknown> | null {
+  if (memoryAuth !== null) return memoryAuth
   try {
     const raw = localStorage.getItem('auth')
     return raw ? (JSON.parse(raw) as Record<string, unknown>) : null
   } catch {
     return null
+  }
+}
+
+export function saveStoredAuth(value: StoredAuth): void {
+  const copy = { ...value } as Record<string, unknown>
+  try {
+    localStorage.setItem('auth', JSON.stringify(copy))
+    memoryAuth = null
+  } catch {
+    memoryAuth = copy
+  }
+}
+
+export function clearStoredAuth(): void {
+  memoryAuth = null
+  try {
+    localStorage.removeItem('auth')
+  } catch {
+    // Storage unavailable (e.g., third-party LTI iframe); memory copy is already cleared.
   }
 }
 
@@ -23,7 +45,7 @@ function readStoredAuth(): StoredAuth {
 }
 
 function writeStoredAuth(patch: Partial<StoredAuth>) {
-  localStorage.setItem('auth', JSON.stringify({ ...storedAuth(), ...patch }))
+  saveStoredAuth({ token: null, refreshToken: null, ...storedAuth(), ...patch })
 }
 
 api.interceptors.request.use((config) => {
@@ -68,7 +90,7 @@ async function refreshAccessToken(): Promise<string | null | undefined> {
     return data.access_token
   } catch (error) {
     const status = axios.isAxiosError(error) ? error.response?.status : undefined
-    if (status === undefined || status >= 500) return undefined
+    if (status !== 401 && status !== 403) return undefined
     await sleep(OTHER_TAB_GRACE_MS)
     const latest = readStoredAuth()
     return latest.refreshToken && latest.refreshToken !== refreshToken ? latest.token : null
@@ -84,7 +106,7 @@ function sharedRefresh() {
 
 function endSession() {
   if (window.location.pathname !== '/login') {
-    localStorage.removeItem('auth')
+    clearStoredAuth()
     navigation.toLogin()
   }
 }
@@ -92,10 +114,11 @@ function endSession() {
 // For what axios cannot do in a browser: reading a response as it arrives. Same session
 // rules as the interceptors below.
 export async function fetchWithAuth(path: string, init: RequestInit): Promise<Response> {
-  const send = (token: string | null) => fetch(`/api${path}`, {
-    ...init,
-    headers: { ...init.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-  })
+  const send = (token: string | null) => {
+    const headers = new Headers(init.headers)
+    if (token) headers.set('Authorization', `Bearer ${token}`)
+    return fetch(`/api${path}`, { ...init, headers })
+  }
   const response = await send(readStoredAuth().token)
   if (response.status !== 401) return response
   const newAccessToken = await sharedRefresh()
@@ -113,7 +136,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const config = error.config as (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined
-    const isAuthEndpoint = config?.url?.startsWith('/auth/')
+    const isAuthEndpoint = config?.url?.startsWith('/auth/') || config?.url === '/lti/session'
 
     if (error.response?.status === 401 && config && !config._retried && !isAuthEndpoint) {
       config._retried = true
@@ -126,7 +149,7 @@ api.interceptors.response.use(
       if (newAccessToken === undefined) return Promise.reject(error)
     }
 
-    if (error.response?.status === 401) endSession()
+    if (error.response?.status === 401 && !isAuthEndpoint) endSession()
     return Promise.reject(error)
   },
 )
