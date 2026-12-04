@@ -155,6 +155,20 @@ resource "aws_s3_bucket_lifecycle_configuration" "uploads" {
       days_after_initiation = 1
     }
   }
+
+  dynamic "rule" {
+    for_each = var.db_deletion_protection ? [1] : []
+    content {
+      id     = "expire-noncurrent-versions"
+      status = "Enabled"
+      filter {}
+      noncurrent_version_expiration {
+        noncurrent_days = 30
+      }
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.uploads]
 }
 
 # The presigned POST is a cross-origin request from the page CloudFront serves.

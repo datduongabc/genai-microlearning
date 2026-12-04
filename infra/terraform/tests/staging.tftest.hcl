@@ -48,6 +48,10 @@ run "staging_is_its_own_environment" {
     error_message = "Staging CloudWatch metrics must not share namespaces with demo or production."
   }
   assert {
+    condition     = !contains(keys(local.secrets_by_task.gateway), "GEMINI_API_KEY")
+    error_message = "Staging must not inject the gemini-api-key placeholder."
+  }
+  assert {
     condition     = var.moodle_base_url == "" && var.moodle_wwwroot == ""
     error_message = "Staging must explicitly clear demo Moodle addresses."
   }

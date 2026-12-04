@@ -147,9 +147,9 @@ variable "enable_ecs_exec" {
 }
 
 variable "enable_gemini_fallback" {
-  description = "Injects SSM gemini-api-key into the LLM gateway for direct Google AI Studio fallback. Leave off until a real key is stored in SSM so the gateway never calls Google with the 'unset' placeholder."
+  description = "Injects SSM gemini-api-key into the LLM gateway for direct Google AI Studio fallback. On for the demo, which keeps that fallback for OpenRouter outages; staging and production turn it off until a real key is stored in SSM."
   type        = bool
-  default     = false
+  default     = true
 }
 
 # --- Custom domain and end-to-end TLS (optional; defaults keep CloudFront default cert and HTTP origin for demo).

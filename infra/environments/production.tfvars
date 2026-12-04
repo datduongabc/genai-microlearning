@@ -25,6 +25,9 @@ log_retention_days = 30
 monthly_budget_usd = 1500
 enable_ecs_exec    = false
 
+# No direct Gemini fallback until a real gemini-api-key is stored in SSM.
+enable_gemini_fallback = false
+
 # Override any local demo Moodle URL in terraform.tfvars; set the real production Moodle URL when integrated.
 moodle_base_url = ""
 moodle_wwwroot  = ""

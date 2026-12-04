@@ -22,9 +22,6 @@ from app.models import Job, JobStatus
 
 logger = logging.getLogger(__name__)
 
-NAMESPACE = "Microlearning/Jobs"
-
-
 def queue_counts(db) -> dict[str, float]:
     """Jobs due now, jobs being run, and how long the oldest due job has waited.
 
@@ -47,14 +44,13 @@ def queue_counts(db) -> dict[str, float]:
     }
 
 
-def emf_line(values: dict[str, float], *, timestamp_ms: int | None = None, namespace: str | None = None) -> str:
+def emf_line(values: dict[str, float], *, timestamp_ms: int | None = None) -> str:
     units = {"OldestReadyJobAgeSeconds": "Seconds"}
-    target_namespace = (settings.queue_metrics_namespace if namespace is None else namespace).strip() or NAMESPACE
     return json.dumps({
         "_aws": {
             "Timestamp": timestamp_ms if timestamp_ms is not None else int(time.time() * 1000),
             "CloudWatchMetrics": [{
-                "Namespace": target_namespace,
+                "Namespace": settings.queue_metrics_namespace,
                 "Dimensions": [[]],
                 "Metrics": [{"Name": name, "Unit": units.get(name, "Count")} for name in values],
             }],

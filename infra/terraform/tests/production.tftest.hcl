@@ -33,6 +33,17 @@ run "production_survives_a_zone_and_keeps_its_data" {
     error_message = "Production uploads bucket must disable force_destroy and enable versioning."
   }
   assert {
+    condition = anytrue([
+      for r in aws_s3_bucket_lifecycle_configuration.uploads.rule :
+      r.status == "Enabled" && try(r.noncurrent_version_expiration[0].noncurrent_days, 0) == 30
+    ])
+    error_message = "Deleted production files stay restorable for 30 days, then expire."
+  }
+  assert {
+    condition     = !contains(keys(local.secrets_by_task.gateway), "GEMINI_API_KEY")
+    error_message = "Production must not inject the gemini-api-key placeholder."
+  }
+  assert {
     condition = (
       !var.enable_ecs_exec
       && alltrue([for s in values(aws_ecs_service.service) : !s.enable_execute_command])

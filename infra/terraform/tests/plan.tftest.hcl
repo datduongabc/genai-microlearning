@@ -74,12 +74,12 @@ run "demo" {
   assert {
     condition = (
       contains(keys(local.secrets_by_task.gateway), "OPENROUTER_API_KEY")
-      && !contains(keys(local.secrets_by_task.gateway), "GEMINI_API_KEY")
+      && contains(keys(local.secrets_by_task.gateway), "GEMINI_API_KEY")
       && !contains(keys(local.secrets_by_task.api), "OPENROUTER_API_KEY")
       && !contains(keys(local.secrets_by_task.worker), "OPENROUTER_API_KEY")
       && !contains(keys(local.secrets_by_task.renderer), "OPENROUTER_API_KEY")
     )
-    error_message = "Provider keys reach the gateway only, and optional GEMINI_API_KEY stays off until enabled."
+    error_message = "Provider keys reach the gateway only, and the demo keeps its GEMINI_API_KEY fallback."
   }
   assert {
     condition = (
@@ -264,8 +264,7 @@ run "optional_secrets_only_injected_when_enabled" {
   command = plan
 
   variables {
-    enable_gemini_fallback = true
-    moodle_base_url        = "https://moodle.example.edu"
+    moodle_base_url = "https://moodle.example.edu"
   }
 
   assert {

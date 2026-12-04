@@ -97,7 +97,7 @@ IMAGES_ONLY=1 infra/scripts/deploy.sh
 IMAGE_TAG=$TAG infra/scripts/tf.sh apply
 PREFIX=$(infra/scripts/tf.sh output -raw ssm_prefix)   # /microlearning-staging, khác của demo
 aws ssm put-parameter --overwrite --type SecureString --name "$PREFIX/openrouter-api-key" --value "..."
-#   tương tự: gemini-api-key, typesafe-api-key
+#   tương tự: typesafe-api-key; gemini-api-key chỉ được dùng khi đặt enable_gemini_fallback = true
 for s in gateway api worker; do
   aws ecs update-service --cluster "$(infra/scripts/tf.sh output -raw cluster)" --service $s --force-new-deployment
 done   # api và worker phải khởi động lại sau gateway, như ở demo
@@ -160,8 +160,9 @@ bash infra/scripts/moodle-demo.sh destroy   # xóa hẳn Moodle và dữ liệu
 ```
 
 - **Lần đầu** script cài Moodle 5.2, tạo khóa học, một giảng viên, một sinh viên và công cụ LTI trỏ tới output `url`.
-  Nó đăng ký Moodle vào database trên AWS bằng một task ECS, nạp token web service vào SSM và ghi `moodle_base_url`, `moodle_wwwroot` vào `infra/terraform/terraform.tfvars`.
-  Chạy `infra/scripts/deploy.sh` một lần để api và worker nhận địa chỉ và token; các lần deploy sau không cần biến gì thêm.
+  Nó đăng ký Moodle vào database trên AWS bằng một task ECS, nạp token web service vào SSM và ghi `moodle_base_url`, `moodle_wwwroot` vào `infra/terraform/demo.moodle.tfvars`.
+  `tf.sh` chỉ đọc tệp này khi `ENVIRONMENT=demo`, nên staging và production không bao giờ nhận địa chỉ ngrok của máy cá nhân.
+  Chạy `infra/scripts/deploy.sh` một lần để api nhận địa chỉ và token (chỉ api nhận `MOODLE_TOKEN`); các lần deploy sau không cần biến gì thêm.
 - **Các lần sau** chỉ bật lại container; địa chỉ, dữ liệu và mật khẩu giữ nguyên.
 - Dữ liệu nằm trong hai volume Docker, mật khẩu và token trong `devops/moodle-demo.env` (git bỏ qua).
   Container chạy với `--restart unless-stopped`: đóng terminal không tắt Moodle, và khởi động lại máy thì Moodle tự chạy lại khi Docker Desktop chạy (bật "Start Docker Desktop when you sign in").
@@ -210,6 +211,12 @@ Kho ECR cũng bị xóa cùng image, nên lần dựng sau bắt đầu lại t�
 - **Scale-in không giết job.** Worker có job đang chạy xin ECS bảo vệ (`app/jobs/ecs_protection.py`). Khi task bị dừng vì deploy, worker cho job 100 s để xong, rồi trả job về hàng đợi mà không tính là một lần thử. Trước đây job đó phải chờ sweeper 5 phút (`STUCK_THRESHOLD_SECONDS`).
 - **Địa chỉ client.** Uvicorn chỉ tin VPC (ALB) và dải IP của CloudFront, nên rate limit theo IP thấy đúng địa chỉ người dùng mà người dùng không giả được. Tin `*` thì client tự ghi được `X-Forwarded-For`.
 - **CloudFront tới ALB là HTTP.** HTTPS ở chặng này cần tên miền và chứng chỉ riêng. Chặng người dùng tới CloudFront vẫn là HTTPS.
+- **Ngân sách theo môi trường.** `aws_budgets_budget.monthly` chỉ đếm chi phí có tag `Environment` của môi trường đó.
+  AWS chỉ lọc được theo tag này sau khi nó được bật làm cost allocation tag, và Terraform không làm việc đó.
+  Một lần cho mỗi tài khoản, sau lần `apply` đầu: AWS Billing, Cost allocation tags, chọn `Environment`, Activate (hoặc `aws ce update-cost-allocation-tags-status --cost-allocation-tags-status TagKey=Environment,Status=Active`).
+  Chưa bật thì mọi ngân sách đo $0 và không bao giờ cảnh báo. Chi phí không gắn tag được (một phần truyền dữ liệu, support) không được tính.
+- **Tệp đã xóa ở production giữ 30 ngày.** Khi `db_deletion_protection` bật (production), bucket tải lên có versioning: tệp bị xóa hay ghi đè vẫn lấy lại được trong 30 ngày, sau đó bản cũ tự hết hạn.
+- **Gemini dự phòng.** `enable_gemini_fallback` mặc định bật cho demo, để gateway vẫn gọi thẳng Google AI Studio khi OpenRouter sập. Staging và production tắt nó cho tới khi SSM có `gemini-api-key` thật, nên gateway không gửi giá trị `unset` tới Google.
 - **Ngân sách kết nối DB.** `check "connection_budget"` báo khi `api.max` và `worker.max` cộng lại có thể mở nhiều kết nối hơn RDS nhận. Mặc định: 349 trên 407.
 - **Không có task embedder.** Embedding là Gemini Embedding 001 qua gateway (`embed-default`). Qwen3 tự host cần task 4 vCPU, 8 GB chạy cả ngày (2 vCPU thì một PDF 1,2 MB giữ 98% CPU hơn 8 phút và ECS thay task giữa chừng), trong khi Gemini truy xuất ngang bằng trên 250 câu hỏi, xem `docs/measurements/2026-11-22-gemini-embedding.md`. Qwen3 tự host đã bỏ khỏi cả compose; số đo của nó vẫn ở `docs/measurements`.
 - **Moodle không nằm trong stack này.** Điền `moodle_base_url` nếu có.
