@@ -7,8 +7,12 @@ ngày là thứ dạy người ta bỏ qua cảnh báo thật.
 """
 
 import logging
+import os
+import subprocess
+import sys
 
 import pytest
+from pydantic import ValidationError
 
 from app.config import Settings
 
@@ -61,3 +65,26 @@ def test_moi_truong_production_thieu_khoa_van_tu_choi_khoi_dong():
     và mỗi lần khởi động lại sẽ đăng xuất tất cả mọi người."""
     with pytest.raises(ValueError, match="SECRET_KEY"):
         _settings(environment="production", secret_key="")
+
+
+def test_settings_hide_credential_values_from_reprs_and_validation_errors():
+    credential = "test-typesafe-key-placeholder"
+    configured = _settings(typesafe_api_key=credential)
+    with pytest.raises(ValidationError) as invalid:
+        _settings(typesafe_api_key=credential, upload_store="s3", upload_s3_bucket="")
+
+    assert credential not in repr(configured)
+    assert credential not in str(invalid.value)
+
+
+def test_startup_serializes_configuration_errors_without_input_values():
+    credential = "test-typesafe-startup-key-placeholder"
+    result = subprocess.run(
+        [sys.executable, "-c", "import app.config"],
+        env={**os.environ, "TYPESAFE_API_KEY": credential, "UPLOAD_STORE": "s3", "UPLOAD_S3_BUCKET": ""},
+        capture_output=True, text=True, check=False,
+    )
+
+    assert result.returncode != 0
+    assert "UPLOAD_STORE=s3 needs UPLOAD_S3_BUCKET" in result.stderr
+    assert credential not in result.stderr

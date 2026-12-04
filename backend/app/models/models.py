@@ -124,6 +124,8 @@ class Course(Base):
     id: Mapped[uuid.UUID] = uuid_pk()
     name: Mapped[str]
     owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    # NULL when ownership was granted locally, including an administrator's transfer.
+    lti_owner_role: Mapped[str | None] = mapped_column()
     # Multiple app courses may use the same authorized Moodle course.
     moodle_course_id: Mapped[int | None] = mapped_column(nullable=True)
     created_at: Mapped[datetime] = created_at_column()

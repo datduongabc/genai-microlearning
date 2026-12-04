@@ -78,7 +78,7 @@ def list_users(is_active: bool | None = None, db: Session = Depends(get_db)):
 def _set_active(
     request: Request, db: Session, admin: User, user_id: uuid.UUID, *, active: bool
 ) -> dict:
-    user = db.scalar(select(User).where(User.id == user_id).with_for_update())
+    user = sessions.lock_session_user(db, user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
     if not active and user.is_admin:
@@ -140,7 +140,11 @@ def reset_password(request: Request, user_id: uuid.UUID, payload: SetPasswordReq
     weakness = check_password(payload.password, email=user.email, name=user.name)
     if weakness is not None:
         raise HTTPException(status_code=422, detail=weakness)
-    user.hashed_password = hash_password(payload.password)
+    password_hash = hash_password(payload.password)
+    user = sessions.lock_session_user(db, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    user.hashed_password = password_hash
     sessions.revoke_all(db, user.id)
     db.commit()
     log_admin_event(audit.ADMIN_RESET_PASSWORD, request, actor_id=admin.id, target_user_id=user.id)
