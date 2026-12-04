@@ -356,6 +356,34 @@ describe('ModulePreviewPage - reading the module', () => {
     expect(within(practiceCard).getByText('Các câu hỏi này chưa được kiểm với tài liệu nguồn.')).toBeInTheDocument()
     expect(within(practiceCard).queryByText('Cần xem lại')).not.toBeInTheDocument()
   })
+
+  it('renders external markdown links in module content as plain text while keeping citation markers clickable', async () => {
+    vi.mocked(api.getModule).mockResolvedValue({
+      ...baseModule,
+      claim_citations: [
+        { source_id: 'S1', claim: 'Claim', locator: 'doc.pdf · trang 1', chunk_content: 'Đoạn gốc', resolution: 'resolved' as const },
+      ],
+      components: [
+        {
+          id: 'content-1',
+          type: 'content', version: 1,
+          content: {
+            source_map: { S1: 'chunk-1' },
+            markdown: 'Đọc [liên kết giả](https://phish.example/login) và xem [S1].',
+          },
+          questions: [],
+        },
+      ],
+    })
+
+    const { container } = renderPage()
+
+    expect(await screen.findByText('liên kết giả')).toBeInTheDocument()
+    const content = screen.getByRole('heading', { name: 'Nội dung', level: 2 }).closest('section') as HTMLElement
+    expect(within(content).queryByRole('link')).toBeNull()
+    expect(container.querySelector('.lesson-text a')).toBeNull()
+    expect(within(content).getByRole('button', { name: 'Nguồn 1' })).toBeInTheDocument()
+  })
 })
 
 it.each(['quiz', 'practice'] as const)('edits and saves a %s question', async (type) => {

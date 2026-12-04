@@ -245,7 +245,7 @@ function MarkdownFieldEditor({
           onClick={(event) => open({ citation: source.citation, number: source.number }, event.currentTarget)}>
           [{source.number}]
         </button>
-      ) : <a href={href} className="text-accent underline">{children}</a>
+      ) : <span>{children}</span>
     },
   }
   const [editing, setEditing] = useState(false)

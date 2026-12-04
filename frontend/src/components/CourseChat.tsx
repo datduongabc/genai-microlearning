@@ -57,7 +57,7 @@ function AnswerText({ turn, courseId }: { turn: Turn; courseId: string }) {
             if (open !== number && turn.id) markCitationOpened(courseId, turn.id, number)
             setOpen(open === number ? null : number)
           }}>[{number}]</button>
-      ) : <a href={href}>{children}</a>
+      ) : <span>{children}</span>
     },
   }
   const shown = open ? turn.citations[open - 1] : undefined
