@@ -5,6 +5,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(external\create_book::class)]
 #[CoversClass(external\create_quiz::class)]
+#[CoversClass(service_account::class)]
 final class actor_permission_test extends \advanced_testcase {
     public function test_service_admin_cannot_write_on_behalf_of_a_student(): void {
         $this->resetAfterTest();
@@ -137,27 +138,12 @@ final class actor_permission_test extends \advanced_testcase {
         $teacherrole = $DB->get_field('role', 'id', ['shortname' => 'editingteacher'], MUST_EXIST);
         $this->getDataGenerator()->enrol_user($teacher->id, $course->id, $teacherrole);
 
-        $serviceuser = $this->getDataGenerator()->create_user(['auth' => 'webservice']);
+        $this->setAdminUser();
+        set_config('enablewebservices', 1);
         $sysctx = \context_system::instance();
-        $servicerole = create_role('LMS Bridge Service', 'lms_bridge_service_test', '');
-        set_role_contextlevels($servicerole, [CONTEXT_SYSTEM]);
-        $caps = [
-            'webservice/rest:use',
-            'local/lms_bridge:use',
-            'moodle/course:view',
-            'moodle/course:viewhiddencourses',
-            'moodle/course:manageactivities',
-            'mod/book:addinstance',
-            'mod/quiz:addinstance',
-            'mod/qbank:addinstance',
-            'moodle/question:add',
-            'moodle/question:managecategory',
-            'mod/quiz:manage',
-        ];
-        foreach ($caps as $cap) {
-            assign_capability($cap, CAP_ALLOW, $servicerole, $sysctx->id);
-        }
-        role_assign($servicerole, $serviceuser->id, $sysctx->id);
+        $svctoken = str_repeat('a1', 16);
+        $serviceuser = service_account::ensure($svctoken);
+        $servicerole = $DB->get_field('role', 'id', ['shortname' => service_account::ROLE], MUST_EXIST);
         $this->setUser($serviceuser);
 
         $this->assertFalse(is_siteadmin($serviceuser));
@@ -203,11 +189,8 @@ final class actor_permission_test extends \advanced_testcase {
         $this->assertEquals($teacher->id, (int) $entry->ownerid);
 
         // Web service authentication enforces restrictedusers: unauthorized teacher is rejected, authorized service user succeeds.
-        set_config('enablewebservices', 1);
         $service = $DB->get_record('external_services', ['shortname' => 'lms_bridge'], '*', MUST_EXIST);
         $ws = new \webservice();
-        $ws->add_ws_authorised_user((object) ['externalserviceid' => $service->id, 'userid' => $serviceuser->id]);
-        $svctoken = \core_external\util::generate_token(EXTERNAL_TOKEN_PERMANENT, $service, $serviceuser->id, $sysctx);
         $auth = $ws->authenticate_user($svctoken);
         $this->assertEquals($serviceuser->id, (int) $auth['user']->id);
 
@@ -225,5 +208,52 @@ final class actor_permission_test extends \advanced_testcase {
         $unlistedtoken = \core_external\util::generate_token(EXTERNAL_TOKEN_PERMANENT, $service, $unlisted->id, $sysctx);
         $this->expectException(\webservice_access_exception::class);
         $ws->authenticate_user($unlistedtoken);
+    }
+
+    public function test_service_account_provisioning_repairs_account_and_leaves_only_the_configured_token(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('enablewebservices', 1);
+        $sysctx = \context_system::instance();
+        $service = $DB->get_record('external_services', ['shortname' => 'lms_bridge'], '*', MUST_EXIST);
+        $DB->update_record('external_services', (object) ['id' => $service->id, 'restrictedusers' => 0, 'requiredcapability' => '']);
+        $stray = $this->getDataGenerator()->create_user();
+        (new \webservice())->add_ws_authorised_user((object) ['externalserviceid' => $service->id, 'userid' => $stray->id]);
+        $straytoken = \core_external\util::generate_token(EXTERNAL_TOKEN_PERMANENT, $service, $stray->id, $sysctx);
+
+        $first = service_account::ensure(str_repeat('ab', 16));
+        $DB->set_field('user', 'suspended', 1, ['id' => $first->id]);
+        $DB->set_field('user', 'auth', 'manual', ['id' => $first->id]);
+        $token = str_repeat('cd', 16);
+        $user = service_account::ensure($token);
+
+        $this->assertEquals($first->id, $user->id);
+        $user = $DB->get_record('user', ['id' => $user->id], '*', MUST_EXIST);
+        $this->assertSame('webservice', $user->auth);
+        $this->assertEquals(0, (int) $user->suspended);
+        $this->assertFalse(is_siteadmin($user));
+        $this->assertFalse(has_capability('moodle/site:config', $sysctx, $user));
+        // Every capability create_book, create_quiz and the hidden-course lookups require of the caller.
+        foreach (['local/lms_bridge:use', 'webservice/rest:use', 'moodle/course:viewhiddencourses',
+                'mod/book:addinstance', 'mod/quiz:addinstance', 'mod/qbank:addinstance', 'moodle/question:add'] as $cap) {
+            $this->assertTrue(has_capability($cap, $sysctx, $user), $cap);
+        }
+
+        $service = $DB->get_record('external_services', ['id' => $service->id], '*', MUST_EXIST);
+        $this->assertEquals(1, (int) $service->restrictedusers);
+        $this->assertSame('local/lms_bridge:use', $service->requiredcapability);
+        $this->assertEquals([$user->id], array_values($DB->get_fieldset_select(
+            'external_services_users', 'userid', 'externalserviceid = ?', [$service->id])));
+        $tokens = $DB->get_records('external_tokens', ['externalserviceid' => $service->id]);
+        $this->assertCount(1, $tokens);
+        $this->assertSame($token, reset($tokens)->token);
+        $this->assertEquals($user->id, (int) reset($tokens)->userid);
+        $this->assertFalse($DB->record_exists('external_tokens', ['token' => $straytoken]));
+
+        $this->assertEquals($user->id, (int) (new \webservice())->authenticate_user($token)['user']->id);
+
+        $this->expectException(\invalid_parameter_exception::class);
+        service_account::ensure('not-a-moodle-token');
     }
 }

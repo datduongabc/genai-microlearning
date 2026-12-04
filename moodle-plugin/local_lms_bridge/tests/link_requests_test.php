@@ -41,6 +41,21 @@ final class link_requests_test extends \advanced_testcase {
         link_requests::confirm($request['request_id'], true);
     }
 
+    public function test_guest_session_cannot_confirm_a_request_matched_to_the_guest_account(): void {
+        $this->resetAfterTest();
+        $guest = guest_user();
+        $request = $this->request_for($guest);
+        $this->setGuestUser();
+        try {
+            link_requests::confirm($request['request_id'], true);
+            $this->fail('A guest session confirmed a link request');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('invalidrequest', $e->errorcode);
+        }
+        $this->setAdminUser();
+        $this->assertSame('pending', link_requests::status($request['request_id'], 'app-account-1')['status']);
+    }
+
     public function test_owner_can_reject_and_no_identity_is_returned(): void {
         $this->resetAfterTest();
         $user = $this->getDataGenerator()->create_user();

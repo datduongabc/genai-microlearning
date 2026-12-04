@@ -58,7 +58,7 @@ final class link_requests {
     public static function for_current_user(string $requestid): \stdClass {
         global $USER, $DB;
         $request = self::get($requestid);
-        if ($request->userid != $USER->id || !$DB->record_exists('user', ['id' => $USER->id, 'deleted' => 0, 'suspended' => 0])) {
+        if ($request->userid != $USER->id || isguestuser() || !$DB->record_exists('user', ['id' => $USER->id, 'deleted' => 0, 'suspended' => 0])) {
             throw new \moodle_exception('invalidrequest', 'local_lms_bridge');
         }
         return $request;
