@@ -41,7 +41,7 @@ def _get_owned_course(course_id: uuid.UUID, db: Session, current_user: User) -> 
     if course is not None and course.owner_id != current_user.id and is_course_author(db, course, current_user):
         raise HTTPException(status_code=403, detail=(
             "Chỉ giảng viên đã tạo môn học mới đổi tên, xóa hoặc liên kết Moodle cho môn học này được."))
-    if course is None or course.owner_id != current_user.id:
+    if course is None or course.owner_id != current_user.id or course.lti_owner_role not in {None, "teacher"}:
         raise HTTPException(status_code=404, detail="Course not found")
     return course
 
@@ -80,7 +80,10 @@ def list_courses(db: Session = Depends(get_db), current_user: User = Depends(get
     teaching = select(CourseMember.course_id).where(CourseMember.user_id == current_user.id, CourseMember.role == "teacher")
     courses = (
         db.query(Course)
-        .filter(or_(Course.owner_id == current_user.id, Course.id.in_(teaching)))
+        .filter(or_(
+            (Course.owner_id == current_user.id) & or_(Course.lti_owner_role.is_(None), Course.lti_owner_role == "teacher"),
+            Course.id.in_(teaching),
+        ))
         .order_by(Course.created_at.desc())
         .all()
     )

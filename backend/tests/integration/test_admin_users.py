@@ -6,15 +6,21 @@ import logging
 import os
 import subprocess
 import sys
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 import jwt
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
-from app.auth.security import decode_token
-from app.db import SessionLocal
+from app.api import auth as auth_api
+from app.auth import sessions
+from app.auth.security import decode_token, hash_refresh_token
+from app.db import RequestSessionLocal, SessionLocal
 from app.main import app
 from app.models import Course, RefreshToken, User
 from tests.auth_helpers import STRONG_PASSWORD, create_and_login, make_account
@@ -428,3 +434,55 @@ def test_deactivated_email_stays_registered_with_reactivation_hint():
         assert response.status_code == 409
         assert "Email đã được đăng ký" in response.json()["detail"]
         assert "admin" in response.json()["detail"] and "kích hoạt lại" in response.json()["detail"]
+
+
+@pytest.mark.parametrize("action", ["password", "disable"])
+def test_admin_session_revocation_includes_a_rotation_already_in_progress(admin, lecturer, action):
+    user_id = lecturer["user"]["id"]
+    body = {"password": "Replacement-Strong-Password!42"} if action == "password" else {}
+    endpoint = f"/admin/users/{user_id}/{action}"
+
+    with ThreadPoolExecutor() as requests, RequestSessionLocal() as rotating, SessionLocal() as observer:
+        pid = rotating.scalar(text("SELECT pg_backend_pid()"))
+        _, successor = sessions.rotate_refresh_token(rotating, lecturer["refresh_token"])
+        rotating.flush()
+        pending = requests.submit(client.post, endpoint, headers=_bearer(admin), json=body)
+        deadline = time.monotonic() + 10
+        while not observer.scalar(text(
+            "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE :pid = ANY(pg_blocking_pids(pid)))"
+        ), {"pid": pid}):
+            assert not pending.done() and time.monotonic() < deadline, "admin request did not wait for rotation"
+            observer.commit()
+            time.sleep(0.02)
+
+        rotating.commit()
+        assert pending.result(timeout=10).status_code == 200
+        row = observer.query(RefreshToken).filter_by(token_hash=hash_refresh_token(successor)).one()
+        assert row.revoked_at is not None
+
+
+@pytest.mark.parametrize(("action", "rejected_status"), [("password", 401), ("disable", 403)])
+def test_password_login_rechecks_account_changes_before_issuing_a_session(admin, lecturer, monkeypatch,
+                                                                       action, rejected_status):
+    verified, resume_login = Event(), Event()
+    verify_password = auth_api.verify_password
+
+    def pause_after_verification(*args):
+        result = verify_password(*args)
+        verified.set()
+        assert resume_login.wait(timeout=10)
+        return result
+
+    monkeypatch.setattr(auth_api, "verify_password", pause_after_verification)
+    body = {"password": "Replacement-Strong-Password!42"} if action == "password" else {}
+    user_id = lecturer["user"]["id"]
+    with ThreadPoolExecutor() as requests:
+        login = requests.submit(_login, lecturer["user"]["email"])
+        try:
+            assert verified.wait(timeout=10)
+            response = client.post(f"/admin/users/{user_id}/{action}", headers=_bearer(admin), json=body)
+            assert response.status_code == 200
+        finally:
+            resume_login.set()
+
+        assert login.result(timeout=10).status_code == rejected_status

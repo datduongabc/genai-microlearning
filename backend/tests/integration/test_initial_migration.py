@@ -23,7 +23,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 # Since teachers (0049) the courses one may author come from app_authored_course_ids(): the owner's and
 # those taught as a teacher member.
 CHUOI_LAN = {
-    "courses": ["owner_id", "app.current_user_id"],
+    "courses": ["owner_id", "app.current_user_id", "lti_owner_role"],
     # Since course membership (0027) "the course is visible" is not "the course is mine": what may be
     # changed must still be the owner's, and a chat is its person's.
     "chat_sessions": ["course_id", "FROM courses", "user_id"],
@@ -131,7 +131,7 @@ def test_moi_bang_lan_qua_dung_cha_cua_no(db_trang):
         dieu_kien = {
             bang: qual for bang, qual in conn.execute(text(
                 "select tablename, qual from pg_policies "
-                "where policyname = tablename || '_tenant_isolation' or policyname = 'courses_tenant_isolation'"
+                "where policyname = tablename || '_tenant_isolation' or policyname = 'courses_owner_read'"
             ))
         }
 
@@ -153,7 +153,16 @@ def test_app_runtime_doc_ghi_duoc_bang_courses(db_trang):
             ))
         }
 
-    assert {"SELECT", "INSERT", "UPDATE", "DELETE"} <= quyen
+        cot_sua_duoc = {
+            r[0] for r in conn.execute(text(
+                "select column_name from information_schema.role_column_grants "
+                "where grantee='app_runtime' and table_name='courses' and privilege_type='UPDATE'"
+            ))
+        }
+
+    assert {"SELECT", "INSERT", "DELETE"} <= quyen
+    assert {"name", "moodle_course_id"} <= cot_sua_duoc
+    assert "lti_owner_role" not in cot_sua_duoc
 
 
 def test_worker_khong_cham_duoc_vao_bang_nhay_cam(db_trang):

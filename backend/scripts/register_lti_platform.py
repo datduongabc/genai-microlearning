@@ -20,16 +20,19 @@ import argparse
 from sqlalchemy import select
 
 from app.db import SessionLocal
+from app.lti.launch import http_url
 from app.models import LtiDeployment, LtiPlatform
 
 
 def register(db, *, issuer: str, client_id: str, auth_login_url: str, jwks_url: str,
              deployments: list[str], links_moodle: bool, token_url: str | None = None) -> LtiPlatform:
-    for url in (auth_login_url, jwks_url, *([token_url] if token_url else [])):
+    for url in (issuer, auth_login_url, jwks_url, *([token_url] if token_url else [])):
         # The keys must come over TLS, or anyone on the path could sign launches. Plain http
         # only for a local LMS.
-        if not url.startswith(("https://", "http://localhost", "http://127.0.0.1", "http://moodle")):
-            raise SystemExit(f"{url} must be https")
+        parts = http_url(url)
+        if (parts is None or parts.fragment
+                or (parts.scheme == "http" and parts.hostname not in {"localhost", "127.0.0.1", "::1", "moodle"})):
+            raise SystemExit("LMS URLs must be https, except for local Moodle")
     platform = db.scalar(select(LtiPlatform).where(LtiPlatform.issuer == issuer, LtiPlatform.client_id == client_id))
     if platform is None:
         platform = LtiPlatform(issuer=issuer, client_id=client_id, auth_login_url=auth_login_url, jwks_url=jwks_url)

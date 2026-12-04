@@ -2,16 +2,15 @@
 Framework:
 
 1. The LMS calls login() with the issuer and a login hint. The tool keeps a state and a nonce
-   and sends the browser to the LMS's authorization endpoint.
+   and sends the browser to the LMS's authorization endpoint with a browser binding cookie.
 2. The LMS posts an id_token, a JWT it signed, and the state to launch(). The tool spends the
-   state, checks the signature against the LMS's published keys and the claims against the
+   browser-bound state, checks the signature against the LMS's published keys and the claims against the
    registration, and maps the person and the course.
 3. The browser is sent to the frontend with a launch code, which it trades once for the same
    tokens a password login gives (exchange()).
 
-No cookie is used at any step: the tool often runs in an iframe of the LMS, where browsers
-block third-party cookies. The state lives in the database, so any api task can finish a
-launch another one started.
+The short-lived cookie is partitioned so the browser can return it from the LMS iframe.
+The state lives in the database, so any API task can finish a launch another one started.
 
 An instructor's launch maps the LMS course to a course here, made the first time. A learner's launch
 makes them a member of that course, which lets them chat with its material and nothing else (migration
@@ -26,10 +25,11 @@ import threading
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import SplitResult, urlencode, urlsplit
 
 import jwt
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, func, select, text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -53,6 +53,7 @@ logger = logging.getLogger(__name__)
 LOGIN_STATE_TTL = timedelta(minutes=10)
 LAUNCH_CODE_TTL = timedelta(seconds=60)
 CLOCK_SKEW_SECONDS = 60
+JWKS_CACHE_SECONDS = 300
 
 CLAIM = "https://purl.imsglobal.org/spec/lti/claim/"
 NRPS_CLAIM = "https://purl.imsglobal.org/spec/lti-nrps/claim/namesroleservice"
@@ -77,9 +78,27 @@ class LaunchRefused(Exception):
         self.message = message
 
 
+def http_url(url: str) -> SplitResult | None:
+    if any(char.isspace() or ord(char) < 32 or char == "\\" for char in url):
+        return None
+    try:
+        parts = urlsplit(url)
+        if parts.scheme in {"http", "https"} and parts.hostname and parts.username is None:
+            _ = parts.port
+            return parts
+    except ValueError:
+        return None
+    return None
+
+
+def _origin(parts: SplitResult) -> tuple[str, str | None, int]:
+    port = parts.port if parts.port is not None else (443 if parts.scheme == "https" else 80)
+    return parts.scheme, parts.hostname, port
+
+
 def same_origin(url: str, reference: str) -> bool:
-    a, b = urlsplit(url), urlsplit(reference)
-    return (a.scheme, a.hostname, a.port) == (b.scheme, b.hostname, b.port)
+    a, b = http_url(url), http_url(reference)
+    return a is not None and b is not None and _origin(a) == _origin(b)
 
 
 def _hash(value: str) -> str:
@@ -106,13 +125,16 @@ def find_platform(db: Session, issuer: str, client_id: str | None) -> LtiPlatfor
 
 
 def login(db: Session, *, issuer: str, login_hint: str, target_link_uri: str | None,
-          client_id: str | None, lti_message_hint: str | None, now: datetime | None = None) -> str:
-    """Where to send the browser next: the LMS's authorization endpoint. The caller commits."""
+          client_id: str | None, lti_message_hint: str | None, now: datetime | None = None) -> tuple[str, str, str]:
+    """Return the authorization URL, state, and browser secret. The caller commits."""
     platform = find_platform(db, issuer, client_id)
-    if target_link_uri and not target_link_uri.startswith(settings.public_url.rstrip("/")):
-        # A launch the LMS means for another tool must not be completed here.
-        raise LaunchRefused(f"target_link_uri {target_link_uri!r} is not this tool")
-    state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    if target_link_uri:
+        target, expected = http_url(target_link_uri), http_url(redirect_uri())
+        if (target is None or expected is None or _origin(target) != _origin(expected)
+                or target.path != expected.path or target.query or target.fragment):
+            raise LaunchRefused("target_link_uri is not this tool's launch endpoint")
+    browser_secret, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    state = _hash(browser_secret)
     now = now or datetime.now(UTC)
     db.add(LtiLoginState(state_hash=_hash(state), nonce=nonce, platform_id=platform.id,
                          expires_at=now + LOGIN_STATE_TTL))
@@ -130,7 +152,11 @@ def login(db: Session, *, issuer: str, login_hint: str, target_link_uri: str | N
     if lti_message_hint:
         params["lti_message_hint"] = lti_message_hint
     separator = "&" if "?" in platform.auth_login_url else "?"
-    return f"{platform.auth_login_url}{separator}{urlencode(params)}"
+    return f"{platform.auth_login_url}{separator}{urlencode(params)}", state, browser_secret
+
+
+def state_matches_browser(state: str, browser_secret: str | None) -> bool:
+    return bool(browser_secret and state.isascii() and secrets.compare_digest(state, _hash(browser_secret)))
 
 
 # --- 2. Launch
@@ -145,7 +171,7 @@ def _signing_key(jwks_url: str, token: str):
     with _jwks_lock:
         client = _jwks_clients.get(jwks_url)
         if client is None:
-            client = jwt.PyJWKClient(jwks_url, cache_keys=True, lifespan=3600, timeout=5)
+            client = jwt.PyJWKClient(jwks_url, cache_keys=False, lifespan=JWKS_CACHE_SECONDS, timeout=5)
             _jwks_clients[jwks_url] = client
     try:
         return client.get_signing_key_from_jwt(token).key
@@ -200,7 +226,8 @@ def validate_id_token(db: Session, platform: LtiPlatform, id_token: str, nonce: 
     audience = claims.get("aud")
     if isinstance(audience, list) and len(audience) > 1 and claims.get("azp") != platform.client_id:
         raise LaunchRefused("azp is not this tool")
-    if not secrets.compare_digest(str(claims["nonce"]), nonce):
+    token_nonce = claims["nonce"]
+    if not isinstance(token_nonce, str) or not token_nonce.isascii() or not secrets.compare_digest(token_nonce, nonce):
         raise LaunchRefused("nonce does not match the login")
     if claims.get(CLAIM + "version") != "1.3.0":
         raise LaunchRefused(f"version {claims.get(CLAIM + 'version')!r}")
@@ -209,30 +236,51 @@ def validate_id_token(db: Session, platform: LtiPlatform, id_token: str, nonce: 
                             "Công cụ chỉ mở được từ một hoạt động trong khóa học.")
 
     deployment_id = claims.get(CLAIM + "deployment_id")
+    if not isinstance(deployment_id, str) or not deployment_id:
+        raise LaunchRefused("invalid deployment_id")
     known = db.scalar(select(LtiDeployment.id).where(
-        LtiDeployment.platform_id == platform.id, LtiDeployment.deployment_id == str(deployment_id)))
+        LtiDeployment.platform_id == platform.id, LtiDeployment.deployment_id == deployment_id))
     if known is None:
-        raise LaunchRefused(f"deployment {deployment_id!r} not registered")
+        raise LaunchRefused("deployment not registered")
 
-    context = claims.get(CLAIM + "context") or {}
-    if not context.get("id"):
-        raise LaunchRefused("no context", "Hãy mở công cụ từ bên trong một khóa học.")
+    context = claims.get(CLAIM + "context")
+    if not isinstance(context, dict) or not isinstance(context.get("id"), str) or not context["id"]:
+        raise LaunchRefused("invalid context", "Hãy mở công cụ từ bên trong một khóa học.")
+    if any(key in context and not isinstance(context[key], str) for key in ("title", "label")):
+        raise LaunchRefused("invalid context title or label")
+    roles = claims.get(CLAIM + "roles")
+    if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
+        raise LaunchRefused("invalid roles")
+    if CLAIM + "resource_link" in claims:
+        link = claims[CLAIM + "resource_link"]
+        if not isinstance(link, dict) or not isinstance(link.get("id"), str) or not link["id"]:
+            raise LaunchRefused("invalid resource_link")
 
-    memberships_url = (claims.get(NRPS_CLAIM) or {}).get("context_memberships_url")
-    if memberships_url is not None and not (isinstance(memberships_url, str) and same_origin(memberships_url, platform.issuer)):
-        # The tool's access token will be sent there, so only to the LMS itself.
-        logger.warning("lti_launch ignores memberships url %r: not on %s", memberships_url, platform.issuer)
-        memberships_url = None
+    nrps = claims.get(NRPS_CLAIM, {})
+    if not isinstance(nrps, dict):
+        raise LaunchRefused("invalid namesroleservice")
+    memberships_url = nrps.get("context_memberships_url")
+    if memberships_url is not None:
+        if not isinstance(memberships_url, str):
+            raise LaunchRefused("invalid context_memberships_url")
+        if not same_origin(memberships_url, platform.issuer):
+            logger.warning("lti_launch ignores memberships URL outside the registered LMS origin")
+            memberships_url = None
 
+    for claim in ("sub", "name", "given_name", "family_name", "email"):
+        if claim in claims and not isinstance(claims[claim], str):
+            raise LaunchRefused(f"invalid {claim}")
+    if not claims["sub"]:
+        raise LaunchRefused("empty subject")
     name = claims.get("name") or " ".join(p for p in (claims.get("given_name"), claims.get("family_name")) if p)
     return LaunchClaims(
-        sub=str(claims["sub"]),
-        deployment_id=str(deployment_id),
-        context_id=str(context["id"]),
-        context_title=str(context.get("title") or context.get("label") or "Khóa học từ LMS"),
+        sub=claims["sub"],
+        deployment_id=deployment_id,
+        context_id=context["id"],
+        context_title=context.get("title") or context.get("label") or "Khóa học từ LMS",
         name=name or "",
         email=claims.get("email"),
-        roles=list(claims.get(CLAIM + "roles") or []),
+        roles=roles,
         memberships_url=memberships_url,
     )
 
@@ -245,7 +293,10 @@ def act_as(db: Session, user_id: uuid.UUID) -> None:
 
 
 def _moodle_id(value: str) -> int | None:
-    return int(value) if value.isdigit() else None
+    if not (value.isascii() and value.isdecimal() and len(value) <= 10):
+        return None
+    number = int(value)
+    return number if 0 < number <= 2_147_483_647 else None
 
 
 def _user_for(db: Session, platform: LtiPlatform, claims: LaunchClaims, *, instructor: bool) -> User:
@@ -305,29 +356,35 @@ def _note_memberships_url(context: LtiContext, claims: LaunchClaims) -> None:
         context.memberships_url = claims.memberships_url
 
 
-def _course_for(db: Session, platform: LtiPlatform, claims: LaunchClaims, user: User) -> Course:
+def _course_for(db: Session, platform: LtiPlatform, claims: LaunchClaims, user: User, *, instructor: bool) -> Course:
     context = db.scalar(select(LtiContext).where(
         LtiContext.platform_id == platform.id, LtiContext.deployment_id == claims.deployment_id,
         LtiContext.context_id == claims.context_id))
     if context is not None:
         _note_memberships_url(context, claims)
-        course = db.get(Course, context.course_id)
-        if course is not None and course.owner_id == user.id:
-            return course
-        # Another instructor of the same LMS course opened the tool first: this one teaches it too, and
-        # joins as a teacher, or becomes one if they had joined as a student (alembic 0049).
-        member = db.scalar(select(CourseMember).where(
-            CourseMember.course_id == context.course_id, CourseMember.user_id == user.id))
-        if member is None:
-            db.add(CourseMember(course_id=context.course_id, user_id=user.id, role="teacher"))
-        else:
-            member.role = "teacher"
-        db.flush()
+        role = "teacher" if instructor else "learner"
         course = db.get(Course, context.course_id)
         if course is None:
-            raise LaunchRefused("taught course not visible", "Hãy mở lại hoạt động từ Moodle.")
-        return course
+            # An inactive LTI owner has no course visibility until the LMS restores their role.
+            if db.scalar(select(func.set_lti_owner_role(context.course_id, role))):
+                return db.get_one(Course, context.course_id)
+        elif course.owner_id == user.id:
+            if course.lti_owner_role is not None and course.lti_owner_role != role:
+                db.scalar(select(func.set_lti_owner_role(course.id, role)))
+                db.expire(course, ["lti_owner_role"])
+            return course
 
+        db.execute(insert(CourseMember).values(
+            course_id=context.course_id, user_id=user.id, role=role, source="lti",
+        ).on_conflict_do_update(
+            index_elements=[CourseMember.course_id, CourseMember.user_id], set_={"role": role},
+            where=(CourseMember.source == "lti") & (CourseMember.role != role),
+        ))
+        return db.get_one(Course, context.course_id)
+
+    if not instructor:
+        raise LaunchRefused("no instructor has opened this context",
+                            "Giảng viên chưa thiết lập công cụ cho khóa học này. Hãy thử lại sau.")
     moodle_course_id = _moodle_id(claims.context_id) if platform.links_moodle else None
     course = None
     if moodle_course_id is not None:
@@ -335,33 +392,12 @@ def _course_for(db: Session, platform: LtiPlatform, claims: LaunchClaims, user: 
         course = db.scalar(select(Course).where(
             Course.owner_id == user.id, Course.moodle_course_id == moodle_course_id).order_by(Course.created_at))
     if course is None:
-        course = Course(name=claims.context_title[:200], owner_id=user.id, moodle_course_id=moodle_course_id)
+        course = Course(name=claims.context_title[:200], owner_id=user.id, moodle_course_id=moodle_course_id,
+                        lti_owner_role="teacher")
         db.add(course)
         db.flush()
     db.add(LtiContext(platform_id=platform.id, deployment_id=claims.deployment_id,
                       context_id=claims.context_id, course_id=course.id, memberships_url=claims.memberships_url))
-    return course
-
-
-def _joined_course(db: Session, platform: LtiPlatform, claims: LaunchClaims, user: User) -> Course:
-    """The course a learner's LMS course opens, with the learner a member of it."""
-    context = db.scalar(select(LtiContext).where(
-        LtiContext.platform_id == platform.id, LtiContext.deployment_id == claims.deployment_id,
-        LtiContext.context_id == claims.context_id))
-    if context is None:
-        raise LaunchRefused("no instructor has opened this context",
-                            "Giảng viên chưa thiết lập công cụ cho khóa học này. Hãy thử lại sau.")
-    _note_memberships_url(context, claims)
-    already = db.scalar(select(CourseMember.user_id).where(
-        CourseMember.course_id == context.course_id, CourseMember.user_id == user.id))
-    course = db.get(Course, context.course_id)
-    if already is None and (course is None or course.owner_id != user.id):
-        db.add(CourseMember(course_id=context.course_id, user_id=user.id))
-        db.flush()
-        # Visible now, through the membership just added.
-        course = db.get(Course, context.course_id)
-    if course is None:
-        raise LaunchRefused("joined course not visible", "Hãy mở lại hoạt động từ Moodle.")
     return course
 
 
@@ -378,7 +414,7 @@ def launch(db: Session, *, id_token: str, state: str, now: datetime | None = Non
     try:
         user = _user_for(db, platform, claims, instructor=instructor)
         act_as(db, user.id)
-        course = _course_for(db, platform, claims, user) if instructor else _joined_course(db, platform, claims, user)
+        course = _course_for(db, platform, claims, user, instructor=instructor)
         db.flush()
     except IntegrityError as error:
         # Two launches of the same new person or course at once: one wins, the other retries.

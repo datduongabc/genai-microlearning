@@ -9,6 +9,7 @@ import hashlib
 import json
 import threading
 import time
+import uuid
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs
 
@@ -24,6 +25,7 @@ from app.db import SessionLocal
 from app.lti import launch as lti
 from app.lti import roster
 from app.models import LtiContext, LtiPlatform
+from tests.auth_helpers import create_and_login
 from tests.integration.test_lti_launch import (  # noqa: F401 -- lms is a fixture
     ISSUER,
     STUDENT,
@@ -274,3 +276,53 @@ def test_a_launch_keeps_the_latest_member_list_address_and_ignores_one_off_the_l
     with SessionLocal() as db:
         url = db.scalar(select(LtiContext.memberships_url).where(LtiContext.course_id == lecturer["course_id"]))
     assert url == MEMBERS_URL
+
+
+def test_a_roster_demotion_removes_author_access_for_owner_and_coteacher(nrps):
+    owner = trade(launch(nrps.lms, **NRPS)).json()
+    teacher = trade(launch(nrps.lms, **{**STUDENT, lti.CLAIM + "roles": [INSTRUCTOR]}, **NRPS)).json()
+    nrps.pages = [[member("lms-user-7"), member(STUDENT["sub"])]]
+
+    assert _sync()["courses"] == 1
+
+    for session in (owner, teacher):
+        course_id = session["course_id"]
+        assert client.get("/documents", params={"course_id": course_id}, headers=_bearer(session)).status_code == 404
+        assert client.get(f"/courses/{course_id}/chat/latest", headers=_bearer(session)).status_code == 200
+
+
+@pytest.mark.parametrize("existing_membership", [False, True])
+def test_transfer_keeps_an_independently_granted_teacher_after_roster_sync(nrps, existing_membership):
+    previous, new_owner, other = _class(nrps.lms)
+    course_id = previous["course_id"]
+    if existing_membership:
+        with SessionLocal() as db:
+            db.execute(text("INSERT INTO course_members (course_id, user_id) VALUES (:course, :user)"),
+                       {"course": course_id, "user": previous["user"]["id"]})
+            db.commit()
+    promoted = trade(launch(nrps.lms, **{**STUDENT, lti.CLAIM + "roles": [INSTRUCTOR]}, **NRPS)).json()
+    admin = create_and_login(client, f"roster-admin-{uuid.uuid4().hex}@example.edu", is_admin=True)
+    response = client.post(f"/admin/courses/{course_id}/transfer", headers=_bearer(admin),
+                           json={"new_owner_id": promoted["user"]["id"], "keep_previous_as_teacher": True})
+    assert response.status_code == 200, response.text
+    nrps.pages = [[member(OTHER["sub"])]]
+
+    _sync()
+
+    assert _members(course_id) == {previous["user"]["id"], other["user"]["id"]}
+    assert client.get("/documents", params={"course_id": course_id}, headers=_bearer(previous)).status_code == 200
+    assert client.get("/documents", params={"course_id": course_id}, headers=_bearer(new_owner)).status_code == 200
+
+    # A later learner launch changes Moodle-managed privileges only.
+    assert trade(launch(nrps.lms, **{lti.CLAIM + "roles": [LEARNER]}, **NRPS)).json()["course_role"] == "owner"
+
+
+def test_an_lti_created_owner_who_leaves_is_restored_by_a_later_launch(nrps):
+    owner, student, _ = _class(nrps.lms)
+    nrps.pages = [[member(STUDENT["sub"])]]
+    _sync()
+
+    course_id = owner["course_id"]
+    assert client.get(f"/courses/{course_id}/chat/latest", headers=_bearer(owner)).status_code == 404
+    assert client.get(f"/courses/{course_id}/chat/latest", headers=_bearer(student)).status_code == 200
+    assert trade(launch(nrps.lms, **NRPS)).json()["course_role"] == "owner"
