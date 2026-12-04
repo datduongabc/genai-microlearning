@@ -159,7 +159,7 @@ npm run build
 | --- | ---: |
 | Backend unit / integration / e2e | 1.086 / 1.201 / 2 |
 | Frontend unit / integration | 127 / 215 |
-| Plugin Moodle (PHPUnit) | 21 |
+| Plugin Moodle (PHPUnit) | 39 |
 | Terraform (`terraform test`, provider giả lập) | 8 |
 
 CI (`.github/workflows/ci.yml`) có năm job: `backend`, `frontend`, `images`, `infra` và `moodle-plugin`.
