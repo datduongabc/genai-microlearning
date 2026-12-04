@@ -30,7 +30,7 @@ const STREAM_BROKE = 'Mất kết nối trước khi có đủ câu trả lời,
 // Splits the text received so far into finished events, and returns what is left for the
 // next piece. A line starting with ":" is the server's heartbeat.
 export function parseChatEvents(buffer: string): { events: ChatEvent[]; rest: string } {
-  const blocks = buffer.split('\n\n')
+  const blocks = buffer.replace(/\r\n/g, '\n').split('\n\n')
   const rest = blocks.pop() ?? ''
   const events: ChatEvent[] = []
   for (const block of blocks) {
