@@ -66,16 +66,9 @@ def _course_access(owner_check: str, extra_members: str) -> None:
 def upgrade() -> None:
     op.add_column("courses", sa.Column("lti_owner_role", sa.String()))
     op.create_check_constraint("ck_courses_lti_owner_role", "courses", "lti_owner_role IN ('teacher', 'learner', 'inactive')")
-    # LTI creates the course and its first context in one transaction. Links to existing courses and
-    # transfers to a different owner are independent grants.
-    op.execute("""
-        UPDATE courses c SET lti_owner_role = 'teacher'
-        WHERE EXISTS (
-            SELECT 1 FROM lti_contexts lc
-            JOIN lti_identities li ON li.platform_id = lc.platform_id AND li.user_id = c.owner_id
-            WHERE lc.course_id = c.id AND lc.created_at = c.created_at
-        )
-    """)
+    # Earlier transfers were not recorded, so older owners and teachers may hold admin grants.
+    # Keep them out of roster revocation instead of guessing which access Moodle granted.
+    op.execute("UPDATE course_members SET source = 'legacy' WHERE source = 'lti' AND role = 'teacher'")
     _course_access(_CAN_AUTHOR, f"UNION SELECT id FROM courses WHERE {_OWNED} AND lti_owner_role = 'learner'")
 
     op.execute("DROP POLICY courses_tenant_isolation ON courses")
@@ -117,5 +110,6 @@ def downgrade() -> None:
         op.execute(f"DROP POLICY courses_owner_{action} ON courses")
     op.execute(f"CREATE POLICY courses_tenant_isolation ON courses USING ({_OWNED})")
     _course_access(_OWNED, "")
+    op.execute("UPDATE course_members SET source = 'lti' WHERE source = 'legacy'")
     op.drop_constraint("ck_courses_lti_owner_role", "courses")
     op.drop_column("courses", "lti_owner_role")
