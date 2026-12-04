@@ -70,17 +70,18 @@ Chính sách định tuyến, fallback và ghim model khi đo xem ở [docs/gate
 
 ## Chạy hệ thống
 
-1. Tạo file môi trường, điền khóa, rồi đặt mật khẩu ngẫu nhiên cho các role database và admin Moodle:
+1. Tạo file môi trường, sinh sẵn mật khẩu và khóa ngẫu nhiên (chế độ `0600`, chưa cần Docker chạy), rồi điền `OPENROUTER_API_KEY` (và tùy chọn `GEMINI_API_KEY`, `TYPESAFE_API_KEY`) trong `devops/.env`:
 
    ```bash
    cp devops/.env.example devops/.env
-   python devops/scripts/rotate_secrets.py
+   python3 devops/scripts/rotate_secrets.py --init
    ```
 
 2. Giải nén mã nguồn Moodle vào thư mục `moodle/` ở gốc kho mã, sao cho có tệp `moodle/public/version.php`.
    Thư mục này không nằm trong git vì nặng khoảng 1,4 GB và là mã của bên thứ ba.
    Nếu database Moodle đã có dữ liệu thì mã nguồn phải bằng hoặc mới hơn phiên bản đã ghi (hiện là 5.2.3+, `2026042003.01`).
    Nếu cũ hơn, Moodle báo "The code you are using is older than the version recorded in the database".
+   (Nếu muốn chạy thử ứng dụng cốt lõi mà chưa cần Moodle, bỏ qua bước này và chỉ khởi động các service cốt lõi ở bước 3.)
 
 3. Khởi động stack:
 
@@ -88,7 +89,9 @@ Chính sách định tuyến, fallback và ghim model khi đo xem ở [docs/gate
    ./devops/scripts/compose.sh up -d
    ```
 
-   Migration chạy một lần trong service `migrate` trước khi backend khởi động.
+   Khi volume database mới được khởi tạo, Postgres tự tạo role và database riêng cho Moodle (`devops/db/init-moodle.sh`), migration chạy một lần trong service `migrate` trước khi backend khởi động, và `frontend` chạy bản build tĩnh (Nginx có SPA fallback) sau Caddy.
+   Nếu bỏ qua bước 2 (chưa có `moodle/`), chạy `./devops/scripts/compose.sh up -d db migrate redis gateway backend worker frontend proxy`.
+   Khi phát triển giao diện và cần hot reload của Vite, chạy kèm `./devops/scripts/compose.sh -f devops/docker-compose.dev.yml up -d`.
 
 4. Tin chứng chỉ cục bộ của Caddy một lần, rồi tạo admin đầu tiên:
 
@@ -190,7 +193,6 @@ Load test và kiểm thử lỗi nằm trong `devops/loadtest`. Kịch bản tr�
 - Chất lượng quiz còn thấp: đáp án đúng thường là phương án dài nhất, câu hỏi chủ yếu ở mức nhớ.
 - Chưa có người chấm thật; điểm rubric mới đến từ hai model judge khác họ trên 19 cặp mô-đun.
 - Trên AWS mới đo tải một môn; sức chứa 30.000 người dùng là ước tính từ số đo, chưa phải số đo ở quy mô đó.
-- Compose vẫn phục vụ frontend bằng Vite dev server (AWS phục vụ bản build tĩnh qua S3 và CloudFront).
 - Chưa có LTI Deep Linking và chưa trả điểm về Moodle: quiz xuất sang hoạt động Quiz gốc của Moodle nên điểm đã nằm bên Moodle.
 
 Danh sách đầy đủ và kế hoạch phát triển nằm ở chương Conclusion của báo cáo.

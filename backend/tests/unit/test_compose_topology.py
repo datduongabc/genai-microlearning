@@ -108,12 +108,75 @@ def test_api_containers_share_rate_limit_counters_in_a_private_redis(services):
     assert "ports" not in services["redis"]
 
 
-def test_the_proxy_sends_the_api_and_the_pages_to_the_right_place():
+def test_the_proxy_sends_the_api_and_the_pages_to_the_right_place(services):
     caddyfile = CADDYFILE.read_text(encoding="utf-8")
 
     assert "handle_path /api/*" in caddyfile
     assert "dynamic a backend 8000" in caddyfile
-    assert "reverse_proxy frontend:5173" in caddyfile
+    assert "reverse_proxy {$FRONTEND_UPSTREAM:frontend:80}" in caddyfile
+    assert services["frontend"]["build"]["target"] == "prod"
+    dev_override = yaml.safe_load((REPO_ROOT / "devops" / "docker-compose.dev.yml").read_text(encoding="utf-8"))
+    assert dev_override["services"]["frontend"]["build"]["target"] == "dev"
+    assert dev_override["services"]["proxy"]["environment"]["FRONTEND_UPSTREAM"] == "frontend:5173"
+
+
+def test_going_public_settings_reach_caddy_and_backend(services):
+    caddyfile = CADDYFILE.read_text(encoding="utf-8")
+    assert "CADDY_AUTO_HTTPS=on" not in caddyfile
+    assert "{$CADDY_AUTO_HTTPS_OPTION:auto_https disable_redirects}" in caddyfile
+    assert services["proxy"]["environment"]["CADDY_AUTO_HTTPS_OPTION"] == (
+        "${CADDY_AUTO_HTTPS_OPTION-auto_https disable_redirects}"
+    )
+
+    backend_env = _environment(services["backend"])
+    for key in (
+        "ENVIRONMENT", "PUBLIC_URL", "SELF_REGISTRATION",
+        "UPLOAD_STORE", "UPLOAD_S3_BUCKET", "UPLOAD_S3_REGION",
+        "LEARNER_DAILY_CHAT_LIMIT", "CHAT_CONDENSE_MODEL",
+        "CHAT_MIN_RERANK_SCORE", "CHAT_CACHE_SECONDS",
+    ):
+        assert key in backend_env, f"x-backend-environment must forward {key}"
+
+
+def test_db_service_initializes_the_moodle_role_and_database(services):
+    db_env = _environment(services["db"])
+    for key in ("MOODLE_DB_NAME", "MOODLE_DB_USER", "MOODLE_DB_PASSWORD"):
+        assert key in db_env
+    init_script = REPO_ROOT / "devops" / "db" / "init-moodle.sh"
+    assert init_script.is_file()
+    assert init_script.stat().st_mode & 0o111, "init-moodle.sh must be executable"
+    assert any(
+        str(v).startswith("./devops/db/init-moodle.sh:/docker-entrypoint-initdb.d/")
+        for v in services["db"]["volumes"]
+    )
+
+
+def test_frontend_prod_image_serves_spa_routes_with_try_files():
+    dockerfile = (REPO_ROOT / "frontend" / "Dockerfile").read_text(encoding="utf-8")
+    nginx_conf = (REPO_ROOT / "frontend" / "nginx.conf").read_text(encoding="utf-8")
+
+    assert "COPY nginx.conf /etc/nginx/conf.d/default.conf" in dockerfile
+    assert "try_files $uri $uri/ /index.html;" in nginx_conf
+
+
+def test_moodle_dockerfile_pins_php_extension_installer_with_checksum():
+    dockerfile = (REPO_ROOT / "devops" / "moodle" / "Dockerfile").read_text(encoding="utf-8")
+
+    assert "releases/latest" not in dockerfile
+    assert "PHP_EXT_INSTALLER_VERSION=" in dockerfile
+    assert "PHP_EXT_INSTALLER_SHA256=" in dockerfile
+    assert "sha256sum -c" in dockerfile
+
+
+def test_ci_infra_job_checks_devops_configs_and_scripts():
+    workflow = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    runs = "\n".join(step.get("run", "") for step in workflow["jobs"]["infra"]["steps"])
+
+    assert "check-entrypoint-resilience.sh" in runs
+    assert "shellcheck" in runs
+    assert "caddy validate" in runs
+    assert "docker compose" in runs
+    assert "trivy" in runs
 
 
 def test_the_proxy_does_not_pin_a_local_name_to_https():

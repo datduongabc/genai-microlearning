@@ -1,10 +1,10 @@
-import os
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
 
 import app.models  # noqa: F401  (đăng ký mọi bảng lên Base.metadata)
 from alembic import context
+from app.config import env_setting
 from app.db import Base
 
 # this is the Alembic Config object, which provides
@@ -20,9 +20,14 @@ target_metadata = Base.metadata
 
 
 def _duong_dan_co_so_du_lieu() -> str:
-    # Ưu tiên biến môi trường để test dựng được cơ sở dữ liệu trắng riêng,
-    # còn alembic.ini chỉ là giá trị mặc định khi chạy tay.
-    return os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
+    # Ưu tiên biến môi trường đã export (CI, test dựng DB trắng, container migrate),
+    # sau đó đọc cùng tệp devops/.env mà backend dùng, cuối cùng mới xét alembic.ini.
+    url = env_setting("DATABASE_URL") or (config.get_main_option("sqlalchemy.url") or "").strip()
+    if not url:
+        raise RuntimeError(
+            "Thiếu DATABASE_URL cho Alembic. Hãy export DATABASE_URL hoặc cấu hình nó trong devops/.env."
+        )
+    return url
 
 
 def run_migrations_offline() -> None:

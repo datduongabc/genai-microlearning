@@ -13,7 +13,17 @@ x-backend-environment: &backend-environment
   MOODLE_WWWROOT: ${MOODLE_WWWROOT}
   # Khoa LTI cua cong cu (docs/integration/lti.md). Rong thi khong doc danh sach lop tu LMS.
   LTI_PRIVATE_KEY: ${LTI_PRIVATE_KEY:-}
+  ENVIRONMENT: ${ENVIRONMENT:-development}
+  PUBLIC_URL: ${PUBLIC_URL:-https://localhost:8443}
+  SELF_REGISTRATION: ${SELF_REGISTRATION:-true}
+  UPLOAD_STORE: ${UPLOAD_STORE:-local}
+  UPLOAD_S3_BUCKET: ${UPLOAD_S3_BUCKET:-}
+  UPLOAD_S3_REGION: ${UPLOAD_S3_REGION:-}
   NON_TEACHER_DAILY_GENERATION_LIMIT: ${NON_TEACHER_DAILY_GENERATION_LIMIT:-3}
+  LEARNER_DAILY_CHAT_LIMIT: ${LEARNER_DAILY_CHAT_LIMIT:-30}
+  CHAT_CONDENSE_MODEL: ${CHAT_CONDENSE_MODEL:-condense-fast}
+  CHAT_MIN_RERANK_SCORE: ${CHAT_MIN_RERANK_SCORE:-0.05}
+  CHAT_CACHE_SECONDS: ${CHAT_CACHE_SECONDS:-86400}
   LLM_GATEWAY_URL: http://gateway:4000
   LLM_GATEWAY_KEY: ${LLM_GATEWAY_KEY}
   LLM_EXPERIMENT_MODE: ${LLM_EXPERIMENT_MODE:-false}
@@ -41,12 +51,16 @@ services:
       # Co gia tri mac dinh: neu de trong, Postgres se dat ten database bang ten
       # user, va healthcheck ben duoi se hoi mot database khong ton tai.
       POSTGRES_DB: ${DATABASE_NAME:-microlearning}
-    # Migration tao extension vector, nen khong can script khoi tao rieng: mot
-    # cho duy nhat chiu trach nhiem dung schema.
+      # Tao role va database rieng cho Moodle khi khoi tao volume db_data lan dau.
+      MOODLE_DB_NAME: ${MOODLE_DB_NAME}
+      MOODLE_DB_USER: ${MOODLE_DB_USER}
+      MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD}
+    # Migration tao extension vector; init script o duoi chi tao role va database Moodle.
     volumes:
       - db_data:/var/lib/postgresql/data
+      - ./devops/db/init-moodle.sh:/docker-entrypoint-initdb.d/01-init-moodle.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -185,21 +199,14 @@ services:
       retries: 10
 
   frontend:
-    # Chay stage dev chu khong phai stage cuoi: cong 5173 la cua Vite dev server,
-    # va hot reload chi co nghia khi ma nguon duoc gan vao qua bind mount ben duoi.
+    # Ban build tinh (nginx + SPA fallback) phuc vu sau Caddy. Khi phat trien giao dien
+    # can hot reload, chay kem `-f devops/docker-compose.dev.yml`.
     build:
       context: ./frontend
-      target: dev
+      target: prod
     container_name: do-an-frontend
     depends_on:
       - backend
-    environment:
-      BACKEND_URL: http://backend:8000
-    ports:
-      - 127.0.0.1:5173:5173
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
 
   proxy:
     image: caddy:2-alpine
@@ -210,7 +217,8 @@ services:
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-0}
-      CADDY_AUTO_HTTPS: ${CADDY_AUTO_HTTPS:-disable_redirects}
+      CADDY_AUTO_HTTPS_OPTION: ${CADDY_AUTO_HTTPS_OPTION-auto_https disable_redirects}
+      FRONTEND_UPSTREAM: ${FRONTEND_UPSTREAM:-frontend:80}
     ports:
       - "${PROXY_BIND:-127.0.0.1}:${PROXY_HTTPS_PORT:-8443}:443"
       - "${PROXY_BIND:-127.0.0.1}:${PROXY_HTTP_PORT:-8088}:80"

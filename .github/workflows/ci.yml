@@ -132,6 +132,37 @@ jobs:
       - run: bash ../scripts/deploy.test.sh
       - run: bash ../scripts/moodle-demo.test.sh
       - run: bash ../scripts/stack-power.test.sh
+      - working-directory: .
+        run: bash devops/moodle/tests/check-entrypoint-resilience.sh
+      - working-directory: .
+        run: >-
+          shellcheck -S warning
+          devops/db/init-moodle.sh
+          devops/scripts/compose.sh
+          devops/moodle/docker-entrypoint.sh
+          devops/moodle/tests/check-entrypoint-resilience.sh
+          infra/scripts/deploy.sh
+          infra/scripts/deploy.test.sh
+          infra/scripts/tf.sh
+          infra/scripts/tf.test.sh
+          infra/scripts/moodle-demo.sh
+          infra/scripts/moodle-demo.test.sh
+          infra/scripts/stack-power.sh
+          infra/scripts/stack-power.test.sh
+      - working-directory: .
+        run: |
+          docker compose -f devops/docker-compose.yml --project-directory . --env-file devops/.env.example config --quiet
+          docker compose -f devops/docker-compose.yml -f devops/docker-compose.scale.yml --project-directory . --env-file devops/.env.example config --quiet
+          docker compose -f devops/docker-compose.yml -f devops/docker-compose.dev.yml --project-directory . --env-file devops/.env.example config --quiet
+          docker run --rm -v "$PWD/devops/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+          docker run --rm -e SITE_ADDRESS=lms.example.com -e HSTS_MAX_AGE=31536000 -e CADDY_AUTO_HTTPS_OPTION= -v "$PWD/devops/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+          docker run --rm -e SITE_ADDRESS=:80 -e HSTS_MAX_AGE=0 -e "CADDY_AUTO_HTTPS_OPTION=auto_https off" -v "$PWD/devops/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+          python3 -c "import pathlib, yaml; cfg = yaml.safe_load(pathlib.Path('devops/gateway/config.yaml').read_text(encoding='utf-8')); assert cfg.get('model_list')"
+      # Advisory IaC scan: demo Terraform intentionally omits WAF/KMS/private NAT.
+      - working-directory: .
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro" aquasec/trivy:0.76.1
+          config --severity CRITICAL,HIGH --exit-code 0 /repo/infra/terraform
 
   moodle-plugin:
     runs-on: ubuntu-latest
