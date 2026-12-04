@@ -4,7 +4,7 @@ output "region" {
 
 output "url" {
   description = "The application."
-  value       = "https://${aws_cloudfront_distribution.main.domain_name}"
+  value       = "https://${local.public_host}"
 }
 
 # The tag the services run. infra/scripts/tf.sh passes it back to every plan and apply, so an infra
@@ -64,8 +64,8 @@ output "connections_at_full_scale" {
 output "lti" {
   description = "What to enter in the LMS when registering the tool."
   value = {
-    initiate_login_url = "https://${aws_cloudfront_distribution.main.domain_name}/api/lti/login"
-    redirection_uri    = "https://${aws_cloudfront_distribution.main.domain_name}/api/lti/launch"
-    public_keyset_url  = "https://${aws_cloudfront_distribution.main.domain_name}/api/lti/jwks"
+    initiate_login_url = "https://${local.public_host}/api/lti/login"
+    redirection_uri    = "https://${local.public_host}/api/lti/launch"
+    public_keyset_url  = "https://${local.public_host}/api/lti/jwks"
   }
 }

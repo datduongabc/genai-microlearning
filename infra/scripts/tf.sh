@@ -18,7 +18,12 @@ TF_DIR="$ROOT/infra/terraform"
 ENVIRONMENT="${ENVIRONMENT:-demo}"
 
 VAR_FILES=()
-if [[ "$ENVIRONMENT" != demo ]]; then
+if [[ "$ENVIRONMENT" == demo ]]; then
+  DEMO_MOODLE_VARS="$TF_DIR/demo.moodle.tfvars"
+  if [[ -f "$DEMO_MOODLE_VARS" ]]; then
+    VAR_FILES+=("-var-file=$DEMO_MOODLE_VARS")
+  fi
+else
   VARS="$ROOT/infra/environments/$ENVIRONMENT.tfvars"
   if [[ ! -f "$VARS" ]]; then
     echo "No $VARS: every environment except demo needs its own variables." >&2

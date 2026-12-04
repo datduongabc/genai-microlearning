@@ -6,19 +6,25 @@ mock_provider "aws" {
   source = "./tests/mocks/aws"
 }
 
-mock_provider "aws" {
-  alias = "us_east_1"
-}
-
 variables {
   image_tag = "50d64a7"
 }
 
-# Known at plan time, so the CSP that names it can be checked.
+# Known at plan time, so the CSP and task role wiring can be checked.
 override_resource {
   target          = aws_s3_bucket.uploads
   override_during = plan
   values          = { bucket_regional_domain_name = "up.s3.ap-southeast-1.amazonaws.com" }
+}
+override_resource {
+  target          = aws_iam_role.task["worker"]
+  override_during = plan
+  values          = { arn = "arn:aws:iam::123456789012:role/worker" }
+}
+override_resource {
+  target          = aws_iam_role.task["renderer"]
+  override_during = plan
+  values          = { arn = "arn:aws:iam::123456789012:role/renderer" }
 }
 
 run "demo" {
@@ -66,9 +72,78 @@ run "demo" {
     error_message = "uvicorn must trust the load balancer and CloudFront, and nothing else."
   }
   assert {
-    condition = alltrue([for key in ["OPENROUTER_API_KEY", "GEMINI_API_KEY"] :
-    !contains(keys(local.secrets_by_task.api), key) && !contains(keys(local.secrets_by_task.worker), key) && contains(keys(local.secrets_by_task.gateway), key)])
-    error_message = "Provider keys reach the gateway and nothing else."
+    condition = (
+      contains(keys(local.secrets_by_task.gateway), "OPENROUTER_API_KEY")
+      && !contains(keys(local.secrets_by_task.gateway), "GEMINI_API_KEY")
+      && !contains(keys(local.secrets_by_task.api), "OPENROUTER_API_KEY")
+      && !contains(keys(local.secrets_by_task.worker), "OPENROUTER_API_KEY")
+      && !contains(keys(local.secrets_by_task.renderer), "OPENROUTER_API_KEY")
+    )
+    error_message = "Provider keys reach the gateway only, and optional GEMINI_API_KEY stays off until enabled."
+  }
+  assert {
+    condition = (
+      !contains(keys(local.secrets_by_task.api), "APP_WORKER_DATABASE_URL")
+      && !contains(keys(local.secrets_by_task.api), "MOODLE_TOKEN")
+      && !contains(keys(local.secrets_by_task.worker), "SECRET_KEY")
+      && !contains(keys(local.secrets_by_task.worker), "MOODLE_TOKEN")
+      && !contains(keys(local.secrets_by_task.worker), "APP_RUNTIME_DATABASE_URL")
+      && toset(keys(local.secrets_by_task.renderer)) == toset(["APP_WORKER_DATABASE_URL", "LLM_GATEWAY_KEY"])
+    )
+    error_message = "Each task receives only the secrets its process role needs."
+  }
+  assert {
+    condition = (
+      local.tasks.api.environment.PROCESS_ROLE == "api"
+      && local.tasks.worker.environment.PROCESS_ROLE == "worker"
+      && local.tasks.renderer.environment.PROCESS_ROLE == "renderer"
+      && local.tasks.renderer.task_role == "arn:aws:iam::123456789012:role/renderer"
+      && local.tasks.renderer.task_role != local.tasks.worker.task_role
+      && toset([for s in data.aws_iam_policy_document.renderer_task.statement : s.sid]) == toset(["Media", "ScaleInProtection"])
+      && toset(keys(aws_iam_role_policy.ecs_exec)) == toset(["api", "worker"])
+    )
+    error_message = "Renderer runs with its own media-only IAM task role and without ECS Exec."
+  }
+  assert {
+    condition = (
+      local.tasks.worker.environment.QUEUE_METRICS_NAMESPACE == "Microlearning/demo/Jobs"
+      && aws_cloudwatch_metric_alarm.worker_backlog.namespace == "Microlearning/demo/Jobs"
+      && aws_cloudwatch_metric_alarm.worker_idle.namespace == "Microlearning/demo/Jobs"
+      && aws_cloudwatch_metric_alarm.renderer_backlog.namespace == "Microlearning/demo/Jobs"
+      && aws_cloudwatch_metric_alarm.renderer_idle.namespace == "Microlearning/demo/Jobs"
+      && aws_cloudwatch_log_metric_filter.jev_fallback["api"].metric_transformation[0].namespace == "Microlearning/demo/Retrieval"
+      && aws_cloudwatch_log_metric_filter.quality["ChatRefused-api"].metric_transformation[0].namespace == "Microlearning/demo/Quality"
+      && aws_cloudwatch_metric_alarm.alarm["jev-fallbacks"].namespace == "Microlearning/demo/Retrieval"
+      && aws_cloudwatch_metric_alarm.alarm["fact-check-failing"].namespace == "Microlearning/demo/Quality"
+      && aws_cloudwatch_metric_alarm.alarm["job-waiting"].namespace == "Microlearning/demo/Jobs"
+      && jsondecode(aws_cloudwatch_dashboard.quality.dashboard_body).widgets[0].properties.metrics[0][0] == "Microlearning/demo/Quality"
+    )
+    error_message = "Every custom CloudWatch metric namespace must be scoped to var.environment."
+  }
+  assert {
+    condition = (
+      one(aws_budgets_budget.monthly.cost_filter).name == "TagKeyValue"
+      && one(one(aws_budgets_budget.monthly.cost_filter).values) == "user:Environment$demo"
+    )
+    error_message = "Monthly budget must filter by this environment's Environment tag."
+  }
+  assert {
+    condition = (
+      aws_s3_bucket.uploads.force_destroy == true
+      && length(aws_s3_bucket_versioning.uploads) == 0
+      && aws_db_instance.main.apply_immediately == true
+      && aws_elasticache_replication_group.main.apply_immediately == true
+    )
+    error_message = "Demo keeps fast destroy and immediate apply when db_deletion_protection is false."
+  }
+  assert {
+    condition = (
+      !contains(keys(aws_vpc_security_group_egress_rule.all), "alb")
+      && aws_vpc_security_group_egress_rule.alb_to_api.ip_protocol == "tcp"
+      && aws_vpc_security_group_egress_rule.alb_to_api.from_port == 8000
+      && aws_vpc_security_group_egress_rule.alb_to_api.to_port == 8000
+    )
+    error_message = "ALB egress must be restricted to the api security group on port 8000."
   }
   assert {
     condition     = contains(keys(local.secrets_by_task.migrate), "DATABASE_URL") && !contains(keys(local.secrets_by_task.api), "DATABASE_URL")
@@ -183,4 +258,45 @@ run "an_lms_may_frame_the_page" {
     condition     = endswith(aws_cloudfront_response_headers_policy.security.security_headers_config[0].content_security_policy[0].content_security_policy, "frame-ancestors https://moodle.example.edu")
     error_message = "frame-ancestors is the LMS origin: ${aws_cloudfront_response_headers_policy.security.security_headers_config[0].content_security_policy[0].content_security_policy}"
   }
+}
+
+run "optional_secrets_only_injected_when_enabled" {
+  command = plan
+
+  variables {
+    enable_gemini_fallback = true
+    moodle_base_url        = "https://moodle.example.edu"
+  }
+
+  assert {
+    condition = (
+      contains(keys(local.secrets_by_task.gateway), "GEMINI_API_KEY")
+      && !contains(keys(local.secrets_by_task.api), "GEMINI_API_KEY")
+      && !contains(keys(local.secrets_by_task.worker), "GEMINI_API_KEY")
+      && contains(keys(local.secrets_by_task.api), "MOODLE_TOKEN")
+      && !contains(keys(local.secrets_by_task.worker), "MOODLE_TOKEN")
+      && !contains(keys(local.secrets_by_task.renderer), "MOODLE_TOKEN")
+    )
+    error_message = "Optional secrets must reach only the task that uses them when enabled."
+  }
+}
+
+run "cloudfront_domain_requires_acm_certificate" {
+  command = plan
+
+  variables {
+    domain_name = "lms.example.edu"
+  }
+
+  expect_failures = [var.cloudfront_acm_certificate_arn]
+}
+
+run "alb_tls_certificate_requires_alb_domain" {
+  command = plan
+
+  variables {
+    alb_acm_certificate_arn = "arn:aws:acm:ap-southeast-1:123456789012:certificate/alb-1"
+  }
+
+  expect_failures = [var.alb_acm_certificate_arn]
 }

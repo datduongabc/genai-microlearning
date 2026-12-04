@@ -131,9 +131,14 @@ resource "aws_cloudfront_response_headers_policy" "security" {
   }
 }
 
+locals {
+  public_host = var.domain_name != "" ? var.domain_name : aws_cloudfront_distribution.main.domain_name
+}
+
 resource "aws_cloudfront_distribution" "main" {
   enabled             = true
   comment             = local.name
+  aliases             = var.domain_name != "" ? [var.domain_name] : []
   default_root_object = "index.html"
   price_class         = "PriceClass_200" # includes Singapore and the rest of Asia
   http_version        = "http2and3"
@@ -146,7 +151,7 @@ resource "aws_cloudfront_distribution" "main" {
 
   origin {
     origin_id   = "api"
-    domain_name = aws_lb.main.dns_name
+    domain_name = local.alb_tls ? var.alb_domain_name : aws_lb.main.dns_name
 
     custom_header {
       name  = "X-Origin-Verify"
@@ -154,9 +159,8 @@ resource "aws_cloudfront_distribution" "main" {
     }
 
     custom_origin_config {
-      # CloudFront to the load balancer is plain HTTP: TLS there needs a domain and a
-      # certificate of our own. The leg runs on AWS's network, and the viewer leg is HTTPS.
-      origin_protocol_policy = "http-only"
+      # Uses HTTPS when alb_domain_name + alb_acm_certificate_arn are set (production); demo defaults to HTTP.
+      origin_protocol_policy = local.alb_tls ? "https-only" : "http-only"
       http_port              = 80
       https_port             = 443
       origin_ssl_protocols   = ["TLSv1.2"]
@@ -206,6 +210,9 @@ resource "aws_cloudfront_distribution" "main" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    cloudfront_default_certificate = var.cloudfront_acm_certificate_arn == ""
+    acm_certificate_arn            = var.cloudfront_acm_certificate_arn != "" ? var.cloudfront_acm_certificate_arn : null
+    ssl_support_method             = var.cloudfront_acm_certificate_arn != "" ? "sni-only" : null
+    minimum_protocol_version       = var.cloudfront_acm_certificate_arn != "" ? "TLSv1.2_2021" : "TLSv1"
   }
 }

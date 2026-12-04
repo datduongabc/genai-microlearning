@@ -119,7 +119,7 @@ resource "aws_appautoscaling_policy" "worker_in" {
 resource "aws_cloudwatch_metric_alarm" "worker_backlog" {
   alarm_name          = "${local.name}-worker-backlog"
   alarm_description   = "Jobs are due and no worker has taken them: add workers."
-  namespace           = "Microlearning/Jobs"
+  namespace           = local.metric_namespaces.jobs
   metric_name         = "JobsReady"
   statistic           = "Maximum" # every worker reports the same count
   period              = 60
@@ -133,7 +133,7 @@ resource "aws_cloudwatch_metric_alarm" "worker_backlog" {
 resource "aws_cloudwatch_metric_alarm" "worker_idle" {
   alarm_name          = "${local.name}-worker-idle"
   alarm_description   = "Nothing has waited for a worker in 15 minutes: remove one."
-  namespace           = "Microlearning/Jobs"
+  namespace           = local.metric_namespaces.jobs
   metric_name         = "JobsReady"
   statistic           = "Maximum"
   period              = 60
@@ -202,7 +202,7 @@ resource "aws_appautoscaling_policy" "renderer_in" {
 resource "aws_cloudwatch_metric_alarm" "renderer_backlog" {
   alarm_name          = "${local.name}-renderer-backlog"
   alarm_description   = "A video render is due and no renderer has taken it: add renderers."
-  namespace           = "Microlearning/Jobs"
+  namespace           = local.metric_namespaces.jobs
   metric_name         = "RenderJobsReady"
   statistic           = "Maximum"
   period              = 60
@@ -216,7 +216,7 @@ resource "aws_cloudwatch_metric_alarm" "renderer_backlog" {
 resource "aws_cloudwatch_metric_alarm" "renderer_idle" {
   alarm_name          = "${local.name}-renderer-idle"
   alarm_description   = "No render has waited in 10 minutes: back to the minimum."
-  namespace           = "Microlearning/Jobs"
+  namespace           = local.metric_namespaces.jobs
   metric_name         = "RenderJobsReady"
   statistic           = "Maximum"
   period              = 60

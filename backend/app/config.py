@@ -4,7 +4,7 @@ import threading
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -23,6 +23,8 @@ _signing_key_lock = threading.Lock()
 _ENV_FILE = Path(__file__).resolve().parents[2] / "devops" / ".env"
 
 MIN_PRODUCTION_SECRET_LENGTH = 32
+# Terraform seeds optional SSM SecureString parameters with this placeholder because SSM rejects "".
+SSM_UNSET_PLACEHOLDER = "unset"
 # Passwords that are published in this repository or in every tutorial.
 PUBLIC_DEFAULT_PASSWORDS = {
     "", "postgres", "password", "changeme", "app_runtime_dev_password", "app_worker_dev_password",
@@ -36,6 +38,9 @@ class Settings(BaseSettings):
     # authentication weak (see _production_problems), hides the API description and adds
     # the transport security headers. Development stays as convenient as it was.
     environment: Literal["development", "production"] = "development"
+    # Which process role runs here: "api" only needs SECRET_KEY and APP_RUNTIME_DATABASE_URL,
+    # "worker"/"renderer" only need APP_WORKER_DATABASE_URL, and "all" runs both in one process.
+    process_role: Literal["all", "api", "worker", "renderer"] = "all"
 
     # repr=False on every credential-bearing field: pytest prints the repr of
     # the objects in a failed assertion and tracebacks/logs may include the
@@ -140,6 +145,8 @@ class Settings(BaseSettings):
     worker_shutdown_grace_seconds: float = Field(default=5, ge=0)
     # Queue depth as CloudWatch embedded metric lines, which the worker service scales on. See app/jobs/metrics.py.
     queue_metrics: bool = False
+    # CloudWatch namespace for queue EMF lines; per-environment on AWS so staging never scales demo/production.
+    queue_metrics_namespace: str = "Microlearning/Jobs"
 
     # False when the jobs run in their own process (python -m app.jobs.worker), so that API
     # and workers scale separately. True keeps a single process working on its own.
@@ -228,6 +235,13 @@ class Settings(BaseSettings):
     # token passes its own expiry on to its successor.
     refresh_token_expire_days: int = 14
 
+    @field_validator("typesafe_api_key", "moodle_token", "lti_private_key", mode="before")
+    @classmethod
+    def _treat_unset_placeholder_as_empty(cls, value: object) -> object:
+        if isinstance(value, str) and value.strip().lower() == SSM_UNSET_PLACEHOLDER:
+            return ""
+        return value
+
     @model_validator(mode="after")
     def _check_environment(self) -> "Settings":
         if self.upload_store == "s3" and not self.upload_s3_bucket:
@@ -264,21 +278,36 @@ class Settings(BaseSettings):
         """Everything that must not be true of a production configuration, all at once so
         that fixing one does not just reveal the next on the following start."""
         problems = []
-        if len(self.secret_key) < MIN_PRODUCTION_SECRET_LENGTH:
+        needs_api = self.process_role in ("all", "api")
+        needs_worker = self.process_role in ("all", "worker", "renderer") or self.run_job_worker
+        if needs_api and len(self.secret_key) < MIN_PRODUCTION_SECRET_LENGTH:
             # No ephemeral fallback here: with several workers each would sign with its
             # own key, and every restart would sign everybody out.
             problems.append(f"SECRET_KEY is missing or shorter than {MIN_PRODUCTION_SECRET_LENGTH} characters")
-        # The owner's URL is only for migrations, tests and scripts. The process that runs in
-        # production has no use for it, so it is checked only when it is there.
+        # The owner's URL is only for migrations, tests and scripts. Each runtime role checks
+        # the database URL it uses, plus any other URL explicitly supplied in the environment.
         owner = make_url(self.database_url) if "database_url" in self.model_fields_set else None
-        runtime, worker = make_url(self.app_runtime_database_url), make_url(self.app_worker_database_url)
-        urls = [("APP_RUNTIME_DATABASE_URL", runtime), ("APP_WORKER_DATABASE_URL", worker)]
+        runtime = (
+            make_url(self.app_runtime_database_url)
+            if (needs_api or "app_runtime_database_url" in self.model_fields_set)
+            else None
+        )
+        worker = (
+            make_url(self.app_worker_database_url)
+            if (needs_worker or "app_worker_database_url" in self.model_fields_set)
+            else None
+        )
+        urls = []
         if owner is not None:
-            urls.insert(0, ("DATABASE_URL", owner))
+            urls.append(("DATABASE_URL", owner))
+        if runtime is not None:
+            urls.append(("APP_RUNTIME_DATABASE_URL", runtime))
+        if worker is not None:
+            urls.append(("APP_WORKER_DATABASE_URL", worker))
         for name, url in urls:
             if (url.password or "").lower() in PUBLIC_DEFAULT_PASSWORDS:
                 problems.append(f"{name} has no password or a well-known default password")
-        if owner is not None:
+        if owner is not None and runtime is not None:
             if owner.username == runtime.username:
                 # Row level security does not apply to the role that owns the tables.
                 problems.append(
@@ -287,14 +316,15 @@ class Settings(BaseSettings):
                 )
             elif owner.password and owner.password == runtime.password:
                 problems.append("the two database roles must not share a password")
-        others = [url for _, url in urls if url is not worker]
-        if any(worker.username == other.username for other in others):
-            problems.append(
-                "APP_WORKER_DATABASE_URL must use a role of its own, not the one of APP_RUNTIME_DATABASE_URL "
-                "or DATABASE_URL"
-            )
-        elif worker.password and any(worker.password == other.password for other in others):
-            problems.append("APP_WORKER_DATABASE_URL must not share a password with another database role")
+        if worker is not None:
+            others = [url for _, url in urls if url is not worker]
+            if any(worker.username == other.username for other in others):
+                problems.append(
+                    "APP_WORKER_DATABASE_URL must use a role of its own, not the one of APP_RUNTIME_DATABASE_URL "
+                    "or DATABASE_URL"
+                )
+            elif worker.password and any(worker.password == other.password for other in others):
+                problems.append("APP_WORKER_DATABASE_URL must not share a password with another database role")
         return problems
 
 

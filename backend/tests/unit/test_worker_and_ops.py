@@ -170,6 +170,17 @@ def test_emf_line_sets_units_dimensions_and_timestamp():
     assert payload["OldestReadyJobAgeSeconds"] == 14.5
 
 
+def test_emf_line_uses_configured_queue_metrics_namespace(monkeypatch):
+    monkeypatch.setattr(settings, "queue_metrics_namespace", "Microlearning/staging/Jobs")
+    payload = json.loads(metrics.emf_line({"JobsReady": 1.0}, timestamp_ms=1_700_000_000_000))
+    assert payload["_aws"]["CloudWatchMetrics"][0]["Namespace"] == "Microlearning/staging/Jobs"
+
+    override = json.loads(
+        metrics.emf_line({"JobsReady": 1.0}, timestamp_ms=1_700_000_000_000, namespace="Microlearning/production/Jobs")
+    )
+    assert override["_aws"]["CloudWatchMetrics"][0]["Namespace"] == "Microlearning/production/Jobs"
+
+
 def test_report_queue_metrics_skips_when_disabled_and_writes_stdout_when_enabled(monkeypatch, capsys):
     called = []
     monkeypatch.setattr(settings, "queue_metrics", False)

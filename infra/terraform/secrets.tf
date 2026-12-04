@@ -51,7 +51,8 @@ resource "aws_ssm_parameter" "external" {
   for_each = toset(local.external_parameters)
   name     = "${local.ssm_prefix}/${each.key}"
   type     = "SecureString"
-  # An empty key makes that provider unusable, which is what the gateway expects of a missing one.
+  # SSM rejects empty strings; backend/app/config.py normalizes "unset" to empty, and optional
+  # secrets such as gemini-api-key and moodle-token are only injected into tasks when enabled.
   value = "unset"
 
   lifecycle {

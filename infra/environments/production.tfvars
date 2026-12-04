@@ -23,3 +23,14 @@ valkey_node_type   = "cache.t4g.small"
 
 log_retention_days = 30
 monthly_budget_usd = 1500
+enable_ecs_exec    = false
+
+# Override any local demo Moodle URL in terraform.tfvars; set the real production Moodle URL when integrated.
+moodle_base_url = ""
+moodle_wwwroot  = ""
+
+# End-to-end TLS: set a custom domain + us-east-1 ACM cert for CloudFront, and an origin hostname + regional ACM cert for the ALB.
+# domain_name                    = "lms.example.edu"
+# cloudfront_acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/..."
+# alb_domain_name                = "origin.lms.example.edu"
+# alb_acm_certificate_arn        = "arn:aws:acm:ap-southeast-1:123456789012:certificate/..."

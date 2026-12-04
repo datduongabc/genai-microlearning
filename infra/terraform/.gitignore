@@ -4,6 +4,7 @@
 *.tfstate
 *.tfstate.*
 terraform.tfvars
+demo.moodle.tfvars
 *.tfplan
 crash.log
 backend.hcl
