@@ -13,6 +13,19 @@ RUNTIME_URL = "postgresql+psycopg://app_runtime:runtimeStrongPass123@db:5432/mic
 WORKER_URL = "postgresql+psycopg://app_worker:workerStrongPass123@db:5432/microlearning"
 
 
+@pytest.fixture(autouse=True)
+def isolated_env(monkeypatch):
+    for name in (
+        "DATABASE_URL",
+        "APP_RUNTIME_DATABASE_URL",
+        "APP_WORKER_DATABASE_URL",
+        "SECRET_KEY",
+        "PROCESS_ROLE",
+        "RUN_JOB_WORKER",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+
 def _settings(**kwargs) -> Settings:
     return Settings(_env_file=None, **kwargs)
 
