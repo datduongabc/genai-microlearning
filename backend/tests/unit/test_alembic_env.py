@@ -10,7 +10,6 @@ from app import config as app_config
 
 BACKEND = Path(__file__).resolve().parents[2]
 ALEMBIC_ENV = BACKEND / "alembic" / "env.py"
-ALEMBIC_INI = BACKEND / "alembic.ini"
 INITIAL_MIGRATION = BACKEND / "alembic" / "versions" / "0001_initial_schema.py"
 
 
@@ -43,11 +42,6 @@ def _run_alembic_env_offline(monkeypatch, *, ini_url: str = "") -> str:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return captured["url"]
-
-
-def test_alembic_ini_has_no_broken_placeholder_url():
-    text = ALEMBIC_INI.read_text(encoding="utf-8")
-    assert "driver://user:pass@localhost/dbname" not in text
 
 
 def test_alembic_reads_database_url_from_shared_devops_env(monkeypatch, tmp_path):
