@@ -217,7 +217,9 @@ final class actor_permission_test extends \advanced_testcase {
         set_config('enablewebservices', 1);
         $sysctx = \context_system::instance();
         $service = $DB->get_record('external_services', ['shortname' => 'lms_bridge'], '*', MUST_EXIST);
-        $DB->update_record('external_services', (object) ['id' => $service->id, 'restrictedusers' => 0, 'requiredcapability' => '']);
+        $service->restrictedusers = 0;
+        $service->requiredcapability = '';
+        $DB->update_record('external_services', $service);
         $stray = $this->getDataGenerator()->create_user();
         (new \webservice())->add_ws_authorised_user((object) ['externalserviceid' => $service->id, 'userid' => $stray->id]);
         $straytoken = \core_external\util::generate_token(EXTERNAL_TOKEN_PERMANENT, $service, $stray->id, $sysctx);
