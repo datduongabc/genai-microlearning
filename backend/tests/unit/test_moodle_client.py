@@ -72,10 +72,10 @@ def test_get_course_returns_the_matching_course(monkeypatch):
     assert REAL_GET_COURSE(7) == {"id": 7, "fullname": "Cấu trúc dữ liệu", "shortname": "CO2003"}
 
 
-def test_create_quiz_defaults_to_deferred_feedback_for_old_callers(monkeypatch):
+def test_create_quiz_defaults_to_deferred_feedback(monkeypatch):
     sent = _answer(monkeypatch, 5)
 
-    moodle_client.create_quiz(3, "Quiz", [], actor_user_id=9)
+    moodle_client.create_quiz(3, "Quiz", [], actor_user_id=9, request_id="attempt-quiz")
 
     assert sent[0]["behaviour"] == "deferredfeedback"
 
@@ -83,10 +83,11 @@ def test_create_quiz_defaults_to_deferred_feedback_for_old_callers(monkeypatch):
 def test_create_quiz_sends_the_requested_behaviour_to_the_web_service(monkeypatch):
     sent = _answer(monkeypatch, 5)
 
-    moodle_client.create_quiz(3, "Practice", [], behaviour="immediatefeedback", actor_user_id=9)
+    moodle_client.create_quiz(3, "Practice", [], behaviour="immediatefeedback", actor_user_id=9, request_id="attempt-practice")
 
     assert sent[0]["wsfunction"] == "local_lms_bridge_create_quiz"
     assert sent[0]["behaviour"] == "immediatefeedback"
+    assert sent[0]["requestid"] == "attempt-practice"
 
 
 def test_create_book_asks_the_bridge_for_a_book_and_returns_its_course_module_id(monkeypatch):
@@ -98,13 +99,14 @@ def test_create_book_asks_the_bridge_for_a_book_and_returns_its_course_module_id
 
     monkeypatch.setattr(moodle_client, "call", fake_call)
 
-    cmid = moodle_client.create_book(6, "Encapsulation", CHAPTERS, section_num=2, actor_user_id=9)
+    cmid = moodle_client.create_book(6, "Encapsulation", CHAPTERS, section_num=2, actor_user_id=9, request_id="attempt-book")
 
     assert cmid == 77
     assert calls == [
         (
             "local_lms_bridge_create_book",
-            {"actorid": 9, "courseid": 6, "name": "Encapsulation", "chapters": CHAPTERS, "sectionnum": 2},
+            {"actorid": 9, "courseid": 6, "name": "Encapsulation", "chapters": CHAPTERS, "sectionnum": 2,
+             "requestid": "attempt-book"},
         )
     ]
 
@@ -113,7 +115,7 @@ def test_create_book_defaults_to_the_first_section(monkeypatch):
     calls: list[dict] = []
     monkeypatch.setattr(moodle_client, "call", lambda wsfunction, **params: calls.append(params) or 1)
 
-    moodle_client.create_book(6, "B", CHAPTERS, actor_user_id=9)
+    moodle_client.create_book(6, "B", CHAPTERS, actor_user_id=9, request_id="attempt-book")
 
     assert calls[0]["sectionnum"] == 0
 
@@ -127,7 +129,7 @@ def test_the_chapters_are_sent_as_php_style_form_fields(monkeypatch):
 
     monkeypatch.setattr(httpx, "post", fake_post)
 
-    assert moodle_client.create_book(6, "B", CHAPTERS, actor_user_id=9) == 5
+    assert moodle_client.create_book(6, "B", CHAPTERS, actor_user_id=9, request_id="attempt-book") == 5
 
     assert sent["wsfunction"] == "local_lms_bridge_create_book"
     assert sent["chapters[0][title]"] == "Mục tiêu học tập"
@@ -144,7 +146,7 @@ def test_a_moodle_error_reaches_the_caller(monkeypatch):
     monkeypatch.setattr(moodle_client, "call", fake_call)
 
     with pytest.raises(moodle_client.MoodleError):
-        moodle_client.create_book(999, "B", CHAPTERS, actor_user_id=9)
+        moodle_client.create_book(999, "B", CHAPTERS, actor_user_id=9, request_id="attempt-book")
 
 
 def test_clean_html_strips_event_handler_attributes():

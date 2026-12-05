@@ -6,12 +6,16 @@ tests read what would have been sent to it."""
 
 import random
 import uuid
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import httpx
 import pytest
 from bs4 import BeautifulSoup
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 from sqlalchemy import text as sql
+from sqlalchemy.orm import Session
 
 from app.auth.security import create_access_token
 from app.db import SessionLocal
@@ -40,11 +44,11 @@ def moodle(monkeypatch):
     """Records every request the backend makes of Moodle, in order."""
     calls: list[tuple[str, dict]] = []
 
-    def create_book(course_id, name, chapters, section_num=0, *, actor_user_id):
+    def create_book(course_id, name, chapters, section_num=0, *, actor_user_id, request_id):
         calls.append(("book", {"course_id": course_id, "name": name, "chapters": chapters, "section": section_num, "actor_user_id": actor_user_id}))
         return 101
 
-    def create_quiz(course_id, name, questions, section_num=0, behaviour="deferredfeedback", *, actor_user_id):
+    def create_quiz(course_id, name, questions, section_num=0, behaviour="deferredfeedback", *, actor_user_id, request_id):
         calls.append(("quiz", {
             "course_id": course_id, "name": name, "questions": questions, "section": section_num,
             "behaviour": behaviour, "actor_user_id": actor_user_id,
@@ -376,7 +380,7 @@ def test_the_book_is_named_after_the_module_and_a_tag_in_the_title_is_not_passed
 
 
 def test_a_moodle_failure_is_reported_as_a_bad_gateway(published, monkeypatch):
-    def failing_book(course_id, name, chapters, section_num=0, *, actor_user_id):
+    def failing_book(course_id, name, chapters, section_num=0, *, actor_user_id, request_id):
         raise moodle_client.MoodleError("local_lms_bridge_create_book: no such course")
 
     monkeypatch.setattr(moodle_client, "create_book", failing_book)
@@ -442,6 +446,84 @@ def test_a_second_publish_while_one_is_running_is_refused(published, moodle):
     assert moodle == []
 
 
+@pytest.mark.parametrize("change_course", [False, True])
+def test_partial_publish_rejects_a_different_destination(published, moodle, monkeypatch, change_course):
+    module_id = full_module(published)
+    with monkeypatch.context() as patch:
+        def fail_quiz(*args, **kwargs):
+            raise httpx.ReadTimeout("lost quiz response")
+
+        patch.setattr(moodle_client, "create_quiz", fail_quiz)
+        assert published.publish(module_id, section_num=1).status_code == 502
+
+    if change_course:
+        original_course_id = published.moodle_course_id
+        published.moodle_course_id += 1
+
+        def link(course_id):
+            return client.post(f"/courses/{published.course_id}/link-moodle", headers=published.headers,
+                               json={"moodle_course_id": course_id})
+
+        assert link(published.moodle_course_id).status_code == 200
+
+    assert published.publish(module_id, section_num=1 if change_course else 2).status_code == 409
+    assert [kind for kind, _ in moodle] == ["book"]
+    if change_course:
+        published.moodle_course_id = original_course_id
+        assert link(original_course_id).status_code == 200
+    assert published.publish(module_id, section_num=1).status_code == 200
+    assert {fields["section"] for _, fields in moodle} == {1}
+
+
+def test_legacy_checkpoint_without_destination_requires_manual_recovery(published, moodle):
+    module_id = full_module(published, moodle_partial_cmids={"book_cmid": 101})
+
+    response = published.publish(module_id)
+
+    assert response.status_code == 409
+    assert "quản trị viên" in response.json()["detail"]
+    assert moodle == []
+    with SessionLocal() as db:
+        assert db.get(Module, module_id).moodle_partial_cmids == {"book_cmid": 101}
+
+
+@pytest.mark.parametrize("lost_part", ["Book", "Practice", "Quiz"])
+def test_publish_retries_a_lost_moodle_response_without_copying_activities(published, monkeypatch, lost_part):
+    module_id = full_module(published)
+    created = []
+    receipts = {}
+    attempted_keys = []
+
+    def post(url, *, data, **kwargs):
+        assert data["courseid"] == str(published.moodle_course_id)
+        assert data["sectionnum"] == "2"
+        part = "Book" if data["wsfunction"].endswith("create_book") else data["name"].rsplit(" - ", 1)[-1]
+        request_id = data.get("requestid")
+        attempted_keys.append(request_id)
+        if request_id in receipts:
+            return httpx.Response(200, json=receipts[request_id], request=httpx.Request("POST", url))
+        cmid = 101 + len(created)
+        created.append(part)
+        if request_id is not None:
+            receipts[request_id] = cmid
+        if part == lost_part and created.count(part) == 1:
+            raise httpx.ReadTimeout("Moodle committed but its response was lost")
+        return httpx.Response(200, json=cmid, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(moodle_client.settings, "moodle_base_url", "http://moodle.local")
+    monkeypatch.setattr(moodle_client.httpx, "post", post)
+    assert published.publish(module_id, section_num=2).status_code == 502
+    retry = published.publish(module_id, section_num=2)
+    assert retry.status_code == 200
+    assert created == ["Book", "Practice", "Quiz"]
+    assert retry.json() == {
+        "moodle_course_id": published.moodle_course_id, "book_cmid": 101, "practice_cmid": 102, "quiz_cmid": 103,
+    }
+    assert published.publish(module_id, section_num=2, republish=True).status_code == 200
+    assert created == ["Book", "Practice", "Quiz"] * 2
+    assert None not in attempted_keys and len(receipts) == 6
+
+
 def test_a_publish_that_created_nothing_names_nothing_and_can_be_retried(published, monkeypatch):
     def failing_book(*args, **kwargs):
         raise httpx.ConnectError("down")
@@ -487,6 +569,47 @@ def test_a_failing_question_once_edited_no_longer_blocks_publishing(published, m
     with SessionLocal() as db:
         quiz = next(c for c in db.get(Module, module_id).components if c.type == ComponentType.quiz)
         assert quiz.content["ai_original"]["content"]["questions"][1]["passed"] is False
+
+
+def test_concurrent_practice_and_quiz_edits_keep_both_explanations(published, moodle):
+    module_id = published.module(
+        learning_objective="Learning objective",
+        components=[
+            (kind, {"questions": [{"passed": True}]}, [("Original stem", "Original answer")])
+            for kind in (ComponentType.practice, ComponentType.quiz)
+        ] + [(ComponentType.explanation, {"items": [
+            {"component": kind, "position": 0, "explanation_text": "Original answer"}
+            for kind in ("practice", "quiz")
+        ]}, [])],
+    )
+    components = {c["type"]: c for c in client.get(f"/modules/{module_id}", headers=published.headers).json()["components"]}
+    explanation_id = uuid.UUID(components["explanation"]["id"])
+    both_loaded = Barrier(2, timeout=10)
+
+    def synchronize_reads(_session, instance):
+        if isinstance(instance, ModuleComponent) and instance.id == explanation_id:
+            both_loaded.wait()
+
+    def edit(kind):
+        component = components[kind]
+        question_id = component["questions"][0]["id"]
+        return client.patch(f"/modules/{module_id}/questions/{question_id}", headers=published.headers, json={
+            "stem": "New stem", "choices": ["A", "B"], "answer_key": 1,
+            "explanation": f"Updated {kind} explanation", "version": component["version"],
+        })
+
+    event.listen(Session, "loaded_as_persistent", synchronize_reads)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(edit, ("practice", "quiz")))
+    finally:
+        event.remove(Session, "loaded_as_persistent", synchronize_reads)
+
+    assert [response.status_code for response in responses] == [200, 200]
+    assert published.publish(module_id).status_code == 200
+    assert [quiz["questions"][0]["explanation"] for quiz in _quizzes(moodle)] == [
+        "Updated practice explanation", "Updated quiz explanation",
+    ]
 
 
 @pytest.mark.parametrize("kind", ["quiz", "practice"])

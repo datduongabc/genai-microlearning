@@ -5,6 +5,25 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(create_book::class)]
 final class create_book_test extends \advanced_testcase {
+    public function test_replaying_a_book_request_returns_the_existing_course_module(): void {
+        global $DB, $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $chapters = [['title' => 'Chapter', 'content' => '<p>Reading</p>', 'subchapter' => 0]];
+
+        $first = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'first-book');
+        $retry = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'first-book');
+        $republication = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'second-book');
+
+        $this->assertSame($first, $retry);
+        $this->assertNotSame($first, $republication);
+        $this->assertEquals(2, $DB->count_records('book', ['course' => $course->id]));
+
+        $this->expectException(\invalid_parameter_exception::class);
+        create_book::execute($course->id, 'Book', $chapters, $USER->id, 1, 'first-book');
+    }
+
     public function test_a_course_that_tracks_completion_counts_the_lesson_once_it_is_opened(): void {
         global $DB, $USER;
         $this->resetAfterTest();
@@ -34,12 +53,14 @@ final class create_book_test extends \advanced_testcase {
         ];
 
         try {
-            create_book::execute($course->id, 'Bai hoc', $chapters, $USER->id);
+            create_book::execute($course->id, 'Bai hoc', $chapters, $USER->id, 0, 'failed-book');
             $this->fail('A chapter title over 1333 characters was accepted');
         } catch (\dml_exception $exception) {
             $this->assertEquals($bookcount, $DB->count_records('book'));
             $this->assertEquals($modulecount, $DB->count_records('course_modules'));
         }
+        $cmid = create_book::execute($course->id, 'Bai hoc', [$chapters[0]], $USER->id, 0, 'failed-book');
+        $this->assertTrue($DB->record_exists('course_modules', ['id' => $cmid]));
     }
 
     public function test_chapter_html_is_sanitized_before_storage(): void {

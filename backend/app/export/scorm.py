@@ -30,14 +30,60 @@ from app.models import ComponentType, Module
 # It is written into the manifest too, so the LMS applies the same threshold as the page.
 MASTERY_SCORE = 80
 
+_LABELS = {
+    "vi": {
+        "title": "Mô-đun",
+        "question": "Câu",
+        "practice": "Luyện tập",
+        "practice_instructions": "Trả lời từng câu để xem giải thích. Phần này không tính điểm.",
+        "check": "Kiểm tra",
+        "quiz": "Kiểm tra",
+        "quiz_instructions": "Trả lời tất cả rồi nộp bài. Đạt khi đúng từ {mastery}%.",
+        "submit": "Nộp bài",
+        "complete": "Đánh dấu hoàn thành",
+        "messages": {
+            "completed": "Đã hoàn thành bài học.",
+            "completion_failed": "Không lưu được trạng thái hoàn thành. Hãy thử lại.",
+            "right": "Đúng.",
+            "wrong": "Chưa đúng. Đáp án đúng là {answer}.",
+            "unanswered": "Còn {count} câu chưa trả lời.",
+            "score": "Điểm",
+            "passed": "Đạt.",
+            "failed": "Chưa đạt, cần {mastery}%.",
+        },
+    },
+    "en": {
+        "title": "Module",
+        "question": "Question",
+        "practice": "Practice",
+        "practice_instructions": "Answer each question to see feedback. Practice is ungraded.",
+        "check": "Check answer",
+        "quiz": "Quiz",
+        "quiz_instructions": "Answer every question before submitting. You need {mastery}% to pass.",
+        "submit": "Submit quiz",
+        "complete": "Mark complete",
+        "messages": {
+            "completed": "Lesson completed.",
+            "completion_failed": "Completion could not be saved. Please try again.",
+            "right": "Correct.",
+            "wrong": "Incorrect. The correct answer is {answer}.",
+            "unanswered": "Unanswered questions: {count}.",
+            "score": "Score",
+            "passed": "Passed.",
+            "failed": "You need {mastery}% to pass.",
+        },
+    },
+}
+
 
 def _script_json(value: object) -> str:
     """JSON that is safe inside a <script> element: no "</script>" or "<!--" can close it."""
     return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
-def _manifest(identifier: str, title: str) -> str:
+def _manifest(identifier: str, title: str, *, has_quiz: bool) -> str:
     title = html.escape(title, quote=True)
+    mastery = f"\n        <adlcp:masteryscore>{MASTERY_SCORE}</adlcp:masteryscore>" if has_quiz else ""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <manifest identifier="genailms-{identifier}" version="1.0"
   xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
@@ -52,8 +98,7 @@ def _manifest(identifier: str, title: str) -> str:
     <organization identifier="org-1">
       <title>{title}</title>
       <item identifier="item-1" identifierref="res-1">
-        <title>{title}</title>
-        <adlcp:masteryscore>{MASTERY_SCORE}</adlcp:masteryscore>
+        <title>{title}</title>{mastery}
       </item>
     </organization>
   </organizations>
@@ -84,13 +129,14 @@ label.choice input{margin-top:.35rem}
 button{font:inherit;font-weight:600;padding:.5rem 1rem;border-radius:6px;border:1px solid #1e4fa3;background:#1e4fa3;color:#fff;cursor:pointer}
 button.secondary{background:#fff;color:#1e4fa3}
 button:disabled{opacity:.55;cursor:default}
-#quiz-result{font-weight:600;margin-top:1rem}
+#quiz-result,#lesson-result{font-weight:600;margin-top:1rem}
 """
 
 _SCRIPT = """
 (function () {
   var data = JSON.parse(document.getElementById('module-data').textContent);
   var mastery = data.mastery;
+  var messages = data.messages;
 
   // The LMS puts the SCORM 1.2 API object on a parent frame or on the window that opened this one.
   function findApi(win) {
@@ -103,9 +149,10 @@ _SCRIPT = """
   }
   var api = findApi(window) || (window.opener ? findApi(window.opener) : null);
   var finished = false;
+  var status;
   if (api) {
     api.LMSInitialize('');
-    var status = api.LMSGetValue('cmi.core.lesson_status');
+    status = api.LMSGetValue('cmi.core.lesson_status');
     if (status === 'not attempted' || status === '') api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
     api.LMSCommit('');
   }
@@ -115,6 +162,26 @@ _SCRIPT = """
   window.addEventListener('pagehide', finish);
   window.addEventListener('beforeunload', finish);
 
+  var complete = document.getElementById('lesson-complete');
+  if (complete) {
+    var completion = document.getElementById('lesson-result');
+    function showCompleted() {
+      completion.textContent = messages.completed;
+      complete.disabled = true;
+    }
+    if (status === 'completed') showCompleted();
+    complete.addEventListener('click', function () {
+      if (api) {
+        if (String(api.LMSSetValue('cmi.core.lesson_status', 'completed')) !== 'true' ||
+            String(api.LMSCommit('')) !== 'true') {
+          completion.textContent = messages.completion_failed;
+          return;
+        }
+      }
+      showCompleted();
+    });
+  }
+
   function chosen(fieldset) {
     var picked = fieldset.querySelector('input:checked');
     return picked ? Number(picked.value) : null;
@@ -123,7 +190,7 @@ _SCRIPT = """
     var box = fieldset.querySelector('.feedback');
     var right = choice === question.correct;
     box.className = 'feedback ' + (right ? 'right' : 'wrong');
-    box.textContent = right ? 'Đúng.' : 'Chưa đúng. Đáp án đúng là ' + String.fromCharCode(65 + question.correct) + '.';
+    box.textContent = right ? messages.right : messages.wrong.replace('{answer}', String.fromCharCode(65 + question.correct));
     if (question.explanation) {
       var p = document.createElement('div');
       p.innerHTML = question.explanation; // already sanitized on the server
@@ -151,7 +218,7 @@ _SCRIPT = """
       if (chosen(document.getElementById('quiz-' + n)) === null) unanswered++;
     });
     var result = document.getElementById('quiz-result');
-    if (unanswered) { result.textContent = 'Còn ' + unanswered + ' câu chưa trả lời.'; return; }
+    if (unanswered) { result.textContent = messages.unanswered.replace('{count}', unanswered); return; }
     data.quiz.forEach(function (question, n) {
       var fieldset = document.getElementById('quiz-' + n);
       var choice = chosen(fieldset);
@@ -161,8 +228,8 @@ _SCRIPT = """
     });
     var score = Math.round(100 * right / data.quiz.length);
     var passed = score >= mastery;
-    result.textContent = 'Điểm: ' + right + '/' + data.quiz.length + ' (' + score + '%). ' +
-      (passed ? 'Đạt.' : 'Chưa đạt, cần ' + mastery + '%.');
+    result.textContent = messages.score + ': ' + right + '/' + data.quiz.length + ' (' + score + '%). ' +
+      (passed ? messages.passed : messages.failed.replace('{mastery}', mastery));
     submit.disabled = true;
     if (api) {
       api.LMSSetValue('cmi.core.score.min', '0');
@@ -182,7 +249,7 @@ def _demote_headings(content: str) -> str:
     return re.sub(r"<(/?)h([1-3])>", lambda m: f"<{m.group(1)}h{min(int(m.group(2)) + 2, 4)}>", content)
 
 
-def _question_html(prefix: str, n: int, question: dict, button: str | None) -> str:
+def _question_html(prefix: str, n: int, question: dict, label: str, button: str | None = None) -> str:
     choices = "".join(
         f'<label class="choice"><input type="radio" name="{prefix}-{n}" value="{i}">'
         f"<span><strong>{chr(65 + i)}.</strong> {choice}</span></label>"
@@ -190,14 +257,22 @@ def _question_html(prefix: str, n: int, question: dict, button: str | None) -> s
     )
     action = f'<button type="button" class="secondary">{button}</button>' if button else ""
     return (
-        f'<fieldset id="{prefix}-{n}"><legend>Câu {n + 1}</legend>'
+        f'<fieldset id="{prefix}-{n}"><legend>{label} {n + 1}</legend>'
         f'<div class="stem">{question["stem"]}</div>{choices}{action}'
         f'<div class="feedback" hidden></div></fieldset>'
     )
 
 
-def _page(module: Module, title: str) -> str:
-    chapters = build_book_chapters(module)
+def _questions(module: Module, component_type: ComponentType) -> list[dict]:
+    component = find_component(module, component_type)
+    if component is None or not component.questions:
+        return []
+    return build_questions(component, explanations(module, component_type))
+
+
+def _page(module: Module, title: str, language: str, quiz: list[dict]) -> str:
+    labels = _LABELS[language]
+    chapters = build_book_chapters(module, language=language)
     body = []
     for chapter in chapters:
         css = "chapter sub" if chapter["subchapter"] else "chapter"
@@ -206,29 +281,27 @@ def _page(module: Module, title: str) -> str:
             f'<div class="chapter-body">{_demote_headings(chapter["content"])}</div></section>'
         )
 
-    def questions(component_type: ComponentType) -> list[dict]:
-        component = find_component(module, component_type)
-        if component is None or not component.questions:
-            return []
-        return build_questions(component, explanations(module, component_type))
-
-    practice = questions(ComponentType.practice)
-    quiz = questions(ComponentType.quiz)
+    practice = _questions(module, ComponentType.practice)
     if practice:
-        body.append('<section><h2>Luyện tập</h2><p>Trả lời từng câu để xem giải thích. Phần này không tính điểm.</p>')
-        body.extend(_question_html("practice", n, q, "Kiểm tra") for n, q in enumerate(practice))
+        body.append(f'<section><h2>{labels["practice"]}</h2><p>{labels["practice_instructions"]}</p>')
+        body.extend(_question_html("practice", n, q, labels["question"], labels["check"]) for n, q in enumerate(practice))
         body.append("</section>")
     if quiz:
-        body.append(f'<section><h2>Kiểm tra</h2><p>Trả lời tất cả rồi nộp bài. Đạt khi đúng từ {MASTERY_SCORE}%.</p>')
-        body.extend(_question_html("quiz", n, q, None) for n, q in enumerate(quiz))
-        body.append('<button type="button" id="quiz-submit">Nộp bài</button><p id="quiz-result" role="status"></p></section>')
+        instructions = labels["quiz_instructions"].format(mastery=MASTERY_SCORE)
+        body.append(f'<section><h2>{labels["quiz"]}</h2><p>{instructions}</p>')
+        body.extend(_question_html("quiz", n, q, labels["question"]) for n, q in enumerate(quiz))
+        body.append(f'<button type="button" id="quiz-submit">{labels["submit"]}</button>'
+                    '<p id="quiz-result" role="status"></p></section>')
+    else:
+        body.append(f'<button type="button" id="lesson-complete">{labels["complete"]}</button>'
+                    '<p id="lesson-result" role="status"></p>')
 
     def key(items: list[dict]) -> list[dict]:
         return [{"correct": q["correct_index"], "explanation": q["explanation"]} for q in items]
 
-    data = {"mastery": MASTERY_SCORE, "practice": key(practice), "quiz": key(quiz)}
+    data = {"mastery": MASTERY_SCORE, "practice": key(practice), "quiz": key(quiz), "messages": labels["messages"]}
     return (
-        '<!doctype html><html lang="vi"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{html.escape(title)}</title><style>{_STYLE}</style></head>"
         f"<body><main><h1>{html.escape(title)}</h1>{''.join(body)}</main>"
@@ -237,11 +310,13 @@ def _page(module: Module, title: str) -> str:
     )
 
 
-def build_package(module: Module) -> bytes:
+def build_package(module: Module, *, output_language: str = "vi") -> bytes:
     """The zip an LMS imports: imsmanifest.xml at the root and the one page it points to."""
-    title = plain(module.title) or "Mô-đun"
+    language = "en" if output_language == "en" else "vi"
+    title = plain(module.title) or _LABELS[language]["title"]
+    quiz = _questions(module, ComponentType.quiz)
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("imsmanifest.xml", _manifest(module.id.hex, title))
-        archive.writestr("index.html", _page(module, title))
+        archive.writestr("imsmanifest.xml", _manifest(module.id.hex, title, has_quiz=bool(quiz)))
+        archive.writestr("index.html", _page(module, title, language, quiz))
     return output.getvalue()

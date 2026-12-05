@@ -76,19 +76,21 @@ def text_html(value: str, *, moodle_math: bool = False) -> str:
     return escaped.replace("\n", "<br>")
 
 
-def objective_html(module: Module) -> str:
+def objective_html(module: Module, *, language: str = "vi") -> str:
     parts = [f"<p>{html.escape(module.learning_objective or '')}</p>"]
     if module.sub_objectives:
-        parts.append("<p><strong>Sau bài này bạn sẽ:</strong></p>")
+        lead = "After this lesson, you will be able to:" if language == "en" else "Sau bài này bạn sẽ:"
+        parts.append(f"<p><strong>{lead}</strong></p>")
         parts.append(html_list([str(s) for s in module.sub_objectives]))
     return "".join(parts)
 
 
-def build_book_chapters(module: Module, *, moodle_math: bool = False) -> list[dict]:
+def build_book_chapters(module: Module, *, moodle_math: bool = False, language: str = "vi") -> list[dict]:
     """The module as short Book chapters: objective, content, one sub-chapter per slide under a
     "Slide" chapter, the examples. The explanations are left out on purpose: each explains the
     answer of one question, so it belongs to that question's feedback, not to the reading before it."""
     chapters: list[dict] = []
+    english = language == "en"
 
     def add(title: str, body: str, fallback_title: str, subchapter: int = 0) -> None:
         chapters.append(
@@ -96,13 +98,15 @@ def build_book_chapters(module: Module, *, moodle_math: bool = False) -> list[di
         )
 
     if module.learning_objective:
-        add("Mục tiêu học tập", objective_html(module), "Mục tiêu học tập")
+        title = "Learning objective" if english else "Mục tiêu học tập"
+        add(title, objective_html(module, language=language), title)
 
     content = find_component(module, ComponentType.content)
     text = _CONTENT_CITATIONS.sub("", content.content.get("markdown") or "") if content else ""
     if text.strip():
         extensions = [_MoodleMathExtension()] if moodle_math else []
-        add("Nội dung", markdown.markdown(text, extensions=extensions), "Nội dung")
+        title = "Content" if english else "Nội dung"
+        add(title, markdown.markdown(text, extensions=extensions), title)
 
     slides_component = find_component(module, ComponentType.slides)
     slides = (slides_component.content.get("slides") or []) if slides_component else []
@@ -116,15 +120,19 @@ def build_book_chapters(module: Module, *, moodle_math: bool = False) -> list[di
     example = find_component(module, ComponentType.example)
     examples = (example.content.get("examples") or []) if example else []
     if examples:
+        title = "Examples" if english else "Ví dụ"
+        label = "Example" if english else "Ví dụ"
+        context = "Context" if english else "Bối cảnh"
+        analysis = "Analysis" if english else "Phân tích"
         add(
-            "Ví dụ",
+            title,
             "".join(
-                f"<h4>Ví dụ {n}</h4>"
-                f"<p><strong>Bối cảnh:</strong> {text_html(str(e.get('context', '')), moodle_math=moodle_math)}</p>"
-                f"<p><strong>Phân tích:</strong><br>{text_html(str(e.get('analysis', '')), moodle_math=moodle_math)}</p>"
+                f"<h4>{label} {n}</h4>"
+                f"<p><strong>{context}:</strong> {text_html(str(e.get('context', '')), moodle_math=moodle_math)}</p>"
+                f"<p><strong>{analysis}:</strong><br>{text_html(str(e.get('analysis', '')), moodle_math=moodle_math)}</p>"
                 for n, e in enumerate(examples, start=1)
             ),
-            "Ví dụ",
+            title,
         )
     return chapters
 

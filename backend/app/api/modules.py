@@ -27,7 +27,7 @@ from app.chat.service import HISTORY_TURNS, QuizQuestionEdit, module_edit_count,
 from app.citations import citation_label
 from app.db import get_db
 from app.export import scorm
-from app.export.lesson import build_book_chapters, failing_questions
+from app.export.lesson import build_book_chapters, failing_questions, find_component
 from app.generation.common import OutputLanguage
 from app.generation.content import ContentOutput, resolve_citations
 from app.generation.example import ExampleOutput
@@ -425,7 +425,7 @@ def export_scorm(
     if not build_book_chapters(module):
         raise HTTPException(status_code=422, detail="Mô-đun chưa có nội dung nào để xuất.")
     return Response(
-        content=scorm.build_package(module),
+        content=scorm.build_package(module, output_language=generation_payload_of(db, module.id)["output_language"]),
         media_type="application/zip",
         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(module.title + ' - SCORM.zip', safe='')}"},
     )
@@ -617,17 +617,24 @@ def update_question(
     if component.module_id != module_id or component.type not in (ComponentType.quiz, ComponentType.practice):
         raise HTTPException(status_code=404, detail="Question not found")
     _check_version(component, payload.version)
-    _apply_question_update(module, component, question, payload)
+    _apply_question_update(_lock_explanation(db, module), component, question, payload)
     db.commit()
     return {"id": question.id, "stem": question.stem, "choices": question.choices,
             "answer_key": question.answer_key, "explanation": question.explanation, "version": component.version}
 
 
-def _apply_question_update(module: Module, component: ModuleComponent, question: Question,
+def _lock_explanation(db: Session, module: Module) -> ModuleComponent | None:
+    explanation = find_component(module, ComponentType.explanation)
+    if explanation is not None:
+        # Practice and Quiz both replace this JSON. Read the other editor's changes under the lock.
+        db.refresh(explanation, with_for_update=True)
+    return explanation
+
+
+def _apply_question_update(explanation: ModuleComponent | None, component: ModuleComponent, question: Question,
                            payload: QuestionUpdate) -> None:
     if payload.answer_key >= len(payload.choices) or not payload.stem.strip() or any(not c.strip() for c in payload.choices):
         raise HTTPException(status_code=422, detail="Câu hỏi, phương án và đáp án không hợp lệ.")
-    explanation = next((c for c in module.components if c.type == ComponentType.explanation), None)
     items = explanation.content.get("items", []) if explanation is not None else []
     # Keep the whole untouched component once; the publisher reads only the live question rows.
     component.content = {**component.content, "ai_original": _ai_original(component), "questions": [
@@ -701,7 +708,7 @@ def chat_edit_module(
                 question = next((q for q in component.questions if q.position + 1 == edit.question_number), None)
                 if question is None:
                     raise ValueError("Question position not found")
-                _apply_question_update(module, component, question, QuestionUpdate(
+                _apply_question_update(_lock_explanation(db, module), component, question, QuestionUpdate(
                     stem=revised.stem, choices=revised.choices, answer_key=revised.correct_index,
                     # Read again under the lock just above, so the model's edit is never stale.
                     explanation=revised.explanation, version=component.version,

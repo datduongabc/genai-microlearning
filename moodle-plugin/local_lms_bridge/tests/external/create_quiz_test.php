@@ -6,6 +6,24 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(create_quiz::class)]
 final class create_quiz_test extends \advanced_testcase {
+    public function test_replaying_practice_and_quiz_requests_reuses_their_own_course_modules(): void {
+        global $DB, $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $questions = [['stem' => 'Q?', 'choices' => ['A', 'B'], 'correct_index' => 0]];
+        $cmids = [];
+
+        foreach (['immediatefeedback' => 'practice', 'deferredfeedback' => 'quiz'] as $behaviour => $part) {
+            $cmids[$part] = create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part);
+            $retry = create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part);
+            $this->assertSame($cmids[$part], $retry);
+        }
+
+        $this->assertNotSame($cmids['practice'], $cmids['quiz']);
+        $this->assertEquals(2, $DB->count_records('quiz', ['course' => $course->id]));
+    }
+
     public function test_creation_persists_behaviour_and_during_attempt_feedback(): void {
         global $DB, $USER;
         $this->resetAfterTest();

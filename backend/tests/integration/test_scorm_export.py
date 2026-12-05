@@ -13,6 +13,7 @@ from urllib.parse import unquote
 import pytest
 from bs4 import BeautifulSoup
 from fastapi.testclient import TestClient
+from playwright.sync_api import sync_playwright
 from pptx import Presentation
 
 from app.auth.security import create_access_token
@@ -74,6 +75,7 @@ def test_the_package_is_one_sco_an_lms_can_import(owner):
 def test_the_page_has_the_reading_then_the_practice_then_the_quiz(owner):
     _, page, data = unpack(export(owner, full_module(owner)))
 
+    assert page.html["lang"] == "vi"
     headings = [h.get_text() for h in page.select("main > section > h2")]
     assert headings == ["Mục tiêu học tập", "Nội dung", "Slide", "Khái niệm", "Lợi ích", "Ví dụ", "Luyện tập", "Kiểm tra"]
     # The content's own headings sit under its chapter title.
@@ -181,6 +183,60 @@ def test_a_module_without_questions_is_still_a_valid_package(owner):
     assert data["quiz"] == [] and page.find(id="quiz-submit") is None
     with SessionLocal() as db:
         assert db.query(ModuleComponent).filter(ModuleComponent.module_id == module_id).count() == 1
+
+
+def test_scorm_english_package_uses_english_labels(owner):
+    _, page, _ = unpack(export(owner, full_module(owner, generation_payload={"output_language": "en"})))
+
+    assert page.html["lang"] == "en"
+    assert [str(h.string) for h in page.select("main > section > h2")][:3] == [
+        "Learning objective", "Content", "Slide",
+    ]
+    assert page.select_one("#quiz-0 legend").get_text() == "Question 1"
+    assert page.find(id="quiz-submit").get_text() == "Submit quiz"
+    assert page.find(id="lesson-complete") is None
+
+
+@pytest.mark.parametrize("with_practice", [False, True])
+def test_scorm_without_a_quiz_can_report_completion(owner, with_practice):
+    components = [(ComponentType.content, {"markdown": "Reading"}, [])]
+    if with_practice:
+        components.append((ComponentType.practice, {"questions": [{"passed": True}]}, [("Question", "Explanation")]))
+    module_id = owner.module(components=components, generation_payload={"output_language": "en"})
+    manifest, page, _ = unpack(export(owner, module_id))
+    assert manifest.find(".//adlcp:masteryscore", NS) is None
+
+    with sync_playwright() as playwright, playwright.chromium.launch() as browser:
+        learner = browser.new_page()
+        learner.evaluate("""() => {
+          window.committed = [];
+          window.allowCompletion = false;
+          const values = {'cmi.core.lesson_status': 'not attempted'};
+          window.API = {
+            LMSInitialize: () => 'true',
+            LMSGetValue: (key) => values[key],
+            LMSSetValue: (key, value) => { values[key] = value; return 'true'; },
+            LMSCommit: () => {
+              if (values['cmi.core.lesson_status'] === 'completed' && !window.allowCompletion) return 'false';
+              window.committed.push({...values});
+              return 'true';
+            },
+            LMSFinish: () => 'true',
+          };
+        }""")
+        learner.set_content(str(page))
+        assert learner.evaluate("window.committed") == [{"cmi.core.lesson_status": "incomplete"}]
+        complete = learner.get_by_role("button", name="Mark complete")
+        assert complete.count() == 1
+        complete.click()
+        assert complete.is_enabled()
+        assert learner.get_by_role("status").inner_text() == "Completion could not be saved. Please try again."
+        assert learner.evaluate("window.committed")[-1] == {"cmi.core.lesson_status": "incomplete"}
+        learner.evaluate("window.allowCompletion = true")
+        complete.click()
+        assert complete.is_disabled()
+        assert learner.get_by_role("status").inner_text() == "Lesson completed."
+        assert learner.evaluate("window.committed")[-1] == {"cmi.core.lesson_status": "completed"}
 
 
 @pytest.fixture

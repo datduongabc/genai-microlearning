@@ -42,6 +42,7 @@ class create_quiz extends external_api {
                 VALUE_DEFAULT,
                 'deferredfeedback'
             ),
+            'requestid' => new external_value(PARAM_ALPHANUMEXT, 'Stable key for retries', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -50,7 +51,7 @@ class create_quiz extends external_api {
     }
 
     public static function execute(int $courseid, string $name, array $questions, int $actorid, int $sectionnum = 0,
-            string $behaviour = 'deferredfeedback'): int {
+            string $behaviour = 'deferredfeedback', string $requestid = ''): int {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/course/modlib.php');
         require_once($CFG->dirroot . '/question/engine/bank.php');
@@ -63,6 +64,7 @@ class create_quiz extends external_api {
             'questions'  => $questions,
             'sectionnum' => $sectionnum,
             'behaviour'  => $behaviour,
+            'requestid' => $requestid,
         ]);
 
         require_capability('local/lms_bridge:use', \context_system::instance());
@@ -99,24 +101,9 @@ class create_quiz extends external_api {
         require_capability('moodle/question:add', $context, $params['actorid']);
 
         $module = $DB->get_record('modules', ['name' => 'quiz'], '*', MUST_EXIST);
-        // One write or none: a question Moodle refuses part way would otherwise leave a quiz with the questions
-        // before it, visible to students, and the app's retry would make a second one beside it.
-        $transaction = $DB->start_delegated_transaction();
-        try {
-            $cmid = self::create($course, $module, $params);
-            $transaction->allow_commit();
-        } catch (\Throwable $e) {
-            try {
-                $transaction->rollback($e);
-            } finally {
-                // A Moodle step that opens its own transaction and throws without closing it (save_question() does)
-                // makes rollback() only rethrow, leaving every write open. Undo all levels, as Moodle's handler does.
-                if ($DB->is_transaction_started()) {
-                    $DB->force_transaction_rollback();
-                }
-            }
-        }
-        return $cmid;
+        return \local_lms_bridge\activity_requests::create(
+            $params['behaviour'], $params, fn() => self::create($course, $module, $params)
+        );
     }
 
     private static function create(\stdClass $course, \stdClass $module, array $params): int {

@@ -107,7 +107,10 @@ def get_course_sections(course_id: int) -> list[dict[str, Any]]:
     return [{"sectionnum": s["section"], "name": s["name"]} for s in result]
 
 
-def create_book(course_id: int, name: str, chapters: list[dict[str, Any]], section_num: int = 0, *, actor_user_id: int) -> int:
+def create_book(
+    course_id: int, name: str, chapters: list[dict[str, Any]], section_num: int = 0,
+    *, actor_user_id: int, request_id: str,
+) -> int:
     """Returns the created Book's course module id (cmid).
 
     Each item in `chapters` needs: title (str), content (HTML str), subchapter (int, 1 when the
@@ -121,6 +124,7 @@ def create_book(course_id: int, name: str, chapters: list[dict[str, Any]], secti
         name=name,
         chapters=chapters,
         sectionnum=section_num,
+        requestid=request_id,
     ))
 
 
@@ -130,7 +134,7 @@ def create_quiz(
     questions: list[dict[str, Any]],
     section_num: int = 0,
     behaviour: str = "deferredfeedback",
-    *, actor_user_id: int,
+    *, actor_user_id: int, request_id: str,
 ) -> int:
     """Returns the created quiz's course module id (cmid).
 
@@ -147,6 +151,7 @@ def create_quiz(
         questions=questions,
         sectionnum=section_num,
         behaviour=behaviour,
+        requestid=request_id,
     ))
 
 
