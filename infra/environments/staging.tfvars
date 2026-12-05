@@ -18,3 +18,10 @@ db_max_connections = 190
 log_retention_days = 3
 # Its own budget, so a staging stack left running warns long before it eats the demo's credit.
 monthly_budget_usd = 30
+
+# No direct Gemini fallback until a real gemini-api-key is stored in SSM.
+enable_gemini_fallback = false
+
+# Override any local demo Moodle URL in terraform.tfvars so staging never inherits a laptop ngrok tunnel.
+moodle_base_url = ""
+moodle_wwwroot  = ""

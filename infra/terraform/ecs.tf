@@ -39,34 +39,47 @@ locals {
     WORKER_POOL_SIZE  = tostring(var.worker.pool_size)
     SELF_REGISTRATION = tostring(var.self_registration)
     # The LTI redirect URI is built from it, and must match what the LMS has registered.
-    PUBLIC_URL = "https://${aws_cloudfront_distribution.main.domain_name}"
+    PUBLIC_URL = "https://${local.public_host}"
   }
 
-  backend_secrets = {
-    APP_RUNTIME_DATABASE_URL = local.ssm["app-runtime-database-url"]
-    APP_WORKER_DATABASE_URL  = local.ssm["app-worker-database-url"]
-    SECRET_KEY               = local.ssm["secret-key"]
-    LLM_GATEWAY_KEY          = local.ssm["llm-gateway-key"]
-    MOODLE_TOKEN             = local.ssm["moodle-token"]
-    TYPESAFE_API_KEY         = local.ssm["typesafe-api-key"]
-    LTI_PRIVATE_KEY          = local.ssm["lti-private-key"]
-  }
-
-  # The provider keys reach the gateway and nothing else: the backend never holds one.
+  # Least-privilege secrets per process role:
+  # - api never holds APP_WORKER_DATABASE_URL (which bypasses RLS); MOODLE_TOKEN only when Moodle is set.
+  # - worker never holds SECRET_KEY, MOODLE_TOKEN, or APP_RUNTIME_DATABASE_URL.
+  # - renderer (Chromium + ffmpeg) holds only APP_WORKER_DATABASE_URL and LLM_GATEWAY_KEY.
+  # - provider keys reach the gateway and nothing else; GEMINI_API_KEY only when fallback is enabled.
   secrets_by_task = {
-    api      = local.backend_secrets
-    worker   = local.backend_secrets
-    renderer = local.backend_secrets
+    api = merge(
+      {
+        APP_RUNTIME_DATABASE_URL = local.ssm["app-runtime-database-url"]
+        SECRET_KEY               = local.ssm["secret-key"]
+        LLM_GATEWAY_KEY          = local.ssm["llm-gateway-key"]
+        TYPESAFE_API_KEY         = local.ssm["typesafe-api-key"]
+        LTI_PRIVATE_KEY          = local.ssm["lti-private-key"]
+      },
+      var.moodle_base_url != "" ? { MOODLE_TOKEN = local.ssm["moodle-token"] } : {},
+    )
+    worker = {
+      APP_WORKER_DATABASE_URL = local.ssm["app-worker-database-url"]
+      LLM_GATEWAY_KEY         = local.ssm["llm-gateway-key"]
+      TYPESAFE_API_KEY        = local.ssm["typesafe-api-key"]
+      LTI_PRIVATE_KEY         = local.ssm["lti-private-key"]
+    }
+    renderer = {
+      APP_WORKER_DATABASE_URL = local.ssm["app-worker-database-url"]
+      LLM_GATEWAY_KEY         = local.ssm["llm-gateway-key"]
+    }
     migrate = {
       DATABASE_URL             = local.ssm["database-url"]
       APP_RUNTIME_DATABASE_URL = local.ssm["app-runtime-database-url"]
       APP_WORKER_DATABASE_URL  = local.ssm["app-worker-database-url"]
     }
-    gateway = {
-      LLM_GATEWAY_KEY    = local.ssm["llm-gateway-key"]
-      OPENROUTER_API_KEY = local.ssm["openrouter-api-key"]
-      GEMINI_API_KEY     = local.ssm["gemini-api-key"]
-    }
+    gateway = merge(
+      {
+        LLM_GATEWAY_KEY    = local.ssm["llm-gateway-key"]
+        OPENROUTER_API_KEY = local.ssm["openrouter-api-key"]
+      },
+      var.enable_gemini_fallback ? { GEMINI_API_KEY = local.ssm["gemini-api-key"] } : {},
+    )
   }
 
   python_get = "python -c \"import urllib.request,sys; urllib.request.urlopen(sys.argv[1], timeout=4)\""
@@ -78,6 +91,7 @@ locals {
       memory  = var.api.memory
       command = ["/app/.venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "25"]
       environment = merge(local.backend_environment, {
+        PROCESS_ROLE           = "api"
         RATE_LIMIT_STORAGE_URI = "rediss://${aws_elasticache_replication_group.main.primary_endpoint_address}:6379/0"
         FORWARDED_ALLOW_IPS    = local.forwarded_allow_ips
       })
@@ -94,8 +108,10 @@ locals {
       memory  = var.worker.memory
       command = ["/app/.venv/bin/python", "-m", "app.jobs.worker"]
       environment = merge(local.backend_environment, {
-        QUEUE_METRICS = "true"
-        WORKER_QUEUE  = "general"
+        PROCESS_ROLE            = "worker"
+        QUEUE_METRICS           = "true"
+        QUEUE_METRICS_NAMESPACE = local.metric_namespaces.jobs
+        WORKER_QUEUE            = "general"
         # Below stop_timeout, so the worker puts unfinished jobs back itself before it is killed.
         WORKER_SHUTDOWN_GRACE_SECONDS = "100"
       })
@@ -105,13 +121,14 @@ locals {
       stop_timeout = 120 # the most Fargate allows
       task_role    = aws_iam_role.task["worker"].arn
     }
-    # The worker's image, role and network, taking only video renders, one at a time.
+    # The worker's image and network with a dedicated least-privilege role, taking only video renders, one at a time.
     renderer = {
       image   = local.backend
       cpu     = var.renderer.cpu
       memory  = var.renderer.memory
       command = ["/app/.venv/bin/python", "-m", "app.jobs.worker"]
       environment = merge(local.backend_environment, {
+        PROCESS_ROLE                  = "renderer"
         WORKER_QUEUE                  = "render"
         WORKER_POOL_SIZE              = "1"
         WORKER_SHUTDOWN_GRACE_SECONDS = "100"
@@ -120,7 +137,7 @@ locals {
       health       = null
       start_period = 0
       stop_timeout = 120
-      task_role    = aws_iam_role.task["worker"].arn
+      task_role    = aws_iam_role.task["renderer"].arn
     }
     migrate = {
       image        = local.backend
@@ -275,5 +292,5 @@ resource "aws_ecs_service" "service" {
     ignore_changes = [desired_count]
   }
 
-  depends_on = [aws_lb_listener.http]
+  depends_on = [aws_lb_listener.http, aws_lb_listener.https]
 }

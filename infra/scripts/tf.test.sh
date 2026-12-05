@@ -8,7 +8,22 @@ TF_SH="${TF_SH:-$ROOT/infra/scripts/tf.sh}"
 FAKE="$(mktemp -d)"
 VARS="$ROOT/infra/environments/tftest.tfvars"
 DATA="$ROOT/infra/terraform/.terraform-tftest" # present, so tf.sh does not run init
-trap 'rm -rf "$FAKE" "$DATA" "$VARS"' EXIT
+DEMO_MOODLE="$ROOT/infra/terraform/demo.moodle.tfvars"
+HAD_DEMO_MOODLE=0
+if [[ -f "$DEMO_MOODLE" ]]; then
+  HAD_DEMO_MOODLE=1
+  cp "$DEMO_MOODLE" "$FAKE/demo.moodle.tfvars.bak"
+fi
+cleanup() {
+  rm -rf "$FAKE/terraform" "$DATA" "$VARS"
+  if [[ "$HAD_DEMO_MOODLE" == 1 ]]; then
+    mv "$FAKE/demo.moodle.tfvars.bak" "$DEMO_MOODLE"
+  else
+    rm -f "$DEMO_MOODLE"
+  fi
+  rm -rf "$FAKE"
+}
+trap cleanup EXIT
 # The fake answers `output -raw image_tag` with $STATE_TAG, as a state without that output answers
 # nothing, and echoes every other command line.
 cat >"$FAKE/terraform" <<'FAKE'
@@ -42,5 +57,12 @@ out="$("$TF_SH" output -raw url)"
 # IMAGE_TAG, as deploy.sh sets it for its rollout, wins over the state.
 out="$(IMAGE_TAG=def5678 "$TF_SH" plan)"
 [[ "$out" == *"plan -var-file=$VARS -var image_tag=def5678" ]] || fail "IMAGE_TAG: $out"
+
+# Demo-only Moodle override file (D8): loaded for demo, never for staging/production.
+printf 'moodle_base_url = "https://demo.ngrok-free.dev"\n' >"$DEMO_MOODLE"
+out="$(ENVIRONMENT=demo "$TF_SH" plan)"
+[[ "$out" == *"plan -var-file=$DEMO_MOODLE -var image_tag=abc1234" ]] || fail "demo moodle var-file missing: $out"
+out="$(ENVIRONMENT=tftest "$TF_SH" plan)"
+[[ "$out" != *"$DEMO_MOODLE"* ]] || fail "demo moodle var-file leaked into non-demo env: $out"
 
 echo "tf.sh: ok"

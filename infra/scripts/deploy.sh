@@ -120,8 +120,14 @@ MIGRATE_ARN="$(aws ecs register-task-definition --region "$REGION" --cli-input-j
 NETWORK="awsvpcConfiguration={subnets=[$(jq -r '.subnets | join(",")' <<<"$MIGRATE")],securityGroups=[$(jq -r .security_group <<<"$MIGRATE")],assignPublicIp=ENABLED}"
 
 echo "== Migrating with $MIGRATE_ARN"
-TASK="$(aws ecs run-task --region "$REGION" --cluster "$CLUSTER" --launch-type FARGATE \
-  --task-definition "$MIGRATE_ARN" --network-configuration "$NETWORK" --query 'tasks[0].taskArn' --output text)"
+RUN_RESULT="$(aws ecs run-task --region "$REGION" --cluster "$CLUSTER" --launch-type FARGATE \
+  --task-definition "$MIGRATE_ARN" --network-configuration "$NETWORK" --output json)"
+TASK="$(jq -r '.tasks[0].taskArn // empty' <<<"$RUN_RESULT")"
+if [[ -z "$TASK" ]]; then
+  echo "Migration task failed to start:" >&2
+  jq -r '.failures // []' <<<"$RUN_RESULT" >&2
+  exit 1
+fi
 aws ecs wait tasks-stopped --region "$REGION" --cluster "$CLUSTER" --tasks "$TASK"
 EXIT="$(aws ecs describe-tasks --region "$REGION" --cluster "$CLUSTER" --tasks "$TASK" \
   --query 'tasks[0].containers[0].exitCode' --output text)"

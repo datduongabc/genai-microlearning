@@ -38,17 +38,3 @@ provider "aws" {
     }
   }
 }
-
-# CloudFront, its certificate and the budget live in us-east-1 whatever the region.
-provider "aws" {
-  alias  = "us_east_1"
-  region = "us-east-1"
-
-  default_tags {
-    tags = {
-      Project     = "microlearning"
-      Environment = var.environment
-      ManagedBy   = "terraform"
-    }
-  }
-}

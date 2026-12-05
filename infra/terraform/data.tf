@@ -70,7 +70,7 @@ resource "aws_db_instance" "main" {
   skip_final_snapshot        = false
   final_snapshot_identifier  = "${local.name}-final-${random_id.final_snapshot.hex}"
   auto_minor_version_upgrade = true
-  apply_immediately          = true
+  apply_immediately          = !var.db_deletion_protection
 }
 
 locals {
@@ -103,7 +103,7 @@ resource "aws_elasticache_replication_group" "main" {
   security_group_ids         = [aws_security_group.valkey.id]
   transit_encryption_enabled = true
   at_rest_encryption_enabled = true
-  apply_immediately          = true
+  apply_immediately          = !var.db_deletion_protection
 }
 
 # --- Uploads, between the browser that sends them and the worker that reads them. The browser
@@ -112,7 +112,16 @@ resource "aws_elasticache_replication_group" "main" {
 
 resource "aws_s3_bucket" "uploads" {
   bucket_prefix = "${local.name}-uploads-"
-  force_destroy = true # nothing here outlives its job
+  # Holds long-lived course uploads, study reference files and rendered media; protected whenever data is protected.
+  force_destroy = !var.db_deletion_protection
+}
+
+resource "aws_s3_bucket_versioning" "uploads" {
+  count  = var.db_deletion_protection ? 1 : 0
+  bucket = aws_s3_bucket.uploads.id
+  versioning_configuration {
+    status = "Enabled"
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "uploads" {
@@ -146,6 +155,20 @@ resource "aws_s3_bucket_lifecycle_configuration" "uploads" {
       days_after_initiation = 1
     }
   }
+
+  dynamic "rule" {
+    for_each = var.db_deletion_protection ? [1] : []
+    content {
+      id     = "expire-noncurrent-versions"
+      status = "Enabled"
+      filter {}
+      noncurrent_version_expiration {
+        noncurrent_days = 30
+      }
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.uploads]
 }
 
 # The presigned POST is a cross-origin request from the page CloudFront serves.
@@ -153,7 +176,7 @@ resource "aws_s3_bucket_cors_configuration" "uploads" {
   bucket = aws_s3_bucket.uploads.id
   cors_rule {
     allowed_methods = ["POST"]
-    allowed_origins = ["https://${aws_cloudfront_distribution.main.domain_name}"]
+    allowed_origins = ["https://${local.public_host}"]
     allowed_headers = ["*"]
     max_age_seconds = 3600
   }

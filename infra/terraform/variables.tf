@@ -145,3 +145,45 @@ variable "enable_ecs_exec" {
   type        = bool
   default     = true
 }
+
+variable "enable_gemini_fallback" {
+  description = "Injects SSM gemini-api-key into the LLM gateway for direct Google AI Studio fallback. On for the demo, which keeps that fallback for OpenRouter outages; staging and production turn it off until a real key is stored in SSM."
+  type        = bool
+  default     = true
+}
+
+# --- Custom domain and end-to-end TLS (optional; defaults keep CloudFront default cert and HTTP origin for demo).
+
+variable "domain_name" {
+  description = "Custom public hostname served by CloudFront (e.g. lms.example.edu). Requires cloudfront_acm_certificate_arn."
+  type        = string
+  default     = ""
+}
+
+variable "cloudfront_acm_certificate_arn" {
+  description = "ACM certificate ARN in us-east-1 covering domain_name for CloudFront viewer TLS."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = (var.domain_name == "") == (var.cloudfront_acm_certificate_arn == "")
+    error_message = "domain_name and cloudfront_acm_certificate_arn must either both be set or both be empty."
+  }
+}
+
+variable "alb_domain_name" {
+  description = "Origin hostname pointing to the ALB (e.g. origin.lms.example.edu) for HTTPS between CloudFront and the ALB. Requires alb_acm_certificate_arn."
+  type        = string
+  default     = ""
+}
+
+variable "alb_acm_certificate_arn" {
+  description = "Regional ACM certificate ARN covering alb_domain_name for the ALB HTTPS listener."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = (var.alb_domain_name == "") == (var.alb_acm_certificate_arn == "")
+    error_message = "alb_domain_name and alb_acm_certificate_arn must either both be set or both be empty."
+  }
+}

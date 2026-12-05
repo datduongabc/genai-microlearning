@@ -6,10 +6,6 @@ mock_provider "aws" {
   source = "./tests/mocks/aws"
 }
 
-mock_provider "aws" {
-  alias = "us_east_1"
-}
-
 variables {
   image_tag = "50d64a7"
 }
@@ -32,5 +28,31 @@ run "staging_is_its_own_environment" {
   assert {
     condition     = aws_budgets_budget.monthly.limit_amount == "30"
     error_message = "Staging has its own small budget."
+  }
+  assert {
+    condition = (
+      one(aws_budgets_budget.monthly.cost_filter).name == "TagKeyValue"
+      && one(one(aws_budgets_budget.monthly.cost_filter).values) == "user:Environment$staging"
+    )
+    error_message = "Staging budget must count only staging-tagged spend."
+  }
+  assert {
+    condition = (
+      local.tasks.worker.environment.QUEUE_METRICS_NAMESPACE == "Microlearning/staging/Jobs"
+      && aws_cloudwatch_metric_alarm.worker_backlog.namespace == "Microlearning/staging/Jobs"
+      && aws_cloudwatch_metric_alarm.renderer_backlog.namespace == "Microlearning/staging/Jobs"
+      && aws_cloudwatch_metric_alarm.alarm["jev-fallbacks"].namespace == "Microlearning/staging/Retrieval"
+      && aws_cloudwatch_metric_alarm.alarm["fact-check-failing"].namespace == "Microlearning/staging/Quality"
+      && aws_cloudwatch_metric_alarm.alarm["job-waiting"].namespace == "Microlearning/staging/Jobs"
+    )
+    error_message = "Staging CloudWatch metrics must not share namespaces with demo or production."
+  }
+  assert {
+    condition     = !contains(keys(local.secrets_by_task.gateway), "GEMINI_API_KEY")
+    error_message = "Staging must not inject the gemini-api-key placeholder."
+  }
+  assert {
+    condition     = var.moodle_base_url == "" && var.moodle_wwwroot == ""
+    error_message = "Staging must explicitly clear demo Moodle addresses."
   }
 }

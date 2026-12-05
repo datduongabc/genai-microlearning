@@ -148,6 +148,41 @@ def test_worker_run_and_main_wire_signals_start_stop_and_protection_join(monkeyp
     assert stop_event.is_set()
 
 
+@pytest.mark.parametrize(("worker_queue", "expected"), [
+    ("render", ["sweep"]),
+    ("general", ["sweep", "purge", "rosters"]),
+])
+def test_render_workers_sweep_but_leave_s3_maintenance_to_general_workers(monkeypatch, worker_queue, expected):
+    from app.jobs import queue as job_queue
+
+    calls: list[str] = []
+    swept = threading.Event()
+
+    def sweep():
+        calls.append("sweep")
+        swept.set()
+
+    monkeypatch.setattr(settings, "worker_queue", worker_queue)
+    monkeypatch.setattr(job_queue, "claim_next_job", lambda worker_id: None)
+    monkeypatch.setattr(job_queue, "sweep_stuck_jobs", sweep)
+    monkeypatch.setattr(job_queue, "purge_old_records", lambda: calls.append("purge"))
+    monkeypatch.setattr(job_queue, "sync_rosters", lambda: calls.append("rosters"))
+    monkeypatch.setattr(job_queue, "SWEEP_INTERVAL_SECONDS", 0)
+    monkeypatch.setattr(job_queue, "MAINTENANCE_FIRST_RUN_DELAY_SECONDS", 0)
+    monkeypatch.setattr(job_queue, "POLL_INTERVAL_SECONDS", 0.01)
+    job_queue._stop_event.clear()
+    thread = threading.Thread(target=job_queue._worker_loop, args=("w",), kwargs={"run_sweeper": True}, daemon=True)
+    thread.start()
+    try:
+        assert swept.wait(timeout=5)
+    finally:
+        job_queue._stop_event.set()
+        thread.join(timeout=5)
+        job_queue._stop_event.clear()
+
+    assert sorted(set(calls)) == sorted(expected)
+
+
 # --- CloudWatch EMF metrics -----------------------------------------------------------------------
 
 
@@ -160,7 +195,6 @@ def test_emf_line_sets_units_dimensions_and_timestamp():
     aws = payload["_aws"]
     assert aws["Timestamp"] == 1_700_000_000_000
     metric_spec = aws["CloudWatchMetrics"][0]
-    assert metric_spec["Namespace"] == metrics.NAMESPACE
     assert metric_spec["Dimensions"] == [[]]
     assert metric_spec["Metrics"] == [
         {"Name": "JobsReady", "Unit": "Count"},
@@ -168,6 +202,12 @@ def test_emf_line_sets_units_dimensions_and_timestamp():
         {"Name": "OldestReadyJobAgeSeconds", "Unit": "Seconds"},
     ]
     assert payload["OldestReadyJobAgeSeconds"] == 14.5
+
+
+def test_emf_line_uses_configured_queue_metrics_namespace(monkeypatch):
+    monkeypatch.setattr(settings, "queue_metrics_namespace", "Microlearning/staging/Jobs")
+    payload = json.loads(metrics.emf_line({"JobsReady": 1.0}, timestamp_ms=1_700_000_000_000))
+    assert payload["_aws"]["CloudWatchMetrics"][0]["Namespace"] == "Microlearning/staging/Jobs"
 
 
 def test_report_queue_metrics_skips_when_disabled_and_writes_stdout_when_enabled(monkeypatch, capsys):

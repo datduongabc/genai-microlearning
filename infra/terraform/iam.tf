@@ -46,7 +46,7 @@ resource "aws_iam_role_policy" "execution_secrets" {
 # --- Task roles: what the code inside may do.
 
 resource "aws_iam_role" "task" {
-  for_each           = toset(["api", "worker"])
+  for_each           = toset(["api", "worker", "renderer"])
   name               = "${local.name}-${each.key}-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
 }
@@ -102,6 +102,20 @@ data "aws_iam_policy_document" "worker_task" {
   }
 }
 
+# The renderer runs Chromium + ffmpeg on untrusted slides/media: only media/* and scale-in protection.
+data "aws_iam_policy_document" "renderer_task" {
+  statement {
+    sid       = "Media"
+    actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
+    resources = ["${aws_s3_bucket.uploads.arn}/media/*"]
+  }
+  statement {
+    sid       = "ScaleInProtection"
+    actions   = ["ecs:UpdateTaskProtection", "ecs:GetTaskProtection"]
+    resources = ["arn:aws:ecs:${var.region}:${data.aws_caller_identity.current.account_id}:task/${aws_ecs_cluster.main.name}/*"]
+  }
+}
+
 data "aws_iam_policy_document" "ecs_exec" {
   statement {
     actions = [
@@ -124,8 +138,14 @@ resource "aws_iam_role_policy" "worker_task" {
   policy = data.aws_iam_policy_document.worker_task.json
 }
 
+resource "aws_iam_role_policy" "renderer_task" {
+  name   = "media-and-protection"
+  role   = aws_iam_role.task["renderer"].id
+  policy = data.aws_iam_policy_document.renderer_task.json
+}
+
 resource "aws_iam_role_policy" "ecs_exec" {
-  for_each = var.enable_ecs_exec ? aws_iam_role.task : {}
+  for_each = var.enable_ecs_exec ? { for k in ["api", "worker"] : k => aws_iam_role.task[k] } : {}
   name     = "ecs-exec"
   role     = each.value.id
   policy   = data.aws_iam_policy_document.ecs_exec.json

@@ -451,6 +451,7 @@ def _worker_loop(worker_id: str, *, run_sweeper: bool) -> None:
     next_sweep_at = datetime.now(UTC) + timedelta(seconds=SWEEP_INTERVAL_SECONDS)
     next_maintenance_at = datetime.now(UTC) + timedelta(seconds=MAINTENANCE_FIRST_RUN_DELAY_SECONDS)
     next_roster_check_at = next_maintenance_at
+    run_maintenance = run_sweeper and settings.worker_queue != "render"
 
     while not _stop_event.is_set():
         # One thread per process sweeps. Several processes overlap safely, see sweep_stuck_jobs().
@@ -464,13 +465,13 @@ def _worker_loop(worker_id: str, *, run_sweeper: bool) -> None:
                 next_sweep_at = datetime.now(UTC) + timedelta(seconds=SWEEP_INTERVAL_SECONDS)
             # Same designated worker as the sweeper: the clean-up is safe to
             # run twice but pointless to run on every thread.
-            if now >= next_maintenance_at:
+            if run_maintenance and now >= next_maintenance_at:
                 try:
                     purge_old_records()
                 except Exception:
                     logger.exception("[job_queue] maintenance error")
                 next_maintenance_at = datetime.now(UTC) + timedelta(seconds=MAINTENANCE_INTERVAL_SECONDS)
-            if now >= next_roster_check_at:
+            if run_maintenance and now >= next_roster_check_at:
                 try:
                     sync_rosters()
                 except Exception:

@@ -14,6 +14,11 @@ resource "aws_sns_topic_subscription" "email" {
 # rerank, so both log groups count.
 
 locals {
+  metric_namespaces = {
+    jobs      = "Microlearning/${var.environment}/Jobs"
+    retrieval = "Microlearning/${var.environment}/Retrieval"
+    quality   = "Microlearning/${var.environment}/Quality"
+  }
   rerank_log_groups = { for k in ["api", "worker"] : k => aws_cloudwatch_log_group.task[k].name }
 }
 
@@ -24,7 +29,7 @@ resource "aws_cloudwatch_log_metric_filter" "jev_fallback" {
   pattern        = "{ $.message = \"jev_fallback*\" }"
   metric_transformation {
     name          = "JevFallbacks"
-    namespace     = "Microlearning/Retrieval"
+    namespace     = local.metric_namespaces.retrieval
     value         = "1"
     default_value = "0"
   }
@@ -38,7 +43,7 @@ resource "aws_cloudwatch_log_metric_filter" "jev_needs_attention" {
   pattern        = "{ ($.message = \"jev_fallback*\") && ($.level = \"ERROR\") }"
   metric_transformation {
     name          = "JevNeedsAttention"
-    namespace     = "Microlearning/Retrieval"
+    namespace     = local.metric_namespaces.retrieval
     value         = "1"
     default_value = "0"
   }
@@ -74,7 +79,7 @@ resource "aws_cloudwatch_log_metric_filter" "quality" {
   pattern        = "{ $.message = \"${local.quality_metrics[each.value.metric].message}\" }"
   metric_transformation {
     name      = each.value.metric
-    namespace = "Microlearning/Quality"
+    namespace = local.metric_namespaces.quality
     value     = "$.${local.quality_metrics[each.value.metric].field}"
   }
 }
@@ -105,8 +110,8 @@ resource "aws_cloudwatch_dashboard" "quality" {
         stat   = "Sum"
         # Each entry must stay a list of its own; flatten() would melt them into one list of strings.
         metrics = concat(
-          [for p in w.parts : ["Microlearning/Quality", p[1], { id = "${p[0]}_n", visible = false }]],
-          [for p in w.parts : ["Microlearning/Quality", p[2], { id = "${p[0]}_d", visible = false }]],
+          [for p in w.parts : [local.metric_namespaces.quality, p[1], { id = "${p[0]}_n", visible = false }]],
+          [for p in w.parts : [local.metric_namespaces.quality, p[2], { id = "${p[0]}_d", visible = false }]],
           [for p in w.parts : [{ expression = "100 * ${p[0]}_n / ${p[0]}_d", label = p[0], id = p[0] }]],
         )
       }
@@ -119,24 +124,24 @@ locals {
     {
       jev-fallbacks = {
         description = "Jev failed and retrieval fell back to the search order more than 10 times in 5 minutes."
-        namespace   = "Microlearning/Retrieval", metric = "JevFallbacks", statistic = "Sum"
+        namespace   = local.metric_namespaces.retrieval, metric = "JevFallbacks", statistic = "Sum"
         period      = 300, periods = 1, threshold = 10, operator = "GreaterThanThreshold", dimensions = {}
       }
       jev-key-or-credit = {
         description = "Jev refused the key or has no credit (401/402/403): every rerank falls back until someone acts."
-        namespace   = "Microlearning/Retrieval", metric = "JevNeedsAttention", statistic = "Sum"
+        namespace   = local.metric_namespaces.retrieval, metric = "JevNeedsAttention", statistic = "Sum"
         period      = 60, periods = 1, threshold = 0, operator = "GreaterThanThreshold", dimensions = {}
       }
     },
     {
       fact-check-failing = {
         description = "The fact-check judge failed more than 5 times in 15 minutes: flashcards and videos reach lecturers unchecked."
-        namespace   = "Microlearning/Quality", metric = "FactCheckFailed", statistic = "Sum"
+        namespace   = local.metric_namespaces.quality, metric = "FactCheckFailed", statistic = "Sum"
         period      = 900, periods = 1, threshold = 5, operator = "GreaterThanThreshold", dimensions = {}
       }
       job-waiting = {
         description = "A due job has waited over 15 minutes for a worker (scalable-design.md, section 10)."
-        namespace   = "Microlearning/Jobs", metric = "OldestReadyJobAgeSeconds", statistic = "Maximum"
+        namespace   = local.metric_namespaces.jobs, metric = "OldestReadyJobAgeSeconds", statistic = "Maximum"
         period      = 60, periods = 3, threshold = 900, operator = "GreaterThanThreshold", dimensions = {}
       }
       api-5xx = {
@@ -198,6 +203,13 @@ resource "aws_budgets_budget" "monthly" {
   limit_amount = tostring(var.monthly_budget_usd)
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+
+  # Scope to this environment's Environment tag (versions.tf default_tags; activate Environment as
+  # a Cost Allocation Tag in AWS Billing so demo spend does not trigger staging's budget).
+  cost_filter {
+    name   = "TagKeyValue"
+    values = [format("user:Environment$%s", var.environment)]
+  }
 
   # Spend before credits: by default a budget counts what is left after them, which is $0 for as
   # long as the credit lasts, so none of the warnings below would be sent until it had run out.

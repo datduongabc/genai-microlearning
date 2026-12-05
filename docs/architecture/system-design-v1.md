@@ -116,7 +116,7 @@ Lần hết credit Jev cũng cho thấy job không lỗi khi Jev lỗi, nhưng c
 | `UPLOAD_STORE`, `UPLOAD_S3_BUCKET` | `s3`, tên bucket | API ghi tệp vào `uploads/<document id><đuôi>`, worker tải về thư mục tạm để đọc, xóa object sau khi embed. Xóa tài liệu hoặc môn học cũng xóa object. Thiếu bucket thì tiến trình không khởi động |
 | `LOG_FORMAT` | `json` | Mỗi dòng log là một JSON có `time`, `level`, `logger`, `message`, kể cả log của uvicorn. `message` giữ nguyên chữ, nên metric filter `jev_fallback` chạy như cũ |
 | `WORKER_SHUTDOWN_GRACE_SECONDS` | `100` trên `worker` | Thời gian job đang chạy được để xong khi task dừng, dưới `stopTimeout` 120 s của Fargate. Hết thời gian thì job được trả về hàng đợi |
-| `QUEUE_METRICS` | `true` trên `worker` | Mỗi phút ghi một dòng EMF vào stdout: `JobsReady` (job đến hạn), `JobsRunning`, `OldestReadyJobAgeSeconds`, namespace `Microlearning/Jobs`. Job đang chờ backoff không tính vào `JobsReady`, vì worker mới cũng không lấy được nó. Chạy trong thread riêng, để vẫn báo khi mọi thread đang bận job dài |
+| `QUEUE_METRICS` | `true` trên `worker` | Mỗi phút ghi một dòng EMF vào stdout: `JobsReady` (job đến hạn), `JobsRunning`, `OldestReadyJobAgeSeconds`, namespace lấy từ `QUEUE_METRICS_NAMESPACE`: mặc định `Microlearning/Jobs`, trên AWS là `Microlearning/<environment>/Jobs` để `demo`, `staging` và `production` không lẫn số liệu. Job đang chờ backoff không tính vào `JobsReady`, vì worker mới cũng không lấy được nó. Chạy trong thread riêng, để vẫn báo khi mọi thread đang bận job dài |
 
 Hai endpoint kiểm tra, cố ý khác nhau:
 

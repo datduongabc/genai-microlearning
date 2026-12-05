@@ -19,8 +19,9 @@
 # kept in devops/moodle-demo.env (ignored by git), since the address is public.
 #
 # The first run on an address also registers this Moodle in the deployed database (a one-off ECS
-# task), puts the token in SSM and writes the address into infra/terraform/terraform.tfvars; one
-# infra/scripts/deploy.sh then hands it to the api and worker. Later runs do none of that.
+# task), puts the token in SSM and writes the address into infra/terraform/demo.moodle.tfvars
+# (loaded by tf.sh for demo only); one infra/scripts/deploy.sh then hands it to the api.
+# Later runs do none of that.
 #
 #   TOOL_URL=https://...   the tool's address, instead of Terraform's output `url`
 set -euo pipefail
@@ -28,7 +29,11 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 TF_DIR="$ROOT/infra/terraform"
-tf() { terraform -chdir="$TF_DIR" "$@"; }
+if [[ "${ENVIRONMENT:-demo}" != demo ]]; then
+  echo "moodle-demo.sh is only for ENVIRONMENT=demo (got $ENVIRONMENT)." >&2
+  exit 1
+fi
+tf() { ENVIRONMENT=demo "$ROOT/infra/scripts/tf.sh" "$@"; }
 
 NET=moodle-demo
 DB=moodle-demo-db
@@ -179,9 +184,15 @@ if [[ "$REGISTERED_URL" != "$MOODLE_URL" ]]; then
       "/app/.venv/bin/python", "scripts/register_lti_platform.py", "--issuer", $issuer, "--client-id", $client,
       "--auth-login-url", $auth, "--jwks-url", $jwks, "--token-url", $token, "--deployment", $deployment,
       "--links-moodle"]}]}')"
-  TASK="$(aws ecs run-task --region "$REGION" --cluster "$CLUSTER" --launch-type FARGATE \
+  RUN_RESULT="$(aws ecs run-task --region "$REGION" --cluster "$CLUSTER" --launch-type FARGATE \
     --task-definition "$(jq -r .task_definition <<<"$MIGRATE")" --network-configuration "$NETWORK" \
-    --overrides "$OVERRIDES" --query 'tasks[0].taskArn' --output text)"
+    --overrides "$OVERRIDES" --output json)"
+  TASK="$(jq -r '.tasks[0].taskArn // empty' <<<"$RUN_RESULT")"
+  if [[ -z "$TASK" ]]; then
+    echo "Registration task failed to start:" >&2
+    jq -r '.failures // []' <<<"$RUN_RESULT" >&2
+    exit 1
+  fi
   aws ecs wait tasks-stopped --region "$REGION" --cluster "$CLUSTER" --tasks "$TASK"
   EXIT="$(aws ecs describe-tasks --region "$REGION" --cluster "$CLUSTER" --tasks "$TASK" \
     --query 'tasks[0].containers[0].exitCode' --output text)"
@@ -189,16 +200,15 @@ if [[ "$REGISTERED_URL" != "$MOODLE_URL" ]]; then
     echo "Registration failed (exit $EXIT). Logs: /ecs/$CLUSTER/migrate" >&2
     exit 1
   fi
-  # The token the backend publishes with; the api and worker read it when they start.
+  # The token the backend publishes with; the api reads it when it starts.
   aws ssm put-parameter --region "$REGION" --overwrite --type SecureString \
     --name "/$CLUSTER/moodle-token" --value "$WS_TOKEN" >/dev/null
-  # Where the backend reaches Moodle, for every later apply and deploy of the demo.
-  TFVARS="$TF_DIR/terraform.tfvars"
-  touch "$TFVARS"
-  sed -i '/^moodle_base_url\s*=/d; /^moodle_wwwroot\s*=/d' "$TFVARS"
-  printf 'moodle_base_url = "%s"\nmoodle_wwwroot  = "%s"\n' "$MOODLE_URL" "$MOODLE_URL" >> "$TFVARS"
+  # Demo-only Moodle override file loaded exclusively for ENVIRONMENT=demo by infra/scripts/tf.sh,
+  # so staging and production never inherit a personal ngrok address from terraform.tfvars.
+  DEMO_TFVARS="$TF_DIR/demo.moodle.tfvars"
+  printf 'moodle_base_url = "%s"\nmoodle_wwwroot  = "%s"\n' "$MOODLE_URL" "$MOODLE_URL" > "$DEMO_TFVARS"
   sed -i "s#^REGISTERED_URL=.*#REGISTERED_URL=$MOODLE_URL#" "$STATE"
-  NEXT="Run infra/scripts/deploy.sh once, so the api and worker get this address and the token."
+  NEXT="Run infra/scripts/deploy.sh once, so the api gets this address and the token."
 else
   NEXT="Already registered with the deployment: nothing else to do."
 fi
