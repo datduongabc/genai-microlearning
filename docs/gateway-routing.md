@@ -3,7 +3,6 @@
 Demo and normal use enable failover by default.
 The backend default is `openai-fast` (GPT-6 Luna).
 By the rule in `docs/measurements/2026-11-16-four-chat-models.md` (cheapest model within 0.03 of the best chat score) it is the cheapest in every measured task: chat, 131 injection cases, and flashcards with a video script (`docs/measurements/2026-11-16-four-models-rest.md`).
-Module generation for `openai-fast` averages $0.033–$0.035 and 192–204 s per module (`docs/measurements/2026-11-28-luna-modules.md`); full per-model module cost across all four current chat models is not yet measured on the same set (9 DeepSeek pairs cost $1.48 total in `docs/measurements/2026-11-27-rubric-v3-judge.md`).
 The formula re-read uses `claude-fast` (Claude Haiku 5.5): on 12 flagged PDF pages it passed the acceptance check on 12/12, as `gemini-flash` did, at $0.0004 a page against $0.0101 and a median 4.9 s against 15.5 s (`docs/measurements/2026-11-16-four-models-rest.md`, step 3).
 `devops/gateway/config.yaml` owns provider selection, retries, rate checks and fallback chains.
 Provider keys are read only by the gateway from the runtime environment.
@@ -49,7 +48,9 @@ Lecturers choose among exactly four chat models:
 
 `deepseek-flash` names the endpoint `deepinfra/fp8` rather than the provider `deepinfra`.
 The bare provider slug also matches DeepInfra's priority endpoint, at another price.
-All four have chat Ragas and prompt-injection numbers in `docs/measurements/2026-11-16-four-chat-models.md`; module generation time and cost are measured for `openai-fast` ($0.033–$0.035, 192–204 s in `docs/measurements/2026-11-28-luna-modules.md`) and total pair cost for `deepseek-flash` ($1.48 for 9 pairs in `docs/measurements/2026-11-27-rubric-v3-judge.md`), while `gemini-flash` and `claude-fast` module costs are not yet measured.
+All four have [chat Ragas and prompt-injection measurements](measurements/2026-11-16-four-chat-models.md).
+For module generation, `openai-fast` [averaged $0.033–$0.035 per module](measurements/2026-11-28-luna-modules.md#thời-gian-và-chi-phí-sinh-một-mô-đun), and `deepseek-flash` [cost $1.48 to generate nine RAG/no-RAG pairs](measurements/2026-11-27-rubric-v3-judge.md#sets).
+A module cost comparison on the same set across all four current models is still pending.
 `tests/unit/test_gateway_config.py` pins the offered set.
 
 Outside experiment mode an ordinary failure of the other three falls back to `gemini-flash`, then to `gemini-flash-direct`; a failure of `gemini-flash` goes straight to `gemini-flash-direct`.

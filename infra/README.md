@@ -1,6 +1,6 @@
 # Triển khai lên AWS
 
-Terraform cho bản đồ án của `docs/architecture/system-design-v1.md`: một thư mục, một môi trường mỗi lần `apply`, xóa được bằng một lệnh.
+Terraform cho [kiến trúc hiện hành](../docs/architecture/hld-lld.md) dùng một thư mục và một môi trường mỗi lần `apply`.
 
 **Đã chạy trên AWS** từ ngày 2026-11-11 (commit `8c2f1e8`): apply, migration, rollout, frontend và smoke test qua CloudFront đều qua. Lần apply đầu ngày 2026-11-06 dừng ở CloudFront vì tài khoản chưa được xác minh; AWS xác minh xong ngày 2026-11-10. Lần deploy đầu, worker báo `password authentication failed for user "app_worker"` cho tới khi migration tạo xong vai trò DB, rồi tự hết.
 
@@ -11,7 +11,7 @@ Terraform cho bản đồ án của `docs/architecture/system-design-v1.md`: m�
 | Mạng | VPC 2 AZ, subnet public cho task, subnet data không có đường ra Internet, S3 gateway endpoint | Không NAT: task có IP công khai, không có rule inbound từ Internet |
 | Vào | CloudFront (`/api/*` tới ALB, còn lại là frontend trong S3), ALB chỉ nhận từ CloudFront | ALB kiểm header bí mật `X-Origin-Verify`, health check `/ready` |
 | Tính toán | ECS Fargate: `api`, `worker`, `renderer`, `llm-gateway` | Service Connect: tên `gateway` giống compose; embedding (Gemini) và rerank (Jev) là API của nhà cung cấp, không có task chạy model |
-| Dữ liệu | RDS PostgreSQL 16 (pgvector, bắt buộc TLS), ElastiCache Valkey một node, S3 cho tệp tải lên và media | Trình duyệt gửi tệp thẳng vào S3 bằng presigned POST (CORS chỉ cho phép POST từ địa chỉ CloudFront); tệp khóa học được giữ cho tới khi xóa tài liệu, bản tải bỏ dở do worker dọn mỗi giờ và multipart dở dang tự hủy sau 1 ngày |
+| Dữ liệu | RDS PostgreSQL 16 (pgvector, bắt buộc TLS), ElastiCache Valkey một node, S3 cho tệp tải lên và media | Trình duyệt gửi tệp thẳng vào S3 bằng presigned POST (CORS chỉ cho phép POST từ địa chỉ CloudFront). Xem [quy tắc lưu tệp](#video-và-flashcard). |
 | Bí mật | Parameter Store SecureString | Khóa nhà cung cấp chỉ tới `llm-gateway`; URL chủ DB chỉ tới task migrate |
 | Scale | `api` theo request/task và CPU; `worker` theo `JobsReady`; `renderer` theo video chờ dựng | Worker có job đang chạy được bảo vệ khỏi scale-in |
 | Giám sát | Log JSON 14 ngày, cảnh báo qua SNS, AWS Budgets $50/$100/$150 | Cảnh báo khi Jev rơi về thứ tự tìm kiếm hoặc từ chối khoá |
@@ -129,7 +129,8 @@ ENVIRONMENT=staging infra/scripts/tf.sh destroy
 ## Video và flashcard
 
 - **Kho `media/`.** Hình, giọng và video do worker sinh nằm trong cùng bucket uploads, dưới tiền tố `media/` (`media_s3_prefix`).
-  Cả `uploads/` lẫn `media/` không hết hạn theo tuổi: tệp ở lại cùng tài liệu và bị xóa khi tài liệu bị xóa (tải lên bỏ dở do worker dọn mỗi giờ; multipart dở dang dưới `uploads/` tự hủy sau 1 ngày).
+  Tệp `uploads/` và `media/` của tài liệu được giữ đến khi xóa tài liệu, theo [quy tắc phiên bản ở production](#quyết-định-và-giới-hạn) nếu có bật versioning.
+  Worker dọn bản tải bỏ dở mỗi giờ và S3 tự hủy multipart chưa hoàn tất dưới `uploads/` sau 1 ngày.
   `api` có quyền `PutObject`, `GetObject`, `DeleteObject` trên `media/*` để ký link phát video và xóa tệp, `worker` có cùng ba quyền để ghi và đọc lại khi dựng (`iam.tf`, statement `Media`).
 - **Chromium trong image backend.** Slide của video được dựng bằng Chromium (headless shell của Playwright, cài ở `backend/Dockerfile` cùng `ffmpeg`).
   Worker dựng slide khi sinh video, `api` dùng nó để xem trước slide, nên cả hai chạy image `backend` này và không cần image riêng.
@@ -221,7 +222,8 @@ Kho ECR cũng bị xóa cùng image, nên lần dựng sau bắt đầu lại t�
   Chưa bật thì mọi ngân sách đo $0 và không bao giờ cảnh báo. Chi phí không gắn tag được (một phần truyền dữ liệu, support) không được tính.
 - **Tệp đã xóa ở production giữ 30 ngày.** Khi `db_deletion_protection` bật (production), bucket tải lên có versioning: tệp bị xóa hay ghi đè vẫn lấy lại được trong 30 ngày, sau đó bản cũ tự hết hạn.
 - **Gemini dự phòng.** `enable_gemini_fallback` mặc định bật cho demo, để gateway vẫn gọi thẳng Google AI Studio khi OpenRouter sập. Staging và production tắt nó cho tới khi SSM có `gemini-api-key` thật, nên gateway không gửi giá trị `unset` tới Google.
-- **Ngân sách kết nối DB.** `check "connection_budget"` báo khi `api.max`, `worker.max` và `renderer.max` cộng lại có thể mở nhiều kết nối hơn RDS nhận. Mặc định: 393 trên 407.
+- **Ngân sách kết nối DB.** `check "connection_budget"` cảnh báo khi `api.max`, `worker.max` và `renderer.max` cộng lại có thể mở nhiều kết nối hơn RDS nhận.
+  Mặc định dùng tối đa 393 trên 407 kết nối, còn hồ sơ production dùng tối đa 741 trên 897.
 - **Không có task embedder.** Embedding là Gemini Embedding 001 qua gateway (`embed-default`). Qwen3 tự host cần task 4 vCPU, 8 GB chạy cả ngày (2 vCPU thì một PDF 1,2 MB giữ 98% CPU hơn 8 phút và ECS thay task giữa chừng), trong khi Gemini truy xuất ngang bằng trên 250 câu hỏi, xem `docs/measurements/2026-11-22-gemini-embedding.md`. Qwen3 tự host đã bỏ khỏi cả compose; số đo của nó vẫn ở `docs/measurements`.
 - **Moodle không nằm trong stack này.** Điền `moodle_base_url` nếu có.
 - **Không tự đăng ký tài khoản.** Hạn mức sinh module tính theo tài khoản, nên để ai cũng đăng ký được thì một người tạo nhiều tài khoản để tiêu tiền nhà cung cấp. Biến `self_registration` mặc định tắt: admin tạo tài khoản, còn người mở từ Moodle có tài khoản qua LTI. Bản chạy trên máy (compose) vẫn mở.

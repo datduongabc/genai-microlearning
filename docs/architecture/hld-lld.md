@@ -1,9 +1,9 @@
 # HLD và LLD
 
-Trạng thái: cập nhật 2026-12-05, khớp với kiến trúc hiện hành (đã bỏ `embedder` và `reranker` tự host, backup RDS demo 7 ngày).
+Cập nhật theo kiến trúc hiện hành ngày 2026-12-05.
 Thay bộ ảnh PNG ngày 05-06/11 trong `hld-lld/`, vốn thiếu flashcard, video, SCORM, trang học viên, OpenRouter, đồng giảng viên và hồ sơ production.
 Hình viết bằng Mermaid để GitHub tự vẽ và sửa được bằng tay; script vẽ ảnh cũ đã mất.
-Số đo nằm trong report (mục Results), tài liệu này chỉ mô tả thiết kế.
+Xem [các báo cáo đo](../measurements/) để biết kết quả ở từng thời điểm.
 
 ## 1. HLD
 
@@ -49,8 +49,8 @@ Mọi lệnh gọi model đi qua gateway, chỉ gateway giữ khóa OpenRouter; 
 | renderer | 0-4 task, 2 vCPU, 4 GB, 1 video mỗi task | 0-8 task |
 | gateway | 2-4 task, scale theo CPU | 2-6 task, 1 vCPU |
 | RDS | `db.t4g.medium`, single-AZ, backup 7 ngày | `db.m7g.large`, Multi-AZ, chống xóa, backup 14 ngày |
-| Kết nối DB khi tải đầy | 393/407 | 741/897 (Terraform check chặn nếu vượt) |
 
+Xem [ngân sách kết nối DB](../../infra/README.md#quyết-định-và-giới-hạn) cho hai hồ sơ.
 Hồ sơ production chưa được apply và chưa load test; nó được `terraform test` kiểm tra trên AWS giả lập trong CI.
 Quá 12 api và 12 worker, bước tiếp theo là PgBouncer ở transaction mode (`scalable-design.md`, mục 7).
 
@@ -144,6 +144,8 @@ Một lần báo xong gửi lại trả về cùng job nhập liệu trong thờ
 Các thao tác xóa ghi khóa tệp cần dọn trong cùng giao dịch với việc xóa hàng dữ liệu.
 Worker dọn các khóa này và thử lại từng khóa khi kho lưu trữ gặp lỗi.
 
+Xem [quy tắc lưu tệp gốc trên S3](../../infra/README.md#video-và-flashcard).
+
 ### 2.5 Truy hồi
 
 ```mermaid
@@ -152,8 +154,8 @@ flowchart LR
   Q --> BM[BM25<br/>cache theo scope]
   DENSE & BM --> RRF[RRF k=60]
   RRF --> RR{Jev}
-  RR -->|lỗi| RRF2[giữ thứ tự hybrid]
-  RR --> K[adaptive-k, sàn 8<br/>hoặc k cố định]
+  RR -->|lỗi hoặc thiếu khóa| RRF2[giữ thứ tự hybrid]
+  RR & RRF2 --> K[adaptive-k, sàn 8<br/>hoặc k cố định]
   K --> N[+ 2 chunk lân cận<br/>cho Content]
 ```
 
@@ -173,11 +175,14 @@ flowchart TB
   QZ --> SV{kiểm trên server<br/>miễn phí}
   SV -->|trượt, ≤ 2 lần| QZ
   SV --> QC{tự kiểm của model}
-  QC --> EXP[Explanation gom từ câu hỏi]
+  QC --> CH[cân bằng độ dài<br/>và xáo phương án]
+  CH --> EXP[Explanation gom từ câu hỏi]
   EXP --> MOD[(module + evaluations)]
 ```
 
 Mỗi mô-đun khoảng 14-25 lệnh gọi model.
+Khi sinh theo RAG, lượt tự kiểm đối chiếu từng ý trong lời giải và lý do loại mỗi phương án nhiễu với các đoạn nguồn của câu hỏi.
+Sau khi sinh bộ câu hỏi, pipeline có thể sinh lại tối đa hai lần để giảm số câu có đáp án đúng dài nhất, rồi xáo phương án và cập nhật vị trí đáp án đúng.
 Điều kiện no-RAG của nghiên cứu chạy cùng các bước, bỏ khối nguồn; mô-đun đối chứng không xuất bản được.
 Worker kiểm tra lease trước khi ghi mỗi bước đã xong (Learning Objective, Content, Slides, Example, từng câu hỏi) vào `jobs.checkpoint`.
 Checkpoint lưu đầu ra, model thực tế và số liệu thời gian, token, chi phí đã nhận.
