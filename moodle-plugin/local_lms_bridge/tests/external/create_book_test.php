@@ -43,6 +43,7 @@ final class create_book_test extends \advanced_testcase {
         global $DB, $USER;
         $this->resetAfterTest();
         $this->setAdminUser();
+        $this->getDataGenerator()->create_course(['id' => 100000]);
         $course = $this->getDataGenerator()->create_course();
         $bookcount = $DB->count_records('book');
         $modulecount = $DB->count_records('course_modules');
