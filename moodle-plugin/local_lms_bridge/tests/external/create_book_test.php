@@ -43,10 +43,6 @@ final class create_book_test extends \advanced_testcase {
         global $DB, $USER;
         $this->resetAfterTest();
         $this->setAdminUser();
-        $sitecourse = get_site();
-        $sitecourseid = $sitecourse->id;
-        $DB->execute('UPDATE {course} SET id = 100000 WHERE id = ?', [$sitecourseid]);
-        $DB->execute('UPDATE {course} SET id = ? WHERE id = 100000', [$sitecourseid]);
         $course = $this->getDataGenerator()->create_course();
         $bookcount = $DB->count_records('book');
         $modulecount = $DB->count_records('course_modules');
@@ -63,7 +59,8 @@ final class create_book_test extends \advanced_testcase {
             $this->assertEquals($bookcount, $DB->count_records('book'));
             $this->assertEquals($modulecount, $DB->count_records('course_modules'));
         }
-        $cmid = create_book::execute($course->id, 'Bai hoc', [$chapters[0]], $USER->id, 0, 'failed-book');
+        $retrycourse = $this->getDataGenerator()->create_course();
+        $cmid = create_book::execute($retrycourse->id, 'Bai hoc', [$chapters[0]], $USER->id, 0, 'failed-book');
         $this->assertTrue($DB->record_exists('course_modules', ['id' => $cmid]));
     }
 
