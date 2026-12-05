@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { MemoryRouter } from 'react-router-dom'
@@ -11,6 +11,7 @@ const mockLogin = vi.fn()
 
 beforeEach(() => {
   mockLogin.mockReset()
+  vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: true })
   vi.spyOn(AuthHookModule, 'useAuth').mockReturnValue({
     token: null,
     refreshToken: null,
@@ -22,6 +23,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  cleanup()
   vi.restoreAllMocks()
 })
 

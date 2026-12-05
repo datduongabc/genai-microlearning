@@ -1,9 +1,11 @@
 import logging
+import os
 import secrets
 import threading
 from pathlib import Path
 from typing import Literal
 
+from dotenv import dotenv_values
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
@@ -21,6 +23,21 @@ _signing_key_lock = threading.Lock()
 # không tồn tại, pydantic bỏ qua tệp thiếu và mọi giá trị đến từ biến môi trường mà
 # compose truyền vào.
 _ENV_FILE = Path(__file__).resolve().parents[2] / "devops" / ".env"
+
+
+def env_setting(name: str) -> str | None:
+    """Read a variable from the process environment, falling back to the shared devops/.env file.
+
+    Exported environment variables always take precedence, matching BaseSettings.
+    """
+    value = os.environ.get(name)
+    if value:
+        return value
+    if _ENV_FILE.is_file():
+        file_value = dotenv_values(_ENV_FILE).get(name)
+        if file_value:
+            return file_value
+    return None
 
 MIN_PRODUCTION_SECRET_LENGTH = 32
 # Terraform seeds optional SSM SecureString parameters with this placeholder because SSM rejects "".

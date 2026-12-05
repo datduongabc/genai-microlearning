@@ -88,7 +88,7 @@ services:
     depends_on: {runner: {condition: service_started}}
   proxy:
     image: caddy:2-alpine
-    environment: {SITE_ADDRESS: ":80", HSTS_MAX_AGE: "0", CADDY_AUTO_HTTPS: "off"}
+    environment: {SITE_ADDRESS: ":80", HSTS_MAX_AGE: "0", CADDY_AUTO_HTTPS_OPTION: "auto_https off"}
     depends_on: [backend]
     volumes: ["../caddy/Caddyfile:/etc/caddy/Caddyfile:ro"]
   k6:
