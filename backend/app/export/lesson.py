@@ -19,21 +19,26 @@ from app.models import ComponentType, Module, ModuleComponent
 # injection payload trying to get a <script>/onerror= into generated text) --
 # strip anything outside this allowlist before it's stored as raw HTML in
 # Moodle (a Book chapter is FORMAT_HTML and quiz text is PARAM_RAW, both rendered unescaped).
-_ALLOWED_TAGS = {"h1", "h2", "h3", "p", "ul", "ol", "li", "strong", "em", "b", "i", "br", "code", "pre", "blockquote"}
+_ALLOWED_TAGS = {"h1", "h2", "h3", "h4", "p", "ul", "ol", "li", "strong", "em", "b", "i", "br", "code", "pre", "blockquote"}
 
 _CONTENT_CITATIONS = re.compile(rf"[ \t]*{MARKER_GROUP.pattern}")
+# A display formula may span lines, as cases or aligned do.
 _MATH = (
-    r"(?<!\\)(?:\$\$(?P<display>.+?)\$\$|(?<!\$)\$(?![\s$])(?P<inline>(?:\\.|[^$\\\n])+?)(?<!\s)\$(?![$\d])"
-    r"|\\\((?P<native_inline>.+?)\\\)|\\\[(?P<native_display>.+?)\\\])"
+    r"(?<!\\)(?:\$\$(?P<display>(?s:.+?))\$\$|(?<!\$)\$(?![\s$])(?P<inline>(?:\\.|[^$\\\n])+?)(?<!\s)\$(?![$\d])"
+    r"|\\\((?P<native_inline>.+?)\\\)|\\\[(?P<native_display>(?s:.+?))\\\])"
 )
+
+
+def _moodle_tex(match: re.Match) -> str:
+    """Moodle's MathJax filter reads \\(...\\) and \\[...\\], not the $...$ the model writes."""
+    display = match["display"] or match["native_display"]
+    return rf"\[{display}\]" if display else rf"\({match['inline'] or match['native_inline']}\)"
 
 
 class _MoodleMath(InlineProcessor):
     def handleMatch(self, match: re.Match, data: str):
-        display = match["display"] or match["native_display"]
-        markup = rf"\[{display}\]" if display else rf"\({match['inline'] or match['native_inline']}\)"
         span = ET.Element("span")
-        span.text = AtomicString(markup)
+        span.text = AtomicString(_moodle_tex(match))
         return span, match.start(), match.end()
 
 
@@ -57,9 +62,18 @@ def find_component(module: Module, component_type: ComponentType) -> ModuleCompo
     return next((c for c in module.components if c.type == component_type), None)
 
 
-def html_list(items: list[str], *, ordered: bool = False) -> str:
+def html_list(items: list[str], *, ordered: bool = False, render=html.escape) -> str:
     tag = "ol" if ordered else "ul"
-    return f"<{tag}>" + "".join(f"<li>{html.escape(item)}</li>" for item in items) + f"</{tag}>"
+    return f"<{tag}>" + "".join(f"<li>{render(item)}</li>" for item in items) + f"</{tag}>"
+
+
+def text_html(value: str, *, moodle_math: bool = False) -> str:
+    """Plain text as HTML: escaped, line breaks kept, and formulas in the delimiters Moodle's filter reads."""
+    escaped = html.escape(value, quote=False)
+    if moodle_math:
+        # A break inside a formula is TeX whitespace; a <br> there would stop MathJax reading it.
+        escaped = re.sub(_MATH, lambda m: _moodle_tex(m).replace("\n", " "), escaped)
+    return escaped.replace("\n", "<br>")
 
 
 def objective_html(module: Module) -> str:
@@ -96,7 +110,8 @@ def build_book_chapters(module: Module, *, moodle_math: bool = False) -> list[di
         titles = [plain(s.get("title", "")) or f"Slide {n}" for n, s in enumerate(slides, start=1)]
         add("Slide", html_list(titles, ordered=True), "Slide")
         for n, (title, slide) in enumerate(zip(titles, slides, strict=True), start=1):
-            add(title, html_list([str(b) for b in slide.get("bullets", []) if str(b).strip()]), f"Slide {n}", 1)
+            bullets = [str(b) for b in slide.get("bullets", []) if str(b).strip()]
+            add(title, html_list(bullets, render=lambda b: text_html(b, moodle_math=moodle_math)), f"Slide {n}", 1)
 
     example = find_component(module, ComponentType.example)
     examples = (example.content.get("examples") or []) if example else []
@@ -105,8 +120,8 @@ def build_book_chapters(module: Module, *, moodle_math: bool = False) -> list[di
             "Ví dụ",
             "".join(
                 f"<h4>Ví dụ {n}</h4>"
-                f"<p><strong>Bối cảnh:</strong> {html.escape(str(e.get('context', '')))}</p>"
-                f"<p><strong>Phân tích:</strong><br>{html.escape(str(e.get('analysis', ''))).replace(chr(10), '<br>')}</p>"
+                f"<p><strong>Bối cảnh:</strong> {text_html(str(e.get('context', '')), moodle_math=moodle_math)}</p>"
+                f"<p><strong>Phân tích:</strong><br>{text_html(str(e.get('analysis', '')), moodle_math=moodle_math)}</p>"
                 for n, e in enumerate(examples, start=1)
             ),
             "Ví dụ",
@@ -126,13 +141,12 @@ def explanations(module: Module, component_type: ComponentType) -> dict[int, str
     }
 
 
-def build_questions(component: ModuleComponent, explanations: dict[int, str] | None = None) -> list[dict]:
+def build_questions(
+    component: ModuleComponent, explanations: dict[int, str] | None = None, *, moodle_math: bool = False
+) -> list[dict]:
     """The questions as Moodle wants them, each with the explanation the learner sees after
     answering: the teacher's edited one when there is one, otherwise the one it was made with."""
     explanations = explanations or {}
-
-    def text_html(value: str) -> str:
-        return html.escape(value, quote=False).replace("\n", "<br>")
 
     questions = []
     for q in component.questions:
@@ -140,10 +154,10 @@ def build_questions(component: ModuleComponent, explanations: dict[int, str] | N
             q.stem, q.choices.get("options", []), explanations.get(q.position) or q.explanation or "",
         )
         questions.append({
-            "stem": text_html(stem),
-            "choices": [text_html(choice) for choice in choices],
+            "stem": text_html(stem, moodle_math=moodle_math),
+            "choices": [text_html(choice, moodle_math=moodle_math) for choice in choices],
             "correct_index": int(q.answer_key),
-            "explanation": text_html(explanation),
+            "explanation": text_html(explanation, moodle_math=moodle_math),
         })
     return questions
 

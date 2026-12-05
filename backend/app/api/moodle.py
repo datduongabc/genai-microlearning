@@ -103,7 +103,7 @@ def publish_to_moodle(
         if practice and practice.questions and "practice_cmid" not in result:
             result["practice_cmid"] = moodle_client.create_quiz(
                 course.moodle_course_id, f"{plain(module.title)} - Practice",
-                build_questions(practice, explanations(module, ComponentType.practice)), payload.section_num,
+                build_questions(practice, explanations(module, ComponentType.practice), moodle_math=True), payload.section_num,
                 actor_user_id=actor_user_id, behaviour="immediatefeedback",
             )
 
@@ -111,7 +111,7 @@ def publish_to_moodle(
         if quiz and quiz.questions and "quiz_cmid" not in result:
             result["quiz_cmid"] = moodle_client.create_quiz(
                 course.moodle_course_id, f"{plain(module.title)} - Quiz",
-                build_questions(quiz, explanations(module, ComponentType.quiz)), payload.section_num,
+                build_questions(quiz, explanations(module, ComponentType.quiz), moodle_math=True), payload.section_num,
                 actor_user_id=actor_user_id, behaviour="deferredfeedback",
             )
     except MOODLE_FAILURES as e:
