@@ -189,7 +189,7 @@ Load test và kiểm thử lỗi nằm trong `devops/loadtest`. Kịch bản tr�
 
 ## Giới hạn hiện tại
 
-- Chất lượng quiz và độ khớp mức Bloom chưa được người chấm thật xác nhận: số đo rubric v1 cũ trên Gemini 3.5 Flash Lite ghi nhận đáp án đúng thường dài nhất và câu hỏi chủ yếu ở mức nhớ; sau khi thêm bước cân bằng độ dài phương án (`question_to_rebalance`), xáo lựa chọn và chuyển sang GPT-6 Luna, model judge trên rubric v3 chấm cao hơn (RAG 4,34–4,90 cho quiz và 3,76–5,00 cho Bloom trên 29 cặp, không khác biệt có ý nghĩa giữa RAG và không RAG), nhưng vẫn cần người chấm xác nhận.
+- Chất lượng quiz và độ khớp mức Bloom chưa được người chấm thật xác nhận: số đo rubric v1 cũ trên Gemini 3.5 Flash Lite ghi nhận đáp án đúng thường dài nhất và câu hỏi chủ yếu ở mức nhớ; trên rubric v3, judge Claude chấm cả 29 cặp mô-đun được trung bình RAG 4,34 cho quiz và 3,76 cho Bloom, không khác biệt có ý nghĩa giữa RAG và không RAG, nhưng vẫn cần người chấm xác nhận.
 - Chưa có người chấm thật; điểm rubric v3 mới đến từ các model judge khác họ trên 29 cặp mô-đun.
 - Trên AWS mới đo tối đa 4 task api (40 môn, 2.400 người dùng đọc) và tới 1.200 lượt LTI; sức chứa 30.000 người dùng vẫn là ước tính từ số đo, chưa phải số đo ở quy mô đó.
 - Compose vẫn phục vụ frontend bằng Vite dev server (AWS phục vụ bản build tĩnh qua S3 và CloudFront).

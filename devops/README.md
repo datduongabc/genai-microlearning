@@ -53,7 +53,7 @@ the file straight to the bucket with a presigned POST, and needs the bucket's CO
 
 Set these in `.env`: `SITE_ADDRESS=lms.example.com`, `HSTS_MAX_AGE=31536000`, `PROXY_BIND=0.0.0.0`, `PROXY_HTTPS_PORT=443`, `PROXY_HTTP_PORT=80`, `ENVIRONMENT=production`.
 Do not set `CADDY_AUTO_HTTPS=on`: Caddy v2's `auto_https` directive only accepts `off`, `disable_redirects`, `disable_certs`, or `ignore_loaded_certs` and fails validation with `on`.
-Full automatic HTTPS (including HTTP-to-HTTPS redirects) is Caddy's default when `auto_https` is omitted, so remove the `auto_https` line from `devops/caddy/Caddyfile` to enable redirects on ports 80/443.
+To redirect HTTP to HTTPS on ports 80/443, set `CADDY_AUTO_HTTPS=ignore_loaded_certs` in `.env`: it keeps full automatic HTTPS, redirects included, without editing the tracked `devops/caddy/Caddyfile`.
 In production the backend refuses to start with a weak configuration (`backend/app/config.py`).
 The frontend is still served by the Vite dev server behind the proxy.
 For a real deployment build it (`npm run build`) and serve `frontend/dist` from Caddy instead.
