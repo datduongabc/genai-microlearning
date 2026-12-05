@@ -160,7 +160,7 @@ npm run build
 
 | Bộ test | Số test |
 | --- | ---: |
-| Backend unit / integration / e2e | 1.086 / 1.201 / 2 |
+| Backend unit / integration / e2e | 1.186 / 1.270 / 2 |
 | Frontend unit / integration | 127 / 215 |
 | Plugin Moodle (PHPUnit) | 39 |
 | Terraform (`terraform test`, provider giả lập) | 8 |
