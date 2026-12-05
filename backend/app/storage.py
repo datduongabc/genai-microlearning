@@ -212,14 +212,6 @@ def media_keys_for_course(db, course_id) -> list[str]:
     return _media_keys(db, Video.course_id == course_id)
 
 
-def delete_media_files(keys: list[str]) -> None:
-    """Delete after the rows' deletion is committed: a file without its row is harmless, a row
-    without its file is a video that cannot play."""
-    store = media_store()
-    for key in keys:
-        store.delete(key)
-
-
 def copy_file(source: UploadStore, source_key: str, target: UploadStore, target_key: str) -> None:
     """Copies a stored file. Between two prefixes of one bucket S3 copies it itself, so the bytes
     never pass through this process; otherwise through a local copy."""
@@ -259,3 +251,26 @@ def staging_dir() -> Path:
     directory = Path(settings.upload_storage_dir if settings.upload_store == "local" else tempfile.gettempdir())
     directory.mkdir(parents=True, exist_ok=True)
     return directory
+
+
+def sealed_upload_key(key: str) -> str:
+    return f"sealed/{key}"
+
+
+def completed_upload(store: UploadStore, key: str) -> tuple[str, int | None]:
+    """Return the key and size to record. A presigned POST can only write the input key."""
+    size = store.size(key)
+    if size is None or not isinstance(store, S3UploadStore):
+        return key, size
+
+    from botocore.exceptions import ClientError
+
+    sealed_key = sealed_upload_key(key)
+    try:
+        copy_file(store, key, store, sealed_key)
+    except ClientError as error:
+        if error.response.get("Error", {}).get("Code") != "NoSuchKey":
+            raise
+        return key, None
+    # Validate the actual copy, since the browser can still write the input after its HEAD.
+    return sealed_key, store.size(sealed_key)

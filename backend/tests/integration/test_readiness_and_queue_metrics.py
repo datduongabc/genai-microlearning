@@ -70,7 +70,9 @@ def test_queue_counts_leave_out_jobs_waiting_out_a_backoff(document):
     try:
         def job(status, run_after):
             db.add(Job(job_type=JobType.document_pipeline, step="extract", document_id=document,
-                       status=status, run_after=run_after, payload={}))
+                       status=status, run_after=run_after, payload={},
+                       started_at=now - timedelta(days=3) if status == JobStatus.running else None,
+                       locked_at=now if status == JobStatus.running else None))
 
         job(JobStatus.queued, now - timedelta(days=30))
         job(JobStatus.queued, now - timedelta(minutes=1))
@@ -87,6 +89,8 @@ def test_queue_counts_leave_out_jobs_waiting_out_a_backoff(document):
     assert after["RenderJobsReady"] == before["RenderJobsReady"]
     assert after["JobsRunning"] - before["JobsRunning"] == 1
     assert abs(after["OldestReadyJobAgeSeconds"] - 30 * 86400) < 60
+    # A fresh heartbeat must not hide how long the job has been running.
+    assert abs(after["OldestRunningJobAgeSeconds"] - 3 * 86400) < 60
 
 
 def test_a_database_that_accepts_and_never_answers_is_not_ready_by_the_deadline(monkeypatch):

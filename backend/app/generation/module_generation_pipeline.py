@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from app import timing
 from app.config import settings
 from app.db import WorkerSessionLocal
-from app.generation.checkpoint import Checkpoint
+from app.generation.checkpoint import Checkpoint, capture_step
 from app.generation.common import OutputLanguage
 from app.generation.content import (
     ContentVerification,
@@ -247,12 +247,14 @@ def _generate_questions(
     wanted = [(ComponentType.quiz, target) for target in lo.sub_objectives[:MAX_QUIZ_QUESTIONS]]
     wanted.append((ComponentType.practice, practice_query))
 
-    def ask(component_type: ComponentType, target: str) -> _Asked:
+    def ask(component_type: ComponentType, target: str) -> tuple[_Asked, dict]:
         # Retrieval opens its own session from db's bind, so the threads never share this session.
-        return _Asked(component_type, target, generate_quiz_question(
-            db, doc.course_id, target, lo, component_type.value, scope, self_check=self_check, lesson=lesson,
-            output_language=output_language, custom_instructions=custom_instructions,
-        ))
+        with capture_step() as provenance:
+            state = generate_quiz_question(
+                db, doc.course_id, target, lo, component_type.value, scope, self_check=self_check, lesson=lesson,
+                output_language=output_language, custom_instructions=custom_instructions,
+            )
+        return _Asked(component_type, target, state), provenance
 
     # A question an earlier run of the job already wrote is not asked again.
     saved = {item: checkpoint.get(_question_key(*item)) if checkpoint is not None else None for item in wanted}
@@ -265,8 +267,9 @@ def _generate_questions(
     if checkpoint is not None:
         for item, future in futures.items():
             if future.exception() is None:
-                checkpoint.put(_question_key(*item), _state_out(future.result().state))
-    asked = [futures[item].result() if item in futures else _Asked(item[0], item[1], _state_in(saved[item]))
+                question, provenance = future.result()
+                checkpoint.put(_question_key(*item), _state_out(question.state), provenance)
+    asked = [futures[item].result()[0] if item in futures else _Asked(item[0], item[1], _state_in(saved[item]))
              for item in wanted]
 
     made = [a for a in asked if a.state.get("question") is not None]
@@ -512,10 +515,10 @@ def _step(checkpoint: Checkpoint | None, name: str, model, make):
     saved = checkpoint.get(name) if checkpoint is not None else None
     if saved is not None:
         return model.model_validate(saved)
-    with timing.stage(name):
+    with capture_step() as provenance, timing.stage(name):
         made = make()
     if checkpoint is not None:
-        checkpoint.put(name, made.model_dump())
+        checkpoint.put(name, made.model_dump(), provenance)
     return made
 
 
@@ -581,12 +584,12 @@ def _generate_module(
     saved = checkpoint.get("objective") if checkpoint is not None else None
     if saved is not None:
         objective = _objective_in(db, doc, saved)
-    elif use_retrieval:
-        objective = _objective_from_sources(db, doc, scope, output_language, custom_instructions, concept)
     else:
-        objective = _objective_from_pair(doc, paired_module)
-    if checkpoint is not None and saved is None:
-        checkpoint.put("objective", _objective_out(objective))
+        with capture_step() as provenance:
+            objective = (_objective_from_sources(db, doc, scope, output_language, custom_instructions, concept)
+                         if use_retrieval else _objective_from_pair(doc, paired_module))
+        if checkpoint is not None:
+            checkpoint.put("objective", _objective_out(objective), provenance)
     lo = objective.lo
     db.commit()
     module = _new_module(doc, objective, paired_module, self_check, use_retrieval, output_language, custom_instructions,
@@ -596,16 +599,17 @@ def _generate_module(
     if saved is not None:
         content_out, content_check, corrected = _content_in(saved, use_retrieval)
     else:
-        corrected = content_context = None
-        if use_retrieval:
-            with timing.stage("content_retrieval"):
-                corrected = _retrieve_for_content(db, doc, lo, objective.context_chunks, scope)
-                content_context = expand_with_parent_context(db, corrected.chunks, scope=scope)
-            db.commit()
-        with timing.stage("content"):
-            content_out, content_check = generate_content(lo, content_context, self_check=self_check, **language)
+        with capture_step() as provenance:
+            corrected = content_context = None
+            if use_retrieval:
+                with timing.stage("content_retrieval"):
+                    corrected = _retrieve_for_content(db, doc, lo, objective.context_chunks, scope)
+                    content_context = expand_with_parent_context(db, corrected.chunks, scope=scope)
+                db.commit()
+            with timing.stage("content"):
+                content_out, content_check = generate_content(lo, content_context, self_check=self_check, **language)
         if checkpoint is not None:
-            checkpoint.put("content", _content_out(content_out, content_check, corrected))
+            checkpoint.put("content", _content_out(content_out, content_check, corrected), provenance)
     content_component = _content_component(module, content_out, corrected)
 
     lesson_text = MARKER.sub("", content_out.content)
@@ -647,8 +651,9 @@ def _generate_module(
 
     module.generation_models = recorded_models()
     if spans is not None:
+        prior_seconds = checkpoint.prior_seconds if checkpoint is not None else 0.0
         module.generation_timings = {
-            "total_seconds": round(time.perf_counter() - started, 4),
+            "total_seconds": round(prior_seconds + (time.perf_counter() - started), 4),
             "summary": timing.summarize(spans), "spans": list(spans),
         }
     db.commit()
@@ -692,7 +697,7 @@ def run_module_generation_step(job: Job) -> None:
                 custom_instructions=current_job.payload.get("custom_instructions", ""),
                 concept=_chosen_concept(current_job.payload),
                 before_save=lambda session, module: _finish(hold(session, job), module),
-                checkpoint=Checkpoint(db, current_job.id),
+                checkpoint=Checkpoint(db, job),
             )
     finally:
         db.close()

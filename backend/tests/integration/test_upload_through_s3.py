@@ -3,6 +3,7 @@ straight to S3 through a presigned POST; the worker reads it from there. Nothing
 either side, and the file never passes through the API."""
 
 import uuid
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,8 +13,10 @@ from app.auth.security import create_access_token
 from app.config import settings
 from app.db import SessionLocal
 from app.ingestion.document_pipeline import run_document_pipeline_step
+from app.jobs.file_deletions import drain_file_deletions
 from app.main import app
 from app.models import Chunk, Course, Document, DocumentStatus, Job, User
+from app.models.models import FileDeletion
 from tests.job_helpers import claimed
 from tests.unit.test_upload_store import FakeS3
 from tests.upload_helpers import upload_document
@@ -78,6 +81,15 @@ def _run_until_done(job_id):
             db.close()
 
 
+def _drain_after_post_expiry(fake):
+    with SessionLocal.begin() as db:
+        for _bucket, path in fake.objects:
+            deletion = db.get(FileDeletion, ("uploads", path.removeprefix("uploads/")))
+            if deletion is not None:
+                deletion.not_before = datetime.now(UTC) - timedelta(seconds=1)
+    drain_file_deletions()
+
+
 def test_the_worker_reads_the_upload_from_s3_and_keeps_it_when_embedded(s3, world):
     fake, tmp_path = s3
 
@@ -85,12 +97,13 @@ def test_the_worker_reads_the_upload_from_s3_and_keeps_it_when_embedded(s3, worl
 
     assert response.status_code == 200, response.text
     doc_id = response.json()["id"]
-    assert list(fake.objects) == [("uploads-bucket", f"uploads/{doc_id}.html")]
+    assert list(fake.objects) == [("uploads-bucket", f"uploads/{doc_id}.html"),
+                                  ("uploads-bucket", f"uploads/sealed/{doc_id}.html")]
     assert not (tmp_path / "shared").exists(), "the API's disk is not shared with the worker"
     assert list((tmp_path / "staging").iterdir()) == [], "the file never passes through the API"
     db = SessionLocal()
     try:
-        assert db.get(Job, response.json()["job_id"]).payload == {"storage_key": f"{doc_id}.html"}
+        assert db.get(Job, response.json()["job_id"]).payload == {"storage_key": f"sealed/{doc_id}.html"}
     finally:
         db.close()
 
@@ -103,7 +116,8 @@ def test_the_worker_reads_the_upload_from_s3_and_keeps_it_when_embedded(s3, worl
     finally:
         db.close()
     # Kept: a study copies it as the file raters check the content against.
-    assert list(fake.objects) == [("uploads-bucket", f"uploads/{doc_id}.html")]
+    _drain_after_post_expiry(fake)
+    assert list(fake.objects) == [("uploads-bucket", f"uploads/sealed/{doc_id}.html")]
     assert list((tmp_path / "staging").iterdir()) == [], "the worker's copy is removed once read"
 
 
@@ -140,7 +154,7 @@ def test_completing_before_the_file_arrived_keeps_the_document_waiting(s3, world
     assert done.status_code == 200, done.text
     assert done.json()["status"] == "uploaded"
     again = client.post(f"/documents/{started['document_id']}/complete", headers=_headers(world))
-    assert again.status_code == 409, "a second complete must not queue the pipeline twice"
+    assert again.status_code == 200 and again.json() == done.json()
 
 
 def test_a_stored_file_over_the_limit_is_refused_and_removed(s3, world, monkeypatch):
@@ -158,6 +172,7 @@ def test_a_stored_file_over_the_limit_is_refused_and_removed(s3, world, monkeypa
     response = client.post(f"/documents/{started['document_id']}/complete", headers=_headers(world))
 
     assert response.status_code == 413
+    _drain_after_post_expiry(fake)
     assert fake.objects == {}
     with SessionLocal() as db:
         assert db.get(Document, started["document_id"]) is None
@@ -171,6 +186,7 @@ def test_deleting_a_document_removes_its_file_from_s3(s3, world):
     response = client.delete(f"/documents/{doc_id}", headers={"Authorization": f"Bearer {world['token']}"})
 
     assert response.status_code == 200, response.text
+    _drain_after_post_expiry(fake)
     assert fake.objects == {}
 
 
@@ -202,4 +218,24 @@ def test_deleting_a_course_removes_the_files_of_its_unfinished_documents(s3, wor
     response = client.delete(f"/courses/{world['course']}", headers={"Authorization": f"Bearer {world['token']}"})
 
     assert response.status_code == 200, response.text
+    _drain_after_post_expiry(fake)
     assert fake.objects == {}
+
+
+def test_the_worker_reads_the_completed_bytes_after_a_second_post(s3, world):
+    from pathlib import Path
+
+    fake, _ = s3
+    started = client.post(
+        "/documents/uploads", params={"course_id": world["course"]},
+        json={"filename": "a.html", "size": len(BODY)}, headers=_headers(world),
+    ).json()
+    fake.browser_post(started["upload"], BODY)
+    done = client.post(f"/documents/{started['document_id']}/complete", headers=_headers(world))
+    assert done.status_code == 200
+    fake.browser_post(started["upload"], b"<p>A second upload.</p>")
+
+    with SessionLocal() as db:
+        store, key = storage.uploaded_file(db.get(Job, done.json()["job_id"]).payload)
+        with store.local_copy(key) as path:
+            assert Path(path).read_bytes() == BODY

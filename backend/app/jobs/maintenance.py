@@ -1,14 +1,15 @@
-"""Clean-up of rows that only ever accumulate: finished jobs and refresh tokens
-that can no longer be used. Run periodically by the job worker (see
-job_queue._worker_loop), not per request."""
+"""Periodic cleanup of terminal jobs, expired tokens, and abandoned uploads."""
 
 import logging
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import or_
+from sqlalchemy import and_, delete, exists, or_, update
+from sqlalchemy.orm import aliased
 
 from app.config import settings
 from app.db import WorkerSessionLocal
+from app.jobs.failures import newer_job_matches
+from app.jobs.file_deletions import ABANDONED_UPLOAD_AGE, drain_file_deletions, schedule_upload_deletion
 from app.models import (
     Document,
     DocumentStatus,
@@ -19,7 +20,7 @@ from app.models import (
     RefreshToken,
     StudyFile,
 )
-from app.storage import study_file_key, study_file_store, upload_key, upload_store
+from app.storage import study_file_key, upload_key
 
 logger = logging.getLogger(__name__)
 
@@ -27,9 +28,10 @@ logger = logging.getLogger(__name__)
 # deleted row is "not found"), so it is only kept briefly to help diagnose a
 # rotation problem.
 REVOKED_REFRESH_TOKEN_GRACE = timedelta(days=1)
-# A presigned POST expires after 15 minutes (app/storage.py); an hour leaves a slow upload that
-# started in time to finish and be completed.
-ABANDONED_UPLOAD_AGE = timedelta(hours=1)
+
+def _past_retention(job, status: JobStatus, now: datetime) -> tuple:
+    days = settings.done_job_retention_days if status == JobStatus.done else settings.failed_job_retention_days
+    return job.status == status, job.finished_at < now - timedelta(days=days)
 
 
 def purge_old_records() -> dict[str, int]:
@@ -41,19 +43,18 @@ def purge_old_records() -> dict[str, int]:
     now = datetime.now(UTC)
     db = WorkerSessionLocal()
     try:
-        finished_jobs = (
-            db.query(Job)
-            .filter(Job.status == JobStatus.done, Job.created_at < now - timedelta(days=settings.done_job_retention_days))
-            .delete(synchronize_session=False)
-        )
-        failed_jobs = (
-            db.query(Job)
-            .filter(
-                Job.status == JobStatus.failed,
-                Job.created_at < now - timedelta(days=settings.failed_job_retention_days),
-            )
-            .delete(synchronize_session=False)
-        )
+        newer = aliased(Job)
+        # Keep the fact that a failure was replaced even after its replacement ages out.
+        db.execute(update(Job).where(
+            Job.status == JobStatus.failed, ~Job.superseded,
+            exists().where(
+                *newer_job_matches(newer),
+                or_(and_(*_past_retention(newer, JobStatus.done, now)),
+                    and_(*_past_retention(newer, JobStatus.failed, now))),
+            ),
+        ).values(superseded=True))
+        finished_jobs = db.query(Job).filter(*_past_retention(Job, JobStatus.done, now)).delete(synchronize_session=False)
+        failed_jobs = db.query(Job).filter(*_past_retention(Job, JobStatus.failed, now)).delete(synchronize_session=False)
         tokens = (
             db.query(RefreshToken)
             .filter(
@@ -69,40 +70,31 @@ def purge_old_records() -> dict[str, int]:
             db.query(model).filter(model.expires_at < now).delete(synchronize_session=False)
             for model in (LtiLoginState, LtiLaunchCode)
         )
-        # Documents whose file never arrived: the client stopped between asking where to send it
-        # and reporting it sent. The rows go first, then the file, if part of it arrived: course files
-        # are kept for studies, so no lifecycle rule expires them.
         abandoned = (
             db.query(Document)
             .filter(Document.status == DocumentStatus.awaiting_upload,
                     Document.created_at < now - ABANDONED_UPLOAD_AGE)
-            .all()
+            .with_for_update(skip_locked=True).all()
         )
-        abandoned_keys = [upload_key(doc.id, doc.filename) for doc in abandoned]
         for doc in abandoned:
+            schedule_upload_deletion(db, "uploads", upload_key(doc.id, doc.filename), None,
+                                     awaiting=True, created_at=doc.created_at)
             db.delete(doc)
-        # The same for a study's reference files. Their prefix has no lifecycle rule, so the file
-        # goes too, if part of it arrived.
-        abandoned_files = (
-            db.query(StudyFile)
-            .filter(StudyFile.status == "awaiting_upload", StudyFile.created_at < now - ABANDONED_UPLOAD_AGE)
-            .all()
-        )
-        abandoned_file_keys = [study_file_key(file.id, file.filename) for file in abandoned_files]
+        abandoned_files = db.execute(
+            delete(StudyFile).where(StudyFile.status == "awaiting_upload",
+                                    StudyFile.created_at < now - ABANDONED_UPLOAD_AGE)
+            .returning(StudyFile.id, StudyFile.filename, StudyFile.created_at)
+        ).all()
         for file in abandoned_files:
-            db.delete(file)
+            schedule_upload_deletion(db, "study_files", study_file_key(file.id, file.filename), None,
+                                     awaiting=True, created_at=file.created_at)
         db.commit()
     finally:
         db.close()
-    store = upload_store()
-    for key in abandoned_keys:
-        store.delete(key)
-    files = study_file_store()
-    for key in abandoned_file_keys:
-        files.delete(key)
+    drain_file_deletions()
 
     removed = {"jobs": finished_jobs + failed_jobs, "refresh_tokens": tokens, "lti": lti,
-               "abandoned_uploads": len(abandoned_keys) + len(abandoned_file_keys)}
+               "abandoned_uploads": len(abandoned) + len(abandoned_files)}
     if any(removed.values()):
         logger.info(
             f"[maintenance] removed {removed['jobs']} old job(s), {removed['refresh_tokens']} dead refresh token(s), "

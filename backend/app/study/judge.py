@@ -18,7 +18,7 @@ from app.generation.evaluation import (
     judge_module,
 )
 from app.generation.study_packets import blind_module_packet
-from app.jobs.queue import hold, is_terminal_error, jittered_backoff
+from app.jobs.queue import LostJob, hold, is_terminal_error, jittered_backoff
 from app.llm import gateway
 from app.llm.catalog import GatewayUnavailable, fetch_model_info
 from app.llm.judge import eligible_judges, is_quota_error, model_family
@@ -165,6 +165,7 @@ def run_study_judge_step(queued: Job) -> None:
                 # A malformed reply is re-asked inside the call, so there can be several calls: all pinned.
                 if not calls or any(c["served_model"].split("/")[-1] != expected.split("/")[-1] for c in calls):
                     raise ValueError("Gateway did not report the pinned judge model; rating was not saved")
+                hold(db, queued)
                 upsert_rating(db, by_id[item_id], alias, calls[-1]["served_model"], evaluation)
                 db.commit()  # Preserve each rating when a later one hits quota or the worker stops.
 
@@ -179,6 +180,8 @@ def run_study_judge_step(queued: Job) -> None:
                     select(Rating.judge_model).where(Rating.study_item_id == m.id,
                                                      Rating.rater_kind == "llm_judge")))} for m in members}
             result = outcomes[str(item.id)]
+        except LostJob:
+            raise
         except Exception as exc:
             db.rollback()
             job = hold(db, queued)

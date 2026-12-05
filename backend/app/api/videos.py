@@ -44,10 +44,11 @@ from app.generation.video_script import (
     revise_video_script,
     text_words_in_formula,
 )
+from app.jobs.file_deletions import schedule_file_deletions
 from app.jobs.queue import enqueue_job
 from app.llm.media import DEFAULT_IMAGE_MODEL, DEFAULT_VOICE, IMAGE_MODELS, VOICES
 from app.models import Course, Document, Job, JobStatus, JobType, MediaStatus, User, Video
-from app.storage import delete_media_files, media_keys_for_video, media_store
+from app.storage import media_keys_for_video, media_store
 from app.video.illustrations import scenes_to_draw
 from app.video.render import lost_pictures, rendered_captions
 from app.video.slides import render_slide, slide_tag
@@ -371,8 +372,8 @@ def _save_scenes(db: Session, video: Video, stored: list, scenes: list[dict]) ->
         s[f] for s in stored for f in ("image_key", "voice_key") if s.get(f) and s[f] not in kept))
     video.scenes = scenes
     video.draft_version += 1
+    schedule_file_deletions(db, "media", dropped)
     db.commit()
-    delete_media_files(dropped)
     db.refresh(video)
 
 
@@ -470,6 +471,16 @@ def generate_video(
     return {"id": video.id, "job_id": job.id}
 
 
+def _video_for_job(db: Session, video_id: uuid.UUID, user: User) -> Video:
+    video = _owned_video(db, video_id, user)
+    # Deletion locks the document before cascading to its videos. Take the FK's lock
+    # before locking the video, so enqueueing cannot hold the locks in reverse order.
+    if db.scalar(select(Document.id).where(Document.id == video.document_id)
+                 .with_for_update(read=True, key_share=True)) is None:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    return _owned_video(db, video_id, user, lock=True)
+
+
 def _refuse_while_busy(db: Session, video: Video) -> None:
     # The video row is locked by the caller, so two clicks cannot both pass this.
     job = _job_in_flight(db, video)
@@ -486,7 +497,7 @@ def queue_illustrations(
 ):
     """Queues the drawing of the scenes asked for. Every picture counts against the day's limit,
     and the job is given the scenes counted, so what is drawn is what was counted."""
-    video = _owned_video(db, video_id, current_user, lock=True)
+    video = _video_for_job(db, video_id, current_user)
     _refuse_while_busy(db, video)
     scenes = [Scene.model_validate(s) for s in video.scenes]
     try:
@@ -513,7 +524,7 @@ def queue_illustrations(
 def queue_render(video_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Queues a render of the draft as it is. What would fail the render at its start (too long, a
     picture missing) is refused here, before anything is counted."""
-    video = _owned_video(db, video_id, current_user, lock=True)
+    video = _video_for_job(db, video_id, current_user)
     _refuse_while_busy(db, video)
     scenes = [Scene.model_validate(s) for s in video.scenes]
     problems = prepare_for_render(scenes) + lost_pictures(scenes)
@@ -586,9 +597,8 @@ def delete_video(video_id: uuid.UUID, db: Session = Depends(get_db), current_use
     db.execute(delete(Job).where(Job.document_id == video.document_id,
                                  Job.payload["video_id"].astext == str(video.id)))
     db.delete(video)
+    schedule_file_deletions(db, "media", keys)
     db.commit()
-    # Committed first: a file without its row is harmless, a row whose file is gone is not.
-    delete_media_files(keys)
     return {"deleted": True}
 
 

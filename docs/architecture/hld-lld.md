@@ -124,6 +124,9 @@ stateDiagram-v2
 Bảy loại job: `document_pipeline`, `module_generation`, `flashcard_generation`, `video_script`, `video_images`, `video_render`, `study_judge`.
 `handle_job_error` đánh dấu job và đối tượng của nó (document, set, video) thất bại trong một transaction.
 Worker và renderer xin ECS scale-in protection khi đang có job; khi bị dừng, nó trả job về hàng đợi sau 100 s mà không tính một lần thử.
+Luồng quét lease chạy riêng với các job, dọn dữ liệu và đồng bộ danh sách Moodle.
+Thời hạn giữ job tính từ lúc chuyển sang `done` hoặc `failed`.
+Lỗi đã có job thay thế vẫn được ẩn khi job thay thế hết thời hạn giữ.
 
 ### 2.4 Nạp tài liệu
 
@@ -131,13 +134,20 @@ Worker và renderer xin ECS scale-in protection khi đang có job; khi bị dừ
 flowchart LR
   U[Trình duyệt] -->|B1: tạo document| API
   U -->|B2: presigned POST| S3[(S3 uploads/)]
-  U -->|B3: báo xong| API --> Q[job document_pipeline]
+  U -->|B3: báo xong| API --> SEAL[Bản gốc đã chốt] --> Q[job document_pipeline]
   Q --> X[extract<br/>PDF: PyMuPDF + OCR + đọc lại công thức<br/>PPTX: slide, bảng, notes<br/>audio/video: Whisper 600 s]
   X --> C[chunk theo cấu trúc<br/>340 token, có locator]
   C --> E[embed qua gateway<br/>embed-default]
   E --> DB[(chunks + vector)]
-  E --> D[xóa file gốc]
+  SEAL --> REF[Giữ bản gốc để tham chiếu trong nghiên cứu]
 ```
+
+API chốt bản sao riêng trên S3 trước khi ghi nhận tải xong.
+Biểu mẫu ký sẵn chỉ ghi vào khóa đầu vào.
+Với kho local, API kiểm tra lại trạng thái dưới khóa hàng ngay trước khi đổi tên tệp đã nhận.
+Một lần báo xong gửi lại trả về cùng job nhập liệu trong thời gian job đó còn được giữ.
+Các thao tác xóa ghi khóa tệp cần dọn trong cùng giao dịch với việc xóa hàng dữ liệu.
+Worker dọn các khóa này và thử lại từng khóa khi kho lưu trữ gặp lỗi.
 
 ### 2.5 Truy hồi
 
@@ -174,7 +184,9 @@ flowchart TB
 
 Mỗi mô-đun khoảng 14-25 lệnh gọi model.
 Điều kiện no-RAG của nghiên cứu chạy cùng các bước, bỏ khối nguồn; mô-đun đối chứng không xuất bản được.
-Mỗi bước xong (Learning Objective, Content, Slides, Example, từng câu hỏi) được ghi ngay vào `jobs.checkpoint`; job chạy lại sau khi bị dừng hoặc lỗi bắt đầu từ bước chưa xong, nên không trả tiền hai lần cho một lệnh gọi model.
+Worker kiểm tra lease trước khi ghi mỗi bước đã xong (Learning Objective, Content, Slides, Example, từng câu hỏi) vào `jobs.checkpoint`.
+Checkpoint lưu đầu ra, model thực tế và số liệu thời gian, token, chi phí đã nhận.
+Lần chạy tiếp tục dùng lại đầu ra và gộp số liệu của từng bước đã lưu vào mô-đun.
 
 ### 2.7 Flashcard và video
 

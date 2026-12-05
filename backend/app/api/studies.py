@@ -28,6 +28,7 @@ from app.generation.module_generation_pipeline import (
     normalize_generation_payload,
 )
 from app.generation.study_packets import blind_module_packet
+from app.jobs.file_deletions import schedule_file_deletions
 from app.jobs.queue import enqueue_job
 from app.models import (
     Course,
@@ -358,10 +359,8 @@ def remove_item(study_id: uuid.UUID, item_id: uuid.UUID, db: Session = Depends(g
     # given anything stays: the admin is about to give them something.
     emptied = {email for email, keys in before.items() if keys == [key]}
     study.rater_emails = [email for email in study.rater_emails or [] if email.lower() not in emptied]
+    schedule_file_deletions(db, "study_files", copies)
     db.commit()
-    # After the commit: a file without its row is harmless, a row without its file cannot play.
-    for copy in copies:
-        study_file_store().delete(copy)
     return [_item_out(i) for i in _items(db, study_id)]
 
 

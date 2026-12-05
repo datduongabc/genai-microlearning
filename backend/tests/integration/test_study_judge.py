@@ -479,3 +479,32 @@ def test_re_asked_judge_reply_served_by_another_model_is_refused(world, fake, mo
     assert result["status"] == "done" and result["results"][0]["status"] == "pending"
     assert "pinned judge model" in result["results"][0]["error"]
     assert judge_rows(sid) == {}
+
+
+def test_a_judge_that_loses_its_lease_cannot_save_a_rating(world, fake, monkeypatch):
+    from app.jobs.queue import LostJob, release_jobs_of
+
+    sid = create_study(world)
+    load(world, sid, module_ids=[str(world["rag"])])
+    jid = start(world, sid).json()["job_id"]
+    with SessionLocal() as db:
+        job = db.get(Job, uuid.UUID(jid))
+        job.status = JobStatus.running
+        job.locked_by = "stopping-judge"
+        db.commit()
+        db.refresh(job)
+        db.expunge(job)
+
+    complete = litellm.completion
+
+    def complete_after_release(**kwargs):
+        if not fake:
+            assert release_jobs_of(["stopping-judge"]) == 1
+        return complete(**kwargs)
+
+    monkeypatch.setattr(litellm, "completion", complete_after_release)
+    with pytest.raises(LostJob):
+        execute_job_step(job)
+
+    assert fake
+    assert judge_rows(sid) == {}

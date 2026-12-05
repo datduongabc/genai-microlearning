@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.auth.security import create_access_token
 from app.db import SessionLocal
+from app.jobs.file_deletions import drain_file_deletions
 from app.main import app
 from app.models import Chunk, Course, Document, Module, User
 from app.models.media import Video
@@ -223,6 +224,7 @@ def test_deleting_a_document_removes_its_media_files(media_world):
     store, ids = media_world
     response = client.delete(f"/documents/{ids['document']}", headers={"Authorization": f"Bearer {ids['token']}"})
     assert response.status_code == 200
+    drain_file_deletions()
     assert [store.size(key) for key in MEDIA_KEYS] == [None] * len(MEDIA_KEYS)
 
 
@@ -230,4 +232,64 @@ def test_deleting_a_course_removes_its_media_files(media_world):
     store, ids = media_world
     response = client.delete(f"/courses/{ids['course']}", headers={"Authorization": f"Bearer {ids['token']}"})
     assert response.status_code == 200
+    drain_file_deletions()
     assert [store.size(key) for key in MEDIA_KEYS] == [None] * len(MEDIA_KEYS)
+
+
+def test_the_worker_cannot_claim_a_job_once_its_document_is_being_deleted(monkeypatch):
+    from app.api import documents
+    from app.jobs import queue
+    from app.models import Job
+
+    token, _ = _make_authed_user()
+    document_id, _, _ = _make_document_with_children(_make_course(token))
+    _add_job(document_id, "queued")
+    real_commit = documents.commit_deletion
+    monkeypatch.setattr(queue, "queue_filter", lambda: Job.document_id == document_id)
+
+    def commit_after_claim_attempt(db):
+        assert queue.claim_next_job("concurrent-worker") is None
+        real_commit(db)
+
+    monkeypatch.setattr(documents, "commit_deletion", commit_after_claim_attempt)
+    assert client.delete(f"/documents/{document_id}", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+
+
+def test_document_deletion_retries_only_the_store_keys_that_failed(media_world, monkeypatch):
+    from app.jobs.maintenance import purge_old_records
+    from app.storage import LocalUploadStore
+
+    store, ids = media_world
+    real_delete = LocalUploadStore.delete
+    fail_key = MEDIA_KEYS[1]
+
+    def temporarily_unavailable(self, key):
+        if key == fail_key:
+            raise OSError("temporary storage outage")
+        real_delete(self, key)
+
+    monkeypatch.setattr(LocalUploadStore, "delete", temporarily_unavailable)
+    response = client.delete(f"/documents/{ids['document']}", headers={"Authorization": f"Bearer {ids['token']}"})
+    assert response.status_code == 200
+    assert not _row_exists(Document, str(ids["document"]))
+
+    purge_old_records()
+    assert [key for key in MEDIA_KEYS if store.size(key) is not None] == [fail_key]
+
+    attempted = []
+
+    def restored(self, key):
+        if key in MEDIA_KEYS:
+            attempted.append(key)
+        real_delete(self, key)
+
+    from datetime import UTC, datetime
+
+    from app.models.models import FileDeletion
+
+    with SessionLocal.begin() as db:
+        db.get(FileDeletion, ("media", fail_key)).not_before = datetime.now(UTC)
+    monkeypatch.setattr(LocalUploadStore, "delete", restored)
+    purge_old_records()
+    assert attempted == [fail_key]
+    assert store.size(fail_key) is None

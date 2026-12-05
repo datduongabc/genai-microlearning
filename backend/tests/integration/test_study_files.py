@@ -9,6 +9,7 @@ import pytest
 from app.config import settings
 from app.db import SessionLocal
 from app.jobs import maintenance
+from app.jobs.file_deletions import drain_file_deletions
 from app.models import StudyFile
 from app.storage import study_file_key, study_file_store
 from tests.integration.test_blind_ratings import blind as blind_study
@@ -146,6 +147,7 @@ def test_deleting_a_file_clears_the_packets_and_the_store(blind):
 
     assert client.delete(f"/studies/{blind['sid']}/files/{file['id']}", headers=blind["headers"]).status_code == 200
 
+    drain_file_deletions()
     assert study_file_store().size(key) is None
     assert all(i["reference_file_id"] is None for i in _admin_items(blind))
 
@@ -163,3 +165,31 @@ def test_maintenance_removes_an_upload_that_never_finished(blind):
     with SessionLocal() as db:
         assert db.get(StudyFile, uuid.UUID(stale)) is None
         assert db.get(StudyFile, uuid.UUID(fresh)) is not None
+
+
+def test_completed_study_file_uses_the_sealed_s3_copy(blind, monkeypatch):
+    from app import storage
+    from tests.unit.test_upload_store import FakeS3
+
+    fake = FakeS3()
+    monkeypatch.setattr(storage, "_s3_client", lambda: fake)
+    monkeypatch.setattr(settings, "upload_store", "s3")
+    monkeypatch.setattr(settings, "upload_s3_bucket", "study-bucket")
+    monkeypatch.setattr(storage.S3UploadStore, "presigned_get", lambda self, key, _name: self.prefix + key)
+    base = f"/studies/{blind['sid']}/files"
+    created = client.post(base, headers=blind["headers"], json={"filename": "a.pdf", "size": len(BODY)})
+    started = created.json()
+    file_path = f"{base}/{started['file_id']}"
+    fake.browser_post(started["upload"], BODY)
+    completed = client.post(f"{file_path}/complete", headers=blind["headers"])
+    assert completed.status_code == 200, completed.text
+    fake.browser_post(started["upload"], b"A second upload")
+    link = client.get(f"{file_path}/download", headers=blind["headers"]).json()
+    assert fake.objects[("study-bucket", link["url"])] == BODY
+    item = next(i for i in _admin_items(blind) if i["group"] == "rag_llm")
+    assert _set(blind, item["id"], started["file_id"]).status_code == 200
+    reference = f"/studies/mine/{blind['sid']}/items/{item['id']}/reference"
+    rater = client.get(reference, headers=blind["second_headers"])
+    assert rater.status_code == 200
+    assert rater.json()["url"] == link["url"]
+    assert client.get(reference, headers=blind["outsider_headers"]).status_code == 404

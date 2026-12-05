@@ -1,16 +1,16 @@
 import uuid
 from pathlib import Path
 
-import anyio
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
-from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from app.api.deletion import check_study_references, commit_deletion, refuse_while_working
 from app.api.deps import get_current_user, is_course_author, require_author, require_authored_course
 from app.api.media_common import document_passages
+from app.api.upload_body import save_upload_body
 from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
 from app.ingestion.document_readers import (
@@ -18,6 +18,11 @@ from app.ingestion.document_readers import (
     SUPPORTED_EXTENSIONS,
 )
 from app.jobs.failures import open_failures, status_error
+from app.jobs.file_deletions import (
+    ABANDONED_UPLOAD_AGE,
+    schedule_file_deletions,
+    schedule_upload_deletion,
+)
 from app.jobs.queue import enqueue_job
 from app.models import (
     Course,
@@ -32,9 +37,8 @@ from app.models import (
 from app.storage import (
     LocalUploadStore,
     S3UploadStore,
-    delete_media_files,
+    completed_upload,
     media_keys_for_document,
-    staging_dir,
     upload_key,
     upload_store,
 )
@@ -89,13 +93,18 @@ def _refuse_while_processing(db: Session, course_id: uuid.UUID, *, other_than: u
         )
 
 
-def _owned_document(db: Session, document_id: uuid.UUID, user: User, *, lock_course: bool = False) -> Document:
+def _owned_document(
+    db: Session, document_id: uuid.UUID, user: User, *, lock: bool = False, lock_course: bool = False,
+) -> Document:
     doc = db.get(Document, document_id)
     if doc is None or not is_course_author(db, doc.course, user):
         raise HTTPException(status_code=404, detail="Document not found")
-    if lock_course:
-        # An explicit SELECT: the course is already loaded, and a get() could answer from the session.
-        db.execute(select(Course.id).where(Course.id == doc.course_id).with_for_update())
+    if lock_course and not db.scalar(select(func.lock_upload_course(doc.course_id))):
+        raise HTTPException(status_code=404, detail="Document not found")
+    if lock or lock_course:
+        doc = db.get(Document, document_id, populate_existing=True, with_for_update=True)
+        if doc is None:
+            raise HTTPException(status_code=404, detail="Document not found")
     return doc
 
 
@@ -146,36 +155,30 @@ async def put_document_content(
     Where S3 is the store the browser posts to S3 instead, so this answers 404 there. No
     transaction is open while the body streams in, so a slow upload holds no database
     connection."""
-    if not isinstance(upload_store(), LocalUploadStore):
+    store = upload_store()
+    if not isinstance(store, LocalUploadStore):
         raise HTTPException(status_code=404, detail="Not found")
 
-    def owned_awaiting() -> str:
-        doc = _owned_document(db, document_id, current_user)
+    def owned_awaiting(*, lock: bool = False) -> str:
+        doc = _owned_document(db, document_id, current_user, lock=lock)
         if doc.status != DocumentStatus.awaiting_upload:
             raise HTTPException(status_code=409, detail="Tài liệu này đã được tải lên.")
-        filename = doc.filename
+        return doc.filename
+
+    def filename_before_stream() -> str:
+        filename = owned_awaiting()
         db.commit()
         return filename
 
-    filename = await run_in_threadpool(owned_awaiting)
+    def save(path: Path) -> None:
+        filename = owned_awaiting(lock=True)
+        store.save(path, upload_key(document_id, filename))
+        db.commit()
+
+    filename = await run_in_threadpool(filename_before_stream)
     suffix = Path(filename).suffix.lower()
     size_limit, size_error = _size_limit(suffix)
-    # Written to disk block by block and stopped as soon as it passes the limit: a 1 GB video
-    # is never held in memory.
-    pending_path = staging_dir() / f"pending-{uuid.uuid4()}{suffix}"
-    try:
-        size = 0
-        async with await anyio.open_file(pending_path, "wb") as f:
-            async for block in request.stream():
-                size += len(block)
-                if size > size_limit:
-                    raise HTTPException(status_code=413, detail=size_error)
-                await f.write(block)
-        if size == 0:
-            raise HTTPException(status_code=422, detail="Tệp rỗng.")
-        await run_in_threadpool(upload_store().save, pending_path, upload_key(document_id, filename))
-    finally:
-        pending_path.unlink(missing_ok=True)
+    size = await save_upload_body(request, suffix, size_limit, size_error, save)
     return {"id": document_id, "size": size}
 
 
@@ -187,29 +190,36 @@ def complete_upload(
 ):
     """Step 3 of 3: the file is in the store; check its size and queue the pipeline.
 
-    The course row is locked only here, for one query and an insert, so that two uploads that
-    finish together cannot both pass the one-document-at-a-time check."""
+    The course lock serializes completions, including those by different instructors.
+    The document lock also serializes completion with the final rename of a local PUT."""
     doc = _owned_document(db, document_id, current_user, lock_course=True)
     if doc.status != DocumentStatus.awaiting_upload:
-        raise HTTPException(status_code=409, detail="Tài liệu này đã được tải lên.")
-    store, storage_key = upload_store(), upload_key(doc.id, doc.filename)
+        existing = db.scalar(
+            select(Job.id).where(Job.document_id == doc.id, Job.job_type == JobType.document_pipeline)
+            .order_by(Job.created_at.desc()).limit(1)
+        )
+        if existing is None:
+            raise HTTPException(status_code=409, detail="Tài liệu này đã được tải lên.")
+        return {"id": doc.id, "status": doc.status, "job_id": existing}
 
-    size = store.size(storage_key)
+    store, original_key = upload_store(), upload_key(doc.id, doc.filename)
+    storage_key, size = completed_upload(store, original_key)
     if size is None:
-        # The client may call too early or retry after a failed upload: keep the document.
         raise HTTPException(status_code=409, detail="Chưa nhận được tệp, hãy tải lên trước.")
     size_limit, size_error = _size_limit(Path(doc.filename).suffix.lower())
     try:
         if size > size_limit:
-            # S3 already refuses a larger POST; this is the last guard, e.g. for a stale policy.
             raise HTTPException(status_code=413, detail=size_error)
         _refuse_while_processing(db, doc.course_id, other_than=doc.id)
     except HTTPException:
+        schedule_upload_deletion(db, "uploads", original_key, None, awaiting=True, created_at=doc.created_at)
         db.delete(doc)
         db.commit()
-        store.delete(storage_key)
         raise
 
+    if storage_key != original_key:
+        doc.storage_key = storage_key
+        schedule_file_deletions(db, "uploads", [original_key], not_before=doc.created_at + ABANDONED_UPLOAD_AGE)
     doc.status = DocumentStatus.uploaded
     job = enqueue_job(
         db, job_type=JobType.document_pipeline, step="extract",
@@ -242,16 +252,14 @@ def list_documents(
 ):
     require_authored_course(db, db.get(Course, course_id), current_user)
 
-    docs = (
-        db.query(Document)
-        # trước đây len(d.modules) bên dưới lazy-load 1 truy vấn/document
-        # (N+1) -- eager-load 1 lần cho toàn bộ danh sách.
-        .options(selectinload(Document.modules))
+    module_count = select(func.count()).where(Module.document_id == Document.id).correlate(Document).scalar_subquery()
+    docs = db.execute(
+        select(Document.id, Document.filename, Document.status, Document.created_at,
+               Document.extraction_warnings, Document.learner_access, module_count.label("module_count"))
         # A document whose file never arrived is not one yet; the hourly clean-up removes it.
-        .filter(Document.course_id == course_id, Document.status != DocumentStatus.awaiting_upload)
+        .where(Document.course_id == course_id, Document.status != DocumentStatus.awaiting_upload)
         .order_by(Document.created_at.desc())
-        .all()
-    )
+    ).all()
     # The jobs table is the source of truth for "a module is being generated"
     # (the generate endpoint's 409 guard reads it too), so the UI can show it
     # after a refresh or from another tab.
@@ -273,7 +281,7 @@ def list_documents(
             "filename": d.filename,
             "status": d.status,
             "created_at": d.created_at,
-            "module_count": len(d.modules),
+            "module_count": d.module_count,
             "generating": d.id in generating_ids,
             "failures": failures.get(d.id, []),
             "extraction_warnings": d.extraction_warnings,
@@ -303,24 +311,16 @@ def set_learner_access(
 def delete_document(
     document_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
-    """Cascades to chunks/modules/quizzes/evaluations via ON DELETE CASCADE
-    (migration 3d8f2a1c6e9b). Also removes the uploaded file from disk if
-    the pipeline never got far enough to clean it up itself (document_pipeline
-    only deletes it after a successful embed step)."""
-    doc = db.get(Document, document_id)
-    if doc is None or not is_course_author(db, doc.course, current_user):
-        raise HTTPException(status_code=404, detail="Document not found")
+    """Delete the document and its children, and schedule removal of their files."""
+    doc = _owned_document(db, document_id, current_user, lock=True)
 
     check_study_references(db, db.scalars(select(Module.id).where(Module.document_id == document_id)))
     refuse_while_working(db, [document_id])
-    storage_key = upload_key(document_id, doc.filename)
-    media_keys = media_keys_for_document(db, document_id)
+    schedule_upload_deletion(db, "uploads", upload_key(doc.id, doc.filename), doc.storage_key,
+                             awaiting=doc.status == DocumentStatus.awaiting_upload, created_at=doc.created_at)
+    schedule_file_deletions(db, "media", media_keys_for_document(db, document_id))
     db.delete(doc)
     commit_deletion(db)
-
-    # Committed first: a file without its row is harmless, a row whose file is gone is not.
-    upload_store().delete(storage_key)
-    delete_media_files(media_keys)
 
     return {"status": "deleted"}
 

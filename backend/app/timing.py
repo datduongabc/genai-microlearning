@@ -14,13 +14,21 @@ _stage: contextvars.ContextVar[str | None] = contextvars.ContextVar("_stage", de
 
 
 @contextlib.contextmanager
-def capture_timings():
+def capture_timings(*, inherit: bool = False):
     spans: list[dict] = []
     token = _spans.set(spans)
     try:
         yield spans
     finally:
         _spans.reset(token)
+        if inherit:
+            replay_timings(spans)
+
+
+def replay_timings(spans: list[dict]) -> None:
+    captured = _spans.get()
+    if captured is not None:
+        captured.extend(spans)
 
 
 def record(kind: str, seconds: float, **extra) -> None:
