@@ -3,6 +3,7 @@
 Trạng thái: chốt ngày 2026-11-05, dừng đo có trả phí theo quyết định của tác giả. Số đo trên một máy, chưa kiểm chứng trên AWS. Mọi số đo nằm ở
 [`docs/measurements/2026-11-05-real-llm-and-jev.md`](../measurements/2026-11-05-real-llm-and-jev.md). Tài liệu này thay các phần tương ứng của
 [`scalable-design.md`](scalable-design.md): thay reranker tự host bằng Jev, gộp chat vào `api`, và thêm kiểm soát tải LLM.
+Xem [HLD và LLD](hld-lld.md) cho kiến trúc đã triển khai hiện nay.
 
 ## Tóm tắt
 
