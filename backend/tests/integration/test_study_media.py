@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from app.auth.security import create_access_token
 from app.db import SessionLocal
+from app.jobs.file_deletions import drain_file_deletions
 from app.models import Document, FlashcardSet, MediaStatus, Video
 from tests.integration.test_studies import client, create_study, world  # noqa: F401
 
@@ -226,4 +227,5 @@ def test_a_video_packet_keeps_playing_after_the_lecturer_renders_again_and_goes_
 
     assert played.status_code == 200 and played.content == b"what was rated"
     client.delete(f"/studies/{sid}/items/{item['id']}", headers=world["headers"]).raise_for_status()
+    drain_file_deletions()
     assert study_file_store().size(copy) is None
