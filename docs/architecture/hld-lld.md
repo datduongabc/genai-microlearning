@@ -1,6 +1,6 @@
 # HLD và LLD
 
-Trạng thái: cập nhật 2026-11-20, khớp với main sau PR #188.
+Trạng thái: cập nhật 2026-12-05, khớp với kiến trúc hiện hành (đã bỏ `embedder` và `reranker` tự host, backup RDS demo 7 ngày).
 Thay bộ ảnh PNG ngày 05-06/11 trong `hld-lld/`, vốn thiếu flashcard, video, SCORM, trang học viên, OpenRouter, đồng giảng viên và hồ sơ production.
 Hình viết bằng Mermaid để GitHub tự vẽ và sửa được bằng tay; script vẽ ảnh cũ đã mất.
 Số đo nằm trong report (mục Results), tài liệu này chỉ mô tả thiết kế.
@@ -24,16 +24,12 @@ flowchart LR
     W[worker<br/>job queue]
     R[renderer<br/>dựng video, 0-n task]
     GW[llm-gateway<br/>LiteLLM, min 2 task]
-    EMB[embedder<br/>TEI Qwen3-0.6B]
-    RR[reranker Jina<br/>chỉ khi chọn jina]
   end
   API & W & R --> DB[(RDS PostgreSQL 16<br/>pgvector, RLS, queue)]
   API --> VK[(Valkey<br/>rate limit)]
   API & W & R --> S3[(S3<br/>uploads/, media/, study-files/)]
-  API & W & R --> GW --> OR[OpenRouter<br/>chat, judge, TTS, ảnh, Whisper]
-  GW --> EMB
-  API & W -. mặc định .-> JEV[Jev rerank API]
-  API & W -. tùy chọn .-> RR
+  API & W & R --> GW --> OR[OpenRouter<br/>chat, embedding, judge, TTS, ảnh, Whisper]
+  API & W -. tùy chọn .-> JEV[Jev rerank API]
   W -- Book, Quiz, NRPS --> M
 ```
 
@@ -52,8 +48,7 @@ Mọi lệnh gọi model đi qua gateway, chỉ gateway giữ khóa OpenRouter; 
 | worker | 1-8 task, 4 job mỗi task | 2-12 task, 1 vCPU, 3 GB, 4 job mỗi task |
 | renderer | 0-4 task, 2 vCPU, 4 GB, 1 video mỗi task | 0-8 task |
 | gateway | 2-4 task, scale theo CPU | 2-6 task, 1 vCPU |
-| embedder | 1-2 task, 4 vCPU, 8 GB | 1-3 task |
-| RDS | `db.t4g.medium`, single-AZ, backup 1 ngày | `db.m7g.large`, Multi-AZ, chống xóa, backup 14 ngày |
+| RDS | `db.t4g.medium`, single-AZ, backup 7 ngày | `db.m7g.large`, Multi-AZ, chống xóa, backup 14 ngày |
 | Kết nối DB khi tải đầy | 393/407 | 741/897 (Terraform check chặn nếu vượt) |
 
 Hồ sơ production chưa được apply và chưa load test; nó được `terraform test` kiểm tra trên AWS giả lập trong CI.
@@ -156,7 +151,7 @@ flowchart LR
   Q[Câu hỏi] --> DENSE[pgvector cosine]
   Q --> BM[BM25<br/>cache theo scope]
   DENSE & BM --> RRF[RRF k=60]
-  RRF --> RR{Jev hoặc Jina}
+  RRF --> RR{Jev}
   RR -->|lỗi| RRF2[giữ thứ tự hybrid]
   RR --> K[adaptive-k, sàn 8<br/>hoặc k cố định]
   K --> N[+ 2 chunk lân cận<br/>cho Content]

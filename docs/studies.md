@@ -180,7 +180,7 @@ và trả về ngay; request không chờ LLM. Job chấm lần lượt mọi đ
 cứu bằng `judge_module` trong `app/generation/evaluation.py`, trên chính gói
 tự chứa mà người chấm nhìn thấy, với mục tiêu hoàn tất hai alias chấm chung cho
 mỗi cặp theo [rubric mục 1](rubric.md#1-thiết-kế-nghiên-cứu). Mỗi lượt lưu một
-hàng `llm_judge` vào `ratings`: tám điểm kèm lý do, `hallucination_findings` và
+hàng `llm_judge` vào `ratings`: chín điểm kèm lý do, `quiz_flaws`, `hallucination_findings` và
 `overall_notes`. Lượt của alias bị bỏ dở giữa cặp vẫn được giữ, nên một đơn vị
 có thể có thêm điểm ngoài hai alias chung đã hoàn tất.
 Rubric và prompt không đổi.

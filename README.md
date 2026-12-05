@@ -48,20 +48,20 @@ Chính sách định tuyến, fallback và ghim model khi đo xem ở [docs/gate
 
 | Đường dẫn | Nội dung |
 | --- | --- |
-| `backend/app` | API và worker, chia theo chức năng: `api`, `auth`, `ingestion`, `retrieval`, `generation`, `chat`, `jobs`, `llm`, `lti`, `moodle`, `study`, `models`. |
+| `backend/app` | API và worker, chia theo chức năng: `api`, `auth`, `ingestion`, `retrieval`, `generation`, `export`, `video`, `chat`, `jobs`, `llm`, `lti`, `moodle`, `study`, `models`. |
 | `backend/alembic` | Migration, gồm cả role và policy RLS. |
 | `backend/tests` | Test unit, integration và e2e. |
 | `backend/scripts` | Script vận hành (tạo admin, đăng ký nền tảng LTI, embed lại) và các script đo. |
 | `frontend/src` | Trang, component, API client và test. |
 | `moodle-plugin/local_lms_bridge` | Plugin Moodle và test PHPUnit. |
-| `devops` | Compose, cấu hình gateway, image reranker, Caddy, load test, các kịch bản e2e trình duyệt và LTI. |
+| `devops` | Compose, cấu hình gateway, image Moodle, Caddy, load test, các kịch bản e2e trình duyệt và LTI. |
 | `infra` | Terraform cho AWS và script triển khai. |
 | `docs` | Báo cáo đo kèm dữ liệu thô, rubric, giao thức nghiên cứu, ghi chú thiết kế. |
 | `final-report` | Báo cáo cuối kỳ (chỉ lưu PDF trong git). |
 
 ## Yêu cầu
 
-- Docker và Docker Compose. Muốn embed bằng GPU thì cần thêm NVIDIA Container Toolkit.
+- Docker và Docker Compose.
 - Mã nguồn Moodle 5.2, tải riêng (xem bước 2 bên dưới).
 - Khóa API trong `devops/.env`:
   - `OPENROUTER_API_KEY` cho mọi model: GPT-6 Luna (mặc định), Gemini, Claude, DeepSeek và Whisper (phiên âm).
@@ -157,10 +157,10 @@ npm run build
 
 | Bộ test | Số test |
 | --- | ---: |
-| Backend unit / integration / e2e | 1.086 / 1.201 / 2 |
-| Frontend unit / integration | 127 / 215 |
+| Backend unit / integration / e2e | 1.179 / 1.250 / 2 |
+| Frontend unit / integration | 144 / 239 |
 | Plugin Moodle (PHPUnit) | 39 |
-| Terraform (`terraform test`, provider giả lập) | 8 |
+| Terraform (`terraform test`, provider giả lập) | 11 |
 
 CI (`.github/workflows/ci.yml`) có năm job: `backend`, `frontend`, `images`, `infra` và `moodle-plugin`.
 Job `images` build image backend và gateway từ đúng Dockerfile mà `deploy.sh` dùng, rồi quét bằng Trivy: lỗ hổng CRITICAL hoặc HIGH đã có bản vá làm pull request trượt.
@@ -179,17 +179,19 @@ Load test và kiểm thử lỗi nằm trong `devops/loadtest`. Kịch bản tr�
 | Chat, bốn model hiện có (Ragas, 50 câu) | GPT-6 Luna (mặc định): faithfulness 0,917, answer relevancy 0,776; bốn model 0,872–0,939 faithfulness |
 | Pilot 10 cặp module | RAG: 0/120 ý không có nguồn; không RAG: 17/101 |
 | Năm môn với Jev và Gemini 3.5 Flash Lite | Upload 33,7 s/tệp, chat 2,1 s, mô-đun 28,9 s |
-| Rubric v3, 19 cặp RAG / không RAG, hai judge khác họ | "Thông tin bịa": RAG 3,95 so với 2,84 (Claude) và 3,37 so với 2,21 (GPT), Holm p 0,007 và 0,018 |
+| Rubric v3, 29 cặp RAG / không RAG (10 Gemini, 9 DeepSeek, 10 GPT-6 Luna) | "Không bịa thông tin": Claude 4,17 so với 2,93 (Holm p < 0,001, trên bộ Luna đã làm sạch; 18/29 so với 27/29 mô-đun bị gắn cờ, McNemar p 0,012); GPT trên 19 cặp đầu 3,37 so với 2,21 (Holm p 0,018) |
+| Sinh mô-đun bằng GPT-6 Luna (mặc định, 11/28) | Trung bình 192 s và $0,033/mô-đun (10 tài liệu); 15 lần lặp trên 5 môn: 204 s và $0,035/mô-đun (AWS 11/18: $0,034) |
 | AWS, một môn (11/19) | Một task api 1 vCPU ~124 request/s, tự thêm task khi tải; chat 279 tin/phút; khôi phục RDS 16-18 phút, mất tối đa 7-8 phút dữ liệu |
 | AWS, sinh đồng thời và đọc có nghỉ (11/22) | 10 giảng viên cùng sinh mô-đun, flashcard, video: mọi job xong, chờ do autoscale; một task api giữ p95 dưới 1 s tới 86 request/s, bão hoà ~127 |
+| AWS, 4 task api và LTI (11/29, 40 môn) | 4 task api đạt 344,8 request/s (p95 770 ms ở 2.400 người dùng đọc); LTI trên AWS đạt 300–1.200 lượt (p95 0,26–0,39 s; giới hạn 1.000 lượt/phút mỗi IP qua Valkey) |
 | Mở LTI từ Moodle (đo ở máy) | Lần đầu 0,026 s; ~50-60 lượt/s mỗi vCPU; 300/300 học viên sau một địa chỉ NAT |
 | Prompt injection trong chat | 22/80 → 4/80 sau khi thêm luật chống chỉ thị nhúng |
 
 ## Giới hạn hiện tại
 
-- Chất lượng quiz còn thấp: đáp án đúng thường là phương án dài nhất, câu hỏi chủ yếu ở mức nhớ.
-- Chưa có người chấm thật; điểm rubric mới đến từ hai model judge khác họ trên 19 cặp mô-đun.
-- Trên AWS mới đo tải một môn; sức chứa 30.000 người dùng là ước tính từ số đo, chưa phải số đo ở quy mô đó.
+- Chất lượng quiz và độ khớp mức Bloom chưa được người chấm thật xác nhận: số đo rubric v1 cũ trên Gemini 3.5 Flash Lite ghi nhận đáp án đúng thường dài nhất và câu hỏi chủ yếu ở mức nhớ; sau khi thêm bước cân bằng độ dài phương án (`question_to_rebalance`), xáo lựa chọn và chuyển sang GPT-6 Luna, model judge trên rubric v3 chấm cao hơn (RAG 4,34–4,90 cho quiz và 3,76–5,00 cho Bloom trên 29 cặp, không khác biệt có ý nghĩa giữa RAG và không RAG), nhưng vẫn cần người chấm xác nhận.
+- Chưa có người chấm thật; điểm rubric v3 mới đến từ các model judge khác họ trên 29 cặp mô-đun.
+- Trên AWS mới đo tối đa 4 task api (40 môn, 2.400 người dùng đọc) và tới 1.200 lượt LTI; sức chứa 30.000 người dùng vẫn là ước tính từ số đo, chưa phải số đo ở quy mô đó.
 - Compose vẫn phục vụ frontend bằng Vite dev server (AWS phục vụ bản build tĩnh qua S3 và CloudFront).
 - Chưa có LTI Deep Linking và chưa trả điểm về Moodle: quiz xuất sang hoạt động Quiz gốc của Moodle nên điểm đã nằm bên Moodle.
 

@@ -2,7 +2,7 @@
 
 Giảng viên bấm vào một hoạt động External tool trong khóa học Moodle. Công cụ đăng nhập họ, không cần mật khẩu, và mở đúng khóa học tương ứng ở đây. Plugin `local_lms_bridge` vẫn giữ việc xuất Book và Quiz sang Moodle.
 
-Phạm vi bản này: launch cho giảng viên và sinh viên. Giảng viên dùng đủ công cụ; sinh viên chỉ chat với tài liệu của khóa (xem [Sinh viên](#sinh-viên)). Chưa có Deep Linking, trả điểm và danh sách lớp (xem [Giới hạn](#giới-hạn)).
+Phạm vi bản này: launch cho giảng viên và sinh viên, kèm đồng bộ danh sách lớp qua NRPS 2.0 để gỡ sinh viên đã rời lớp (xem [Rời lớp](#rời-lớp)). Giảng viên dùng đủ công cụ; sinh viên chat với tài liệu của khóa, xem video và lật flashcard đã giao (xem [Sinh viên](#sinh-viên)). Chưa có Deep Linking và trả điểm (xem [Giới hạn](#giới-hạn)).
 
 ## Cài đặt
 
