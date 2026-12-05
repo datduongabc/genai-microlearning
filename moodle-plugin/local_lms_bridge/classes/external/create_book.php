@@ -33,6 +33,10 @@ class create_book extends external_api {
             'actorid' => new external_value(PARAM_INT, 'Linked Moodle user whose capability authorizes this write'),
             'sectionnum' => new external_value(PARAM_INT, 'Muc trong khoa hoc', VALUE_DEFAULT, 0),
             'requestid' => new external_value(PARAM_ALPHANUMEXT, 'Stable key for retries', VALUE_DEFAULT, ''),
+            'sectionid' => new external_value(PARAM_INT, 'Section ID, or 0 to append a section', VALUE_DEFAULT, -1),
+            'acknowledgedcmids' => new external_multiple_structure(
+                new external_value(PARAM_INT, 'Previously acknowledged course module ID'), '', VALUE_DEFAULT, []
+            ),
         ]);
     }
 
@@ -41,7 +45,7 @@ class create_book extends external_api {
     }
 
     public static function execute(int $courseid, string $name, array $chapters, int $actorid, int $sectionnum = 0,
-            string $requestid = ''): int {
+            string $requestid = '', int $sectionid = -1, array $acknowledgedcmids = []): int {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/course/modlib.php');
 
@@ -52,6 +56,8 @@ class create_book extends external_api {
             'chapters'   => $chapters,
             'sectionnum' => $sectionnum,
             'requestid' => $requestid,
+            'sectionid' => $sectionid,
+            'acknowledgedcmids' => $acknowledgedcmids,
         ]);
 
         require_capability('local/lms_bridge:use', \context_system::instance());
@@ -61,6 +67,12 @@ class create_book extends external_api {
         }
         if ($params['sectionnum'] < 0) {
             throw new \invalid_parameter_exception('sectionnum must be non-negative');
+        }
+        if ($params['sectionid'] < -1) {
+            throw new \invalid_parameter_exception('sectionid must be non-negative when specified');
+        }
+        if (($params['sectionid'] >= 0 || $params['acknowledgedcmids']) && $params['requestid'] === '') {
+            throw new \invalid_parameter_exception('sectionid and acknowledgedcmids require a requestid');
         }
         foreach ($params['chapters'] as $index => $chapter) {
             if (!in_array($chapter['subchapter'], [0, 1], true)) {
@@ -75,17 +87,19 @@ class create_book extends external_api {
         require_capability('mod/book:addinstance', $context, $params['actorid']);
 
         $module = $DB->get_record('modules', ['name' => 'book'], '*', MUST_EXIST);
-        return \local_lms_bridge\activity_requests::create('book', $params, fn() => self::create($course, $module, $params));
+        return \local_lms_bridge\activity_requests::create(
+            'book', $params, fn(int $sectionnum) => self::create($course, $module, $params, $sectionnum)
+        );
     }
 
-    private static function create(\stdClass $course, \stdClass $module, array $params): int {
+    private static function create(\stdClass $course, \stdClass $module, array $params, int $sectionnum): int {
         global $DB;
 
         $data = new \stdClass();
         $data->course = $course->id;
         $data->module = $module->id;
         $data->modulename = 'book';
-        $data->section = $params['sectionnum'];
+        $data->section = $sectionnum;
         $data->visible = 1;
         $data->name = $params['name'];
         $data->intro = '';

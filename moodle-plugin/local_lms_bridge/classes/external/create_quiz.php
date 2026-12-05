@@ -43,6 +43,7 @@ class create_quiz extends external_api {
                 'deferredfeedback'
             ),
             'requestid' => new external_value(PARAM_ALPHANUMEXT, 'Stable key for retries', VALUE_DEFAULT, ''),
+            'bookrequestid' => new external_value(PARAM_ALPHANUMEXT, 'Book request in the same section', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -51,7 +52,7 @@ class create_quiz extends external_api {
     }
 
     public static function execute(int $courseid, string $name, array $questions, int $actorid, int $sectionnum = 0,
-            string $behaviour = 'deferredfeedback', string $requestid = ''): int {
+            string $behaviour = 'deferredfeedback', string $requestid = '', string $bookrequestid = ''): int {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/course/modlib.php');
         require_once($CFG->dirroot . '/question/engine/bank.php');
@@ -65,6 +66,7 @@ class create_quiz extends external_api {
             'sectionnum' => $sectionnum,
             'behaviour'  => $behaviour,
             'requestid' => $requestid,
+            'bookrequestid' => $bookrequestid,
         ]);
 
         require_capability('local/lms_bridge:use', \context_system::instance());
@@ -79,6 +81,9 @@ class create_quiz extends external_api {
         }
         if ($params['sectionnum'] < 0) {
             throw new \invalid_parameter_exception('sectionnum must be non-negative');
+        }
+        if ($params['bookrequestid'] !== '' && $params['requestid'] === '') {
+            throw new \invalid_parameter_exception('bookrequestid requires a valid requestid');
         }
         if (empty($params['questions'])) {
             throw new \invalid_parameter_exception('questions must not be empty');
@@ -102,18 +107,18 @@ class create_quiz extends external_api {
 
         $module = $DB->get_record('modules', ['name' => 'quiz'], '*', MUST_EXIST);
         return \local_lms_bridge\activity_requests::create(
-            $params['behaviour'], $params, fn() => self::create($course, $module, $params)
+            $params['behaviour'], $params, fn(int $sectionnum) => self::create($course, $module, $params, $sectionnum)
         );
     }
 
-    private static function create(\stdClass $course, \stdClass $module, array $params): int {
+    private static function create(\stdClass $course, \stdClass $module, array $params, int $sectionnum): int {
         global $DB;
 
         $data = new \stdClass();
         $data->course = $course->id;
         $data->module = $module->id;
         $data->modulename = 'quiz';
-        $data->section = $params['sectionnum'];
+        $data->section = $sectionnum;
         $data->visible = 1;
         // Cac truong bieu mau luon co khi tao qua giao dien; add_moduleinfo() va
         // mod_quiz doc thang chung nen thieu se sinh canh bao "Undefined property".

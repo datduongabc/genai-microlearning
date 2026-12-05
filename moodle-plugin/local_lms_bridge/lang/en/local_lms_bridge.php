@@ -15,3 +15,4 @@ $string['reject'] = 'Reject link';
 $string['status_confirmed'] = 'Link confirmed. Return to the app to finish linking.';
 $string['status_rejected'] = 'Link rejected.';
 $string['status_expired'] = 'Request expired. Start a new request in the app.';
+$string['publishactivitymissing'] = 'An activity from this publish request is missing from its original section.';

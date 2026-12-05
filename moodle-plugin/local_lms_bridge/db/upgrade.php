@@ -23,5 +23,18 @@ function xmldb_local_lms_bridge_upgrade($oldversion): bool {
         }
         upgrade_plugin_savepoint(true, 2026120500, 'local', 'lms_bridge');
     }
+    if ($oldversion < 2026120501) {
+        $dbman = $DB->get_manager();
+        $table = new xmldb_table('local_lms_bridge_exports');
+        $sectionid = new xmldb_field('sectionid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'courseid');
+        if (!$dbman->field_exists($table, $sectionid)) {
+            $dbman->add_field($table, $sectionid);
+        }
+        $sectionnum = new xmldb_field('sectionnum');
+        if ($dbman->field_exists($table, $sectionnum)) {
+            $dbman->drop_field($table, $sectionnum);
+        }
+        upgrade_plugin_savepoint(true, 2026120501, 'local', 'lms_bridge');
+    }
     return true;
 }

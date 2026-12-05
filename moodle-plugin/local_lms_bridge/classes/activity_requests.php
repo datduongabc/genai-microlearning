@@ -9,6 +9,7 @@ final class activity_requests {
         global $DB;
 
         $requestid = $params['requestid'];
+        $courseid = $params['courseid'];
         $lock = null;
         if ($requestid !== '') {
             if (strlen($requestid) > 64) {
@@ -22,26 +23,62 @@ final class activity_requests {
         }
 
         try {
+            $sectionid = $params['sectionid'] ?? -1;
+            $bookrequestid = $params['bookrequestid'] ?? '';
+            if ($bookrequestid !== '') {
+                $book = $DB->get_record('local_lms_bridge_exports', [
+                    'requestid' => $bookrequestid, 'courseid' => $courseid, 'kind' => 'book',
+                ]);
+                if (!$book) {
+                    throw new \invalid_parameter_exception('Unknown Book request for this course');
+                }
+                self::require_live_activities($book);
+                $sectionid = (int) $book->sectionid;
+            }
             if ($requestid !== '') {
+                $acknowledged = $params['acknowledgedcmids'] ?? [];
                 $saved = $DB->get_record('local_lms_bridge_exports', ['requestid' => $requestid]);
                 if ($saved) {
-                    if ((int) $saved->courseid !== $params['courseid'] || (int) $saved->sectionnum !== $params['sectionnum']
-                            || $saved->kind !== $kind) {
+                    if ((int) $saved->courseid !== $courseid || $saved->kind !== $kind) {
                         throw new \invalid_parameter_exception('requestid is already used for another activity');
                     }
+                    self::require_live_activities($saved, $acknowledged);
+                    $requested = $sectionid === -1
+                        ? $DB->get_field('course_sections', 'id', ['course' => $courseid, 'section' => $params['sectionnum']])
+                        : $sectionid;
+                    if ($requested !== 0 && (int) $saved->sectionid !== (int) $requested) {
+                        throw new \invalid_parameter_exception('requestid is already used for another section');
+                    }
                     return (int) $saved->cmid;
+                }
+                if ($acknowledged) {
+                    throw new \moodle_exception('publishactivitymissing', 'local_lms_bridge');
                 }
             }
 
             // The receipt must commit with the activity so a retry can distinguish a rollback from a lost response.
             $transaction = $DB->start_delegated_transaction();
             try {
-                $cmid = $create();
+                $sectionnum = $params['sectionnum'];
+                if ($sectionid === 0) {
+                    $section = \core_courseformat\formatactions::section($courseid)->create();
+                    $sectionid = (int) $section->id;
+                    $sectionnum = (int) $section->section;
+                } else if ($sectionid > 0) {
+                    $sectionnum = (int) $DB->get_field(
+                        'course_sections', 'section', ['id' => $sectionid, 'course' => $courseid], MUST_EXIST
+                    );
+                }
+                $cmid = $create($sectionnum);
                 if ($requestid !== '') {
+                    $actualsection = (int) $DB->get_field('course_modules', 'section', ['id' => $cmid], MUST_EXIST);
+                    if ($sectionid > 0 && $actualsection !== $sectionid) {
+                        throw new \invalid_parameter_exception('Moodle section changed during activity creation');
+                    }
                     $DB->insert_record('local_lms_bridge_exports', (object) [
                         'requestid' => $requestid,
-                        'courseid' => $params['courseid'],
-                        'sectionnum' => $params['sectionnum'],
+                        'courseid' => $courseid,
+                        'sectionid' => $actualsection,
                         'kind' => $kind,
                         'cmid' => $cmid,
                     ]);
@@ -62,6 +99,20 @@ final class activity_requests {
             if ($lock) {
                 $lock->release();
             }
+        }
+    }
+
+    private static function require_live_activities(\stdClass $receipt, array $acknowledged = []): void {
+        global $DB;
+        $cmids = array_unique([...$acknowledged, (int) $receipt->cmid]);
+        [$insql, $params] = $DB->get_in_or_equal($cmids, SQL_PARAMS_NAMED);
+        $params += ['course' => $receipt->courseid, 'section' => $receipt->sectionid];
+        if (!$receipt->sectionid || $DB->count_records_select(
+            'course_modules',
+            "id $insql AND course = :course AND section = :section AND deletioninprogress = 0",
+            $params
+        ) !== count($cmids)) {
+            throw new \moodle_exception('publishactivitymissing', 'local_lms_bridge');
         }
     }
 }

@@ -29,7 +29,12 @@ from tests.integration.test_moodle_publish_book import (
 )
 
 client = TestClient(app)
-NS = {"cp": "http://www.imsproject.org/xsd/imscp_rootv1p1p2", "adlcp": "http://www.adlnet.org/xsd/adlcp_rootv1p2"}
+NS = {
+    "cp": "http://www.imsproject.org/xsd/imscp_rootv1p1p2",
+    "adlcp": "http://www.adlnet.org/xsd/adlcp_rootv1p2",
+    "imsmd": "http://www.imsglobal.org/xsd/imsmd_rootv1p2p1",
+}
+PACKAGE_LANGUAGE = "cp:metadata/imsmd:lom/imsmd:general/imsmd:language"
 
 
 @pytest.fixture
@@ -64,6 +69,7 @@ def test_the_package_is_one_sco_an_lms_can_import(owner):
     assert unquote(response.headers["content-disposition"]) == "attachment; filename*=UTF-8''Encapsulation - SCORM.zip"
     manifest, _, data = unpack(response)
     assert manifest.findtext("cp:metadata/cp:schemaversion", namespaces=NS) == "1.2"
+    assert manifest.findtext(PACKAGE_LANGUAGE, namespaces=NS) == "vi"
     resource = manifest.find("cp:resources/cp:resource", NS)
     assert resource.get("href") == "index.html"
     assert resource.get(f"{{{NS['adlcp']}}}scormtype") == "sco"
@@ -186,8 +192,9 @@ def test_a_module_without_questions_is_still_a_valid_package(owner):
 
 
 def test_scorm_english_package_uses_english_labels(owner):
-    _, page, _ = unpack(export(owner, full_module(owner, generation_payload={"output_language": "en"})))
+    manifest, page, _ = unpack(export(owner, full_module(owner, generation_payload={"output_language": "en"})))
 
+    assert manifest.findtext(PACKAGE_LANGUAGE, namespaces=NS) == "en"
     assert page.html["lang"] == "en"
     assert [str(h.string) for h in page.select("main > section > h2")][:3] == [
         "Learning objective", "Content", "Slide",
@@ -208,6 +215,11 @@ def test_scorm_without_a_quiz_can_report_completion(owner, with_practice):
 
     with sync_playwright() as playwright, playwright.chromium.launch() as browser:
         learner = browser.new_page()
+        learner.set_content(str(page))
+        complete = learner.get_by_role("button", name="Mark complete")
+        assert complete.is_disabled()
+        assert learner.get_by_role("status").inner_text() == "Open the lesson in your LMS to mark it complete."
+
         learner.evaluate("""() => {
           window.committed = [];
           window.allowCompletion = false;

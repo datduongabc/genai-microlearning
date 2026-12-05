@@ -6,22 +6,42 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(create_book::class)]
 final class create_book_test extends \advanced_testcase {
     public function test_replaying_a_book_request_returns_the_existing_course_module(): void {
-        global $DB, $USER;
+        global $CFG, $DB, $USER;
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $chapters = [['title' => 'Chapter', 'content' => '<p>Reading</p>', 'subchapter' => 0]];
+        require_once($CFG->dirroot . '/course/lib.php');
+        $sections = \core_courseformat\formatactions::section($course);
+        $section = $sections->create();
+        $other = $sections->create();
 
-        $first = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'first-book');
-        $retry = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'first-book');
-        $republication = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'second-book');
+        $first = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'first-book', $section->id);
+        $this->assertTrue($sections->move_at(get_fast_modinfo($course)->get_section_info_by_id($section->id), $other->section));
+        $retry = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'first-book', $section->id);
+        $republication = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'second-book', $section->id);
 
         $this->assertSame($first, $retry);
         $this->assertNotSame($first, $republication);
         $this->assertEquals(2, $DB->count_records('book', ['course' => $course->id]));
+        $this->assertEquals($section->id, $DB->get_field('course_modules', 'section', ['id' => $republication]));
 
         $this->expectException(\invalid_parameter_exception::class);
-        create_book::execute($course->id, 'Book', $chapters, $USER->id, 1, 'first-book');
+        create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'first-book', $other->id);
+    }
+
+    public function test_replaying_a_deleted_book_stops_the_publish(): void {
+        global $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $chapters = [['title' => 'Chapter', 'content' => '<p>Reading</p>', 'subchapter' => 0]];
+        $cmid = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'deleted-book', 0);
+        course_delete_module($cmid);
+
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('publishactivitymissing', 'local_lms_bridge'));
+        create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'deleted-book', 0);
     }
 
     public function test_a_course_that_tracks_completion_counts_the_lesson_once_it_is_opened(): void {

@@ -12,16 +12,42 @@ final class create_quiz_test extends \advanced_testcase {
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $questions = [['stem' => 'Q?', 'choices' => ['A', 'B'], 'correct_index' => 0]];
+        $chapters = [['title' => 'Chapter', 'content' => '<p>Reading</p>', 'subchapter' => 0]];
+        $sections = \core_courseformat\formatactions::section($course);
+        $sections->create();
+        $book = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'attempt-book', 0);
+        $sectionid = $DB->get_field('course_modules', 'section', ['id' => $book], MUST_EXIST);
+        $section = get_fast_modinfo($course)->get_section_info_by_id($sectionid);
+        $this->assertTrue($sections->move_at($section, 1));
+        $this->assertSame($book, create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'attempt-book', 0));
         $cmids = [];
 
         foreach (['immediatefeedback' => 'practice', 'deferredfeedback' => 'quiz'] as $behaviour => $part) {
-            $cmids[$part] = create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part);
-            $retry = create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part);
+            $cmids[$part] = create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part, 'attempt-book');
+            $retry = create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part, 'attempt-book');
             $this->assertSame($cmids[$part], $retry);
+            $this->assertEquals($sectionid, $DB->get_field('course_modules', 'section', ['id' => $retry]));
         }
 
         $this->assertNotSame($cmids['practice'], $cmids['quiz']);
         $this->assertEquals(2, $DB->count_records('quiz', ['course' => $course->id]));
+
+        foreach (['immediatefeedback' => 'practice', 'deferredfeedback' => 'quiz'] as $behaviour => $part) {
+            course_delete_module($cmids[$part]);
+            try {
+                create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'attempt-book', 0, [$book, $cmids[$part]]);
+                $this->fail('A deleted acknowledged activity was accepted');
+            } catch (\moodle_exception $error) {
+                $this->assertSame('publishactivitymissing', $error->errorcode);
+            }
+            try {
+                create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part, 'attempt-book');
+                $this->fail('A deleted activity was returned on replay');
+            } catch (\moodle_exception $error) {
+                $this->assertSame('publishactivitymissing', $error->errorcode);
+            }
+        }
+        $this->assertSame(0, $DB->count_records('quiz', ['course' => $course->id]));
     }
 
     public function test_creation_persists_behaviour_and_during_attempt_feedback(): void {

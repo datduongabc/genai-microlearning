@@ -8,7 +8,6 @@ const MAX_COURSE_NAME_LENGTH = 200;
 const MAX_CUSTOM_INSTRUCTIONS_LENGTH = 1000;
 const MAX_CHAT_MESSAGE_LENGTH = 4000;
 const MAX_MODULE_TITLE_LENGTH = 200;
-const MAX_MOODLE_SECTION_NUM = 1000;
 
 const MB = 1024 * 1024;
 const AUDIO_EXTENSIONS = [".mp3", ".wav", ".m4a", ".flac", ".ogg", ".aac"];
@@ -67,7 +66,7 @@ export type LinkMoodleCourseFormValues = z.infer<typeof linkMoodleCourseSchema>;
 
 // Where in the Moodle course to push a module: an existing section, or a new one at the end.
 export const publishToMoodleSchema = z.object({
-  sectionNum: z.number().int().min(0).max(MAX_MOODLE_SECTION_NUM),
+  sectionId: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   addNewSection: z.boolean(),
 });
 

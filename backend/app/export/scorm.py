@@ -43,6 +43,7 @@ _LABELS = {
         "complete": "Đánh dấu hoàn thành",
         "messages": {
             "completed": "Đã hoàn thành bài học.",
+            "completion_unavailable": "Hãy mở bài học trong hệ thống LMS để đánh dấu hoàn thành.",
             "completion_failed": "Không lưu được trạng thái hoàn thành. Hãy thử lại.",
             "right": "Đúng.",
             "wrong": "Chưa đúng. Đáp án đúng là {answer}.",
@@ -64,6 +65,7 @@ _LABELS = {
         "complete": "Mark complete",
         "messages": {
             "completed": "Lesson completed.",
+            "completion_unavailable": "Open the lesson in your LMS to mark it complete.",
             "completion_failed": "Completion could not be saved. Please try again.",
             "right": "Correct.",
             "wrong": "Incorrect. The correct answer is {answer}.",
@@ -81,18 +83,24 @@ def _script_json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
-def _manifest(identifier: str, title: str, *, has_quiz: bool) -> str:
+def _manifest(identifier: str, title: str, language: str, *, has_quiz: bool) -> str:
     title = html.escape(title, quote=True)
     mastery = f"\n        <adlcp:masteryscore>{MASTERY_SCORE}</adlcp:masteryscore>" if has_quiz else ""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <manifest identifier="genailms-{identifier}" version="1.0"
   xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
   xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+  xmlns:imsmd="http://www.imsglobal.org/xsd/imsmd_rootv1p2p1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
   <metadata>
     <schema>ADL SCORM</schema>
     <schemaversion>1.2</schemaversion>
+    <imsmd:lom>
+      <imsmd:general>
+        <imsmd:language>{language}</imsmd:language>
+      </imsmd:general>
+    </imsmd:lom>
   </metadata>
   <organizations default="org-1">
     <organization identifier="org-1">
@@ -148,10 +156,10 @@ _SCRIPT = """
     return null;
   }
   var api = findApi(window) || (window.opener ? findApi(window.opener) : null);
+  if (api && String(api.LMSInitialize('')) !== 'true') api = null;
   var finished = false;
   var status;
   if (api) {
-    api.LMSInitialize('');
     status = api.LMSGetValue('cmi.core.lesson_status');
     if (status === 'not attempted' || status === '') api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
     api.LMSCommit('');
@@ -169,17 +177,21 @@ _SCRIPT = """
       completion.textContent = messages.completed;
       complete.disabled = true;
     }
-    if (status === 'completed') showCompleted();
-    complete.addEventListener('click', function () {
-      if (api) {
+    if (!api) {
+      completion.textContent = messages.completion_unavailable;
+    } else if (status === 'completed') {
+      showCompleted();
+    } else {
+      complete.disabled = false;
+      complete.addEventListener('click', function () {
         if (String(api.LMSSetValue('cmi.core.lesson_status', 'completed')) !== 'true' ||
             String(api.LMSCommit('')) !== 'true') {
           completion.textContent = messages.completion_failed;
           return;
         }
-      }
-      showCompleted();
-    });
+        showCompleted();
+      });
+    }
   }
 
   function chosen(fieldset) {
@@ -293,7 +305,7 @@ def _page(module: Module, title: str, language: str, quiz: list[dict]) -> str:
         body.append(f'<button type="button" id="quiz-submit">{labels["submit"]}</button>'
                     '<p id="quiz-result" role="status"></p></section>')
     else:
-        body.append(f'<button type="button" id="lesson-complete">{labels["complete"]}</button>'
+        body.append(f'<button type="button" id="lesson-complete" disabled>{labels["complete"]}</button>'
                     '<p id="lesson-result" role="status"></p>')
 
     def key(items: list[dict]) -> list[dict]:
@@ -317,6 +329,6 @@ def build_package(module: Module, *, output_language: str = "vi") -> bytes:
     quiz = _questions(module, ComponentType.quiz)
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("imsmanifest.xml", _manifest(module.id.hex, title, has_quiz=bool(quiz)))
+        archive.writestr("imsmanifest.xml", _manifest(module.id.hex, title, language, has_quiz=bool(quiz)))
         archive.writestr("index.html", _page(module, title, language, quiz))
     return output.getvalue()

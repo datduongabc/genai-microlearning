@@ -32,6 +32,7 @@ from app.models import (
 from app.moodle import client as moodle_client
 
 client = TestClient(app)
+REAL_CREATE_BOOK = moodle_client.create_book
 
 EXPLANATION = "Vì sao B đúng và ba phương án còn lại sai: EXPLANATION-MARKER."
 EXPLANATION_2 = "Lời giải của câu thứ hai: EXPLANATION-2-MARKER."
@@ -44,13 +45,17 @@ def moodle(monkeypatch):
     """Records every request the backend makes of Moodle, in order."""
     calls: list[tuple[str, dict]] = []
 
-    def create_book(course_id, name, chapters, section_num=0, *, actor_user_id, request_id):
-        calls.append(("book", {"course_id": course_id, "name": name, "chapters": chapters, "section": section_num, "actor_user_id": actor_user_id}))
+    def create_book(course_id, name, chapters, section_id, *, actor_user_id, request_id, acknowledged_cmids):
+        if not acknowledged_cmids:
+            calls.append(("book", {
+                "course_id": course_id, "name": name, "chapters": chapters,
+                "section": section_id, "actor_user_id": actor_user_id,
+            }))
         return 101
 
-    def create_quiz(course_id, name, questions, section_num=0, behaviour="deferredfeedback", *, actor_user_id, request_id):
+    def create_quiz(course_id, name, questions, behaviour="deferredfeedback", *, actor_user_id, request_id, book_request_id):
         calls.append(("quiz", {
-            "course_id": course_id, "name": name, "questions": questions, "section": section_num,
+            "course_id": course_id, "name": name, "questions": questions, "section": calls[0][1]["section"],
             "behaviour": behaviour, "actor_user_id": actor_user_id,
         }))
         return 200 + len(calls)
@@ -103,9 +108,9 @@ class Published:
         finally:
             db.close()
 
-    def publish(self, module_id, section_num=0, **extra):
+    def publish(self, module_id, section_id=None, **extra):
         return client.post(
-            f"/modules/{module_id}/publish-to-moodle", json={"section_num": section_num, **extra}, headers=self.headers
+            f"/modules/{module_id}/publish-to-moodle", json={"section_id": section_id, **extra}, headers=self.headers
         )
 
     def cleanup(self):
@@ -124,6 +129,10 @@ def published(monkeypatch):
     monkeypatch.setattr(moodle_client, "teacher_courses", lambda user_id: {
         "exists": True, "email": "teacher@example.com", "courses": [{"id": p.moodle_course_id}],
     })
+    monkeypatch.setattr(moodle_client, "get_course_sections", lambda course_id: [
+        {"id": section_id, "sectionnum": position, "name": f"Topic {position}"}
+        for position, section_id in enumerate((50, 81, 125, 140))
+    ])
     yield p
     p.cleanup()
 
@@ -178,7 +187,7 @@ def _text(html: str) -> str:
 
 
 def test_full_module_publish_builds_moodle_book_chapters_and_activity_cmids(published, moodle):
-    response = published.publish(full_module(published), section_num=3)
+    response = published.publish(full_module(published), section_id=140)
 
     assert response.status_code == 200
     body = response.json()
@@ -187,7 +196,7 @@ def test_full_module_publish_builds_moodle_book_chapters_and_activity_cmids(publ
         "Encapsulation", "Encapsulation - Practice", "Encapsulation - Quiz",
     ]
     assert {args["course_id"] for _, args in moodle} == {published.moodle_course_id}
-    assert {args["section"] for _, args in moodle} == {3}
+    assert {args["section"] for _, args in moodle} == {140}
     with SessionLocal() as db:
         assert {args["actor_user_id"] for _, args in moodle} == {db.get(User, published.user_id).moodle_user_id}
     assert body["moodle_course_id"] == published.moodle_course_id
@@ -380,7 +389,7 @@ def test_the_book_is_named_after_the_module_and_a_tag_in_the_title_is_not_passed
 
 
 def test_a_moodle_failure_is_reported_as_a_bad_gateway(published, monkeypatch):
-    def failing_book(course_id, name, chapters, section_num=0, *, actor_user_id, request_id):
+    def failing_book(*args, **kwargs):
         raise moodle_client.MoodleError("local_lms_bridge_create_book: no such course")
 
     monkeypatch.setattr(moodle_client, "create_book", failing_book)
@@ -454,7 +463,7 @@ def test_partial_publish_rejects_a_different_destination(published, moodle, monk
             raise httpx.ReadTimeout("lost quiz response")
 
         patch.setattr(moodle_client, "create_quiz", fail_quiz)
-        assert published.publish(module_id, section_num=1).status_code == 502
+        assert published.publish(module_id, section_id=81).status_code == 502
 
     if change_course:
         original_course_id = published.moodle_course_id
@@ -466,13 +475,13 @@ def test_partial_publish_rejects_a_different_destination(published, moodle, monk
 
         assert link(published.moodle_course_id).status_code == 200
 
-    assert published.publish(module_id, section_num=1 if change_course else 2).status_code == 409
+    assert published.publish(module_id, section_id=81 if change_course else 125).status_code == 409
     assert [kind for kind, _ in moodle] == ["book"]
     if change_course:
         published.moodle_course_id = original_course_id
         assert link(original_course_id).status_code == 200
-    assert published.publish(module_id, section_num=1).status_code == 200
-    assert {fields["section"] for _, fields in moodle} == {1}
+    assert published.publish(module_id, section_id=81).status_code == 200
+    assert {fields["section"] for _, fields in moodle} == {81}
 
 
 def test_legacy_checkpoint_without_destination_requires_manual_recovery(published, moodle):
@@ -487,41 +496,83 @@ def test_legacy_checkpoint_without_destination_requires_manual_recovery(publishe
         assert db.get(Module, module_id).moodle_partial_cmids == {"book_cmid": 101}
 
 
+@pytest.mark.parametrize("create_section", [False, True])
 @pytest.mark.parametrize("lost_part", ["Book", "Practice", "Quiz"])
-def test_publish_retries_a_lost_moodle_response_without_copying_activities(published, monkeypatch, lost_part):
+def test_publish_retries_a_lost_moodle_response_without_copying_activities(
+    published, monkeypatch, lost_part, create_section,
+):
     module_id = full_module(published)
+    target = 0 if create_section else 125
     created = []
     receipts = {}
-    attempted_keys = []
+    next_section_id = 200
+    positions = [50, 81, 125, 140]
 
     def post(url, *, data, **kwargs):
+        nonlocal next_section_id
         assert data["courseid"] == str(published.moodle_course_id)
-        assert data["sectionnum"] == "2"
         part = "Book" if data["wsfunction"].endswith("create_book") else data["name"].rsplit(" - ", 1)[-1]
-        request_id = data.get("requestid")
-        attempted_keys.append(request_id)
+        request_id = data["requestid"]
         if request_id in receipts:
-            return httpx.Response(200, json=receipts[request_id], request=httpx.Request("POST", url))
+            return httpx.Response(200, json=receipts[request_id][0], request=httpx.Request("POST", url))
+        if part == "Book":
+            section = int(data["sectionid"])
+            if section == 0:
+                section = next_section_id
+                next_section_id += 1
+                positions.append(section)
+        else:
+            _, section = receipts[data["bookrequestid"]]
         cmid = 101 + len(created)
-        created.append(part)
-        if request_id is not None:
-            receipts[request_id] = cmid
-        if part == lost_part and created.count(part) == 1:
+        created.append((part, section))
+        receipts[request_id] = (cmid, section)
+        if part == lost_part and sum(name == part for name, _ in created) == 1:
             raise httpx.ReadTimeout("Moodle committed but its response was lost")
         return httpx.Response(200, json=cmid, request=httpx.Request("POST", url))
 
     monkeypatch.setattr(moodle_client.settings, "moodle_base_url", "http://moodle.local")
+    monkeypatch.setattr(moodle_client, "get_course_sections", lambda course_id: [
+        {"id": section_id, "sectionnum": position, "name": f"Topic {position}"}
+        for position, section_id in enumerate(positions)
+    ])
     monkeypatch.setattr(moodle_client.httpx, "post", post)
-    assert published.publish(module_id, section_num=2).status_code == 502
-    retry = published.publish(module_id, section_num=2)
+    assert published.publish(module_id, section_id=target).status_code == 502
+    positions.insert(1, positions.pop())
+    retry = published.publish(module_id, section_id=target)
     assert retry.status_code == 200
-    assert created == ["Book", "Practice", "Quiz"]
+    parts = ["Book", "Practice", "Quiz"]
+    assert created == [(part, 200 if create_section else 125) for part in parts]
     assert retry.json() == {
         "moodle_course_id": published.moodle_course_id, "book_cmid": 101, "practice_cmid": 102, "quiz_cmid": 103,
     }
-    assert published.publish(module_id, section_num=2, republish=True).status_code == 200
-    assert created == ["Book", "Practice", "Quiz"] * 2
-    assert None not in attempted_keys and len(receipts) == 6
+    assert published.publish(module_id, section_id=target, republish=True).status_code == 200
+    assert created[3:] == [(part, 201 if create_section else 125) for part in parts]
+
+
+@pytest.mark.parametrize("known_cmid", ["book_cmid", "practice_cmid", "quiz_cmid"])
+def test_retry_with_a_deleted_acknowledged_activity_keeps_the_checkpoint(published, moodle, monkeypatch, known_cmid):
+    cmids = {"book_cmid": 101, "practice_cmid": 102, "quiz_cmid": 103}
+    checkpoint = {"attempt_id": "previous-attempt", "course_id": published.moodle_course_id, "section_id": 125, "cmids": cmids}
+    module_id = full_module(published, moodle_partial_cmids=checkpoint)
+    def post(url, *, data, **kwargs):
+        assert data["wsfunction"] == "local_lms_bridge_create_book"
+        sent = {int(value) for key, value in data.items() if key.startswith("acknowledgedcmids[")}
+        assert cmids[known_cmid] in sent
+        return httpx.Response(200, json={"exception": "moodle_exception", "errorcode": "publishactivitymissing"},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(moodle_client.settings, "moodle_base_url", "http://moodle.local")
+    monkeypatch.setattr(moodle_client, "create_book", REAL_CREATE_BOOK)
+    monkeypatch.setattr(moodle_client.httpx, "post", post)
+
+    response = published.publish(module_id, section_id=125)
+
+    assert response.status_code == 409
+    assert moodle == []
+    with SessionLocal() as db:
+        module = db.get(Module, module_id)
+        assert module.moodle_partial_cmids == checkpoint
+        assert module.moodle_published_at is None
 
 
 def test_a_publish_that_created_nothing_names_nothing_and_can_be_retried(published, monkeypatch):

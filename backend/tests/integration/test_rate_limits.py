@@ -86,7 +86,7 @@ CASES = [
     ("chat", 20, lambda h: client.post(f"/courses/{uuid.uuid4()}/chat/stream", json={"message": "hi"}, headers=h)),
     ("generate", 10, lambda h: client.post("/modules/generate", params={"document_id": str(uuid.uuid4())}, headers=h)),
     ("moodle-link-request", 10, lambda h: client.post("/moodle/account/link-requests", json={"email": "invalid"}, headers=h)),
-    ("publish", 20, lambda h: client.post(f"/modules/{uuid.uuid4()}/publish-to-moodle", json={"section_num": 0}, headers=h)),
+    ("publish", 20, lambda h: client.post(f"/modules/{uuid.uuid4()}/publish-to-moodle", json={"section_id": 0}, headers=h)),
     ("upload", 20, lambda h: client.post(
         "/documents/uploads", params={"course_id": str(uuid.uuid4())}, json={"filename": "a.html", "size": 1}, headers=h
     )),
