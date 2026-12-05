@@ -20,8 +20,17 @@ class request_link extends external_api {
 
     public static function execute(string $app_account, string $email, string $app_email, string $app_name): array {
         self::validate_context(\context_system::instance());
-        require_capability('moodle/site:config', \context_system::instance());
+        require_capability('local/lms_bridge:use', \context_system::instance());
         $params = self::validate_parameters(self::execute_parameters(), compact('app_account', 'email', 'app_email', 'app_name'));
+        if (\core_text::strlen($params['app_account']) > 255) {
+            throw new \invalid_parameter_exception('app_account must not exceed 255 characters');
+        }
+        if (\core_text::strlen($params['app_email']) > 254) {
+            throw new \invalid_parameter_exception('app_email must not exceed 254 characters');
+        }
+        if (\core_text::strlen($params['app_name']) > 255) {
+            throw new \invalid_parameter_exception('app_name must not exceed 255 characters');
+        }
         return \local_lms_bridge\link_requests::create($params['app_account'], $params['email'], $params['app_email'], $params['app_name']);
     }
 

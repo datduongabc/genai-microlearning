@@ -10,7 +10,7 @@ $functions = [
         'methodname' => 'execute',
         'description' => 'Courses the linked Moodle user can manage',
         'type' => 'read',
-        'capabilities' => 'moodle/site:config',
+        'capabilities' => 'local/lms_bridge:use',
     ],
 
     'local_lms_bridge_request_link' => [
@@ -18,14 +18,14 @@ $functions = [
         'methodname' => 'execute',
         'description' => 'Moodle account confirmation request_link',
         'type' => 'write',
-        'capabilities' => 'moodle/site:config',
+        'capabilities' => 'local/lms_bridge:use',
     ],
     'local_lms_bridge_link_status' => [
         'classname' => 'local_lms_bridge\external\link_status',
         'methodname' => 'execute',
         'description' => 'Moodle account confirmation link_status',
         'type' => 'write',
-        'capabilities' => 'moodle/site:config',
+        'capabilities' => 'local/lms_bridge:use',
     ],
 
     'local_lms_bridge_create_book' => [
@@ -33,14 +33,14 @@ $functions = [
         'methodname'   => 'execute',
         'description'  => 'Tao mot Book gom cac chuong ngan trong mot khoa hoc.',
         'type'         => 'write',
-        'capabilities' => 'moodle/course:manageactivities',
+        'capabilities' => 'local/lms_bridge:use',
     ],
     'local_lms_bridge_create_quiz' => [
         'classname'    => 'local_lms_bridge\external\create_quiz',
         'methodname'   => 'execute',
         'description'  => 'Tao mot Quiz gom cac cau hoi nhieu lua chon.',
         'type'         => 'write',
-        'capabilities' => 'mod/quiz:addinstance',
+        'capabilities' => 'local/lms_bridge:use',
     ],
 ];
 
@@ -55,10 +55,11 @@ $services = [
             'core_course_get_courses',
             'core_course_get_contents',
         ],
-        'restrictedusers' => 0,
-        'enabled'         => 1,
-        'shortname'       => 'lms_bridge',
-        'downloadfiles'   => 0,
-        'uploadfiles'     => 0,
+        'restrictedusers'    => 1,
+        'requiredcapability' => 'local/lms_bridge:use',
+        'enabled'            => 1,
+        'shortname'          => 'lms_bridge',
+        'downloadfiles'      => 0,
+        'uploadfiles'        => 0,
     ],
 ];
