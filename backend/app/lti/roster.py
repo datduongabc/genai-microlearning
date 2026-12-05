@@ -36,7 +36,7 @@ from sqlalchemy import delete, func, or_, select, text, update
 from app.config import settings
 from app.db import WorkerSessionLocal, worker_engine
 from app.lti.launch import INSTRUCTOR_ROLES, LEARNER_ROLES, same_origin
-from app.models import CourseMember, LtiContext, LtiIdentity, LtiPlatform
+from app.models import Course, CourseMember, LtiContext, LtiIdentity, LtiPlatform
 
 logger = logging.getLogger(__name__)
 
@@ -142,10 +142,12 @@ def _access_token(client: httpx.Client, platform: LtiPlatform) -> str:
     return token
 
 
-def read_roster(client: httpx.Client, platform: LtiPlatform, url: str) -> set[str]:
-    """The `sub` of everyone the LMS course lists as an active learner or instructor."""
+def read_roster(client: httpx.Client, platform: LtiPlatform, url: str) -> dict[str, str]:
+    """The active learners and instructors of an LMS course, keyed by subject."""
+    if not same_origin(url, platform.issuer):
+        raise RosterUnavailable("member list is outside the registered LMS origin")
     token = _access_token(client, platform)
-    subs: set[str] = set()
+    roster: dict[str, str] = {}
     page_url: str | None = url
     for _ in range(MAX_PAGES):
         response = client.get(page_url, headers={"Authorization": f"Bearer {token}", "Accept": MEMBERSHIP_MEDIA_TYPE})
@@ -154,18 +156,27 @@ def read_roster(client: httpx.Client, platform: LtiPlatform, url: str) -> set[st
                 _tokens.pop(platform.id, None)
         if response.status_code != 200:
             raise RosterUnavailable(f"member list answered {response.status_code}")
-        members = response.json().get("members")
+        body = response.json()
+        members = body.get("members") if isinstance(body, dict) else None
         if not isinstance(members, list):
             raise RosterUnavailable("member list without members")
         for member in members:
-            if not isinstance(member, dict) or not member.get("user_id"):
-                continue
+            if not isinstance(member, dict) or not isinstance(member.get("user_id"), (str, int)) or not member["user_id"]:
+                raise RosterUnavailable("member list contains an invalid subject")
+            roles = member.get("roles")
+            if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
+                raise RosterUnavailable("member list contains invalid roles")
             # Status is optional and means Active when absent; Inactive is a suspended enrolment.
-            if member.get("status", "Active") == "Active" and ELIGIBLE_ROLES.intersection(member.get("roles") or []):
-                subs.add(str(member["user_id"]))
+            if member.get("status", "Active") != "Active":
+                continue
+            sub = str(member["user_id"])
+            if INSTRUCTOR_ROLES.intersection(roles):
+                roster[sub] = "teacher"
+            elif LEARNER_ROLES.intersection(roles):
+                roster.setdefault(sub, "learner")
         page_url = response.links.get("next", {}).get("url")
         if page_url is None:
-            return subs
+            return roster
         if not same_origin(page_url, url):
             # The access token goes with every page, so only to the LMS that issued it.
             raise RosterUnavailable(f"next page {page_url!r} is not on the LMS")
@@ -242,22 +253,54 @@ def _sync_course(db, client: httpx.Client, course_id: uuid.UUID, now: datetime) 
             raise RosterUnavailable(f"context {context.id} has no member list or its LMS no token endpoint")
 
     active: set[tuple[uuid.UUID, str]] = set()
+    instructors: set[tuple[uuid.UUID, str]] = set()
     for context in contexts:
         platform = platforms[context.platform_id]
-        active |= {(platform.id, sub) for sub in read_roster(client, platform, context.memberships_url)}
+        for sub, role in read_roster(client, platform, context.memberships_url).items():
+            identity = (platform.id, sub)
+            active.add(identity)
+            if role == "teacher":
+                instructors.add(identity)
     if not active:
         raise RosterUnavailable("the LMS lists nobody, not even the instructor")
 
-    members = set(db.scalars(select(CourseMember.user_id).where(CourseMember.course_id == course_id)))
-    kept = {user_id for user_id, platform_id, sub in db.execute(
+    course = db.get(Course, course_id)
+    if course is None:
+        return 0
+    managed = (CourseMember.course_id == course_id, CourseMember.source == "lti")
+    members = set(db.scalars(select(CourseMember.user_id).where(*managed)))
+    tracked = members | {course.owner_id} if course.lti_owner_role is not None else members
+    roles: dict[uuid.UUID, str] = {}
+    for user_id, platform_id, sub in db.execute(
         select(LtiIdentity.user_id, LtiIdentity.platform_id, LtiIdentity.sub)
-        .where(LtiIdentity.user_id.in_(members), LtiIdentity.platform_id.in_(platforms)))
-        if (platform_id, sub) in active} if members else set()
-    gone = members - kept
+        .where(LtiIdentity.user_id.in_(tracked), LtiIdentity.platform_id.in_(platforms))
+    ):
+        identity = (platform_id, sub)
+        if identity in instructors:
+            roles[user_id] = "teacher"
+        elif identity in active:
+            roles.setdefault(user_id, "learner")
+
+    # Transfers update the course before touching its members, so use the same lock order.
+    if course.lti_owner_role is not None:
+        owner_role = roles.get(course.owner_id, "inactive")
+        if owner_role != course.lti_owner_role:
+            db.execute(update(Course).where(Course.id == course.id, Course.owner_id == course.owner_id,
+                                            Course.lti_owner_role.is_not(None)).values(lti_owner_role=owner_role))
+
+    for role in ("teacher", "learner"):
+        matching = [user_id for user_id in members if roles.get(user_id) == role]
+        if matching:
+            db.execute(update(CourseMember).where(*managed, CourseMember.user_id.in_(matching), CourseMember.role != role)
+                       .values(role=role))
+
+    gone = members - roles.keys()
+    removed = set()
     if gone:
-        db.execute(delete(CourseMember).where(CourseMember.course_id == course_id, CourseMember.user_id.in_(gone)))
-        for user_id in sorted(gone, key=str):
+        removed = set(db.scalars(delete(CourseMember).where(*managed, CourseMember.user_id.in_(gone))
+                                 .returning(CourseMember.user_id)))
+        for user_id in sorted(removed, key=str):
             logger.info("lti_roster removed course=%s user=%s", course_id, user_id)
     for context in contexts:
         context.roster_synced_at = context.roster_checked_at = now
-    return len(gone)
+    return len(removed)

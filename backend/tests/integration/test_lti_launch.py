@@ -1,6 +1,7 @@
 """LTI 1.3 launch end to end against a fake LMS that signs with a real RSA key and publishes a
 real key set. Every refusal here is a way someone could otherwise be signed in as someone else."""
 
+import asyncio
 import time
 import uuid
 from urllib.parse import parse_qs, urlparse
@@ -30,7 +31,7 @@ from app.models import (
 from scripts.register_lti_platform import register
 from tests.sse import events
 
-client = TestClient(app, follow_redirects=False)
+client = TestClient(app, base_url="https://tool.example.edu", follow_redirects=False)
 
 ISSUER = "https://lms.example.edu"
 CLIENT_ID = "tool-client-1"
@@ -468,3 +469,94 @@ def test_requests_cannot_register_a_platform():
         db.add(LtiPlatform(issuer="https://evil.example", client_id="x", auth_login_url="https://e/a",
                            jwks_url="https://e/c"))
         db.flush()
+
+
+def test_login_issues_a_partitioned_browser_cookie(lms):
+    response = client.get("/lti/login", params={"iss": ISSUER, "login_hint": "hint-1", "client_id": CLIENT_ID})
+
+    assert response.status_code == 302
+    cookie = response.headers["set-cookie"].lower()
+    assert all(attr in cookie for attr in ("secure", "httponly", "samesite=none", "partitioned"))
+    assert "no-store" in response.headers["cache-control"]
+
+
+def test_launch_requires_browser_binding_before_validating_the_token(lms, monkeypatch):
+    def unexpected_validation(*args, **kwargs):
+        pytest.fail("the token was read before the browser binding was checked")
+
+    monkeypatch.setattr(lti, "validate_id_token", unexpected_validation)
+    auth = start_login()
+    other_browser = TestClient(app, follow_redirects=False)
+    response = other_browser.post("/lti/launch", data={"id_token": "unused", "state": auth["state"]})
+
+    assert response.status_code == 400
+    with SessionLocal() as db:
+        assert db.get(LtiLoginState, lti._hash(auth["state"])) is not None
+
+
+def test_login_runs_database_work_off_the_event_loop(lms, monkeypatch):
+    find_platform = lti.find_platform
+
+    def check_thread(*args):
+        with pytest.raises(RuntimeError, match="no running event loop"):
+            asyncio.get_running_loop()
+        return find_platform(*args)
+
+    monkeypatch.setattr(lti, "find_platform", check_thread)
+    start_login()
+
+
+def test_removed_signing_keys_are_refused_after_the_key_set_expires(lms, monkeypatch):
+    assert launch(lms).status_code == 303
+    key_set_cache = lti._jwks_clients[f"{ISSUER}/certs"].jwk_set_cache
+    monkeypatch.setattr(key_set_cache, "is_expired", lambda: True)
+    key_set_cache.put(jwt.PyJWKSet.from_dict(lms.jwks))
+    lms.jwks = FakeLms().jwks
+
+    assert launch(lms).status_code == 400
+
+
+@pytest.mark.parametrize("subject", ["lms-user-7", "lms-user-8"])
+def test_a_previous_instructor_launching_as_learner_loses_author_access(lms, subject):
+    trade(launch(lms))
+    was_teacher = trade(launch(lms, sub=subject)).json()
+    assert was_teacher["course_role"] == "owner"
+
+    learner = trade(launch(lms, sub=subject, **{lti.CLAIM + "roles": [LEARNER]})).json()
+
+    course_id = learner["course_id"]
+    assert learner["course_role"] == "member"
+    assert client.get("/documents", params={"course_id": course_id}, headers=_bearer(was_teacher)).status_code == 404
+    assert client.patch(f"/courses/{course_id}", json={"name": "Renamed"}, headers=_bearer(was_teacher)).status_code == 404
+    assert client.get(f"/courses/{course_id}/chat/latest", headers=_bearer(learner)).status_code == 200
+    assert trade(launch(lms, sub=subject)).json()["course_role"] == "owner"
+
+
+@pytest.mark.parametrize(("claim", "value"), [
+    (lti.CLAIM + "context", ["unexpected"]),
+    (lti.CLAIM + "context", {"id": ["unexpected"]}),
+    (lti.CLAIM + "roles", {"Instructor": True}),
+    (lti.NRPS_CLAIM, ["unexpected"]),
+    ("given_name", ["unexpected"]),
+])
+def test_a_malformed_claim_is_refused(lms, claim, value):
+    overrides = {claim: value}
+    if claim == "given_name":
+        overrides["name"] = None
+    assert launch(lms, **overrides).status_code == 400
+
+
+@pytest.mark.parametrize("target", [
+    "https://tool.example.edu/wrong-path",
+    "https://tool.example.edu:8443/api/lti/launch",
+    "https://tool.example.edu:invalid/api/lti/launch",
+])
+def test_login_checks_the_origin_and_path_of_the_target(lms, target):
+    response = client.get("/lti/login", params={"iss": ISSUER, "login_hint": "x", "target_link_uri": target})
+    assert response.status_code == 400
+
+
+def test_register_rejects_plain_http_outside_local_moodle():
+    with SessionLocal() as db, pytest.raises(SystemExit, match="must be https"):
+        register(db, issuer=ISSUER, client_id=CLIENT_ID, auth_login_url="http://moodle.example.edu/auth",
+                 jwks_url=f"{ISSUER}/certs", deployments=[DEPLOYMENT], links_moodle=False)

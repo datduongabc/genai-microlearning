@@ -32,35 +32,43 @@ def _issue(db: Session, user_id: uuid.UUID, expires_at: datetime) -> str:
     return raw
 
 
-def start_session(db: Session, user_id: uuid.UUID, now: datetime | None = None) -> str:
-    """The refresh token of a new login."""
+def lock_session_user(db: Session, user_id: uuid.UUID) -> User | None:
+    # Session changes lock the user before any refresh token, including on other API workers.
+    return db.scalar(select(User).where(User.id == user_id).with_for_update()
+                     .execution_options(populate_existing=True))
+
+
+def start_session(db: Session, user_id: uuid.UUID, now: datetime | None = None, *,
+                  verified_password_hash: str | None = None) -> str:
+    """The refresh token of a new login, after rechecking the account under the lock."""
+    user = lock_session_user(db, user_id)
+    if user is None or not user.is_active:
+        raise RefreshRejected("disabled", user_id)
+    if verified_password_hash is not None and user.hashed_password != verified_password_hash:
+        raise RefreshRejected("credentials", user_id)
     now = now or datetime.now(UTC)
     return _issue(db, user_id, now + timedelta(days=settings.refresh_token_expire_days))
 
 
 def rotate_refresh_token(db: Session, raw_token: str, now: datetime | None = None) -> tuple[uuid.UUID, str]:
     """Spends `raw_token` and returns (user_id, successor token). Raises RefreshRejected."""
-    now = now or datetime.now(UTC)
-    # FOR UPDATE: two requests with one token must not both see it unspent. The second
-    # waits for the first to commit and then finds it spent.
-    stored = db.execute(
-        select(RefreshToken).where(RefreshToken.token_hash == hash_refresh_token(raw_token)).with_for_update()
-    ).scalar_one_or_none()
-    if stored is None:
+    token_hash = hash_refresh_token(raw_token)
+    user_id = db.scalar(select(RefreshToken.user_id).where(RefreshToken.token_hash == token_hash))
+    if user_id is None:
         raise RefreshRejected("unknown")
-    if stored.revoked_at is not None:
-        raise RefreshRejected("revoked", stored.user_id)
-    if stored.expires_at <= now:
-        raise RefreshRejected("expired", stored.user_id)
-
-    # A locked account is read from the database now, like on every request: its refresh token
-    # must not buy it a new access token.
-    user = db.get(User, stored.user_id)
+    user = lock_session_user(db, user_id)
     if user is None or not user.is_active:
-        raise RefreshRejected("disabled", stored.user_id)
+        raise RefreshRejected("disabled", user_id)
+    stored = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash).with_for_update()
+                       .execution_options(populate_existing=True))
+    if stored is None or stored.revoked_at is not None:
+        raise RefreshRejected("revoked", user_id)
+    now = now or datetime.now(UTC)
+    if stored.expires_at <= now:
+        raise RefreshRejected("expired", user_id)
 
     stored.revoked_at = now
-    return stored.user_id, _issue(db, stored.user_id, stored.expires_at)
+    return user_id, _issue(db, user_id, stored.expires_at)
 
 
 def end_session(db: Session, raw_token: str, now: datetime | None = None) -> uuid.UUID | None:
@@ -79,7 +87,7 @@ def end_session(db: Session, raw_token: str, now: datetime | None = None) -> uui
 
 
 def revoke_all(db: Session, user_id: uuid.UUID, now: datetime | None = None) -> None:
-    """Ends every login of the user: their refresh tokens stop working. Does not commit."""
+    """Ends every login of the user. The caller locks the user before changing their account."""
     now = now or datetime.now(UTC)
     for stored in db.execute(
         select(RefreshToken).where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))

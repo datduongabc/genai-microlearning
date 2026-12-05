@@ -80,7 +80,7 @@ Mỗi request chạy bằng role `app_runtime`, đặt `app.current_user_id` cho
 Không có quyền thì trả 404, không phải 403, để một id không tự xác nhận là có tồn tại; riêng đồng giảng viên chạm vào việc chỉ owner được làm thì nhận 403 có lý do.
 Thao tác admin xuyên tenant đi qua hàm `SECURITY DEFINER` có kiểm tra `current_user_is_admin()`.
 `erase_user` (0048) xóa email, tên, mật khẩu, liên kết Moodle, chat, membership, phiên đăng nhập và tên trong danh sách người chấm; giữ dòng user để lượt chấm còn khóa ngoại; từ chối khi người đó còn sở hữu môn học.
-`transfer_course` (0050) chuyển một môn cho giảng viên khác: chỉ đổi `courses.owner_id`, nên tài liệu, module, flashcard, video và liên kết Moodle đi theo môn; người cũ ở lại làm `teacher` nếu admin chọn. Admin chuyển hết môn trước, rồi mới xóa dữ liệu được.
+`transfer_course` (0050, sửa ở 0060) chuyển một môn cho giảng viên khác: đổi `courses.owner_id` và xóa `lti_owner_role`, nên tài liệu, module, flashcard, video và liên kết Moodle đi theo môn và quyền chủ mới không phụ thuộc Moodle; người cũ ở lại làm `teacher` với `source = 'transfer'` nếu admin chọn, nên đồng bộ danh sách lớp không thu hồi quyền này (xem [LTI: Rời lớp](../integration/lti.md#rời-lớp)). Admin chuyển hết môn trước, rồi mới xóa dữ liệu được.
 
 ### 2.2 LTI 1.3 và người trong môn
 
@@ -93,7 +93,7 @@ sequenceDiagram
   API->>DB: lưu state, nonce (10 phút)
   API-->>M: redirect tới auth Moodle
   M->>API: /lti/launch id_token
-  API->>API: kiểm chữ ký JWKS, iss, aud, nonce, deployment
+  API->>API: kiểm cookie gắn state, chữ ký JWKS, iss, aud, nonce, deployment
   alt Instructor, môn chưa mở
     API->>DB: tạo course, lti_context, chủ sở hữu
   else Instructor, môn đã có chủ khác
