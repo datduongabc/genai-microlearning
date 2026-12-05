@@ -212,14 +212,6 @@ def media_keys_for_course(db, course_id) -> list[str]:
     return _media_keys(db, Video.course_id == course_id)
 
 
-def delete_media_files(keys: list[str]) -> None:
-    """Delete after the rows' deletion is committed: a file without its row is harmless, a row
-    without its file is a video that cannot play."""
-    store = media_store()
-    for key in keys:
-        store.delete(key)
-
-
 def copy_file(source: UploadStore, source_key: str, target: UploadStore, target_key: str) -> None:
     """Copies a stored file. Between two prefixes of one bucket S3 copies it itself, so the bytes
     never pass through this process; otherwise through a local copy."""
