@@ -84,7 +84,7 @@ def test_the_default_stack_serves_the_static_frontend_build_over_local_https():
 
     assert services["frontend"]["build"]["target"] == "prod"
     assert services["proxy"]["environment"]["CADDY_AUTO_HTTPS_OPTION"] == "auto_https disable_redirects"
-    assert services["proxy"]["environment"]["FRONTEND_UPSTREAM"] == "frontend:80"
+    assert "FRONTEND_UPSTREAM" not in services["proxy"]["environment"]
 
 
 def test_the_dev_override_puts_vite_behind_the_proxy():
@@ -96,7 +96,7 @@ def test_the_dev_override_puts_vite_behind_the_proxy():
 
 @pytest.mark.parametrize("variable", [
     "ENVIRONMENT", "PUBLIC_URL", "SELF_REGISTRATION", "UPLOAD_STORE", "UPLOAD_S3_BUCKET",
-    "UPLOAD_S3_REGION", "LEARNER_DAILY_CHAT_LIMIT", "CHAT_CONDENSE_MODEL",
+    "UPLOAD_S3_PREFIX", "UPLOAD_S3_REGION", "LEARNER_DAILY_CHAT_LIMIT", "CHAT_CONDENSE_MODEL",
     "CHAT_MIN_RERANK_SCORE", "CHAT_CACHE_SECONDS",
 ])
 def test_going_public_settings_reach_the_backend_and_worker(variable):

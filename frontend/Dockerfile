@@ -1,4 +1,5 @@
-# Stage 1: moi truong phat trien, cung la stage ma docker-compose.yml dung.
+# Stage 1: moi truong phat trien. docker-compose.yml build target prod, chi
+# docker-compose.dev.yml dung stage nay.
 # Vite dev server, hot reload qua bind mount, khong dich ra tep tinh.
 FROM node:24-slim AS dev
 
