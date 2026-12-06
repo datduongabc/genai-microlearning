@@ -37,7 +37,7 @@ final class create_book_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $chapters = [['title' => 'Chapter', 'content' => '<p>Reading</p>', 'subchapter' => 0]];
         $cmid = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'deleted-book', 0);
-        course_delete_module($cmid);
+        \core_courseformat\formatactions::cm($course)->delete($cmid);
 
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('publishactivitymissing', 'local_lms_bridge'));
@@ -62,6 +62,8 @@ final class create_book_test extends \advanced_testcase {
     public function test_a_chapter_the_database_refuses_leaves_no_book_behind(): void {
         global $DB, $USER;
         $this->resetAfterTest();
+        // The bridge's rollback must be the outermost transaction, as in a web service call, not the test's wrapper.
+        $this->preventResetByRollback();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $sectionid = (int) $DB->get_field('course_sections', 'id', ['course' => $course->id, 'section' => 0], MUST_EXIST);

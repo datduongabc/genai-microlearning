@@ -33,7 +33,7 @@ final class create_quiz_test extends \advanced_testcase {
         $this->assertEquals(2, $DB->count_records('quiz', ['course' => $course->id]));
 
         foreach (['immediatefeedback' => 'practice', 'deferredfeedback' => 'quiz'] as $behaviour => $part) {
-            course_delete_module($cmids[$part]);
+            \core_courseformat\formatactions::cm($course)->delete($cmids[$part]);
             try {
                 create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'attempt-book', 0, [$book, $cmids[$part]]);
                 $this->fail('A deleted acknowledged activity was accepted');
@@ -143,6 +143,8 @@ final class create_quiz_test extends \advanced_testcase {
     public function test_a_question_moodle_refuses_leaves_no_quiz_behind(): void {
         global $DB, $USER;
         $this->resetAfterTest();
+        // The bridge's rollback must be the outermost transaction, as in a web service call, not the test's wrapper.
+        $this->preventResetByRollback();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $quizcount = $DB->count_records('quiz');
