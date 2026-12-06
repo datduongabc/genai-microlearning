@@ -16,6 +16,7 @@ import io
 import json
 import re
 import zipfile
+from pathlib import Path
 
 from app.export.lesson import (
     build_book_chapters,
@@ -25,6 +26,9 @@ from app.export.lesson import (
     plain,
 )
 from app.models import ComponentType, Module
+
+# The SCORM 1.2 schemas the manifest names, shipped at the package root for importers that validate it.
+_SCHEMAS = sorted((Path(__file__).parent / "scorm12").glob("*.xsd"))
 
 # A learner passes at 80% of the quiz: a short check of one objective should be mostly right.
 # It is written into the manifest too, so the LMS applies the same threshold as the page.
@@ -87,14 +91,20 @@ def _manifest(identifier: str, title: str, language: str, *, has_quiz: bool) -> 
     title = html.escape(title, quote=True)
     mastery = f"\n        <adlcp:masteryscore>{MASTERY_SCORE}</adlcp:masteryscore>" if has_quiz else ""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<manifest identifier="genailms-{identifier}" version="1.0" xml:lang="{language}"
+<manifest identifier="genailms-{identifier}" version="1.0"
   xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
   xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+  xmlns:imsmd="http://www.imsglobal.org/xsd/imsmd_rootv1p2p1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd http://www.imsglobal.org/xsd/imsmd_rootv1p2p1 imsmd_rootv1p2p1.xsd">
   <metadata>
     <schema>ADL SCORM</schema>
     <schemaversion>1.2</schemaversion>
+    <imsmd:lom>
+      <imsmd:general>
+        <imsmd:language>{language}</imsmd:language>
+      </imsmd:general>
+    </imsmd:lom>
   </metadata>
   <organizations default="org-1">
     <organization identifier="org-1">
@@ -325,4 +335,6 @@ def build_package(module: Module, *, output_language: str = "vi") -> bytes:
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("imsmanifest.xml", _manifest(module.id.hex, title, language, has_quiz=bool(quiz)))
         archive.writestr("index.html", _page(module, title, language, quiz))
+        for schema in _SCHEMAS:
+            archive.write(schema, schema.name)
     return output.getvalue()

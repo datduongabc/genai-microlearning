@@ -8,7 +8,6 @@ import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 from io import BytesIO
-from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
@@ -34,32 +33,43 @@ client = TestClient(app)
 NS = {
     "cp": "http://www.imsproject.org/xsd/imscp_rootv1p1p2",
     "adlcp": "http://www.adlnet.org/xsd/adlcp_rootv1p2",
+    "imsmd": "http://www.imsglobal.org/xsd/imsmd_rootv1p2p1",
 }
-PACKAGE_LANGUAGE = "{http://www.w3.org/XML/1998/namespace}lang"
-# The published SCORM 1.2 schemas, unchanged, as the contract an importer validates against.
-SCORM_SCHEMAS = Path(__file__).parents[1] / "fixtures" / "scorm12"
+PACKAGE_LANGUAGE = "cp:metadata/imsmd:lom/imsmd:general/imsmd:language"
+# The published SCORM 1.2 schemas (ADL, IMS CP 1.1.2, IMS MD 1.2.1) the package ships at its root.
+SCORM_SCHEMAS = ["adlcp_rootv1p2.xsd", "ims_xml.xsd", "imscp_rootv1p1p2.xsd", "imsmd_rootv1p2p1.xsd"]
+# libxml2 rejects two constructs of those published files that other validators accept: a default xmlns on the
+# reserved xml namespace, and an IMS MD wildcard that overlaps its own optional elements (it never matches ours).
+_LIBXML2_WORKAROUNDS = {
+    "ims_xml.xsd": ('xmlns="http://www.w3.org/XML/1998/namespace"', ""),
+    "imsmd_rootv1p2p1.xsd": ('namespace="##any"', 'namespace="##other"'),
+}
 
 
-class _XmlNamespaceSchema(etree.Resolver):
-    # libxml2 refuses ims_xml.xsd's default xmlns on the reserved xml namespace, which its targetNamespace already names.
+class _PackagedSchemas(etree.Resolver):
+    def __init__(self, archive: zipfile.ZipFile):
+        super().__init__()
+        self.archive = archive
+
     def resolve(self, url, pubid, context):
-        if url.endswith("ims_xml.xsd"):
-            text = (SCORM_SCHEMAS / "ims_xml.xsd").read_text()
-            return self.resolve_string(text.replace('xmlns="http://www.w3.org/XML/1998/namespace"', ""), context)
-        return None
+        name = url.rsplit("/", 1)[-1]
+        text = self.archive.read(name).decode()
+        if name in _LIBXML2_WORKAROUNDS:
+            text = text.replace(*_LIBXML2_WORKAROUNDS[name])
+        return self.resolve_string(text, context)
 
 
-def _scorm_schema() -> etree.XMLSchema:
+def validate_with_packaged_schemas(archive: zipfile.ZipFile) -> None:
+    manifest = etree.fromstring(archive.read("imsmanifest.xml"))
+    locations = manifest.get("{http://www.w3.org/2001/XMLSchema-instance}schemaLocation").split()
+    imports = "".join(
+        f'<xsd:import namespace="{namespace}" schemaLocation="package/{location}"/>'
+        for namespace, location in zip(locations[::2], locations[1::2], strict=True)
+    )
     parser = etree.XMLParser()
-    parser.resolvers.add(_XmlNamespaceSchema())
-    driver = f"""<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-      <xsd:import namespace="{NS['cp']}" schemaLocation="{(SCORM_SCHEMAS / 'imscp_rootv1p1p2.xsd').as_uri()}"/>
-      <xsd:import namespace="{NS['adlcp']}" schemaLocation="{(SCORM_SCHEMAS / 'adlcp_rootv1p2.xsd').as_uri()}"/>
-    </xsd:schema>"""
-    return etree.XMLSchema(etree.fromstring(driver, parser))
-
-
-SCORM_SCHEMA = _scorm_schema()
+    parser.resolvers.add(_PackagedSchemas(archive))
+    driver = etree.fromstring(f'<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">{imports}</xsd:schema>', parser)
+    etree.XMLSchema(driver).assertValid(manifest)
 
 
 @pytest.fixture
@@ -79,8 +89,8 @@ def export(p: Published, module_id, headers=None):
 
 def unpack(response) -> tuple[ET.Element, BeautifulSoup, dict]:
     archive = zipfile.ZipFile(io.BytesIO(response.content))
-    assert sorted(archive.namelist()) == ["imsmanifest.xml", "index.html"]
-    SCORM_SCHEMA.assertValid(etree.fromstring(archive.read("imsmanifest.xml")))
+    assert sorted(archive.namelist()) == sorted(["imsmanifest.xml", "index.html", *SCORM_SCHEMAS])
+    validate_with_packaged_schemas(archive)
     manifest = ET.fromstring(archive.read("imsmanifest.xml"))
     page = BeautifulSoup(archive.read("index.html").decode(), "html.parser")
     data = json.loads(page.find("script", id="module-data").string)
@@ -95,7 +105,7 @@ def test_the_package_is_one_sco_an_lms_can_import(owner):
     assert unquote(response.headers["content-disposition"]) == "attachment; filename*=UTF-8''Encapsulation - SCORM.zip"
     manifest, _, data = unpack(response)
     assert manifest.findtext("cp:metadata/cp:schemaversion", namespaces=NS) == "1.2"
-    assert manifest.get(PACKAGE_LANGUAGE) == "vi"
+    assert manifest.findtext(PACKAGE_LANGUAGE, namespaces=NS) == "vi"
     resource = manifest.find("cp:resources/cp:resource", NS)
     assert resource.get("href") == "index.html"
     assert resource.get(f"{{{NS['adlcp']}}}scormtype") == "sco"
@@ -220,7 +230,7 @@ def test_a_module_without_questions_is_still_a_valid_package(owner):
 def test_scorm_english_package_uses_english_labels(owner):
     manifest, page, _ = unpack(export(owner, full_module(owner, generation_payload={"output_language": "en"})))
 
-    assert manifest.get(PACKAGE_LANGUAGE) == "en"
+    assert manifest.findtext(PACKAGE_LANGUAGE, namespaces=NS) == "en"
     assert page.html["lang"] == "en"
     assert [str(h.string) for h in page.select("main > section > h2")][:3] == [
         "Learning objective", "Content", "Slide",

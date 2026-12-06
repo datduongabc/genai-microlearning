@@ -109,11 +109,10 @@ def publish_to_moodle(
     section_id = payload.section_id
     try:
         require_course_author(db, current_user, course_id)
-        if section_id is None or (checkpoint is None and section_id > 0):
+        if section_id is None:
             sections = moodle_client.get_course_sections(course_id)
+            section_id = next((section["id"] for section in sections if section["sectionnum"] == 0), None)
             if section_id is None:
-                section_id = next((section["id"] for section in sections if section["sectionnum"] == 0), None)
-            if section_id not in {section["id"] for section in sections}:
                 raise HTTPException(status_code=409, detail="Không tìm thấy chủ đề đã chọn trong khóa học Moodle.")
     except MOODLE_FAILURES as e:
         raise moodle_failure(e, db, course) from e
