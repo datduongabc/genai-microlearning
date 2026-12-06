@@ -44,8 +44,11 @@ QUIZ_STEM_2 = "Vì sao dùng private? QUIZ-STEM-2-MARKER"
 def moodle(monkeypatch):
     """Records every request the backend makes of Moodle, in order."""
     calls: list[tuple[str, dict]] = []
+    # Like the plugin's receipts: a Practice or Quiz goes to the section of the Book request it names.
+    book_sections: dict[tuple[int, str], int] = {}
 
     def create_book(course_id, name, chapters, section_id, *, actor_user_id, request_id, acknowledged_cmids):
+        book_sections.setdefault((course_id, request_id), section_id)
         if not acknowledged_cmids:
             calls.append(("book", {
                 "course_id": course_id, "name": name, "chapters": chapters,
@@ -55,7 +58,8 @@ def moodle(monkeypatch):
 
     def create_quiz(course_id, name, questions, behaviour="deferredfeedback", *, actor_user_id, request_id, book_request_id):
         calls.append(("quiz", {
-            "course_id": course_id, "name": name, "questions": questions, "section": calls[0][1]["section"],
+            "course_id": course_id, "name": name, "questions": questions,
+            "section": book_sections[(course_id, book_request_id)],
             "behaviour": behaviour, "actor_user_id": actor_user_id,
         }))
         return 200 + len(calls)

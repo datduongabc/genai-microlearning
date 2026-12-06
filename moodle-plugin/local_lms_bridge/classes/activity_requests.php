@@ -43,10 +43,7 @@ final class activity_requests {
                         throw new \invalid_parameter_exception('requestid is already used for another activity');
                     }
                     self::require_live_activities($saved, $acknowledged);
-                    $requested = $sectionid === -1
-                        ? $DB->get_field('course_sections', 'id', ['course' => $courseid, 'section' => $params['sectionnum']])
-                        : $sectionid;
-                    if ($requested !== 0 && (int) $saved->sectionid !== (int) $requested) {
+                    if ($sectionid !== 0 && (int) $saved->sectionid !== $sectionid) {
                         throw new \invalid_parameter_exception('requestid is already used for another section');
                     }
                     return (int) $saved->cmid;

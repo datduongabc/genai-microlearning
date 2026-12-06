@@ -71,8 +71,11 @@ class create_book extends external_api {
         if ($params['sectionid'] < -1) {
             throw new \invalid_parameter_exception('sectionid must be non-negative when specified');
         }
-        if (($params['sectionid'] >= 0 || $params['acknowledgedcmids']) && $params['requestid'] === '') {
-            throw new \invalid_parameter_exception('sectionid and acknowledgedcmids require a requestid');
+        if (($params['sectionid'] === -1) !== ($params['requestid'] === '')) {
+            throw new \invalid_parameter_exception('requestid and sectionid must be given together');
+        }
+        if ($params['acknowledgedcmids'] && $params['requestid'] === '') {
+            throw new \invalid_parameter_exception('acknowledgedcmids require a requestid');
         }
         foreach ($params['chapters'] as $index => $chapter) {
             if (!in_array($chapter['subchapter'], [0, 1], true)) {

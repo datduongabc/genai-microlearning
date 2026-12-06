@@ -87,20 +87,14 @@ def _manifest(identifier: str, title: str, language: str, *, has_quiz: bool) -> 
     title = html.escape(title, quote=True)
     mastery = f"\n        <adlcp:masteryscore>{MASTERY_SCORE}</adlcp:masteryscore>" if has_quiz else ""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<manifest identifier="genailms-{identifier}" version="1.0"
+<manifest identifier="genailms-{identifier}" version="1.0" xml:lang="{language}"
   xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
   xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
-  xmlns:imsmd="http://www.imsglobal.org/xsd/imsmd_rootv1p2p1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
   <metadata>
     <schema>ADL SCORM</schema>
     <schemaversion>1.2</schemaversion>
-    <imsmd:lom>
-      <imsmd:general>
-        <imsmd:language>{language}</imsmd:language>
-      </imsmd:general>
-    </imsmd:lom>
   </metadata>
   <organizations default="org-1">
     <organization identifier="org-1">

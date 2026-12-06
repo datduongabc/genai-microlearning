@@ -64,6 +64,7 @@ final class create_book_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
+        $sectionid = (int) $DB->get_field('course_sections', 'id', ['course' => $course->id, 'section' => 0], MUST_EXIST);
         $bookcount = $DB->count_records('book');
         $modulecount = $DB->count_records('course_modules');
         // A title longer than the 1333 characters of book_chapters.title fails after the book exists.
@@ -73,14 +74,15 @@ final class create_book_test extends \advanced_testcase {
         ];
 
         try {
-            create_book::execute($course->id, 'Bai hoc', $chapters, $USER->id, 0, 'failed-book');
+            create_book::execute($course->id, 'Bai hoc', $chapters, $USER->id, 0, 'failed-book', $sectionid);
             $this->fail('A chapter title over 1333 characters was accepted');
         } catch (\dml_exception $exception) {
             $this->assertEquals($bookcount, $DB->count_records('book'));
             $this->assertEquals($modulecount, $DB->count_records('course_modules'));
         }
         $retrycourse = $this->getDataGenerator()->create_course();
-        $cmid = create_book::execute($retrycourse->id, 'Bai hoc', [$chapters[0]], $USER->id, 0, 'failed-book');
+        $retrysection = (int) $DB->get_field('course_sections', 'id', ['course' => $retrycourse->id, 'section' => 0], MUST_EXIST);
+        $cmid = create_book::execute($retrycourse->id, 'Bai hoc', [$chapters[0]], $USER->id, 0, 'failed-book', $retrysection);
         $this->assertTrue($DB->record_exists('course_modules', ['id' => $cmid]));
     }
 

@@ -82,8 +82,8 @@ class create_quiz extends external_api {
         if ($params['sectionnum'] < 0) {
             throw new \invalid_parameter_exception('sectionnum must be non-negative');
         }
-        if ($params['bookrequestid'] !== '' && $params['requestid'] === '') {
-            throw new \invalid_parameter_exception('bookrequestid requires a valid requestid');
+        if (($params['bookrequestid'] === '') !== ($params['requestid'] === '')) {
+            throw new \invalid_parameter_exception('requestid and bookrequestid must be given together');
         }
         if (empty($params['questions'])) {
             throw new \invalid_parameter_exception('questions must not be empty');

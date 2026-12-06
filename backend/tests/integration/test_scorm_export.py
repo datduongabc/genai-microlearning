@@ -8,11 +8,13 @@ import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 from io import BytesIO
+from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
 from bs4 import BeautifulSoup
 from fastapi.testclient import TestClient
+from lxml import etree
 from playwright.sync_api import sync_playwright
 from pptx import Presentation
 
@@ -32,9 +34,32 @@ client = TestClient(app)
 NS = {
     "cp": "http://www.imsproject.org/xsd/imscp_rootv1p1p2",
     "adlcp": "http://www.adlnet.org/xsd/adlcp_rootv1p2",
-    "imsmd": "http://www.imsglobal.org/xsd/imsmd_rootv1p2p1",
 }
-PACKAGE_LANGUAGE = "cp:metadata/imsmd:lom/imsmd:general/imsmd:language"
+PACKAGE_LANGUAGE = "{http://www.w3.org/XML/1998/namespace}lang"
+# The published SCORM 1.2 schemas, unchanged, as the contract an importer validates against.
+SCORM_SCHEMAS = Path(__file__).parents[1] / "fixtures" / "scorm12"
+
+
+class _XmlNamespaceSchema(etree.Resolver):
+    # libxml2 refuses ims_xml.xsd's default xmlns on the reserved xml namespace, which its targetNamespace already names.
+    def resolve(self, url, pubid, context):
+        if url.endswith("ims_xml.xsd"):
+            text = (SCORM_SCHEMAS / "ims_xml.xsd").read_text()
+            return self.resolve_string(text.replace('xmlns="http://www.w3.org/XML/1998/namespace"', ""), context)
+        return None
+
+
+def _scorm_schema() -> etree.XMLSchema:
+    parser = etree.XMLParser()
+    parser.resolvers.add(_XmlNamespaceSchema())
+    driver = f"""<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+      <xsd:import namespace="{NS['cp']}" schemaLocation="{(SCORM_SCHEMAS / 'imscp_rootv1p1p2.xsd').as_uri()}"/>
+      <xsd:import namespace="{NS['adlcp']}" schemaLocation="{(SCORM_SCHEMAS / 'adlcp_rootv1p2.xsd').as_uri()}"/>
+    </xsd:schema>"""
+    return etree.XMLSchema(etree.fromstring(driver, parser))
+
+
+SCORM_SCHEMA = _scorm_schema()
 
 
 @pytest.fixture
@@ -55,6 +80,7 @@ def export(p: Published, module_id, headers=None):
 def unpack(response) -> tuple[ET.Element, BeautifulSoup, dict]:
     archive = zipfile.ZipFile(io.BytesIO(response.content))
     assert sorted(archive.namelist()) == ["imsmanifest.xml", "index.html"]
+    SCORM_SCHEMA.assertValid(etree.fromstring(archive.read("imsmanifest.xml")))
     manifest = ET.fromstring(archive.read("imsmanifest.xml"))
     page = BeautifulSoup(archive.read("index.html").decode(), "html.parser")
     data = json.loads(page.find("script", id="module-data").string)
@@ -69,7 +95,7 @@ def test_the_package_is_one_sco_an_lms_can_import(owner):
     assert unquote(response.headers["content-disposition"]) == "attachment; filename*=UTF-8''Encapsulation - SCORM.zip"
     manifest, _, data = unpack(response)
     assert manifest.findtext("cp:metadata/cp:schemaversion", namespaces=NS) == "1.2"
-    assert manifest.findtext(PACKAGE_LANGUAGE, namespaces=NS) == "vi"
+    assert manifest.get(PACKAGE_LANGUAGE) == "vi"
     resource = manifest.find("cp:resources/cp:resource", NS)
     assert resource.get("href") == "index.html"
     assert resource.get(f"{{{NS['adlcp']}}}scormtype") == "sco"
@@ -194,7 +220,7 @@ def test_a_module_without_questions_is_still_a_valid_package(owner):
 def test_scorm_english_package_uses_english_labels(owner):
     manifest, page, _ = unpack(export(owner, full_module(owner, generation_payload={"output_language": "en"})))
 
-    assert manifest.findtext(PACKAGE_LANGUAGE, namespaces=NS) == "en"
+    assert manifest.get(PACKAGE_LANGUAGE) == "en"
     assert page.html["lang"] == "en"
     assert [str(h.string) for h in page.select("main > section > h2")][:3] == [
         "Learning objective", "Content", "Slide",
