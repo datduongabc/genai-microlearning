@@ -550,7 +550,10 @@ def test_publish_retries_a_lost_moodle_response_without_copying_activities(
 
 
 @pytest.mark.parametrize("known_cmid", ["book_cmid", "practice_cmid", "quiz_cmid"])
-def test_retry_with_a_deleted_acknowledged_activity_keeps_the_checkpoint(published, moodle, monkeypatch, known_cmid):
+def test_a_deleted_acknowledged_activity_abandons_the_attempt_so_the_next_publish_starts_over(
+    published, moodle, monkeypatch, known_cmid,
+):
+    fake_book = moodle_client.create_book
     cmids = {"book_cmid": 101, "practice_cmid": 102, "quiz_cmid": 103}
     checkpoint = {"attempt_id": "previous-attempt", "course_id": published.moodle_course_id, "section_id": 125, "cmids": cmids}
     module_id = full_module(published, moodle_partial_cmids=checkpoint)
@@ -571,8 +574,12 @@ def test_retry_with_a_deleted_acknowledged_activity_keeps_the_checkpoint(publish
     assert moodle == []
     with SessionLocal() as db:
         module = db.get(Module, module_id)
-        assert module.moodle_partial_cmids == checkpoint
+        assert module.moodle_partial_cmids is None
         assert module.moodle_published_at is None
+
+    monkeypatch.setattr(moodle_client, "create_book", fake_book)
+    assert published.publish(module_id, section_id=125).status_code == 200
+    assert [kind for kind, _ in moodle] == ["book", "quiz", "quiz"]
 
 
 def test_a_publish_that_created_nothing_names_nothing_and_can_be_retried(published, monkeypatch):

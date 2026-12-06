@@ -36,8 +36,8 @@ class PublishRequest(BaseModel):
 
 _PARTS = (("book_cmid", "Book"), ("practice_cmid", "Practice"), ("quiz_cmid", "Quiz"))
 _MISSING_ACTIVITY = (
-    "Một hoạt động của lần xuất bản trước không còn ở vị trí đã chọn trên Moodle. "
-    "Hãy nhờ quản trị viên kiểm tra các hoạt động đã tạo trước khi tiếp tục."
+    "Một hoạt động hoặc chủ đề của lần xuất bản trước đã bị xóa hay di chuyển trên Moodle, nên lần đó đã được hủy. "
+    "Lần xuất bản tiếp theo sẽ tạo lại đầy đủ; hãy xóa các hoạt động còn sót lại của lần trước nếu không cần."
 )
 
 
@@ -160,11 +160,13 @@ def publish_to_moodle(
                 book_request_id=book_request_id,
             )
     except MOODLE_FAILURES as e:
-        if cmids != checkpoint["cmids"]:
-            module.moodle_partial_cmids = {**checkpoint, "cmids": cmids}
         missing = isinstance(e, moodle_client.MoodleError) and e.errorcode == "publishactivitymissing"
+        if missing:
+            module.moodle_partial_cmids = None
+        elif cmids != checkpoint["cmids"]:
+            module.moodle_partial_cmids = {**checkpoint, "cmids": cmids}
         failure = HTTPException(status_code=409, detail=_MISSING_ACTIVITY) if missing else moodle_failure(e, db, course)
-        if cmids != checkpoint["cmids"]:
+        if missing or cmids != checkpoint["cmids"]:
             db.commit()
         created = [f"{name} (cmid {cmids[key]})" for key, name in _PARTS if key in cmids]
         if created and not missing:

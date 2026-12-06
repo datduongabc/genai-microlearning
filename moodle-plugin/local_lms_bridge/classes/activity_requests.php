@@ -65,9 +65,11 @@ final class activity_requests {
                     $sectionid = (int) $section->id;
                     $sectionnum = (int) $section->section;
                 } else if ($sectionid > 0) {
-                    $sectionnum = (int) $DB->get_field(
-                        'course_sections', 'section', ['id' => $sectionid, 'course' => $courseid], MUST_EXIST
-                    );
+                    $sectionnum = $DB->get_field('course_sections', 'section', ['id' => $sectionid, 'course' => $courseid]);
+                    if ($sectionnum === false) {
+                        throw new \moodle_exception('publishactivitymissing', 'local_lms_bridge');
+                    }
+                    $sectionnum = (int) $sectionnum;
                 }
                 $cmid = $create($sectionnum);
                 if ($requestid !== '') {
