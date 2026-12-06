@@ -109,7 +109,7 @@ def create_book(
     course_id: int, name: str, chapters: list[dict[str, Any]], section_id: int,
     *, actor_user_id: int, request_id: str, acknowledged_cmids: list[int] | None = None,
 ) -> int:
-    """Returns the created Book's course module id (cmid).
+    """Returns the Book's course module id (cmid).
 
     Each item in `chapters` needs: title (str), content (HTML str), subchapter (int, 1 when the
     chapter sits under the previous top-level one, else 0). An int and not a bool: Moodle reads
@@ -134,7 +134,7 @@ def create_quiz(
     behaviour: str = "deferredfeedback",
     *, actor_user_id: int, request_id: str, book_request_id: str,
 ) -> int:
-    """Returns the created quiz's course module id (cmid).
+    """Returns the quiz's course module id (cmid).
 
     Each item in `questions` needs: stem (str), choices (list[str]),
     correct_index (int), explanation (str, optional). `behaviour` is Moodle's

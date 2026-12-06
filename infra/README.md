@@ -164,6 +164,7 @@ bash infra/scripts/moodle-demo.sh destroy   # xóa hẳn Moodle và dữ liệu
   `tf.sh` chỉ đọc tệp này khi `ENVIRONMENT=demo`, nên staging và production không bao giờ nhận địa chỉ ngrok của máy cá nhân.
   Chạy `infra/scripts/deploy.sh` một lần để api nhận địa chỉ và token (chỉ api nhận `MOODLE_TOKEN`); các lần deploy sau không cần biến gì thêm.
 - **Các lần sau** chỉ bật lại container; địa chỉ, dữ liệu và mật khẩu giữ nguyên.
+  Nếu đang chạy khi mã plugin thay đổi, xem [cách nâng cấp Moodle bridge](../devops/README.md#moodle-bridge-upgrades).
 - Dữ liệu nằm trong hai volume Docker, mật khẩu và token trong `devops/moodle-demo.env` (git bỏ qua).
   Container chạy với `--restart unless-stopped`: đóng terminal không tắt Moodle, và khởi động lại máy thì Moodle tự chạy lại khi Docker Desktop chạy (bật "Start Docker Desktop when you sign in").
 - Máy tắt hay mất mạng thì Moodle tạm không truy cập được, nhưng bật lại vẫn đúng địa chỉ và dữ liệu cũ.

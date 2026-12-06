@@ -6,7 +6,7 @@ GENAILMS là công cụ cho giảng viên:
 2. Sinh một mô-đun Microlearning gồm bảy phần: Learning Objective, Content, Slides, Example, Practice, Quiz, Explanation.
 3. Mỗi ý quan trọng trong bài có trích dẫn tới đúng đoạn nguồn (trang, slide hoặc mốc thời gian).
 4. Giảng viên đối chiếu nguồn và sửa bài, bằng tay hoặc qua chat với AI; bản gốc AI luôn được giữ lại.
-5. Bài được xuất bản lên Moodle thành một Book và hai quiz.
+5. Bài có thể [xuất bản lên Moodle hoặc tải dưới dạng gói SCORM](#xuất-bài-sang-lms).
 
 Giảng viên và sinh viên mở công cụ từ Moodle qua LTI 1.3. Sinh viên chỉ được hỏi đáp trên tài liệu của khóa học mình.
 
@@ -20,7 +20,7 @@ Báo cáo cuối kỳ: [`final-report/report.pdf`](final-report/report.pdf). Đ�
 | Truy xuất | Dense (Gemini Embedding qua gateway) cộng BM25, gộp bằng Reciprocal Rank Fusion, rerank bằng Jev; Jev lỗi thì giữ thứ tự hybrid. Số đoạn chọn theo adaptive-k. |
 | Sinh mô-đun | Planner đề xuất danh sách khái niệm để giảng viên chọn (không chọn thì lấy khái niệm ưu tiên nhất), sinh LO và sub-objective, kiểm tra độ liên quan rồi viết lại truy vấn khi thiếu nguồn, viết Content kèm `[S#]`, sau đó Slides và Example. Câu hỏi do model tự kiểm, có bẫy cú pháp và luật cân bằng độ dài; khi trượt thì giữ bản ít lỗi nhất. |
 | Biên tập | Mở đoạn nguồn của từng trích dẫn, sửa từng thành phần hoặc từng câu hỏi, sửa qua chat, xuất slide ra PPTX. |
-| Moodle | Liên kết tài khoản, xác nhận ngay trong Moodle. Kiểm quyền giảng viên theo khóa học. Tạo Book, Practice (phản hồi ngay) và Quiz (phản hồi sau khi nộp), kèm điều kiện hoàn thành để khóa học tính được và cấp chứng chỉ. |
+| Moodle | Liên kết tài khoản, xác nhận ngay trong Moodle. Kiểm quyền giảng viên theo khóa học. Tạo Book và thêm Practice (phản hồi ngay), Quiz (phản hồi sau khi nộp) khi có câu hỏi, kèm điều kiện hoàn thành để khóa học tính được và cấp chứng chỉ. |
 | LTI 1.3 | Giảng viên và sinh viên vào thẳng từ hoạt động External tool. Danh sách lớp được đồng bộ qua NRPS, sinh viên rời lớp bị gỡ quyền sau khoảng một giờ. |
 | Hỏi đáp | Chat theo khóa học, câu trả lời stream (SSE), có trích dẫn và lưu lịch sử. Sinh viên được 30 tin mỗi ngày. |
 | Nghiên cứu | Cặp module RAG và không RAG, gói chấm mù với thứ tự xáo riêng cho từng người chấm, chấm bằng model judge, phân tích độ đồng thuận. |
@@ -118,6 +118,22 @@ Chạy trên nhiều máy thì cần `UPLOAD_STORE=s3`. Cách đưa ra địa ch
 Nếu mọi thao tác Moodle báo lỗi quyền truy cập (nhật ký backend ghi `Access control exception`), nghĩa là lần cài Moodle đầu đã bị ngắt giữa chừng.
 Dựng lại image để script tự sửa: `./devops/scripts/compose.sh up -d --build moodle`.
 
+## Xuất bài sang LMS
+
+Trong mục **Xuất bản** của trang xem trước mô-đun, chọn chủ đề Moodle có sẵn hoặc **Tạo chủ đề mới**.
+Nếu lần xuất bản bị gián đoạn, hãy thử lại với cùng khóa học và cùng chủ đề, hoặc chọn lại **Tạo chủ đề mới** nếu đã dùng lựa chọn đó.
+Hệ thống dùng lại các hoạt động đã tạo trong lần xuất bản đang dở, kể cả khi Moodle đã tạo hoạt động nhưng phản hồi bị mất.
+Giữ nguyên các hoạt động đã tạo trong lúc thử lại.
+Nếu hệ thống báo đã hủy lần xuất bản do hoạt động hoặc chủ đề bị xóa hay di chuyển, lần xuất bản tiếp theo sẽ tạo lại đầy đủ.
+Hãy kiểm tra và dọn các hoạt động còn sót nếu không cần.
+Nếu lần xuất bản cũ chưa lưu định danh chủ đề, hãy nhờ quản trị viên kiểm tra các hoạt động đã tạo trên Moodle.
+
+Chọn **Tải gói SCORM (.zip)** để nhập bài vào một LMS hỗ trợ SCORM 1.2.
+Tùy chọn tải gói có cả khi chưa liên kết Moodle.
+Ngôn ngữ khai báo trong gói và các nhãn cho người học theo ngôn ngữ đầu ra của mô-đun, mặc định là tiếng Việt nếu mô-đun cũ chưa lưu lựa chọn này.
+Với bài có Quiz, LMS nhận điểm và trạng thái đạt hoặc chưa đạt khi người học nộp bài.
+Với bài không có Quiz, người học chọn **Đánh dấu hoàn thành** (**Mark complete**) trong LMS để ghi nhận hoàn thành.
+
 ## Cấu hình thường dùng
 
 | Biến | Mặc định | Ý nghĩa |
@@ -157,9 +173,9 @@ npm run build
 
 | Bộ test | Số test |
 | --- | ---: |
-| Backend unit / integration / e2e | 1.086 / 1.201 / 2 |
-| Frontend unit / integration | 127 / 215 |
-| Plugin Moodle (PHPUnit) | 39 |
+| Backend unit / integration / e2e | 1.181 / 1.304 / 2 |
+| Frontend unit / integration | 135 / 238 |
+| Plugin Moodle (PHPUnit) | 42 |
 | Terraform (`terraform test`, provider giả lập) | 8 |
 
 CI (`.github/workflows/ci.yml`) có năm job: `backend`, `frontend`, `images`, `infra` và `moodle-plugin`.

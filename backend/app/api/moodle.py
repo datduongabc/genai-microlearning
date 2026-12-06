@@ -27,6 +27,8 @@ router = APIRouter(prefix="/modules", tags=["moodle"], dependencies=[Depends(get
 
 
 class PublishRequest(BaseModel):
+    """Use a stable Moodle section ID, 0 to append a section, or null for the general section."""
+
     model_config = ConfigDict(extra="forbid")
 
     section_id: int | None = Field(default=None, ge=0, le=2**53 - 1)

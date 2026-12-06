@@ -411,7 +411,7 @@ def export_slides(
 def export_scorm(
     module_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
-    """The module as a SCORM 1.2 package for any LMS, under the same rules as publishing to Moodle."""
+    """Download the module as a SCORM 1.2 ZIP."""
     module = _owned_module(db, module_id, current_user)
     if is_control(db, module.id):
         raise HTTPException(status_code=422, detail="Bản đối chứng chỉ dùng cho nghiên cứu nên không xuất ra ngoài được.")

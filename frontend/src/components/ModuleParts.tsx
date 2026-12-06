@@ -110,8 +110,6 @@ async function saveFile(path: string, filename: string) {
   URL.revokeObjectURL(url)
 }
 
-// For an LMS the system is not connected to, or a Moodle course nobody linked: one zip the
-// lecturer uploads there as a SCORM activity, which records the quiz score.
 export function ScormDownload({ moduleId, moduleTitle }: { moduleId: string; moduleTitle: string }) {
   const [downloading, setDownloading] = useState(false)
   async function download() {

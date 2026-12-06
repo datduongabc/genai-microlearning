@@ -1,14 +1,8 @@
-"""A module as a SCORM 1.2 package, for an LMS the system is not connected to.
+"""SCORM 1.2 package builder for Moodle and other compatible LMSs.
 
-Publishing to Moodle needs a linked account and creates editable Moodle activities. A SCORM
-package needs neither: the lecturer uploads one zip to any LMS that takes SCORM (Moodle, Canvas,
-Blackboard...), and the LMS records the quiz score and whether the learner passed. SCORM 1.2 is
-used rather than 2004 because every one of them runs it fully, Moodle included.
-
-The package is one SCO: a single page with the reading parts, the practice questions answered one
-at a time with feedback, and the quiz, scored when submitted. Its text comes from the same
-sanitized builders as the Moodle Book (app/export/lesson.py). The answer key is in the page, as
-in any SCORM quiz scored by its own page, so the score is a learning record, not an exam.
+SCORM 1.2 rather than 2004 because every common LMS runs it fully, Moodle included.
+The package is one SCO whose lesson shares the sanitized HTML builders used by Moodle publishing.
+Quiz scoring runs in the learner's browser and exposes the answer key, making it suitable for formative assessment.
 """
 
 import html
@@ -327,7 +321,6 @@ def _page(module: Module, title: str, language: str, quiz: list[dict]) -> str:
 
 
 def build_package(module: Module, *, output_language: str = "vi") -> bytes:
-    """The zip an LMS imports: imsmanifest.xml at the root and the one page it points to."""
     language = "en" if output_language == "en" else "vi"
     title = plain(module.title) or _LABELS[language]["title"]
     quiz = _questions(module, ComponentType.quiz)
