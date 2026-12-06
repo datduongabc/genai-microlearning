@@ -4,10 +4,12 @@ question that failed the quality gate). No Moodle link is needed: that is what t
 
 import io
 import json
+import tempfile
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 from io import BytesIO
+from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
@@ -36,40 +38,22 @@ NS = {
     "imsmd": "http://www.imsglobal.org/xsd/imsmd_rootv1p2p1",
 }
 PACKAGE_LANGUAGE = "cp:metadata/imsmd:lom/imsmd:general/imsmd:language"
-# The published SCORM 1.2 schemas (ADL, IMS CP 1.1.2, IMS MD 1.2.1) the package ships at its root.
+# The SCORM 1.2 schemas (ADL, IMS CP 1.1.2, IMS MD 1.2.1) the package ships at its root.
 SCORM_SCHEMAS = ["adlcp_rootv1p2.xsd", "ims_xml.xsd", "imscp_rootv1p1p2.xsd", "imsmd_rootv1p2p1.xsd"]
-# libxml2 rejects two constructs of those published files that other validators accept: a default xmlns on the
-# reserved xml namespace, and an IMS MD wildcard that overlaps its own optional elements (it never matches ours).
-_LIBXML2_WORKAROUNDS = {
-    "ims_xml.xsd": ('xmlns="http://www.w3.org/XML/1998/namespace"', ""),
-    "imsmd_rootv1p2p1.xsd": ('namespace="##any"', 'namespace="##other"'),
-}
-
-
-class _PackagedSchemas(etree.Resolver):
-    def __init__(self, archive: zipfile.ZipFile):
-        super().__init__()
-        self.archive = archive
-
-    def resolve(self, url, pubid, context):
-        name = url.rsplit("/", 1)[-1]
-        text = self.archive.read(name).decode()
-        if name in _LIBXML2_WORKAROUNDS:
-            text = text.replace(*_LIBXML2_WORKAROUNDS[name])
-        return self.resolve_string(text, context)
 
 
 def validate_with_packaged_schemas(archive: zipfile.ZipFile) -> None:
-    manifest = etree.fromstring(archive.read("imsmanifest.xml"))
-    locations = manifest.get("{http://www.w3.org/2001/XMLSchema-instance}schemaLocation").split()
-    imports = "".join(
-        f'<xsd:import namespace="{namespace}" schemaLocation="package/{location}"/>'
-        for namespace, location in zip(locations[::2], locations[1::2], strict=True)
-    )
-    parser = etree.XMLParser()
-    parser.resolvers.add(_PackagedSchemas(archive))
-    driver = etree.fromstring(f'<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">{imports}</xsd:schema>', parser)
-    etree.XMLSchema(driver).assertValid(manifest)
+    """Validate the manifest exactly as shipped, resolving each schema it names relative to the package root."""
+    with tempfile.TemporaryDirectory() as root:
+        archive.extractall(root)
+        manifest = etree.parse(Path(root) / "imsmanifest.xml").getroot()
+        locations = manifest.get("{http://www.w3.org/2001/XMLSchema-instance}schemaLocation").split()
+        imports = "".join(
+            f'<xsd:import namespace="{namespace}" schemaLocation="{(Path(root) / location).as_uri()}"/>'
+            for namespace, location in zip(locations[::2], locations[1::2], strict=True)
+        )
+        driver = etree.fromstring(f'<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">{imports}</xsd:schema>')
+        etree.XMLSchema(driver).assertValid(manifest)
 
 
 @pytest.fixture
