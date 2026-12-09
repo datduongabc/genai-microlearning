@@ -294,3 +294,88 @@ def test_script_goi_database_va_moodle_qua_ten_service_co_that_trong_compose():
 
     assert rotate.DB_SERVICE in services
     assert rotate.MOODLE_SERVICE in services
+
+
+def test_init_fills_fresh_env_without_docker_and_sets_0600_mode(tmp_path):
+    """D7 & D12: clean clone runs --init before Docker starts, fills every empty secret,
+    updates all database URLs, never prints secrets, and writes the file with mode 0600."""
+    env = tmp_path / ".env"
+    env.write_text(BAN_MAU.read_text(encoding="utf-8"), encoding="utf-8")
+    env.chmod(0o644)
+
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--init", "--env-file", str(env)],
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert env.stat().st_mode & 0o777 == 0o600
+    text = env.read_text(encoding="utf-8")
+    assert "<mat-khau>" not in text
+    values = _values(text)
+    for key in (
+        "DATABASE_PASSWORD", "APP_RUNTIME_DB_PASSWORD", "APP_WORKER_DB_PASSWORD",
+        "MOODLE_DB_PASSWORD", "MOODLE_ADMIN_PASSWORD", "SECRET_KEY",
+        "LLM_GATEWAY_KEY", "MOODLE_TOKEN",
+    ):
+        assert values[key], f"{key} must be initialized"
+        assert values[key] not in result.stdout + result.stderr
+    assert len(values["SECRET_KEY"]) >= 32
+    assert values["LLM_GATEWAY_KEY"].startswith("sk-")
+    assert re.fullmatch(r"[A-Za-z0-9]{32}", values["MOODLE_TOKEN"])
+    assert values["DATABASE_PASSWORD"] in values["DATABASE_URL"]
+    assert values["DATABASE_PASSWORD"] in values["DATABASE_URL_DOCKER"]
+    assert values["APP_RUNTIME_DB_PASSWORD"] in values["APP_RUNTIME_DATABASE_URL_DOCKER"]
+    assert values["APP_WORKER_DB_PASSWORD"] in values["APP_WORKER_DATABASE_URL_DOCKER"]
+
+    # Running --init a second time is idempotent and preserves existing values.
+    second = subprocess.run(
+        [sys.executable, str(SCRIPT), "--init", "--env-file", str(env)],
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert second.returncode == 0, second.stderr
+    assert env.read_text(encoding="utf-8") == text
+
+
+def test_init_dry_run_leaves_file_untouched(tmp_path):
+    env = tmp_path / ".env"
+    original = BAN_MAU.read_text(encoding="utf-8")
+    env.write_text(original, encoding="utf-8")
+
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--init", "--dry-run", "--env-file", str(env)],
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert env.read_text(encoding="utf-8") == original
+    assert "SECRET_KEY" in result.stdout and "MOODLE_TOKEN" in result.stdout
+
+
+def test_set_database_passwords_rejects_unsafe_database_user(monkeypatch):
+    """D12: DATABASE_USER is validated against SAFE before SQL interpolation."""
+    called = False
+
+    def _forbid_docker(*args, **kwargs):
+        nonlocal called
+        called = True
+        raise AssertionError("docker should not be invoked for an unsafe identifier")
+
+    monkeypatch.setattr(rotate, "_docker", _forbid_docker)
+    with pytest.raises(ValueError, match="DATABASE_USER"):
+        rotate._set_database_passwords(
+            {"DATABASE_USER": 'owner"; DROP TABLE users; --', "DATABASE_NAME": "microlearning"},
+            {"DATABASE_PASSWORD": "SafePassword123"},
+        )
+    assert not called
+
+
+def test_write_secret_file_enforces_0600_even_on_existing_world_readable_file(tmp_path):
+    target = tmp_path / ".env.rotating"
+    target.write_text("old", encoding="utf-8")
+    target.chmod(0o644)
+
+    rotate._write_secret_file(target, "SECRET_KEY=value\n")
+
+    assert target.stat().st_mode & 0o777 == 0o600
+    assert target.read_text(encoding="utf-8") == "SECRET_KEY=value\n"

@@ -113,7 +113,6 @@ def test_the_proxy_sends_the_api_and_the_pages_to_the_right_place():
 
     assert "handle_path /api/*" in caddyfile
     assert "dynamic a backend 8000" in caddyfile
-    assert "reverse_proxy frontend:5173" in caddyfile
 
 
 def test_the_proxy_does_not_pin_a_local_name_to_https():

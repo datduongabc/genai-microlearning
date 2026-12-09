@@ -1,0 +1,17 @@
+# Frontend Vite dev server with hot reload behind Caddy:
+#   ./devops/scripts/compose.sh -f devops/docker-compose.dev.yml up -d
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports:
+      - 127.0.0.1:5173:5173
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+  proxy:
+    environment:
+      FRONTEND_UPSTREAM: frontend:5173
