@@ -8,13 +8,28 @@ import { focusReturnTarget } from "../lib/focusReturn";
 
 export function ConfirmHost() {
   const [request, setRequest] = useState<ConfirmRequest | null>(null);
+  const pending = useRef<ConfirmRequest | null>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    setConfirmHost((next) => { returnTo.current = focusReturnTarget(); setRequest(next); });
-    return () => setConfirmHost(null);
+    setConfirmHost((next) => {
+      pending.current?.resolve(false);
+      pending.current = next;
+      returnTo.current = focusReturnTarget();
+      setRequest(next);
+    });
+    return () => {
+      pending.current?.resolve(false);
+      pending.current = null;
+      setConfirmHost(null);
+    };
   }, []);
   // Every way of closing that is not the action button (Esc, Cancel) answers no.
-  const answer = (ok: boolean) => { request?.resolve(ok); setRequest(null); };
+  const answer = (ok: boolean) => {
+    const current = pending.current;
+    pending.current = null;
+    setRequest(null);
+    current?.resolve(ok);
+  };
   return (
     <AlertDialog open={request !== null} onOpenChange={(open) => { if (!open) answer(false); }}>
       {request && <AlertDialogContent className="confirm-dialog" onCloseAutoFocus={(event) => { event.preventDefault(); returnTo.current?.focus(); }}>

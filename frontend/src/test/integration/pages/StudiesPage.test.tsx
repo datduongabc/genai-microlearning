@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { createMemoryRouter, createRoutesFromElements, MemoryRouter, Route, RouterProvider } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
 import { StudiesPage, BlindRatingPage } from "../../../pages/StudiesPage";
 import { AdminStudiesPanel } from "../../../components/AdminStudiesPanel";
@@ -72,14 +73,15 @@ beforeEach(() => {
     { ...account, id: "u2", email: "minh@example.com", name: "Minh Trần" },
   ] as admin.AdminUser[]);
 });
-function blind() {
-  return render(
-    <MemoryRouter initialEntries={["/studies/s1/items/i1"]}>
-      <Routes>
-        <Route path="/studies/:studyId/items/:itemId" element={<BlindRatingPage />} />
-      </Routes>
-    </MemoryRouter>,
-  );
+function blind(initialEntries = ["/studies/s1/items/i1"]) {
+  const router = createMemoryRouter(createRoutesFromElements(
+    <>
+      <Route path="/studies" element={<p>Danh sách</p>} />
+      <Route path="/studies/:studyId" element={<BlindRatingPage />} />
+      <Route path="/studies/:studyId/items/:itemId" element={<BlindRatingPage />} />
+    </>,
+  ), { initialEntries });
+  return { router, ...render(<RouterProvider router={router} />) };
 }
 it("lists invitations with personal progress", async () => {
   render(
@@ -254,14 +256,7 @@ it("keeps edits after a failed save and blocks link, logout, or beforeunload unt
     .mockRejectedValueOnce(new Error("offline"))
     .mockImplementation(async (_s, _i, body) => body);
   try {
-    render(
-      <MemoryRouter initialEntries={["/studies/s1/items/i1"]}>
-        <Routes>
-          <Route path="/studies/:studyId/items/:itemId" element={<BlindRatingPage />} />
-          <Route path="/studies" element={<p>Danh sách</p>} />
-        </Routes>
-      </MemoryRouter>,
-    );
+    const { router } = blind(["/studies", "/studies/s1/items/i1"]);
     await screen.findByText("Mục tiêu con");
     await user.click(screen.getByText("Ghi chú chung"));
     await user.type(screen.getByLabelText("Ghi chú tổng quan"), " mới");
@@ -272,9 +267,12 @@ it("keeps edits after a failed save and blocks link, logout, or beforeunload unt
 
     await user.click(within(screen.getByRole("navigation", { name: "Đường dẫn" })).getByRole("link", { name: "Nghiên cứu" }));
     expect(confirm).toHaveBeenCalledTimes(1);
+    await act(async () => { await router.navigate(-1); });
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText("Ghi chú tổng quan")).toHaveValue("Cũ mới");
     await user.click(screen.getByRole("button", { name: /Giảng viên/ }));
     await user.click(screen.getByRole("button", { name: "Đăng xuất" }));
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm).toHaveBeenCalledTimes(3);
     expect(logout).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Ghi chú tổng quan")).toHaveValue("Cũ mới");
     const unload = new Event("beforeunload", { cancelable: true });
@@ -288,10 +286,10 @@ it("keeps edits after a failed save and blocks link, logout, or beforeunload unt
     expect(afterSave.defaultPrevented).toBe(false);
     await user.click(screen.getByRole("button", { name: /Giảng viên/ }));
     await user.click(screen.getByRole("button", { name: "Đăng xuất" }));
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm).toHaveBeenCalledTimes(3);
     expect(logout).toHaveBeenCalledTimes(1);
     await user.click(within(screen.getByRole("navigation", { name: "Đường dẫn" })).getByRole("link", { name: "Nghiên cứu" }));
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm).toHaveBeenCalledTimes(3);
     expect(await screen.findByText("Danh sách")).toBeInTheDocument();
   } finally {
     confirm.mockRestore();
@@ -614,11 +612,7 @@ it("rates a flashcard set on its own four criteria and sends them as scores", as
   };
   vi.mocked(api.myStudyItems).mockResolvedValue({ ...data, items: [cards] });
   vi.mocked(api.saveRating).mockImplementation(async (_s, _i, body) => body);
-  render(
-    <MemoryRouter initialEntries={["/studies/s1/items/i9"]}>
-      <Routes><Route path="/studies/:studyId/items/:itemId" element={<BlindRatingPage />} /></Routes>
-    </MemoryRouter>,
-  );
+  blind(["/studies/s1/items/i9"]);
   const user = userEvent.setup();
   expect(await screen.findByText("Tiến trình là gì?")).toBeInTheDocument();
   expect(screen.queryByText("Độ khớp mức Bloom")).not.toBeInTheDocument();
@@ -638,11 +632,7 @@ it("rates a flashcard set on its own four criteria and sends them as scores", as
 
 it("shows video packet tabs, recovers failed video renewal limit, and handles study/item errors", async () => {
   vi.mocked(api.myStudyItems).mockRejectedValueOnce(new Error("forbidden"));
-  const first = render(
-    <MemoryRouter initialEntries={["/studies/s1"]}>
-      <Routes><Route path="/studies/:studyId" element={<BlindRatingPage />} /></Routes>
-    </MemoryRouter>,
-  );
+  const first = blind(["/studies/s1"]);
   expect(await screen.findByRole("alert")).toHaveTextContent("Không tải được nghiên cứu");
   expect(screen.queryByRole("button", { name: "Lưu đánh giá" })).not.toBeInTheDocument();
   first.unmount();
@@ -656,11 +646,7 @@ it("shows video packet tabs, recovers failed video renewal limit, and handles st
   };
   vi.mocked(api.myStudyItems).mockResolvedValue({ ...data, items: [videoWithMedia], total: 1 });
   vi.mocked(api.getPacketVideo).mockResolvedValue({ url: "https://s3.example/video.mp4", via_api: false, filename: "v.mp4" });
-  const videoView = render(
-    <MemoryRouter initialEntries={["/studies/s1/items/v-item"]}>
-      <Routes><Route path="/studies/:studyId/items/:itemId" element={<BlindRatingPage />} /></Routes>
-    </MemoryRouter>,
-  );
+  const videoView = blind(["/studies/s1/items/v-item"]);
   const player = await screen.findByLabelText("Video", { selector: "video" });
   await waitFor(() => expect(player).toHaveAttribute("src", "https://s3.example/video.mp4"));
   await userEvent.click(screen.getByRole("tab", { name: "Các cảnh" }));
@@ -680,10 +666,117 @@ it("shows video packet tabs, recovers failed video renewal limit, and handles st
   videoView.unmount();
 
   vi.mocked(api.myStudyItems).mockResolvedValue({ ...data, items: [videoWithMedia], total: 1 });
-  render(
-    <MemoryRouter initialEntries={["/studies/s1/items/does-not-exist"]}>
-      <Routes><Route path="/studies/:studyId/items/:itemId" element={<BlindRatingPage />} /></Routes>
-    </MemoryRouter>,
-  );
+  blind(["/studies/s1/items/does-not-exist"]);
   expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm thấy gói chấm.");
+});
+
+it("places each finding legend directly inside its fieldset (C12)", async () => {
+  blind();
+  await screen.findByText("Mục tiêu con");
+  await userEvent.click(screen.getByRole("button", { name: "Thêm khẳng định không có căn cứ" }));
+  const group = screen.getByRole("group", { name: "Phát hiện 1" });
+  expect(group.tagName).toBe("FIELDSET");
+  expect(group.firstElementChild?.tagName).toBe("LEGEND");
+});
+
+it("does not double-add a pair when addPair is slower than the poll interval (C10)", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  try {
+    let finishSecondAdd!: (value: "added" | "generating") => void;
+    vi.mocked(api.listPairCandidates)
+      .mockResolvedValueOnce([{ id: "m1", title: "Luồng", course_name: "HĐH", state: "none" }])
+      .mockResolvedValueOnce([
+        { id: "m1", title: "Luồng", course_name: "HĐH", state: "generating" },
+        { id: "m2", title: "Khác", course_name: "HĐH", state: "generating" },
+      ])
+      .mockResolvedValue([
+        { id: "m1", title: "Luồng", course_name: "HĐH", state: "ready" },
+        { id: "m2", title: "Khác", course_name: "HĐH", state: "generating" },
+      ]);
+    vi.mocked(api.addPair)
+      .mockResolvedValueOnce("generating")
+      .mockImplementationOnce(() => new Promise((resolve) => { finishSecondAdd = resolve; }));
+
+    await openStudy();
+    const dialog = await openAddDialog();
+    const row = (await within(dialog).findByText("Luồng")).closest("li")!;
+    await userEvent.click(within(row).getByRole("button", { name: "Thêm" }));
+    await waitFor(() => expect(api.addPair).toHaveBeenCalledTimes(1));
+
+    await act(async () => { vi.advanceTimersByTime(5000); });
+    await waitFor(() => expect(api.addPair).toHaveBeenCalledTimes(2));
+
+    // Next poll while addPair is still in flight must not trigger a duplicate addPair for m1.
+    await act(async () => { vi.advanceTimersByTime(5000); });
+    expect(api.addPair).toHaveBeenCalledTimes(2);
+
+    await act(async () => { finishSecondAdd("added"); });
+  } finally {
+    confirm.mockRestore();
+    vi.useRealTimers();
+  }
+});
+
+it("attaches immediately when a generating pair becomes ready by its follow-up read and ignores stale poll snapshots", async () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  try {
+    vi.mocked(api.listPairCandidates)
+      .mockResolvedValueOnce([{ id: "m1", title: "Luồng", course_name: "HĐH", state: "none" }])
+      // Control finished before the follow-up GET returned, so the follow-up GET sees "ready" directly.
+      .mockResolvedValueOnce([{ id: "m1", title: "Luồng", course_name: "HĐH", state: "ready" }])
+      .mockResolvedValue([{ id: "m1", title: "Luồng", course_name: "HĐH", state: "in_study" }]);
+    vi.mocked(api.addPair)
+      .mockResolvedValueOnce("generating")
+      .mockResolvedValueOnce("added");
+
+    await openStudy();
+    const dialog = await openAddDialog();
+    const row = (await within(dialog).findByText("Luồng")).closest("li")!;
+    await userEvent.click(within(row).getByRole("button", { name: "Thêm" }));
+
+    await waitFor(() => expect(api.addPair).toHaveBeenCalledTimes(2));
+    expect(await within(dialog).findByText("Đã thêm")).toBeInTheDocument();
+  } finally {
+    confirm.mockRestore();
+  }
+});
+
+it("surfaces server JSON detail from blob download errors in StudyResults, StudyContent, and BlindRatingPage (C16)", async () => {
+  const makeBlobErr = (detail: string) =>
+    new AxiosError("403", "ERR_BAD_REQUEST", undefined, undefined, {
+      status: 403,
+      data: new Blob([JSON.stringify({ detail })], { type: "application/json" }),
+      statusText: "",
+      headers: {},
+      config: {} as InternalAxiosRequestConfig,
+    } as AxiosResponse);
+
+  vi.mocked(api.getStudyResults).mockResolvedValue({
+    ...noResults,
+    has_media_ratings: true,
+  });
+  vi.mocked(api.listStudyFiles).mockResolvedValue([lecture]);
+  vi.mocked(api.downloadStudyFile).mockRejectedValue(makeBlobErr("Chưa đủ quyền tải tệp kết quả."));
+  vi.mocked(api.downloadStudyReference).mockRejectedValue(makeBlobErr("Tệp tài liệu gốc đã bị xóa."));
+
+  const adminView = render(<MemoryRouter><AdminStudiesPanel /></MemoryRouter>);
+  await userEvent.click(await screen.findByRole("button", { name: /Nghiên cứu/ }));
+  const results = await screen.findByRole("region", { name: "Kết quả chấm" });
+  await userEvent.click(within(results).getByRole("button", { name: "Tải CSV flashcard và video" }));
+  expect(await screen.findByText("Chưa đủ quyền tải tệp kết quả.")).toBeInTheDocument();
+
+  const content = await screen.findByRole("region", { name: "Nội dung chấm" });
+  await userEvent.click(within(content).getByRole("button", { name: "Tải Bài giảng 3.pdf" }));
+  expect(await screen.findByText("Tệp tài liệu gốc đã bị xóa.")).toBeInTheDocument();
+  adminView.unmount();
+
+  vi.mocked(api.myStudyItems).mockResolvedValue({
+    ...data,
+    items: [{ ...item, reference: { filename: "Bài giảng 3.pdf", size: 2048 } }],
+  });
+  vi.mocked(api.downloadPacketReference).mockRejectedValue(makeBlobErr("Không có quyền tải tài liệu gốc này."));
+  blind();
+  await userEvent.click(await screen.findByRole("button", { name: "Tải xuống" }));
+  expect(await screen.findByText("Không có quyền tải tài liệu gốc này.")).toBeInTheDocument();
 });

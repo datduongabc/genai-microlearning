@@ -7,19 +7,22 @@ and it points `env_file` at `devops/.env`, the single env file the compose stack
 
 ## What is here
 
-- `docker-compose.yml`: the whole stack (database, Moodle, migrate, backend, frontend, LLM gateway, HTTPS proxy).
+- `docker-compose.yml`: the whole stack (database, Moodle, migrate, backend, static frontend, LLM gateway, HTTPS proxy).
+- `docker-compose.dev.yml`: switches the frontend to the Vite dev server with hot reload behind Caddy.
 - `docker-compose.scale.yml`: several API and worker containers on one host.
+- `db/init-moodle.sh`: creates the Moodle database role and database when the Postgres volume is first initialized.
 - `gateway/`: the LLM gateway image and its model routing. Chat, transcription and embedding models are called through a provider's API, and reranking through Jev's; no model runs in the stack.
 - `moodle/`: the Moodle image.
 - `caddy/Caddyfile`: the HTTPS proxy in front of the frontend and the API (`/api`).
-- `scripts/rotate_secrets.py`: replaces the database and Moodle admin passwords everywhere they live.
+- `scripts/rotate_secrets.py`: initializes empty secrets (`--init`, before first boot) or rotates the database and Moodle admin passwords everywhere they live.
 - `scripts/compose.sh`: the standard Compose launcher (the compose file and `devops/.env` from any directory).
 - `.env.example`: every variable the compose file and the backend read, with placeholders.
 
 ## Running it
 
-Copy `devops/.env.example` to `devops/.env`, then run `python devops/scripts/rotate_secrets.py` once to give the three database roles and the Moodle admin random passwords.
-Start the stack from the repository root with `./devops/scripts/compose.sh up -d`.
+Copy `devops/.env.example` to `devops/.env`, then run `python3 devops/scripts/rotate_secrets.py --init` once to generate random initial secrets (mode `0600`) for the database roles, Moodle DB/admin, `SECRET_KEY`, `LLM_GATEWAY_KEY`, and `MOODLE_TOKEN` before Docker starts.
+Fill in `OPENROUTER_API_KEY` (and optionally `GEMINI_API_KEY`, `TYPESAFE_API_KEY`) in `devops/.env`, then start the stack from the repository root with `./devops/scripts/compose.sh up -d` (or `./devops/scripts/compose.sh up -d db migrate redis gateway backend worker frontend proxy` without Moodle).
+The frontend is served as a static production build behind Caddy; pass `-f devops/docker-compose.dev.yml` when you want Vite hot reload instead.
 The site is then at `https://localhost:8443`.
 Caddy signs the local certificate with its own CA, so trust it once with `docker exec do-an-proxy caddy trust`.
 
@@ -57,10 +60,9 @@ the file straight to the bucket with a presigned POST, and needs the bucket's CO
 
 ## Going public
 
-Set these in `.env`: `SITE_ADDRESS=lms.example.com`, `HSTS_MAX_AGE=31536000`, `CADDY_AUTO_HTTPS=on`, `PROXY_BIND=0.0.0.0`, `PROXY_HTTPS_PORT=443`, `PROXY_HTTP_PORT=80`, `ENVIRONMENT=production`.
+Set these in `devops/.env`: `SITE_ADDRESS=lms.example.com`, `PUBLIC_URL=https://lms.example.com`, `HSTS_MAX_AGE=31536000`, `CADDY_AUTO_HTTPS_OPTION=` (empty, so Caddy enables full automatic HTTPS and HTTP-to-HTTPS redirects), `PROXY_BIND=0.0.0.0`, `PROXY_HTTPS_PORT=443`, `PROXY_HTTP_PORT=80`, `ENVIRONMENT=production`, `SELF_REGISTRATION=false`.
 In production the backend refuses to start with a weak configuration (`backend/app/config.py`).
-The frontend is still served by the Vite dev server behind the proxy.
-For a real deployment build it (`npm run build`) and serve `frontend/dist` from Caddy instead.
+The `frontend` service already builds and serves the static bundle behind Caddy with SPA fallback (`frontend/nginx.conf`).
 
 ## Media ingestion
 

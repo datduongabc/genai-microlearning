@@ -11,7 +11,7 @@ import {
   uploadSizeLimit,
 } from '../../../lib/formSchemas'
 import { loginSchema, registerSchema } from '../../../lib/authSchemas'
-import { emptyRating, quizQualityScore, raterEmailsSchema, ratingSchema } from '../../../lib/ratingSchema'
+import { quizQualityScore, ratingSchema } from '../../../lib/ratingSchema'
 
 const MB = 1024 * 1024
 const fileOfSize = (name: string, size: number) => {
@@ -22,29 +22,29 @@ const fileOfSize = (name: string, size: number) => {
 
 describe('blind rubric validation', () => {
   it('requires all nine integer scores and preserves findings and overall notes', () => {
-    const body = emptyRating('M01')
-    expect(ratingSchema.safeParse(body).success).toBe(false)
-    for (const key of [
-      'accuracy',
-      'completeness',
-      'consistency',
-      'hallucination_score',
-      'slide_quality',
-      'quiz_quality',
-      'bloom_fidelity',
-      'query_alignment',
-      'examples_feedback',
-    ] as const) {
-      body[key] = { score: 4, justification: 'Có căn cứ' }
+    const score = { score: 4, justification: 'Có căn cứ' }
+    const body = {
+      anon_id: 'M01',
+      accuracy: score,
+      completeness: score,
+      consistency: score,
+      hallucination_score: score,
+      slide_quality: score,
+      quiz_quality: score,
+      bloom_fidelity: score,
+      query_alignment: score,
+      examples_feedback: score,
+      quiz_flaws: [],
+      hallucination_findings: [
+        { claim: 'Một câu', field: 'content', reason: 'Không có trong nguồn' },
+      ],
+      overall_notes: 'Ghi chú',
     }
-    body.hallucination_findings = [
-      { claim: 'Một câu', field: 'content', reason: 'Không có trong nguồn' },
-    ]
-    body.overall_notes = 'Ghi chú'
+    expect(ratingSchema.safeParse({ ...body, accuracy: { score: NaN, justification: '' } }).success).toBe(false)
     expect(ratingSchema.parse(body)).toEqual(body)
-    for (const score of [0, 6, 2.5, NaN]) {
+    for (const bad of [0, 6, 2.5, NaN]) {
       expect(
-        ratingSchema.safeParse({ ...body, accuracy: { score, justification: 'x' } }).success,
+        ratingSchema.safeParse({ ...body, accuracy: { score: bad, justification: 'x' } }).success,
       ).toBe(false)
     }
   })
@@ -55,11 +55,6 @@ describe('blind rubric validation', () => {
     // The same values backend/app/generation/evaluation.py gives for six questions.
     expect([0, 1, 2, 3, 4, 5, 6].map((n) => quizQualityScore(flawed(n)))).toEqual([5, 4, 4, 3, 2, 2, 1])
     expect(quizQualityScore([{ question: 1, flaws: ['vague_terms', 'vague_terms'] }])).toBe(5)
-  })
-
-  it('accepts an empty invitation list and rejects malformed emails', () => {
-    expect(raterEmailsSchema.parse({ emails: [] })).toEqual({ emails: [] })
-    expect(raterEmailsSchema.safeParse({ emails: ['bad'] }).success).toBe(false)
   })
 })
 

@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Markdown, { type Components } from 'react-markdown'
@@ -33,6 +33,15 @@ import {
   type QuestionCheck,
   type QuestionInfo,
 } from '../api'
+import { saveBlob } from '../api/upload'
+
+function useTrackEditing(editing: boolean, onEditingChange: (delta: number) => void) {
+  useEffect(() => {
+    if (!editing) return
+    onEditingChange(1)
+    return () => onEditingChange(-1)
+  }, [editing, onEditingChange])
+}
 
 export function ComponentCard({
   moduleId,
@@ -41,6 +50,7 @@ export function ComponentCard({
   citations,
   explanations,
   onSaved,
+  onEditingChange,
 }: {
   moduleId: string
   moduleTitle: string
@@ -48,13 +58,14 @@ export function ComponentCard({
   citations: ModuleDetail['claim_citations']
   explanations: Record<number, string>
   onSaved: () => Promise<void>
+  onEditingChange: (delta: number) => void
 }) {
   return (
     <section id={`part-${component.type}`} className="module-part" data-edit-scope>
       <h2 className="module-part-title">{COMPONENT_LABEL[component.type] ?? component.type}</h2>
       {component.type === 'content' && (
         <>
-          <MarkdownFieldEditor moduleId={moduleId} component={component} citations={citations} onSaved={onSaved} />
+          <MarkdownFieldEditor moduleId={moduleId} component={component} citations={citations} onSaved={onSaved} onEditingChange={onEditingChange} />
           {!component.content.source_map && citations && citations.length > 0 && (
             <ul className="mt-4 space-y-3 border-t border-gray-200 pt-4 text-sm">
               {citations.map((citation, i) => (
@@ -80,18 +91,18 @@ export function ComponentCard({
       )}
       {component.type === 'slides' && (
         <>
-          <SlidesEditor moduleId={moduleId} component={component} onSaved={onSaved} />
+          <SlidesEditor moduleId={moduleId} component={component} onSaved={onSaved} onEditingChange={onEditingChange} />
           <SlidesDownload moduleId={moduleId} moduleTitle={moduleTitle} />
         </>
       )}
       {component.type === 'example' && (
-        <ExamplesEditor moduleId={moduleId} component={component} onSaved={onSaved} />
+        <ExamplesEditor moduleId={moduleId} component={component} onSaved={onSaved} onEditingChange={onEditingChange} />
       )}
       {component.type === 'explanation' && (
-        <ExplanationEditor moduleId={moduleId} component={component} onSaved={onSaved} />
+        <ExplanationEditor moduleId={moduleId} component={component} onSaved={onSaved} onEditingChange={onEditingChange} />
       )}
       {(component.type === 'quiz' || component.type === 'practice') && (
-        <QuizDisplay moduleId={moduleId} component={component} explanations={explanations} onSaved={onSaved} />
+        <QuizDisplay moduleId={moduleId} component={component} explanations={explanations} onSaved={onSaved} onEditingChange={onEditingChange} />
       )}
     </section>
   )
@@ -100,14 +111,7 @@ export function ComponentCard({
 // The API needs the access token, so a file comes down as a blob rather than through a plain link.
 async function saveFile(path: string, filename: string) {
   const { data } = await api.get<Blob>(path, { responseType: 'blob' })
-  const url = URL.createObjectURL(data)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.append(link)
-  link.click()
-  link.remove()
-  URL.revokeObjectURL(url)
+  saveBlob(data, filename)
 }
 
 export function ScormDownload({ moduleId, moduleTitle }: { moduleId: string; moduleTitle: string }) {
@@ -215,11 +219,13 @@ function MarkdownFieldEditor({
   component,
   citations,
   onSaved,
+  onEditingChange,
 }: {
   moduleId: string
   component: ModuleComponentInfo
   citations: ModuleDetail['claim_citations']
   onSaved: () => Promise<void>
+  onEditingChange: (delta: number) => void
 }) {
   const original = (component.content.markdown as string) ?? ''
   const { opened, open } = useContext(SourceContext)
@@ -256,6 +262,7 @@ function MarkdownFieldEditor({
     },
   }
   const [editing, setEditing] = useState(false)
+  useTrackEditing(editing, onEditingChange)
   // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
   const [openedVersion, setOpenedVersion] = useState(component.version)
   const {
@@ -313,16 +320,19 @@ function SlidesEditor({
   moduleId,
   component,
   onSaved,
+  onEditingChange,
 }: {
   moduleId: string
   component: ModuleComponentInfo
   onSaved: () => Promise<void>
+  onEditingChange: (delta: number) => void
 }) {
   const originalSlides = ((component.content.slides as Slide[]) ?? []).map((s) => ({ ...s }))
   const formValues = (): SlidesContentFormValues => ({
     slides: originalSlides.map((s) => ({ title: s.title, bulletsText: s.bullets.join('\n') })),
   })
   const [editing, setEditing] = useState(false)
+  useTrackEditing(editing, onEditingChange)
   // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
   const [openedVersion, setOpenedVersion] = useState(component.version)
   const {
@@ -398,16 +408,19 @@ function ExamplesEditor({
   moduleId,
   component,
   onSaved,
+  onEditingChange,
 }: {
   moduleId: string
   component: ModuleComponentInfo
   onSaved: () => Promise<void>
+  onEditingChange: (delta: number) => void
 }) {
   const original = (component.content.examples as ExampleItem[] | undefined) ?? []
   const formValues = (): ExamplesContentFormValues => ({
     examples: original.map((e) => ({ context: e.context, analysis: e.analysis })),
   })
   const [editing, setEditing] = useState(false)
+  useTrackEditing(editing, onEditingChange)
   // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
   const [openedVersion, setOpenedVersion] = useState(component.version)
   const {
@@ -419,7 +432,7 @@ function ExamplesEditor({
 
   async function handleSave(values: ExamplesContentFormValues) {
     const examples = original.map((e, i) => ({ ...e, ...values.examples[i] }))
-    await updateComponentContent(moduleId, component.id, { examples }, openedVersion)
+    await updateComponentContent(moduleId, component.id, { ...component.content, examples }, openedVersion)
     await onSaved()
     setEditing(false)
     notifyDone('Đã lưu.')
@@ -475,16 +488,19 @@ function ExplanationEditor({
   moduleId,
   component,
   onSaved,
+  onEditingChange,
 }: {
   moduleId: string
   component: ModuleComponentInfo
   onSaved: () => Promise<void>
+  onEditingChange: (delta: number) => void
 }) {
   const original = (component.content.items as ExplanationItem[] | undefined) ?? []
   const formValues = (): ExplanationsContentFormValues => ({
     items: original.map((item) => ({ reasoning: item.reasoning, explanation_text: item.explanation_text })),
   })
   const [editing, setEditing] = useState(false)
+  useTrackEditing(editing, onEditingChange)
   // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
   const [openedVersion, setOpenedVersion] = useState(component.version)
   const {
@@ -496,7 +512,7 @@ function ExplanationEditor({
 
   async function handleSave(values: ExplanationsContentFormValues) {
     const items = original.map((item, i) => ({ ...item, ...values.items[i] }))
-    await updateComponentContent(moduleId, component.id, { items }, openedVersion)
+    await updateComponentContent(moduleId, component.id, { ...component.content, items }, openedVersion)
     await onSaved()
     setEditing(false)
     notifyDone('Đã lưu.')
@@ -547,11 +563,13 @@ function QuizDisplay({
   component,
   explanations,
   onSaved,
+  onEditingChange,
 }: {
   moduleId: string
   component: ModuleComponentInfo
   explanations: Record<number, string>
   onSaved: () => Promise<void>
+  onEditingChange: (delta: number) => void
 }) {
   const checks = (component.content.questions as QuestionCheck[] | undefined) ?? []
   const questions = [...component.questions].sort((a, b) => a.position - b.position)
@@ -579,7 +597,7 @@ function QuizDisplay({
               </ul>
             )}
             <QuestionEditor moduleId={moduleId} question={question} version={component.version}
-              explanation={explanations[question.position] || question.explanation || ''} onSaved={onSaved} />
+              explanation={explanations[question.position] || question.explanation || ''} onSaved={onSaved} onEditingChange={onEditingChange} />
           </div>
         )
       })}
@@ -593,13 +611,14 @@ function QuizDisplay({
   )
 }
 
-function QuestionEditor({ moduleId, question, version, explanation, onSaved }: {
+function QuestionEditor({ moduleId, question, version, explanation, onSaved, onEditingChange }: {
   moduleId: string
   question: QuestionInfo
   // The version of its quiz or practice.
   version: number
   explanation: string
   onSaved: () => Promise<void>
+  onEditingChange: (delta: number) => void
 }) {
   const formValues = (): QuestionEditInput => ({
     stem: question.stem,
@@ -608,6 +627,7 @@ function QuestionEditor({ moduleId, question, version, explanation, onSaved }: {
     explanation,
   })
   const [editing, setEditing] = useState(false)
+  useTrackEditing(editing, onEditingChange)
   // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
   const [openedVersion, setOpenedVersion] = useState(version)
   const {

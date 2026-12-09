@@ -1,6 +1,11 @@
 FROM php:8.3-apache
 
-ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+ARG PHP_EXT_INSTALLER_VERSION=2.13.4
+ARG PHP_EXT_INSTALLER_SHA256=2f9a863fcf606b8180893334724f6bd5cb1581fbbe168d433432334d250b3161
+RUN curl -fsSL "https://github.com/mlocati/docker-php-extension-installer/releases/download/${PHP_EXT_INSTALLER_VERSION}/install-php-extensions" \
+        -o /usr/local/bin/install-php-extensions \
+    && echo "${PHP_EXT_INSTALLER_SHA256}  /usr/local/bin/install-php-extensions" | sha256sum -c - \
+    && chmod 0755 /usr/local/bin/install-php-extensions
 
 RUN install-php-extensions \
     iconv mbstring curl ctype zip gd simplexml dom xml xmlreader \

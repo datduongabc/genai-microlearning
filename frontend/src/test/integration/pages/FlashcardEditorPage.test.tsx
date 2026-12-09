@@ -372,4 +372,17 @@ describe('FlashcardEditorPage', () => {
     // The redirect to the login page that follows is not asked about a second time.
     expect(confirm).toHaveBeenCalledTimes(2)
   })
+
+  it('resets load error state when navigating to a different flashcard set id (C11)', async () => {
+    vi.mocked(api.getFlashcardSet)
+      .mockRejectedValueOnce(axiosFailure(500, 'boom'))
+      .mockResolvedValueOnce(draft([card(1)], { id: 'set-2' }))
+
+    const { router } = renderPage()
+    expect(await screen.findByText('Không tải được bộ flashcard.')).toBeInTheDocument()
+
+    await act(async () => { await router.navigate('/flashcard-sets/set-2') })
+    expect(await screen.findByText('Mặt trước 1')).toBeInTheDocument()
+    expect(screen.queryByText('Không tải được bộ flashcard.')).not.toBeInTheDocument()
+  })
 })

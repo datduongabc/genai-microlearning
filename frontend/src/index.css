@@ -140,6 +140,7 @@ h1[tabindex="-1"]:focus-visible { outline:none; }
 .success-text, .admin-page [role=status], .rating-form [role=status] { color:var(--status-success); }
 .danger-text, .admin-page [role=alert], .rating-form [role=alert] { color:var(--status-danger); }
 .ui-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:8px 12px; border:1px solid var(--border-input); border-radius:var(--radius-sm); background:var(--bg-surface); font-size:15px; line-height:22px; font-weight:600; }
+label.ui-button:focus-within { outline:2px solid var(--border-focus); outline-offset:2px; }
 .ui-button.primary { background:var(--accent-default); border-color:var(--accent-default); color:white; }
 .ui-button.primary:hover { background:var(--accent-hover); }
 .ui-button.danger { color:var(--status-danger); }
@@ -524,9 +525,9 @@ h1[tabindex="-1"]:focus-visible { outline:none; }
 .criterion[open] > summary .criterion-name::before { transform:rotate(45deg); }
 .criterion-score { flex:none; padding:1px 8px; border-radius:999px; background:var(--bg-accent-soft); color:var(--accent-default); font-size:14px; line-height:20px; font-weight:600; font-variant-numeric:tabular-nums; }
 .criterion-score.empty { background:transparent; color:var(--text-muted); font-weight:400; }
-.finding { margin:0; padding:12px 14px 14px; border:1px solid var(--border-default); border-radius:var(--radius-sm); background:var(--bg-surface); display:flex; flex-direction:column; gap:10px; }
-.finding-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.finding-head legend { float:left; padding:0; font-size:14px; font-weight:600; }
+.finding { position:relative; margin:0; padding:12px 14px 14px; border:1px solid var(--border-default); border-radius:var(--radius-sm); background:var(--bg-surface); display:flex; flex-direction:column; gap:10px; }
+.finding > legend { float:left; width:100%; padding:0 72px 0 0; font-size:14px; line-height:30px; font-weight:600; }
+.finding > .finding-remove { position:absolute; top:12px; right:14px; }
 .finding-remove { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px; border:1px solid var(--border-input); border-radius:var(--radius-sm); background:white; color:var(--status-danger); font-size:14px; font-weight:600; }
 .finding-remove:hover { background:var(--bg-danger-soft); border-color:var(--status-danger); }
 .finding-field { display:flex; flex-direction:column; gap:4px; font-size:14px; font-weight:600; color:var(--text-secondary); }

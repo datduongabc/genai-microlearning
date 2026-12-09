@@ -22,8 +22,10 @@ export function ModelPicker({ value, onChange }: Props) {
   // truyền một hàm mới mỗi lần render, và chạy lại effect thì danh sách bị tải lại rồi
   // ghi đè lựa chọn giảng viên vừa đổi bằng mặc định đã lưu.
   const onChangeRef = useRef(onChange)
+  const valueRef = useRef(value)
   useEffect(() => {
     onChangeRef.current = onChange
+    valueRef.current = value
   })
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function ModelPicker({ value, onChange }: Props) {
         setModels(list.models)
         const macDinh = list.default ?? THEO_CAU_HINH
         setSaved(macDinh)
-        onChangeRef.current(macDinh)
+        if (!valueRef.current) onChangeRef.current(macDinh)
       })
       .catch(() => {
         // Không tải được thì vẫn sinh được bằng cấu hình hệ thống, vì đường đó không cần

@@ -25,6 +25,7 @@
 #
 #   TOOL_URL=https://...   the tool's address, instead of Terraform's output `url`
 set -euo pipefail
+umask 077
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -85,7 +86,6 @@ docker rm -f moodle-tunnel-cloudflared moodle-tunnel-moodle moodle-tunnel-db >/d
 
 secret() { openssl rand -hex "$1"; }
 if [[ ! -f "$STATE" ]]; then
-  umask 077
   # Moodle's password policy wants upper and lower case, a digit and a symbol.
   cat > "$STATE" <<EOF
 DB_PW=$(secret 16)
@@ -95,10 +95,12 @@ WS_TOKEN=$(secret 16)
 REGISTERED_URL=
 EOF
 fi
+chmod 600 "$STATE"
 # shellcheck source=/dev/null
 source "$STATE"
 
 mkdir -p "$CONF_DIR"
+chmod 700 "$CONF_DIR"
 cat > "$CONF_DIR/config.php" <<PHP
 <?php
 unset(\$CFG);
@@ -113,6 +115,8 @@ global \$CFG;
 \$CFG->admin = 'admin'; \$CFG->directorypermissions = 0777;
 require_once(__DIR__ . '/lib/setup.php');
 PHP
+# CONF_DIR is 0700 so no other host user can traverse it, while container www-data
+# (uid 33) needs read access to the bind-mounted config.php inode.
 chmod 644 "$CONF_DIR/config.php"
 
 exists() { docker container inspect "$1" >/dev/null 2>&1; }
@@ -128,7 +132,7 @@ echo "== Database"
 up "$DB" --network "$NET" -e POSTGRES_PASSWORD="$DB_PW" -v moodle-demo-db:/var/lib/postgresql/data pgvector/pgvector:pg16
 until docker exec "$DB" pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
 sleep 2
-docker exec "$DB" psql -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'moodle'" | grep -q 1 ||
+[[ "$(docker exec "$DB" psql -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'moodle'")" == "1" ]] ||
   docker exec "$DB" psql -U postgres -qc "CREATE DATABASE moodle"
 
 echo "== ngrok ($MOODLE_URL)"

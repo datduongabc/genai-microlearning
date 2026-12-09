@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { createMemoryRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ModulePreviewPage } from '../../../pages/ModulePreviewPage'
 import { AuthProvider } from '../../../auth/AuthContext'
@@ -30,16 +30,22 @@ const baseModule: ModuleDetail = {
   components: [],
 }
 
-function renderPage() {
-  return render(
-    <AuthProvider>
-      <MemoryRouter initialEntries={['/modules/module-1']}>
-        <Routes>
-          <Route path="/modules/:moduleId" element={<ModulePreviewPage />} />
-        </Routes>
-      </MemoryRouter>
-    </AuthProvider>,
-  )
+function renderPage(initialEntries = ['/modules/module-1']) {
+  const router = createMemoryRouter(createRoutesFromElements(
+    <>
+      <Route path="/courses" element={<p>Danh sách môn học</p>} />
+      <Route path="/courses/:courseId" element={<p>Trang môn học</p>} />
+      <Route path="/modules/:moduleId" element={<ModulePreviewPage />} />
+    </>,
+  ), { initialEntries })
+  return {
+    router,
+    ...render(
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>,
+    ),
+  }
 }
 
 beforeEach(() => {
@@ -107,6 +113,15 @@ it('exports PPTX and SCORM, shows SCORM 422 error, prompts unlinked Moodle, and 
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
     downloads.push({ href: this.href, download: this.download })
   })
+  const scheduled: { fn: () => void; ms: number }[] = []
+  const origSetTimeout = window.setTimeout.bind(window)
+  const setTimeoutSpy = vi.spyOn(window, 'setTimeout').mockImplementation(((fn: TimerHandler, ms?: number) => {
+    if (ms === 1000 && typeof fn === 'function') {
+      scheduled.push({ fn: fn as () => void, ms })
+      return 0 as unknown as ReturnType<typeof setTimeout>
+    }
+    return origSetTimeout(fn, ms)
+  }) as typeof window.setTimeout)
   try {
     renderPage()
     expect(await screen.findByText(/chưa liên kết với moodle/i)).toBeInTheDocument()
@@ -117,6 +132,9 @@ it('exports PPTX and SCORM, shows SCORM 422 error, prompts unlinked Moodle, and 
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1))
     expect(request).toHaveBeenCalledWith('/modules/module-1/slides.pptx', { responseType: 'blob' })
     expect(createURL).toHaveBeenCalledWith(pptxBlob)
+    expect(revokeURL).not.toHaveBeenCalled()
+    expect(scheduled).toHaveLength(1)
+    scheduled[0].fn()
     expect(revokeURL).toHaveBeenCalledWith('blob:slides')
     expect(downloads[0]).toEqual({ href: 'blob:slides', download: 'Test Module.pptx' })
 
@@ -127,7 +145,11 @@ it('exports PPTX and SCORM, shows SCORM 422 error, prompts unlinked Moodle, and 
     await waitFor(() => expect(click).toHaveBeenCalledTimes(2))
     expect(request).toHaveBeenCalledWith('/modules/module-1/scorm.zip', { responseType: 'blob' })
     expect(downloads[1]).toEqual({ href: 'blob:scorm', download: 'Test Module - SCORM.zip' })
+    expect(scheduled).toHaveLength(2)
+    scheduled[1].fn()
+    expect(revokeURL).toHaveBeenCalledWith('blob:scorm')
   } finally {
+    setTimeoutSpy.mockRestore()
     request.mockRestore()
     click.mockRestore()
     vi.unstubAllGlobals()
@@ -927,6 +949,105 @@ describe('ModulePreviewPage - UX-01 chat-edit history', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
     await waitFor(() => expect(api.chatEditModule).toHaveBeenLastCalledWith('module-1', 'Đổi câu hỏi', 'session-fresh'))
     expect(log).toHaveTextContent('Bắt đầu mạch mới.')
+  })
+})
+
+describe('ModulePreviewPage - audit regressions (C9, C11, C18)', () => {
+  it('guards navigation while an inline editor is open and clears the guard on cancel (C9)', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    vi.mocked(api.getModule).mockResolvedValue({
+      ...baseModule,
+      components: [{ id: 'content-1', type: 'content', version: 1, content: { markdown: 'Bài học' }, questions: [] }],
+    })
+    try {
+      const { router } = renderPage(['/courses', '/modules/module-1'])
+      await screen.findByText('Bài học')
+
+      await userEvent.click(screen.getByRole('button', { name: 'Sửa' }))
+      await act(async () => { await router.navigate(-1) })
+      expect(confirm).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole('textbox', { name: 'Nội dung' })).toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+      await act(async () => { await router.navigate(-1) })
+      expect(confirm).toHaveBeenCalledTimes(1)
+      expect(await screen.findByText('Danh sách môn học')).toBeInTheDocument()
+    } finally {
+      confirm.mockRestore()
+    }
+  })
+
+  it('resets load failure state when navigating to another moduleId (C11)', async () => {
+    vi.mocked(api.getModule)
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce({ ...baseModule, id: 'module-2', title: 'Module Hai' })
+
+    const { router } = renderPage(['/modules/bad'])
+    expect(await screen.findByText('Không tải được mô-đun.')).toBeInTheDocument()
+
+    await act(async () => { await router.navigate('/modules/module-2') })
+    expect(await screen.findByRole('heading', { name: 'Mô-đun: Module Hai' })).toBeInTheDocument()
+    expect(screen.queryByText('Không tải được mô-đun.')).not.toBeInTheDocument()
+  })
+
+  it('preserves extra fields when saving examples and explanations, and asks Moodle to append a new section (C18)', async () => {
+    vi.mocked(api.getModule).mockResolvedValue({
+      ...baseModule,
+      moodle_course_id: 42,
+      components: [
+        {
+          id: 'ex-1', type: 'example', version: 2,
+          content: {
+            meta_tag: 'keep-example',
+            examples: [{ context: 'Bối cảnh cũ', analysis: 'Phân tích cũ' }],
+          },
+          questions: [],
+        },
+        {
+          id: 'exp-1', type: 'explanation', version: 3,
+          content: {
+            meta_tag: 'keep-explanation',
+            items: [{ component: 'quiz', position: 0, reasoning: 'Lập luận', explanation_text: 'Giải thích cũ' }],
+          },
+          questions: [],
+        },
+      ],
+    })
+    vi.mocked(api.updateComponentContent).mockResolvedValue(undefined as never)
+    vi.mocked(api.getMoodleSections).mockResolvedValue([
+      { id: 101, sectionnum: 0, name: 'Chung' },
+      { id: 102, sectionnum: 2, name: 'Tuần 2' },
+      { id: 103, sectionnum: 3, name: 'Tuần 3' },
+    ])
+    vi.mocked(api.publishToMoodle).mockResolvedValue({
+      moodle_course_id: 42, book_cmid: 1, practice_cmid: null, quiz_cmid: null,
+    } as never)
+
+    renderPage()
+    const exSection = (await screen.findByRole('heading', { name: 'Ví dụ minh họa' })).closest('section')!
+    await userEvent.click(within(exSection).getByRole('button', { name: 'Sửa' }))
+    await userEvent.click(within(exSection).getByRole('button', { name: 'Lưu' }))
+    await waitFor(() => expect(api.updateComponentContent).toHaveBeenCalledWith(
+      'module-1', 'ex-1',
+      expect.objectContaining({ meta_tag: 'keep-example', examples: [{ context: 'Bối cảnh cũ', analysis: 'Phân tích cũ' }] }),
+      2,
+    ))
+
+    const expSection = screen.getByRole('heading', { name: 'Giải thích đáp án' }).closest('section')!
+    await userEvent.click(within(expSection).getByRole('button', { name: 'Sửa' }))
+    await userEvent.click(within(expSection).getByRole('button', { name: 'Lưu' }))
+    await waitFor(() => expect(api.updateComponentContent).toHaveBeenCalledWith(
+      'module-1', 'exp-1',
+      expect.objectContaining({
+        meta_tag: 'keep-explanation',
+        items: [{ component: 'quiz', position: 0, reasoning: 'Lập luận', explanation_text: 'Giải thích cũ' }],
+      }),
+      3,
+    ))
+
+    await userEvent.click(await screen.findByLabelText('Tạo chủ đề mới'))
+    await userEvent.click(screen.getByRole('button', { name: 'Xuất bản lên Moodle' }))
+    await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 0, false))
   })
 })
 

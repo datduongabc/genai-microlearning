@@ -10,7 +10,6 @@ Revises:
 Create Date: 2026-09-23
 
 """
-import os
 from collections.abc import Sequence
 
 # Autogenerate sinh ra tham chieu pgvector.sqlalchemy.vector.VECTOR nhung khong
@@ -21,6 +20,7 @@ from sqlalchemy.dialects import postgresql
 from sqlalchemy.engine import make_url
 
 from alembic import op
+from app.config import env_setting
 
 # revision identifiers, used by Alembic.
 revision: str = '0001_initial_schema'
@@ -74,7 +74,7 @@ def _mat_khau_vai_tro(ten_vai_tro: str, bien_url: str) -> str:
     Chỉ đọc đúng một biến, không nhận thêm biến <TÊN>_DB_PASSWORD nào khác làm
     nguồn thay thế: hai nguồn thì sẽ có lúc lệch nhau, và hậu quả là vai trò được
     tạo với mật khẩu khác mật khẩu ứng dụng dùng, lỗi chỉ lộ ra lúc chạy."""
-    url = os.environ.get(bien_url)
+    url = env_setting(bien_url)
     if not url:
         raise RuntimeError(
             f"Thiếu {bien_url}. Migration cần nó để đặt mật khẩu cho vai trò {ten_vai_tro}."

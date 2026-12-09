@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoodleAccountSection, type MoodleAccountState } from '../components/MoodleAccountSection'
 import { confirmAction } from '../lib/confirm'
 import { notifyDone, notifyFailed } from '../lib/notify'
+import { useLeaveGuard } from '../lib/useLeaveGuard'
 import {
   chatEditSchema,
   moduleTitleSchema,
@@ -64,8 +65,13 @@ function SourcePanel({ opened, onClose }: { opened: OpenedSource | null; onClose
   )
 }
 
+// Keyed by the module, so moving to another module drops old state, errors and open panels.
 export function ModulePreviewPage() {
   const { moduleId } = useParams<{ moduleId: string }>()
+  return <ModulePreview key={moduleId} moduleId={moduleId} />
+}
+
+function ModulePreview({ moduleId }: { moduleId?: string }) {
   const [module, setModule] = useState<ModuleDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [opened, setOpened] = useState<OpenedSource | null>(null)
@@ -110,6 +116,11 @@ export function ModulePreviewPage() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [renaming, setRenaming] = useState(false)
+  const [editingCount, setEditingCount] = useState(0)
+  const trackEditing = useCallback((delta: number) => {
+    setEditingCount((n) => n + delta)
+  }, [])
+  useLeaveGuard(renaming || editingCount > 0)
   const refresh = useCallback(async () => {
     if (!moduleId) return
     setModule(await getModule(moduleId))
@@ -211,6 +222,7 @@ export function ModulePreviewPage() {
                   citations={module.claim_citations}
                   explanations={explanationsByQuestion(module, c.type)}
                   onSaved={refresh}
+                  onEditingChange={trackEditing}
                 />
               ))}
             </div>
