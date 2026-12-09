@@ -220,9 +220,9 @@ Các kết quả ở từng thời điểm, gồm cả những lần đo sau khi
   [Phép đo rubric v1](docs/measurements/2026-11-08-jev-five-subjects.md) với Gemini 3.5 Flash Lite ghi nhận đáp án đúng thường dài nhất và câu hỏi chủ yếu ở mức nhớ.
   Trong [phân tích rubric v3 ban đầu trên 29 cặp](docs/measurements/module-study/analysis-v3-three-sets.json), Claude chấm trung bình RAG 4,34 cho quiz và 3,76 cho Bloom, không khác biệt có ý nghĩa giữa RAG và không RAG ở hai tiêu chí này.
 - Sức chứa 30.000 người dùng là ước tính từ [phép đo AWS](docs/measurements/2026-11-29-aws.md).
-- Compose vẫn phục vụ frontend bằng Vite dev server (AWS phục vụ bản build tĩnh qua S3 và CloudFront).
 - Xem [giới hạn tích hợp LTI](docs/integration/lti.md#giới-hạn) cho các hoạt động và điểm trên Moodle.
 - Khi sửa công thức PDF bị vỡ, model chỉ nhận vùng ảnh quanh công thức. Nhưng nếu PDF có watermark email đã chuyển thành nét vẽ (không còn là chữ) và đè đúng lên công thức đó, email vẫn nằm trong ảnh gửi đi; watermark dạng chữ thì vẫn bị chặn.
+- Công thức được model đọc lại từ vùng ảnh chỉ được kiểm là đúng dạng một công thức LaTeX, không được so với chữ gốc trong PDF. Nếu model đọc nhầm một con số (ví dụ `100` thành `200`), số sai sẽ vào tài liệu mà không có cảnh báo; chỉ công thức không đọc lại được mới có cảnh báo `formula_unverified`.
 
 Chương Conclusion của báo cáo ghi lại kế hoạch ở thời điểm nộp.
 Xem [luồng sinh mô-đun hiện tại](docs/architecture/hld-lld.md#26-sinh-mô-đun) để biết các bước kiểm tra câu hỏi đã triển khai.

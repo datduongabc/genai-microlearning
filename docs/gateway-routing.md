@@ -3,7 +3,7 @@
 Demo and normal use enable failover by default.
 The backend default is `openai-fast` (GPT-6 Luna).
 By the rule in `docs/measurements/2026-11-16-four-chat-models.md` (cheapest model within 0.03 of the best chat score) it is the cheapest in every measured task: chat, 131 injection cases, and flashcards with a video script (`docs/measurements/2026-11-16-four-models-rest.md`).
-The formula re-read uses `claude-fast` (Claude Haiku 5.5): on 12 flagged PDF pages it passed the acceptance check on 12/12, as `gemini-flash` did, at $0.0004 a page against $0.0101 and a median 4.9 s against 15.5 s (`docs/measurements/2026-11-16-four-models-rest.md`, step 3).
+The formula re-read uses `claude-fast` (Claude Haiku 5.5): on 12 flagged PDF pages it passed the acceptance check on 12/12, as `gemini-flash` did, at $0.0004 a page against $0.0101 and a median 4.9 s against 15.5 s (`docs/measurements/2026-11-16-four-models-rest.md`, step 3). That check compared the reply with the page text; repairs are now taken from the cropped formula image alone, see the limits in `README.md`.
 `devops/gateway/config.yaml` owns provider selection, retries, rate checks and fallback chains.
 Provider keys are read only by the gateway from the runtime environment.
 
