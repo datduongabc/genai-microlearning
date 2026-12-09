@@ -9,13 +9,14 @@ from app.api import documents
 from app.api.documents import MAX_UPLOAD_SIZE_BYTES
 from app.config import settings
 from app.db import SessionLocal
-from app.ingestion import document_readers
+from app.ingestion import document_pipeline, document_readers
 from app.ingestion.document_pipeline import run_document_pipeline_step
-from app.ingestion.document_readers import SUPPORTED_EXTENSIONS, InputLimitError
+from app.ingestion.document_readers import AUDIO_VIDEO_EXTENSIONS, SUPPORTED_EXTENSIONS, InputLimitError
 from app.main import app
 from app.models import Document, Job
 from app.storage import upload_store
 from tests.auth_helpers import create_and_login
+from tests.job_helpers import claimed
 from tests.upload_helpers import upload_document
 
 client = TestClient(app)
@@ -137,6 +138,9 @@ MB = 1024 * 1024
 @pytest.fixture
 def upload(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "upload_storage_dir", str(tmp_path))
+    # The boundary fixtures need real preflight and no OCR or transcription of blank input.
+    monkeypatch.setattr(document_pipeline, "read_document",
+                        lambda *args, **kwargs: [document_readers.DocumentUnit("Preflight passed.")])
     suffix = uuid.uuid4().hex[:8]
     token = _create_and_login(f"upload-limit-{suffix}@example.com")
     headers = {"Authorization": f"Bearer {token}"}
@@ -145,7 +149,10 @@ def upload(tmp_path, monkeypatch):
     def send(filename: str, content: bytes):
         # Mỗi lần tải dùng một môn riêng: môn đang có tài liệu chờ xử lý thì từ chối tải tiếp.
         course_id = _make_course(token, uuid.uuid4().hex[:8])
-        response = upload_document(client, course_id, filename, content, headers)
+        response = upload_document(
+            client, course_id, filename, content, headers,
+            allow_external_transcription=any(filename.lower().endswith(suffix) for suffix in AUDIO_VIDEO_EXTENSIONS),
+        )
         if response.status_code == 200:
             created.append(response.json()["id"])
         return response
@@ -211,14 +218,16 @@ def _pptx(slides: int, tmp_path) -> bytes:
 def _limit_error(response) -> InputLimitError | None:
     assert response.status_code == 200, response.text
     with SessionLocal() as db:
-        job = db.get(Job, response.json()["job_id"])
-    try:
-        run_document_pipeline_step(job)
-    except InputLimitError as error:
-        assert upload_store().size(job.payload["storage_key"]) is None, "a refused file has no further use"
-        return error
-    except Exception:
-        return None
+        job_id = uuid.UUID(response.json()["job_id"])
+        job = claimed(db, job_id)
+        storage_key = job.payload["storage_key"]
+        try:
+            run_document_pipeline_step(job)
+        except InputLimitError as error:
+            assert upload_store().size(storage_key) is None, "a refused file has no further use"
+            return error
+        db.refresh(job)
+        assert job.step == "chunk"
     return None
 
 
@@ -250,3 +259,18 @@ def test_dinh_dang_da_bo_bi_tu_choi(upload, duoi):
     response = upload(f"bai-giang{duoi}", b"1\n00:00:00,000 --> 00:00:01,000\nXin chao\n")
     assert response.status_code == 422
     assert "không được hỗ trợ" in response.json()["detail"]
+
+
+
+@pytest.mark.parametrize("choice", [{}, {"allow_external_transcription": False}, {"allow_external_transcription": True}])
+def test_media_upload_requires_explicit_external_transcription_consent(choice):
+    suffix = uuid.uuid4().hex[:8]
+    token = _create_and_login(f"upload-consent-{suffix}@example.com")
+    course_id = _make_course(token, suffix)
+
+    response = client.post(
+        "/documents/uploads", params={"course_id": course_id},
+        json={"filename": "lecture.mp4", "size": 100, **choice}, headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == (200 if choice.get("allow_external_transcription") else 422)

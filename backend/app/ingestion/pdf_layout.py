@@ -756,6 +756,7 @@ def _line_text(spans: list[dict], vni_fonts: frozenset[str]) -> str:
 
 def page_lines(
     page: pymupdf.Page, *, code_lines: set[int] | None = None, math_lines: set[int] | None = None,
+    line_boxes: list[pymupdf.Rect] | None = None,
 ) -> list[str]:
     """Các dòng chữ của trang theo thứ tự đọc, công thức đã được dựng lại thành một dòng. Chỉ số các
     dòng mã nguồn và các dòng có ký hiệu toán được ghi vào `code_lines` và `math_lines`."""
@@ -811,9 +812,13 @@ def page_lines(
                         out[-1] += (" " if gap > 0.12 * em else "") + text.lstrip()
                         box = (old_box[0], min(old_box[1], box[1]), box[2], max(old_box[3], box[3]))
                         previous = (out[-1], box, baseline, size, owner)
+                        if line_boxes is not None:
+                            line_boxes[-1] = pymupdf.Rect(box)
                         _mark(line["spans"], len(out) - 1, code_lines, math_lines)
                         continue
                 out.append(text)
+                if line_boxes is not None:
+                    line_boxes.append(pymupdf.Rect(box))
                 _mark(line["spans"], len(out) - 1, code_lines, math_lines)
                 previous = (text, box, baseline, size, owner)
             continue
@@ -835,6 +840,11 @@ def page_lines(
             text = _join(row).strip()
             if text:
                 out.append(text)
+                if line_boxes is not None:
+                    line_boxes.append(pymupdf.Rect(
+                        min(p.x0 for p in row), min(p.y0 for p in row),
+                        max(p.x1 for p in row), max(p.y1 for p in row),
+                    ))
                 if math_lines is not None and formula:
                     math_lines.add(len(out) - 1)
     return out

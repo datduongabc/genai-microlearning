@@ -363,6 +363,10 @@ def complete_with_image(prompt: str, png: bytes, **kwargs) -> str:
     return _no_nul(response.choices[0].message.content)
 
 
+class InvalidTranscription(ValueError):
+    """A provider response that cannot represent a timestamped transcript."""
+
+
 def transcribe_audio(path: str) -> list[dict]:
     """Whisper segments through the gateway, independent of the chosen chat model."""
     with open(path, "rb") as audio:
@@ -375,7 +379,29 @@ def transcribe_audio(path: str) -> list[dict]:
             max_retries=0,
             timeout=180,
         )
-    return response.segments or []
+    segments = getattr(response, "segments", None)
+    text = getattr(response, "text", None)
+    if not isinstance(segments, list):
+        raise InvalidTranscription("Invalid transcription response: missing or invalid segments")
+    spoken = []
+    for segment in segments:
+        if not isinstance(segment, dict) or not isinstance(segment.get("text"), str):
+            raise InvalidTranscription("Invalid transcription segment text")
+        start, end = segment.get("start"), segment.get("end")
+        try:
+            valid_times = (
+                type(start) in (int, float) and type(end) in (int, float)
+                and math.isfinite(start) and math.isfinite(end) and 0 <= start <= end
+            )
+        except OverflowError:
+            valid_times = False
+        if not valid_times or (start == end and segment["text"].strip()):
+            raise InvalidTranscription("Invalid transcription segment timestamps")
+        if segment["text"].strip():
+            spoken.append(segment)
+    if not spoken and (not isinstance(text, str) or text.strip()):
+        raise InvalidTranscription("Invalid transcription response: no timestamped segments")
+    return spoken
 
 
 # Extra calls for a reply that is not valid JSON or breaks the schema (cut off, missing field). It is
