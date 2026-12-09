@@ -24,7 +24,8 @@ from app.generation.common import (
 )
 from app.generation.content import ContentOutput
 from app.generation.example import ExampleOutput
-from app.generation.inline_citations import MARKER
+from app.generation.inline_citations import replace_markers, sentence_breaks
+from app.generation.quiz_references import prose_matches, replace_in_prose
 from app.generation.slides import SlidesOutput
 from app.llm.gateway import REQUEST_TIMEOUT_SECONDS, complete_structured, stream_text
 from app.models import ChatMessage, ChatSession, Chunk, Module
@@ -75,8 +76,8 @@ ngôn ngữ đó.
 # A reply streamed as text cannot carry a JSON list of sources, so it cites inline, as Content does.
 CHAT_STREAM_INSTRUCTION = CHAT_SYSTEM_INSTRUCTION.replace(
     "Khi trích dẫn (source_ids), CHỈ được dùng đúng ID ngắn (vd \"S2\") ghi ở đầu mỗi\nSOURCE CHUNK — không được tự bịa ID.",
-    "Chèn mã nguồn trong ngoặc vuông (vd [S2]) ngay sau câu được nguồn đó bảo chứng. CHỈ được dùng đúng ID ngắn\n"
-    "ghi ở đầu mỗi SOURCE CHUNK — không được tự bịa ID.",
+    "Gắn ít nhất một mã nguồn trong ngoặc vuông (vd [S2]) ngay sau mỗi câu khẳng định. "
+    "CHỈ được dùng đúng ID ngắn ghi ở đầu mỗi SOURCE CHUNK, không được tự bịa ID.",
 )
 NOT_COVERED = "Tài liệu môn học không đề cập nội dung này."
 NOT_COVERED_EN = "The course materials do not cover this."
@@ -147,6 +148,7 @@ class ChatDraft(BaseModel):
 class ChatAnswer(BaseModel):
     answer: str
     citations: list[ChatCitation] = Field(default_factory=list)
+    cacheable: bool = Field(default=False, exclude=True)
 
 
 def _answer_prompt(query: str, context_chunks: list[Chunk], history: list[dict], standalone: str | None = None) -> str:
@@ -214,34 +216,15 @@ _SOURCE_NUMBER = re.compile(r"S[0-9]+", re.IGNORECASE)
 
 
 class MarkerFilter:
-    """Rewrites the [S2] markers of a reply arriving in pieces. Given the prompt's chunks, each marker becomes [S1],
-    [S2]... in the order the passages are first cited, the numbers the reader sees, and one naming no passage is
-    dropped; without chunks every marker is taken out. A marker may be split across two pieces, so text from an
-    open "[" is held until it either closes or can no longer be a marker."""
-
-    MAX_MARKER = 16
+    """Number prose citations by their first appearance in the retained sentences."""
 
     def __init__(self, chunks: list[Chunk] | None = None) -> None:
-        self._held = ""
         self._chunks = chunks
         self.source_ids: list[str] = []
-        # Chunk id -> the cited chunk, in the order of the numbers.
         self.cited: dict[str, Chunk] = {}
 
-    def feed(self, text: str) -> str:
-        text = self._held + text
-        self._held = ""
-        opened = max(text.rfind("["), text.rfind("【"))
-        if opened != -1 and not {"]", "】"} & set(text[opened:]) and len(text) - opened <= self.MAX_MARKER:
-            text, self._held = text[:opened], text[opened:]
-        return self._strip(text)
-
-    def finish(self) -> str:
-        text, self._held = self._held, ""
-        return self._strip(text)
-
-    def _strip(self, text: str) -> str:
-        return CHAT_MARKER.sub(self._number, text)
+    def rewrite(self, text: str) -> str:
+        return replace_in_prose(CHAT_MARKER, text, self._number)
 
     def _number(self, match: re.Match) -> str:
         written = _SOURCE_NUMBER.findall(match.group())
@@ -292,44 +275,99 @@ def recites_instructions(answer: str) -> bool:
     return not _shingles(answer).isdisjoint(_INSTRUCTION_SHINGLES)
 
 
+_LINE_BREAK = re.compile(r"\n+(?=\s*\S)")
+_AFTER_MARKERS = re.compile(rf"(?:{CHAT_MARKER.pattern}\s*)+", re.IGNORECASE)
+
+
+def _completed_sentences(value: str, *, final: bool = False) -> tuple[list[str], str]:
+    """Keep the last sentence until its trailing citations have arrived."""
+    sentences = []
+    start = 0
+    breaks = sorted([*sentence_breaks(value), *prose_matches(_LINE_BREAK, value)], key=lambda m: m.start())
+    for boundary in breaks:
+        if boundary.start() <= start:
+            continue
+        after = boundary.end()
+        if markers := _AFTER_MARKERS.match(value, after):
+            after = markers.end()
+        # A suffix marker may still be arriving, or be followed by another one.
+        remaining = value[after:].lstrip()
+        if not remaining or (not final and remaining.startswith(("[", "【")) and not re.search(r"[\]】]", remaining)):
+            break
+        punctuation_end = boundary.end("closing") if "closing" in boundary.re.groupindex else -1
+        cut = after if after != boundary.end() else max(boundary.start(), punctuation_end)
+        if cut > start and value[start:boundary.start()].strip():
+            sentences.append(value[start:cut])
+            start = cut
+    return sentences, value[start:]
+
+
 async def stream_answer(
     query: str, context_chunks: list[Chunk], history: list[dict], standalone: str | None = None,
     usage: dict | None = None,
 ) -> AsyncIterator[str | ChatAnswer]:
-    """Yields the answer as text pieces, then one ChatAnswer holding all of it and its citations. `usage`, when
-    given, receives the model call's served model, tokens and timing (app/llm/gateway.py, stream_text)."""
-    if not context_chunks:
-        reply = not_covered(question_language(query))
-        report_answer(reply, 0, 0)
-        yield reply
-        yield ChatAnswer(answer=reply, citations=[])
-        return
+    """Emit only complete cited sentences, then the saved answer and its numbered citations."""
     context_chunks = edges_first(context_chunks)
     markers = MarkerFilter(context_chunks)
     pieces = []
-    async for text in stream_text(_answer_prompt(query, context_chunks, history, standalone),
-                                  system_instruction=CHAT_STREAM_INSTRUCTION, usage=usage):
-        if visible := markers.feed(text):
-            pieces.append(visible)
-            if recites_instructions("".join(pieces)):
+    pending = observed = ""
+    dropped = False
+
+    def cited_sentence(sentence: str) -> str:
+        nonlocal dropped
+        source_markers = list(prose_matches(CHAT_MARKER, sentence))
+        text = replace_in_prose(CHAT_MARKER, sentence, lambda _: "")
+        if not text.strip() or not any(char.isalnum() for char in text):
+            return ""
+        if not any(resolve_source_id(context_chunks, code) is not None for match in source_markers
+                   for code in _SOURCE_NUMBER.findall(match[0])):
+            markers.source_ids.extend(code for match in source_markers for code in _SOURCE_NUMBER.findall(match[0]))
+            dropped = True
+            return ""
+        numbered = markers.rewrite(sentence)
+        visible = SPACE_BEFORE_PUNCTUATION.sub(r"\1", numbered).strip()
+        gap = sentence[:len(sentence) - len(sentence.lstrip())]
+        return (("\n" if "\n" in gap else " ") if pieces else "") + visible
+
+    if context_chunks:
+        async for text in stream_text(_answer_prompt(query, context_chunks, history, standalone),
+                                      system_instruction=CHAT_STREAM_INSTRUCTION, usage=usage):
+            observed += text
+            if recites_instructions(observed):
                 break
-            yield visible
-    if rest := markers.finish():
-        pieces.append(rest)
-        yield rest
-    answer = SPACE_BEFORE_PUNCTUATION.sub(r"\1", "".join(pieces)).strip()
-    if recites_instructions(answer):
-        # Some words of it may have reached the reader; the saved answer, which replaces them, does not keep them.
+            sentences, pending = _completed_sentences(pending + text)
+            for sentence in sentences:
+                if visible := cited_sentence(sentence):
+                    pieces.append(visible)
+                    yield visible
+
+    language = question_language(query)
+    if recites_instructions(observed):
         logger.info("ai_quality chat_instructions_withheld", extra={"instructions_withheld": 1})
-        answer = INSTRUCTIONS_WITHHELD_EN if question_language(query) == "en" else INSTRUCTIONS_WITHHELD
-        report_answer(answer, 0, 0)
-        yield ChatAnswer(answer=answer, citations=[])
+        reply = INSTRUCTIONS_WITHHELD_EN if language == "en" else INSTRUCTIONS_WITHHELD
+        report_answer(reply, 0, 0)
+        if not pieces:
+            yield reply
+        yield ChatAnswer(answer=reply)
         return
-    # Numbered as the markers in the text: citation n is [Sn].
+
+    sentences, tail = _completed_sentences(pending, final=True)
+    for sentence in (*sentences, tail):
+        if visible := cited_sentence(sentence):
+            pieces.append(visible)
+            yield visible
+    if not pieces:
+        reply = not_covered(language)
+        report_answer(reply, _invented(context_chunks, markers.source_ids), 0)
+        yield reply
+        yield ChatAnswer(answer=reply)
+        return
+
+    answer = "".join(pieces)
     cited = [ChatCitation(chunk_id=id_, source_ref=chunk.source_ref or "", content=chunk.content or "")
              for id_, chunk in markers.cited.items()]
     report_answer(answer, _invented(context_chunks, markers.source_ids), len(cited))
-    yield ChatAnswer(answer=answer, citations=cited)
+    yield ChatAnswer(answer=answer, citations=cited, cacheable=not dropped)
 
 
 async def condense_query_streamed(message: str, history: list[dict], usage: dict | None = None) -> str:
@@ -405,7 +443,7 @@ def propose_module_edit(message: str, module: Module, chunks: list[Chunk], histo
                 saved = mapping.get(marker[1], {})
                 code = ids.get(saved.get("chunk_id"))
                 return f"[{code}]" if code else ""
-            content["markdown"] = MARKER.sub(remap, content.get("markdown") or "")
+            content["markdown"] = replace_markers(content.get("markdown") or "", remap)
             content["existing_citations"] = cited
         components.append({
             "id": str(component.id), "type": component.type.value, "content": content,
@@ -418,7 +456,7 @@ def propose_module_edit(message: str, module: Module, chunks: list[Chunk], histo
               f"HISTORY: {json.dumps(history, ensure_ascii=False)}\n"
               f"{source_block(chunks)}\nYÊU CẦU: {message}")
     return complete_structured(
-        # The lecturer waits on this inside the request.
+        # The lecturer waits inside the request, including time spent retrying invalid replies.
         prompt, ModuleEdit, temperature=0.0, timeout=REQUEST_TIMEOUT_SECONDS,
         system_instruction=EDIT_SYSTEM_INSTRUCTION + output_language_instruction(output_language)
         + "\nEXCEPTION: reply luôn viết bằng tiếng Việt ngắn gọn, có dấu.",

@@ -9,10 +9,12 @@ upload request used to answer: {"id", "status", "job_id"}.
 """
 
 
-def upload_document(client, course_id, filename: str, content: bytes, headers: dict, *, s3=None):
+def upload_document(client, course_id, filename: str, content: bytes, headers: dict, *,
+                    s3=None, allow_external_transcription=False):
     response = client.post(
         "/documents/uploads", params={"course_id": str(course_id)},
-        json={"filename": filename, "size": len(content)}, headers=headers,
+        json={"filename": filename, "size": len(content),
+              "allow_external_transcription": allow_external_transcription}, headers=headers,
     )
     if response.status_code != 200:
         return response

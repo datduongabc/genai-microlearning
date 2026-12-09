@@ -15,12 +15,8 @@ from app.middleware import ConcurrencyLimitMiddleware
 
 def _filtered(*pieces: str) -> tuple[str, list[str]]:
     markers = MarkerFilter()
-    text = "".join(markers.feed(piece) for piece in pieces) + markers.finish()
+    text = markers.rewrite("".join(pieces))
     return text, markers.source_ids
-
-
-def test_a_marker_split_across_pieces_is_still_removed_and_read():
-    assert _filtered("Heap là cây [", "S", "2", "] nhị phân.") == ("Heap là cây  nhị phân.", ["S2"])
 
 
 @pytest.mark.parametrize("marker", ["【S5】", "[ S5 ]", "【 S5 】", "[Nguồn: S5]"])
@@ -38,12 +34,6 @@ def test_a_bracket_that_is_no_marker_reaches_the_reader():
 
 def test_a_bracket_left_open_at_the_end_is_not_lost():
     assert _filtered("mảng a[") == ("mảng a[", [])
-
-
-def test_a_long_bracket_is_released_without_waiting_for_it_to_close():
-    markers = MarkerFilter()
-
-    assert markers.feed("x [một đoạn rất dài") == "x [một đoạn rất dài"
 
 
 def test_silence_sends_a_comment_and_the_events_still_arrive_in_order():
@@ -261,7 +251,7 @@ def test_with_the_prompt_s_chunks_the_markers_become_the_numbers_the_reader_sees
 
     chunks = [SimpleNamespace(id=i, source_ref=f"trang {i}", content=f"đoạn {i}") for i in (1, 2, 3)]
     markers = MarkerFilter(chunks)
-    text = "".join(markers.feed(p) for p in ["Heap là cây [S", "3]. Nó gần đầy đủ [S1, S3][S9]."]) + markers.finish()
+    text = markers.rewrite("Heap là cây [S3]. Nó gần đầy đủ [S1, S3][S9].")
 
     assert text == "Heap là cây [S1]. Nó gần đầy đủ [S2][S1]."
     assert [c.content for c in markers.cited.values()] == ["đoạn 3", "đoạn 1"]

@@ -10,10 +10,13 @@ phân hệ nghiên cứu gán khi nạp gói. Nhóm, mã cặp và model đã si
 (StudyFile), dành cho người nghiên cứu và bước chấm, không bao giờ đưa cho người hay mô hình chấm.
 """
 
+import uuid
+from collections import defaultdict
 from typing import Literal
 
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy import func, or_
+from sqlalchemy.orm import Session, load_only
 
 from app.generation.claim_evaluation import ReferenceEvidence, StoredCitation
 from app.generation.evaluation import (
@@ -22,7 +25,7 @@ from app.generation.evaluation import (
     QuizQuestionInput,
     SlideInput,
 )
-from app.generation.inline_citations import MARKER, derive_citations
+from app.generation.inline_citations import derive_citations, replace_markers
 from app.generation.module_generation_pipeline import (
     IncompleteModuleError,
     concept_query_of,
@@ -59,24 +62,33 @@ class StudyFile(BaseModel):
 
 
 def reference_chunks(db: Session, module: Module) -> list[str]:
-    all_chunks = reference_scope_chunks(db, module)
-    if small_reference(all_chunks):
-        return [c.content for c in all_chunks]
+    if small_reference(*reference_size(db, module)):
+        return [c.content for c in reference_scope_chunks(db, module)]
     scope = ChunkScope(module.document_id)
     chunks = retrieve(db, module.course_id, concept_query_of(module), top_k=None, min_k=REFERENCE_MIN_K, scope=scope)
     return [c.content for c in chunks]
 
 
-def reference_scope_chunks(db: Session, module: Module) -> list[Chunk]:
-    return db.query(Chunk).filter(
+def reference_scope_chunks(db: Session, module: Module, chunk_ids: set[str] | None = None) -> list[Chunk]:
+    """The document's passages in reading order, or only `chunk_ids` among them, without their vectors."""
+    query = db.query(Chunk).options(load_only(
+        Chunk.id, Chunk.document_id, Chunk.chunk_index, Chunk.content, Chunk.source_ref,
+    )).filter(Chunk.document_id == module.document_id, Chunk.course_id == module.course_id)
+    if chunk_ids is not None:
+        query = query.filter(Chunk.id.in_([uuid.UUID(chunk_id) for chunk_id in chunk_ids]))
+    return query.order_by(Chunk.chunk_index).all()
+
+
+def reference_size(db: Session, module: Module) -> tuple[int, int]:
+    """How many passages the module's document has and their characters, counted without reading them."""
+    count, characters = db.query(func.count(Chunk.id), func.coalesce(func.sum(func.length(Chunk.content)), 0)).filter(
         Chunk.document_id == module.document_id, Chunk.course_id == module.course_id,
-    ).order_by(Chunk.chunk_index).all()
+    ).one()
+    return count, characters
 
 
-def small_reference(chunks: list[Chunk]) -> bool:
-    return bool(chunks) and len(chunks) <= REFERENCE_MAX_CHUNKS and sum(
-        len(c.content) for c in chunks
-    ) <= REFERENCE_MAX_CHARACTERS
+def small_reference(count: int, characters: int) -> bool:
+    return 0 < count <= REFERENCE_MAX_CHUNKS and characters <= REFERENCE_MAX_CHARACTERS
 
 
 def study_evidence(db: Session, module: Module, sources: list[str]) -> tuple[ReferenceEvidence, list[StoredCitation] | None]:
@@ -85,8 +97,8 @@ def study_evidence(db: Session, module: Module, sources: list[str]) -> tuple[Ref
     Repeated locators are ambiguous: never choose an arbitrary chunk or a supporting neighbour.
     Legacy Content without claim_citations stays missing, distinct from a recorded empty list.
     """
-    chunks = reference_scope_chunks(db, module)
-    complete = small_reference(chunks) and sources == [c.content for c in chunks]
+    chunks = reference_scope_chunks(db, module) if small_reference(*reference_size(db, module)) else []
+    complete = bool(chunks) and sources == [c.content for c in chunks]
     reference = ReferenceEvidence(
         coverage="complete" if complete else "unknown",
         chunk_ids=[str(c.id) for c in chunks] if complete else [],
@@ -111,16 +123,36 @@ def resolved_citations(
             original.get("markdown") or "", original["source_map"])]
     if saved is None:
         return None
-    candidates = db.query(Chunk).filter(
-        Chunk.document_id == module.document_id, Chunk.course_id == module.course_id,
-    ).all()
-    by_id = {str(c.id): c for c in candidates}
+    chunk_ids = set()
+    locators = set()
+    for item in saved:
+        if "chunk_id" not in item:
+            if item["locator"]:
+                locators.add(item["locator"])
+        elif isinstance(item["chunk_id"], str):
+            try:
+                chunk_ids.add(uuid.UUID(item["chunk_id"]))
+            except ValueError:
+                continue  # A malformed stored ID is still a missing citation.
+
+    by_id = {}
+    by_locator = defaultdict(list)
+    if chunk_ids or locators:
+        candidates = db.query(Chunk.id, Chunk.source_ref, Chunk.content).filter(
+            Chunk.document_id == module.document_id, Chunk.course_id == module.course_id,
+            or_(Chunk.id.in_(chunk_ids), Chunk.source_ref.in_(locators)),
+        ).all()
+        by_id = {str(c.id): c for c in candidates}
+        for chunk in candidates:
+            if chunk.source_ref in locators:
+                by_locator[chunk.source_ref].append(chunk)
+
     citations = []
     for item in saved:
         if "chunk_id" in item:
             matches = [by_id[item["chunk_id"]]] if item["chunk_id"] in by_id else []
         else:
-            matches = [c for c in candidates if c.source_ref and c.source_ref == item["locator"]]
+            matches = by_locator.get(item["locator"], [])
         chunk = matches[0] if len(matches) == 1 else None
         citations.append(StoredCitation(
             claim=item["claim"], locator=item["locator"],
@@ -171,7 +203,7 @@ def blind_module_packet(packet: ModuleContentInput) -> ModuleContentInput:
 
     return packet.model_copy(update={
         # Blanking markers keeps offsets used by the claim evaluation outputs.
-        "content_markdown": MARKER.sub(lambda m: " " * len(m[0]), packet.content_markdown),
+        "content_markdown": replace_markers(packet.content_markdown, lambda m: " " * len(m[0])),
         "quiz": [blind(q) for q in packet.quiz],
         "practice": blind(packet.practice),
     })

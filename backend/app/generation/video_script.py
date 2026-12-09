@@ -748,19 +748,22 @@ def _spoken(s: _Draft, language: str) -> list[tuple[str, list[Chunk]]]:
     return [(text, used) for text, used in spoken if text]
 
 
-def _items(s: _Draft, language: str) -> list[tuple[str, str]]:
-    """What the judge checks in a scene, each named as the lecturer will find it: bullets as "Ý n",
-    narration sentences as "Câu n", and the formula, code or table the slide shows."""
-    items = [(f"Ý {n}", text) for n, (text, _) in enumerate(s.bullets, 1)]
+def _items(s: _Draft, language: str) -> list[tuple[str, str, list[int]]]:
+    """Check bullets and lines against their own citations, and scene visuals against the scene's citations."""
+    numbers = {c.id: n for n, c in enumerate(s.chunks(), 1)}
+    items = [(f"Ý {n}", text, [numbers[c.id] for c in used])
+             for n, (text, used) in enumerate(s.bullets, 1)]
+    scene_sources = list(numbers.values())
     if s.formula:
-        items.append(("Công thức", s.formula))
+        items.append(("Công thức", s.formula, scene_sources))
     if s.code:
-        items.append(("Code", s.code))
+        items.append(("Code", s.code, scene_sources))
     if s.table:
-        items.append(("Bảng", "\n".join(" | ".join(row) for row in s.table)))
+        items.append(("Bảng", "\n".join(" | ".join(row) for row in s.table), scene_sources))
     if s.diagram:
-        items.append(("Sơ đồ", s.diagram))
-    items.extend((f"Câu {n}", text) for n, (text, _) in enumerate(_spoken(s, language), 1))
+        items.append(("Sơ đồ", s.diagram, scene_sources))
+    items.extend((f"Câu {n}", text, [numbers[c.id] for c in used])
+                 for n, (text, used) in enumerate(_spoken(s, language), 1))
     return items
 
 

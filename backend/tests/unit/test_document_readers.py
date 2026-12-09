@@ -350,3 +350,29 @@ def test_a_docx_table_stays_where_it_stands_under_its_heading_and_keeps_its_plac
     # A chunk that starts in that row says so, for its citation.
     [chunk] = chunk_units(units[1:2])
     assert (chunk.locator["table_index"], chunk.locator["row_index"]) == (0, 1)
+
+
+
+def test_html_retains_cells_beyond_a_short_header_and_single_row_tables(tmp_path):
+    path = tmp_path / "algorithms.html"
+    path.write_text(
+        "<table><tr><th colspan='2'>Algorithm</th></tr>"
+        "<tr><td>Heap sort</td><td>O(n log n)</td></tr></table>"
+        "<table><tr><td>In-place</td><td>No extra array</td></tr></table>",
+        encoding="utf-8",
+    )
+
+    assert read_html(str(path))[0].text == "Algorithm: Heap sort; O(n log n)\nIn-place; No extra array"
+
+
+def test_docx_retains_single_row_tables_and_their_source_position(tmp_path):
+    path = tmp_path / "algorithms.docx"
+    doc = DocxDocument()
+    table = doc.add_table(rows=1, cols=2)
+    table.cell(0, 0).text = "Heap sort"
+    table.cell(0, 1).text = "O(n log n)"
+    doc.save(path)
+
+    [row] = read_docx(str(path))
+    assert row.text == "Heap sort\nO(n log n)"
+    assert row.locator == {"heading": None, "table_index": 0, "row_index": 0}

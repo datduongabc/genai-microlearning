@@ -3,6 +3,7 @@
 import uuid
 
 import pytest
+from sqlalchemy import event
 
 from app import timing
 from app.db import SessionLocal
@@ -204,6 +205,29 @@ def test_expand_with_parent_context_returns_neighboring_physical_chunks(seeded_c
         assert [c.content for c in expanded] == ["B", "C", "D"]
     finally:
         db.close()
+
+
+def test_parent_context_queries_only_requested_windows_and_prompt_columns(seeded_cleanup):
+    with SessionLocal() as db:
+        texts = [f"Chunk {i}" for i in range(100)]
+        _, _, chunks = _seed_course_with_chunks(db, texts, seeded_cleanup)
+        children = [chunks[20], chunks[80]]
+        for chunk in children:
+            db.refresh(chunk)
+        reads = []
+
+        def record(conn, cursor, statement, *args):
+            reads.append((cursor.rowcount, {column.name for column in cursor.description}))
+
+        connection = db.connection()
+        event.listen(connection, "after_cursor_execute", record)
+        try:
+            result = expand_with_parent_context(db, children, window=1)
+            assert [chunk.content for chunk in result] == texts[19:22] + texts[79:82]
+        finally:
+            event.remove(connection, "after_cursor_execute", record)
+
+    assert reads == [(6, {"chunks_id", "chunks_document_id", "chunks_chunk_index", "chunks_content", "chunks_source_ref"})]
 
 
 def test_expand_with_parent_context_clamps_at_document_start(seeded_cleanup):

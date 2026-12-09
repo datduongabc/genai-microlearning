@@ -37,6 +37,7 @@ def question(**updates):
 def review(**updates):
     return {
         "groundedness_pass": True, "groundedness_reason": "S1 supports the key",
+        "explanation_groundedness_pass": True, "explanation_groundedness_reason": "S1 supports the explanation",
         "answerability_pass": True, "answerability_reason": "One key",
         "bloom_level_pass": True, "bloom_level_reason": "Matches the target",
         "wording_pass": True, "wording_reason": "No clue",
@@ -587,3 +588,24 @@ def test_an_objective_and_examples_enforce_cardinalities():
     for count in (0, 1, 3):
         with pytest.raises(ValidationError):
             ExampleOutput(examples=[example] * count)
+
+
+def test_explanation_without_source_support_blocks_the_question(monkeypatch):
+    draft = question(explanation="Abstraction saves exactly 20 seconds.")
+    calls = []
+
+    def model(prompt, schema, **kwargs):
+        calls.append(schema)
+        if schema is quiz.QuizQuestion:
+            return draft
+        return answer(schema, review(explanation_groundedness_pass=False,
+                                     explanation_groundedness_reason="The source gives no timing."))
+
+    monkeypatch.setattr(quiz, "complete_structured", model)
+    monkeypatch.setattr(quiz, "retrieve", lambda *args, **kwargs: [])
+    result = quiz.generate_quiz_question(None, uuid.uuid4(), "Abstraction", LO)
+
+    assert not result["passed"]
+    assert "Explanation groundedness" in result["fail_reason"]
+    assert "The source gives no timing." in result["fail_reason"]
+    assert calls.count(quiz.QuizQuestion) == 2

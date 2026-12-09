@@ -171,3 +171,17 @@ def test_changing_a_returned_vector_does_not_change_what_the_next_caller_gets(pr
     vector[0] = 99.0
 
     assert embeddings.embed_text("hai hai") == original
+
+
+
+@pytest.mark.parametrize("indices, first_value", [
+    ((0, 0), 1.0), ((0, 2), 1.0), ((False, 1), 1.0), ((0, 1), float("nan")),
+    ((0, 1), float("inf")), ((0, 1), 0.0),
+])
+def test_a_batch_with_invalid_indices_or_vectors_is_refused(monkeypatch, indices, first_value):
+    monkeypatch.setattr(embeddings.litellm, "embedding", lambda **kwargs: {"data": [
+        {"index": indices[0], "embedding": [first_value] + [0.0] * (EMBEDDING_DIM - 1)},
+        {"index": indices[1], "embedding": [1.0] * EMBEDDING_DIM},
+    ]})
+    with pytest.raises(ValueError):
+        embeddings.embed_texts(["first", "second"])

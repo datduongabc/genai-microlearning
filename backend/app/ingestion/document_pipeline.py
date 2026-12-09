@@ -9,6 +9,7 @@ import json
 from dataclasses import asdict
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 
 from app.db import WorkerSessionLocal
 from app.ingestion.chunker import Chunk as ChunkerChunk
@@ -19,6 +20,7 @@ from app.ingestion.redaction import redact
 from app.jobs.queue import hold
 from app.models import Chunk as ChunkModel
 from app.models import Document, DocumentStatus, Job, JobStatus
+from app.models.models import DOCUMENT_HASH_INDEX
 from app.retrieval.search import invalidate_sparse_cache
 from app.storage import uploaded_file
 
@@ -46,11 +48,11 @@ def _run_extract(job) -> None:
             raise ValueError(f"extract: no uploaded file in payload for document {doc.id}")
         store, storage_key = upload
         course_id, filename = str(doc.course_id), doc.filename
-
-        doc.status = DocumentStatus.processing
-        db.commit()
+        allow_external_transcription = doc.allow_external_transcription
+        db.rollback()
 
         with store.local_copy(storage_key) as path:
+            _reserve_hash(db, job, doc, _sha256(path))
             try:
                 # The upload request only saw the declared size: pages and duration need the file.
                 preflight_limits(path)
@@ -58,18 +60,16 @@ def _run_extract(job) -> None:
                 # Terminal, and retrying cannot fix the input: the file has no further use.
                 store.delete(storage_key)
                 raise
-            digest = _sha256(path)
-            units = read_document(path, course_id=course_id, source_id=filename)
-        copy_of = db.scalar(select(Document.filename).where(
-            Document.course_id == doc.course_id, Document.content_sha256 == digest, Document.id != doc.id,
-            Document.status != DocumentStatus.failed))
-        if copy_of is not None:
-            raise ValueError(f'Tệp này giống hệt tài liệu "{copy_of}" đã có trong môn học. Hãy xoá một trong hai bản.')
-        doc.content_sha256 = digest
+            units = read_document(
+                path, course_id=course_id, source_id=redact(filename)[0],
+                allow_external_transcription=allow_external_transcription,
+            )
         redacted = 0
         for unit in units:
             unit.text, count = redact(unit.text)
+            unit.locator = _redact_locator(unit.locator)
             redacted += count
+        current_job = hold(db, job)
         doc.raw_text = "\n\n".join(u.text for u in units if u.text)
         # Persist before rejecting an unreadable document, and keep them after job cleanup.
         doc.extraction_warnings = [w for u in units for w in u.warnings] + _document_notes(db, doc, redacted)
@@ -77,7 +77,6 @@ def _run_extract(job) -> None:
             db.commit()
             raise ValueError("Không đọc được nội dung tài liệu; hãy tải lại bản có lớp chữ.")
 
-        current_job = hold(db, job)
         next_payload = {**current_job.payload, "units": [asdict(u) for u in units]}
         current_job.step = "chunk"
         current_job.status = JobStatus.queued
@@ -89,6 +88,36 @@ def _run_extract(job) -> None:
         db.commit()
     finally:
         db.close()
+
+
+def _reserve_hash(db, job: Job, doc: Document, digest: str) -> None:
+    hold(db, job)
+    copy_query = select(Document.filename).where(
+        Document.course_id == doc.course_id, Document.content_sha256 == digest, Document.id != doc.id,
+        Document.status != DocumentStatus.failed,
+    ).order_by(Document.created_at, Document.id).limit(1)
+    copy_of = db.scalar(copy_query)
+    if copy_of is None:
+        doc.content_sha256 = digest
+        doc.status = DocumentStatus.processing
+        try:
+            # Keep the reservation through retries, and release the transaction before the reader calls providers.
+            db.commit()
+            return
+        except IntegrityError as error:
+            if error.orig.diag.constraint_name != DOCUMENT_HASH_INDEX:
+                raise
+            db.rollback()
+            copy_of = db.scalar(copy_query)
+    copy_label = f'tài liệu "{copy_of}"' if copy_of is not None else "một tài liệu"
+    raise ValueError(f"Tệp này giống hệt {copy_label} đã có trong môn học. Hãy xoá một trong hai bản.")
+
+
+def _redact_locator(locator: dict) -> dict:
+    cleaned = {key: redact(value)[0] if isinstance(value, str) else value for key, value in locator.items()}
+    if "spans" in cleaned:
+        cleaned["spans"] = [_redact_locator(span) for span in cleaned["spans"]]
+    return cleaned
 
 
 def _sha256(path) -> str:
@@ -119,7 +148,9 @@ def _run_chunk(job) -> None:
             raise ValueError(f"chunk: no units in payload for document {current_job.document_id}")
         units = [DocumentUnit(**u) for u in raw_units]
         doc = db.get(Document, current_job.document_id)
-        chunks = chunk_units(units, title=document_title(doc.filename) if doc is not None else None)
+        for unit in units:
+            unit.locator = _redact_locator(unit.locator)
+        chunks = chunk_units(units, title=document_title(redact(doc.filename)[0]) if doc is not None else None)
 
         current_job = hold(db, job)
         next_payload = {**current_job.payload, "chunks": [asdict(c) for c in chunks]}
@@ -150,6 +181,10 @@ def _run_embed(job) -> None:
         # The provider may make this wait for minutes (its limit is per minute): end the transaction
         # the reads above opened instead of holding it, and a connection with it, all that time.
         db.rollback()
+        # Jobs queued before locator redaction can still carry a heading in their saved chunk.
+        for chunk in chunks:
+            chunk.content = redact(chunk.content)[0]
+            chunk.locator = _redact_locator(chunk.locator)
         embeddings = embed_texts([c.content for c in chunks])
         for i, (c, embedding) in enumerate(zip(chunks, embeddings, strict=True)):
             db.add(ChunkModel(

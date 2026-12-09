@@ -42,7 +42,7 @@ from app.models import ComponentType
 # --- Planner --------------------------------------------------------------------------------------
 
 
-def test_the_document_is_cut_to_the_planner_budget_before_it_is_sent(monkeypatch):
+def test_an_unbroken_document_is_sampled_throughout_within_the_planner_budget(monkeypatch):
     asked = []
 
     def fake(prompt, response_model, **kw):
@@ -50,13 +50,47 @@ def test_the_document_is_cut_to_the_planner_budget_before_it_is_sent(monkeypatch
         return PlannerOutput(concepts=[Concept(name="Heap", priority=1, summary="Cây nhị phân hoàn chỉnh")])
 
     monkeypatch.setattr(planner, "complete_structured", fake)
-    document = "BAT-DAU " + "x" * (planner.PLANNER_MAX_INPUT_CHARS * 3) + " KET-THUC"
+    filler = "x" * planner.PLANNER_MAX_INPUT_CHARS
+    document = f"BAT-DAU {filler} O-GIUA {filler} KET-THUC"
 
     out = run_planner(document)
 
     assert out.concepts[0].name == "Heap"
-    assert "BAT-DAU" in asked[0] and "KET-THUC" not in asked[0]
-    assert len(asked[0]) < planner.PLANNER_MAX_INPUT_CHARS + 2000
+    sent = asked[0].split("--- BEGIN SOURCE ---\n")[1].split("\n--- END SOURCE ---")[0]
+    assert all(phrase in sent for phrase in ("BAT-DAU", "O-GIUA", "KET-THUC"))
+    assert len(sent) <= planner.PLANNER_MAX_INPUT_CHARS
+
+
+def _planner_input(monkeypatch, document: str) -> str:
+    asked = []
+    monkeypatch.setattr(planner, "complete_structured", lambda prompt, model, **kw: asked.append(prompt) or PlannerOutput(
+        concepts=[Concept(name="Heap", priority=1, summary="Cây nhị phân hoàn chỉnh")]))
+    run_planner(document)
+    return asked[0].split("--- BEGIN SOURCE ---\n")[1].split("\n--- END SOURCE ---")[0]
+
+
+def test_one_long_section_is_sampled_through_its_middle_and_a_short_closing_is_kept_whole(monkeypatch):
+    # An HTML lesson: one 20,000-character section and a short closing one.
+    filler = "Further detail on the lesson. " * 330
+    main = f"Sorting algorithms\nSorting puts items in order. {filler}MIDDLE-MARK merge sort. {filler}Final words."
+    sent = _planner_input(monkeypatch, main + "\n\nSummary\nPractice every algorithm.")
+
+    assert len(main) > 19_000 and len(sent) <= planner.PLANNER_MAX_INPUT_CHARS
+    assert "Sorting algorithms\nSorting puts items in order." in sent
+    assert "MIDDLE-MARK" in sent and "Final words." in sent
+    assert sent.endswith("Summary\nPractice every algorithm.")
+    # The space the short closing leaves goes to the long section: the budget is used, not left empty.
+    assert len(sent) > planner.PLANNER_MAX_INPUT_CHARS - 100
+
+
+def test_every_heading_and_opening_sentence_is_sent_when_they_fit(monkeypatch):
+    # 100 sections: more than the 78 the planner once kept, yet each opening fits in the budget.
+    document = "\n\n".join(f"Topic {i}\nTopic {i} opens here. " + "Detail. " * 60 for i in range(100))
+    sent = _planner_input(monkeypatch, document)
+
+    assert len(sent) <= planner.PLANNER_MAX_INPUT_CHARS
+    assert all(f"Topic {i}\nTopic {i} opens here." in sent for i in range(100))
+
 
 
 # --- Self-correction ------------------------------------------------------------------------------
@@ -309,7 +343,7 @@ def test_upload_has_no_document_kind_and_sections_have_no_endpoint():
     schema = app.openapi()
     parameters = schema["paths"]["/documents/uploads"]["post"]["parameters"]
     assert "kind" not in {p["name"] for p in parameters}
-    assert set(schema["components"]["schemas"]["UploadRequest"]["properties"]) == {"filename", "size"}
+    assert set(schema["components"]["schemas"]["UploadRequest"]["properties"]) == {"filename", "size", "allow_external_transcription"}
     assert "/documents/{document_id}/sections" not in schema["paths"]
 
 

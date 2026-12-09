@@ -48,19 +48,36 @@ def _jev_delay(retry_after: str | None, attempt: int) -> float:
     return min(delay, MAX_RETRY_AFTER_SECONDS)
 
 
-def _ask_jev(query: str, text: str, attempts: int = MAX_ATTEMPTS) -> tuple[float, int]:
+def _remaining_time(deadline: float | None) -> float | None:
+    if deadline is None:
+        return None
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("Jev rerank deadline expired")
+    return remaining
+
+
+def _ask_jev(query: str, text: str, attempts: int = MAX_ATTEMPTS, deadline: float | None = None) -> tuple[float, int]:
     """The probability that this passage answers the query, and the retries it took."""
     for attempt in range(1, attempts + 1):
+        remaining = _remaining_time(deadline)
         response = _jev_client.post(
             settings.jev_url,
             headers={"Authorization": f"Bearer {settings.typesafe_api_key}"},
             json={"model": settings.jev_model, "state": {"query": query, "passage": text},
                   "questions": {"relevant": {"type": "noul", "instructions": JEV_QUESTION}}},
+            timeout=TIMEOUT_SECONDS if remaining is None else min(TIMEOUT_SECONDS, remaining),
         )
         if response.status_code not in _JEV_RETRY_STATUSES or attempt == attempts:
             response.raise_for_status()
-            return response.json()["answers"]["relevant"]["noul"], attempt - 1
-        time.sleep(_jev_delay(response.headers.get("retry-after"), attempt))
+            score = response.json()["answers"]["relevant"]["noul"]
+            if type(score) not in (float, int) or not 0 <= score <= 1:
+                raise ValueError("Jev relevance must be a number in [0, 1]")
+            return score, attempt - 1
+        delay = _jev_delay(response.headers.get("retry-after"), attempt)
+        if deadline is not None and delay >= _remaining_time(deadline):
+            raise TimeoutError("Jev retry cannot fit within the rerank deadline")
+        time.sleep(delay)
     raise AssertionError("unreachable")
 
 
@@ -72,7 +89,8 @@ def _search_order(count: int) -> list[float]:
     return [1 / (60 + position) for position in range(count)]
 
 
-def _jev_scores(query: str, chunks: list[Chunk], span: dict, attempts: int = MAX_ATTEMPTS) -> list[float]:
+def _jev_scores(query: str, chunks: list[Chunk], span: dict, attempts: int,
+                deadline: float | None) -> list[float]:
     """A failed call must not send a generation back to the queue, so the search order stands in for the scores."""
     if not settings.typesafe_api_key:
         # No key (tests, local runs without Jev): nothing is sent, and the search order stands. Said once
@@ -83,29 +101,34 @@ def _jev_scores(query: str, chunks: list[Chunk], span: dict, attempts: int = MAX
             logger.warning("jev_fallback status=None, keeping the search order: no TYPESAFE_API_KEY")
         span["fallback"] = True
         return _search_order(len(chunks))
+    futures = [_jev_pool.submit(_ask_jev, query, c.content, attempts, deadline) for c in chunks]
     try:
-        answers = list(_jev_pool.map(lambda c: _ask_jev(query, c.content, attempts), chunks))
-    except (httpx.HTTPError, KeyError, ValueError) as error:
+        answers = [future.result(timeout=_remaining_time(deadline)) for future in futures]
+    except (httpx.HTTPError, KeyError, TypeError, ValueError, TimeoutError) as error:
         # Retrieval quality has dropped with nothing else to show it. The fixed text is for a log-based alert.
         status = error.response.status_code if isinstance(error, httpx.HTTPStatusError) else None
         logger.log(logging.ERROR if status in _JEV_NEEDS_ATTENTION else logging.WARNING,
                    "jev_fallback status=%s, keeping the search order: %s", status, error)
         span["fallback"] = True
         return _search_order(len(chunks))
+    finally:
+        for future in futures:
+            future.cancel()
     span["retries"] = sum(retries for _, retries in answers)
     return [score for score, _ in answers]
 
 
 def rerank_scored(query: str, chunks: list[Chunk], attempts: int = MAX_ATTEMPTS,
-                  span: dict | None = None) -> list[tuple[Chunk, float]]:
+                  span: dict | None = None, *, timeout: float | None = None) -> list[tuple[Chunk, float]]:
     """Every chunk with its score, best first. Not cut to top_k here: Adaptive-k needs the whole
     score distribution to find its own cut (see search.py). `span`, when given, receives what the
     rerank recorded, such as `fallback` when the scores are only the search order."""
     if not chunks:
         return []
-    # Includes any wait for a slot or a retry: that is what the generation experiences under load.
+    # The budget starts before submission because chat shares the executor with generation jobs.
+    deadline = time.monotonic() + timeout if timeout is not None else None
     with timing.timed("rerank", candidates=len(chunks)) as fields:
-        scores = _jev_scores(query, chunks, fields, attempts)
+        scores = _jev_scores(query, chunks, fields, attempts, deadline)
     if span is not None:
         span.update(fields)
     # A stable sort keeps the search order among equal scores, which matters for Jev's two-decimal probabilities.

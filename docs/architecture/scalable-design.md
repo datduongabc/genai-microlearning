@@ -168,8 +168,8 @@ Thiết kế mới:
    vậy: khi 4 worker chạy, ba lần lấy mẫu `pg_stat_activity` không thấy kết nối nào `idle in transaction`.
 4. Timeout của ALB và CloudFront phải dài hơn khoảng lặng của stream, gửi heartbeat SSE để giữ kết nối.
 
-**Xuống cấp có kiểm soát.** Khi reranker quá tải hoặc lỗi, chat dùng kết quả hybrid, kèm circuit breaker để không đợi timeout ở mỗi tin. Hiện
-`rerank_scored` báo lỗi sau 5 lần thử.
+Khi Jev lỗi, trả điểm không hợp lệ hoặc hết ngân sách 5 giây (kể cả chờ luồng và thử lại), chat và chỉnh sửa module qua chat giữ thứ tự tìm kiếm.
+Nếu dịch vụ embedding lỗi, chat lấy các đoạn có từ khóa trùng và vẫn xếp hạng chúng theo BM25.
 
 | Cấu hình, 250 câu | Recall@1 | Recall@8 | MRR@10 |
 | --- | ---: | ---: | ---: |
