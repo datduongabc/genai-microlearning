@@ -17,6 +17,19 @@ with open(sys.argv[1]) as config_file:
 username = sys.argv[2]
 
 
+def send_secure_cookies_to_loopback_tool(request):
+    """Browsers treat http://localhost as a secure context and send it the tool's Secure login-binding
+    cookie; httpx sends Secure cookies only over https, so add them for a plaintext loopback tool."""
+    tool = httpx.URL(TOOL)
+    if not (tool.scheme == "http" and tool.host in ("localhost", "127.0.0.1", "::1")
+            and (request.url.scheme, request.url.netloc) == (tool.scheme, tool.netloc)):
+        return
+    secure = [f"{c.name}={c.value}" for c in b.cookies.jar
+              if c.secure and c.domain in (tool.host, f"{tool.host}.local") and request.url.path.startswith(c.path)]
+    if secure:
+        request.headers["cookie"] = "; ".join(filter(None, [request.headers.get("cookie"), *secure]))
+
+
 def form(html, base):
     f = BeautifulSoup(html, "html.parser").find("form")
     assert f is not None, html[:1500]
@@ -24,7 +37,7 @@ def form(html, base):
     return (f.get("method") or "get").lower(), urljoin(str(base), f.get("action") or str(base)), data
 
 
-with httpx.Client(follow_redirects=False, timeout=30) as b:
+with httpx.Client(follow_redirects=False, timeout=30, event_hooks={"request": [send_secure_cookies_to_loopback_tool]}) as b:
     page = b.get(f"{MOODLE}/login/index.php")
     token = BeautifulSoup(page.text, "html.parser").find("input", {"name": "logintoken"})["value"]
     signed_in = b.post(f"{MOODLE}/login/index.php", data={"username": username, "password": PASSWORD, "logintoken": token})

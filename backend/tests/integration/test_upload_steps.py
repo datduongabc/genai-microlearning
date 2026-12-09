@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from app.auth.security import create_access_token
 from app.config import settings
 from app.db import SessionLocal
+from app.jobs.file_deletions import drain_file_deletions
 from app.jobs.maintenance import purge_old_records
 from app.main import app
 from app.models import Course, Document, DocumentStatus, Job, User
@@ -108,6 +109,7 @@ def test_two_uploads_started_together_cannot_both_be_processed(world):
     with SessionLocal() as db:
         assert db.get(Document, second["document_id"]) is None, "the refused one is gone, to be uploaded again"
         assert db.query(Job).filter(Job.document_id == second["document_id"]).count() == 0
+    drain_file_deletions()
     assert upload_store().size(upload_key(second["document_id"], "b.html")) is None
 
 
@@ -220,3 +222,70 @@ def test_a_document_being_processed_in_another_course_does_not_block_uploads(upl
     response = _upload(upload_guard_world, upload_guard_world["course"])
 
     assert response.status_code == 200
+
+
+def test_a_slow_put_cannot_replace_a_completed_document(world):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    started = _start(world)
+    url = started["upload"]["url"]
+    headers = world["owner_headers"]
+    reading, finish = Event(), Event()
+
+    def late_body():
+        reading.set()
+        assert finish.wait(5)
+        yield b"Different upload"
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        late = pool.submit(client.put, url, headers=headers, content=late_body())
+        try:
+            assert reading.wait(5)
+            assert client.put(url, headers=headers, content=BODY).status_code == 200
+            assert client.post(f"/documents/{started['document_id']}/complete", headers=headers).status_code == 200
+        finally:
+            finish.set()
+        assert late.result(timeout=5).status_code == 409
+
+    with upload_store().local_copy(upload_key(started["document_id"], "a.html")) as path:
+        from pathlib import Path
+
+        assert Path(path).read_bytes() == BODY
+
+
+def test_two_callbacks_return_the_same_ingestion_job(world):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from sqlalchemy import event
+
+    from app.db import request_engine
+    from app.models import CourseMember
+
+    with SessionLocal.begin() as db:
+        db.add(CourseMember(course_id=world["course"], user_id=world["stranger"], role="teacher"))
+    started = _start(world)
+    headers = world["owner_headers"]
+    assert client.put(started["upload"]["url"], headers=headers, content=BODY).status_code == 200
+    url = f"/documents/{started['document_id']}/complete"
+    barrier = Barrier(2, timeout=5)
+
+    def arriving_at_course_lock(_conn, _cursor, statement, *_args):
+        if "lock_upload_course(" in statement or ("FROM courses" in statement and "FOR UPDATE" in statement):
+            barrier.wait()
+
+    event.listen(request_engine, "before_cursor_execute", arriving_at_course_lock)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            callbacks = (headers, world["stranger_headers"])
+            responses = list(pool.map(lambda auth: client.post(url, headers=auth), callbacks))
+    finally:
+        event.remove(request_engine, "before_cursor_execute", arriving_at_course_lock)
+
+    assert [r.status_code for r in responses] == [200, 200]
+    job_ids = {r.json()["job_id"] for r in responses}
+    assert len(job_ids) == 1
+    with SessionLocal() as db:
+        jobs = db.query(Job).filter(Job.document_id == started["document_id"]).all()
+        assert len(jobs) == 1 and str(jobs[0].id) in job_ids

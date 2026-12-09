@@ -1,6 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, is_course_author
@@ -8,7 +9,7 @@ from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
 from app.jobs.failures import EDITOR_RETRIED_JOBS
 from app.jobs.queue import EDITOR_RETRY_MESSAGE, retry_failed_job
-from app.models import Document, Job, JobStatus, User
+from app.models import Course, Document, Job, JobStatus, User
 
 router = APIRouter(prefix="/jobs", tags=["jobs"], dependencies=[Depends(get_current_user)])
 
@@ -28,6 +29,10 @@ def retry_job(request: Request, job_id: uuid.UUID, db: Session = Depends(get_db)
     if job.job_type in EDITOR_RETRIED_JOBS:
         raise HTTPException(status_code=409, detail=EDITOR_RETRY_MESSAGE)
     if not retry_failed_job(db, job_id):
+        if db.scalar(select(Course.id).where(
+            Course.id == doc.course_id, Course.id.in_(select(func.app_authored_course_ids())),
+        )) is None:
+            raise HTTPException(status_code=404, detail="Job not found")
         raise HTTPException(status_code=409, detail="Tác vụ này không còn lỗi nên không cần thử lại.")
     db.commit()
     return {"id": job_id, "status": JobStatus.queued}

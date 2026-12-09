@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import dotenv_values
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -49,7 +49,7 @@ PUBLIC_DEFAULT_PASSWORDS = {
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=_ENV_FILE, extra="ignore")
+    model_config = SettingsConfigDict(env_file=_ENV_FILE, extra="ignore", hide_input_in_errors=True)
 
     # "production" makes the service refuse to start on a configuration that would leave
     # authentication weak (see _production_problems), hides the API description and adds
@@ -124,7 +124,7 @@ class Settings(BaseSettings):
     # At most this many pages of one document are sent, so one badly typeset file cannot spend
     # much of the model balance.
     formula_vision_max_pages: int = Field(default=40, ge=0)
-    typesafe_api_key: str = ""
+    typesafe_api_key: str = Field(default="", repr=False)
     # Changed only by the load and failure tests, which put a stand-in Jev here.
     jev_url: str = "https://api.typesafe.ai/v1/systemone"
     # Pinned: the `jev-latest` alias moves with each release, so its scores could change with no change here.
@@ -345,4 +345,9 @@ class Settings(BaseSettings):
         return problems
 
 
-settings = Settings()
+try:
+    settings = Settings()
+except ValidationError as error:
+    # Pydantic's JSON diagnostics include inputs even with hide_input_in_errors.
+    details = error.json(include_input=False, include_context=False, include_url=False)
+    raise RuntimeError(f"Invalid backend settings: {details}") from None

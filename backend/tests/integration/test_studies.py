@@ -316,7 +316,7 @@ def test_loading_pair_survives_job_retention(world):
             module.generation_payload = job.payload
             if key == "control":
                 module.paired_module_id = world["rag"]
-            job.created_at = datetime.now(UTC) - timedelta(days=settings.done_job_retention_days + 1)
+            job.finished_at = datetime.now(UTC) - timedelta(days=settings.done_job_retention_days + 1)
         db.commit()
     purge_old_records()
     with SessionLocal() as db:

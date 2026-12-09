@@ -9,7 +9,6 @@ import uuid
 from pathlib import Path
 from typing import Annotated
 
-import anyio
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
@@ -20,9 +19,15 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, require_admin
 from app.api.documents import _checked_suffix, _size_limit
 from app.api.stored_files import download_link, send_stored
+from app.api.upload_body import save_upload_body
 from app.db import get_db
+from app.jobs.file_deletions import (
+    ABANDONED_UPLOAD_AGE,
+    schedule_file_deletions,
+    schedule_upload_deletion,
+)
 from app.models import Study, StudyFile, StudyItem, User
-from app.storage import LocalUploadStore, S3UploadStore, staging_dir, study_file_key, study_file_store
+from app.storage import LocalUploadStore, S3UploadStore, completed_upload, study_file_key, study_file_store
 
 router = APIRouter(prefix="/studies", tags=["studies"])
 Filename = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
@@ -48,8 +53,10 @@ def _study(db: Session, study_id: uuid.UUID) -> Study:
     return study
 
 
-def _file(db: Session, study_id: uuid.UUID, file_id: uuid.UUID, *, status: str | None = "ready") -> StudyFile:
-    file = db.get(StudyFile, file_id)
+def _file(
+    db: Session, study_id: uuid.UUID, file_id: uuid.UUID, *, status: str | None = "ready", lock: bool = False,
+) -> StudyFile:
+    file = db.get(StudyFile, file_id, populate_existing=lock, with_for_update=lock)
     if file is None or file.study_id != study_id or (status is not None and file.status != status):
         raise HTTPException(status_code=404, detail="File not found")
     return file
@@ -94,7 +101,8 @@ def request_file(study_id: uuid.UUID, body: FileRequest, db: Session = Depends(g
 async def put_file_content(study_id: uuid.UUID, file_id: uuid.UUID, request: Request,
                            db: Session = Depends(get_db), _: User = Depends(require_admin)):
     """Step 2 without S3: the file as the raw body, written block by block and stopped at the limit."""
-    if not isinstance(study_file_store(), LocalUploadStore):
+    store = study_file_store()
+    if not isinstance(store, LocalUploadStore):
         raise HTTPException(status_code=404, detail="Not found")
 
     def awaiting() -> str:
@@ -102,40 +110,35 @@ async def put_file_content(study_id: uuid.UUID, file_id: uuid.UUID, request: Req
         db.commit()
         return filename
 
+    def save(path: Path) -> None:
+        file = _file(db, study_id, file_id, status="awaiting_upload", lock=True)
+        store.save(path, study_file_key(file.id, file.filename))
+        db.commit()
+
     filename = await run_in_threadpool(awaiting)
     suffix = Path(filename).suffix.lower()
     size_limit, size_error = _size_limit(suffix)
-    pending_path = staging_dir() / f"pending-{uuid.uuid4()}{suffix}"
-    try:
-        size = 0
-        async with await anyio.open_file(pending_path, "wb") as f:
-            async for block in request.stream():
-                size += len(block)
-                if size > size_limit:
-                    raise HTTPException(status_code=413, detail=size_error)
-                await f.write(block)
-        if size == 0:
-            raise HTTPException(status_code=422, detail="Tệp rỗng.")
-        await run_in_threadpool(study_file_store().save, pending_path, study_file_key(file_id, filename))
-    finally:
-        pending_path.unlink(missing_ok=True)
+    size = await save_upload_body(request, suffix, size_limit, size_error, save)
     return {"id": file_id, "size": size}
 
 
 @router.post("/{study_id}/files/{file_id}/complete", dependencies=[Depends(require_admin)])
 def complete_file(study_id: uuid.UUID, file_id: uuid.UUID, db: Session = Depends(get_db)):
     """Step 3 of 3: the file is in the store; record its real size and offer it."""
-    file = _file(db, study_id, file_id, status="awaiting_upload")
-    store, key = study_file_store(), study_file_key(file.id, file.filename)
-    size = store.size(key)
+    file = _file(db, study_id, file_id, status="awaiting_upload", lock=True)
+    original_key = study_file_key(file.id, file.filename)
+    key, size = completed_upload(study_file_store(), original_key)
     if size is None:
         raise HTTPException(status_code=409, detail="Chưa nhận được tệp, hãy tải lên trước.")
     size_limit, size_error = _size_limit(Path(file.filename).suffix.lower())
     if size > size_limit:
+        schedule_upload_deletion(db, "study_files", original_key, None, awaiting=True, created_at=file.created_at)
         db.delete(file)
         db.commit()
-        store.delete(key)
         raise HTTPException(status_code=413, detail=size_error)
+    if key != original_key:
+        file.storage_key = key
+        schedule_file_deletions(db, "study_files", [original_key], not_before=file.created_at + ABANDONED_UPLOAD_AGE)
     file.size, file.status = size, "ready"
     db.commit()
     return _file_out(file)
@@ -144,25 +147,25 @@ def complete_file(study_id: uuid.UUID, file_id: uuid.UUID, db: Session = Depends
 @router.delete("/{study_id}/files/{file_id}", dependencies=[Depends(require_admin)])
 def delete_file(study_id: uuid.UUID, file_id: uuid.UUID, db: Session = Depends(get_db)):
     """The packets that used it lose their reference (ON DELETE SET NULL)."""
-    file = _file(db, study_id, file_id, status=None)
-    key = study_file_key(file.id, file.filename)
+    file = _file(db, study_id, file_id, status=None, lock=True)
+    schedule_upload_deletion(db, "study_files", study_file_key(file.id, file.filename), file.storage_key,
+                             awaiting=file.status == "awaiting_upload", created_at=file.created_at)
     db.delete(file)
     db.commit()
-    study_file_store().delete(key)
     return {"status": "deleted"}
 
 
 @router.get("/{study_id}/files/{file_id}/download", dependencies=[Depends(require_admin)])
 def admin_download(study_id: uuid.UUID, file_id: uuid.UUID, db: Session = Depends(get_db)):
     file = _file(db, study_id, file_id)
-    return _download(study_file_key(file.id, file.filename), file.filename,
+    return _download(file.storage_key or study_file_key(file.id, file.filename), file.filename,
                      f"/studies/{study_id}/files/{file_id}/content")
 
 
 @router.get("/{study_id}/files/{file_id}/content", dependencies=[Depends(require_admin)])
 def admin_content(study_id: uuid.UUID, file_id: uuid.UUID, db: Session = Depends(get_db)):
     file = _file(db, study_id, file_id)
-    return _send(study_file_key(file.id, file.filename), file.filename)
+    return _send(file.storage_key or study_file_key(file.id, file.filename), file.filename)
 
 
 @router.put("/{study_id}/items/{item_id}/reference", dependencies=[Depends(require_admin)])
@@ -186,7 +189,7 @@ def set_reference(study_id: uuid.UUID, item_id: uuid.UUID, body: Reference, db: 
 def _rater_file(db: Session, study_id: uuid.UUID, item_id: uuid.UUID) -> dict:
     """Through the blind views, so only an invited rater finds it, as for the packet itself."""
     row = db.execute(text("""
-        SELECT f.id, f.filename FROM blind_study_items i JOIN blind_study_files f ON f.id = i.reference_file_id
+        SELECT f.id, f.filename, f.storage_key FROM blind_study_items i JOIN blind_study_files f ON f.id = i.reference_file_id
         WHERE i.study_id = :sid AND i.id = :iid
     """), {"sid": study_id, "iid": item_id}).mappings().first()
     if row is None:
@@ -198,7 +201,7 @@ def _rater_file(db: Session, study_id: uuid.UUID, item_id: uuid.UUID) -> dict:
 def rater_download(study_id: uuid.UUID, item_id: uuid.UUID, db: Session = Depends(get_db),
                    _: User = Depends(get_current_user)):
     file = _rater_file(db, study_id, item_id)
-    return _download(study_file_key(file["id"], file["filename"]), file["filename"],
+    return _download(file["storage_key"] or study_file_key(file["id"], file["filename"]), file["filename"],
                      f"/studies/mine/{study_id}/items/{item_id}/reference/content")
 
 
@@ -206,4 +209,4 @@ def rater_download(study_id: uuid.UUID, item_id: uuid.UUID, db: Session = Depend
 def rater_content(study_id: uuid.UUID, item_id: uuid.UUID, db: Session = Depends(get_db),
                   _: User = Depends(get_current_user)):
     file = _rater_file(db, study_id, item_id)
-    return _send(study_file_key(file["id"], file["filename"]), file["filename"])
+    return _send(file["storage_key"] or study_file_key(file["id"], file["filename"]), file["filename"])

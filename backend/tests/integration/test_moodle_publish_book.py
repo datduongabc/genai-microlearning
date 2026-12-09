@@ -324,14 +324,23 @@ def test_moodle_preserves_question_text_and_prepares_book_math_for_the_filter(pu
         learning_objective="LO",
         components=[
             (ComponentType.content, {"markdown": content}, []),
-            (ComponentType.quiz, {"questions": [{"passed": True}]}, [(stem, explanation)]),
+            (ComponentType.slides, {"slides": [{"title": "Đạo hàm", "bullets": [r"Đạo hàm của $x^2$ là $2x$"]}]}, []),
+            (ComponentType.example, {"examples": [
+                {"context": r"Cho $f(x)=x^2$ với x<3.", "analysis": "Bước 1: $$f'(x)=\n2x$$\nBước 2: thay x=1."},
+            ]}, []),
+            (ComponentType.quiz, {"questions": [{"passed": True}, {"passed": True}]}, [
+                (stem, explanation),
+                (r"Giới hạn của $\frac{\sin x}{x}$ khi $x<1$, giá $5 đến $10?", r"Vì $$\lim_{x\to0}=1$$."),
+            ]),
         ],
     )
 
     assert published.publish(module_id).status_code == 200
-    question = _quizzes(moodle)[0]["questions"][0]
+    question, math_question = _quizzes(moodle)[0]["questions"]
     assert _text(question["stem"]) == stem
     assert _text(question["explanation"]) == "Dùng std::vector<int>."
+    assert _text(math_question["stem"]) == r"Giới hạn của \(\frac{\sin x}{x}\) khi \(x<1\), giá $5 đến $10?"
+    assert _text(math_question["explanation"]) == r"Vì \[\lim_{x\to0}=1\]."
     chapter = _book(moodle)["chapters"][1]["content"]
     assert "[S1]" not in chapter and "[S2]" not in chapter
     assert r"\(x_1<x_2\)" in _text(chapter)
@@ -339,6 +348,14 @@ def test_moodle_preserves_question_text_and_prepares_book_math_for_the_filter(pu
     assert r"\[x^2=1\]" in _text(chapter)
     assert "$5 đến $10" in _text(chapter)
     assert BeautifulSoup(chapter, "html.parser").code.get_text() == "print('$x$ !')"
+    # Slides and worked examples hold formulas as much as the lesson does, so they reach the filter too.
+    chapters = {c["title"]: c["content"] for c in _book(moodle)["chapters"]}
+    assert r"Đạo hàm của \(x^2\) là \(2x\)" in _text(chapters["Đạo hàm"])
+    example = chapters["Ví dụ"]
+    assert r"Cho \(f(x)=x^2\) với x<3." in _text(example)
+    # A line break inside the display formula is not cut into two by a <br>.
+    assert r"\[f'(x)= 2x\]" in _text(example)
+    assert BeautifulSoup(example, "html.parser").h4.get_text() == "Ví dụ 1"
 
 
 def test_the_book_is_named_after_the_module_and_a_tag_in_the_title_is_not_passed_on(published, moodle):

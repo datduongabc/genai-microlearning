@@ -320,3 +320,85 @@ def test_admin_accounts_are_not_lecturers_so_they_own_no_courses(admin):
     assert client.get("/courses", headers=admin).json() == []
     with SessionLocal() as db:
         assert db.query(User).filter(User.email.like("admin-%")).count() > 0
+
+
+def test_a_co_teacher_can_retry_a_course_failure():
+    from app.models import CourseMember
+
+    owner, co_teacher = _lecturer(), _lecturer()
+    job_id, document_id = _failed(owner, system_failure=False)
+    with SessionLocal() as db:
+        document = db.get(Document, document_id)
+        db.add(CourseMember(course_id=document.course_id, user_id=co_teacher, role="teacher"))
+        db.commit()
+    headers = {"Authorization": f"Bearer {create_access_token(co_teacher)}"}
+
+    response = client.post(f"/jobs/{job_id}/retry", headers=headers)
+
+    assert response.status_code == 200, response.text
+    with SessionLocal() as db:
+        assert db.get(Job, job_id).status == JobStatus.queued
+        assert db.get(Document, document_id).status == DocumentStatus.processing
+
+
+def test_a_job_that_just_finished_after_a_long_wait_is_retained():
+    from app.jobs.maintenance import purge_old_records
+
+    job_id, _ = _failed(_lecturer(), status=JobStatus.running, created_at=datetime.now(UTC) - timedelta(days=90))
+    with SessionLocal() as db:
+        db.get(Job, job_id).status = JobStatus.done
+        db.commit()
+
+    purge_old_records()
+
+    with SessionLocal() as db:
+        assert db.get(Job, job_id) is not None
+
+
+def test_a_purged_replacement_does_not_reopen_its_failure(admin):
+    from app.jobs.maintenance import purge_old_records
+
+    owner = _lecturer()
+    now = datetime.now(UTC)
+    old, doc_id = _failed(owner, JobType.module_generation, created_at=now - timedelta(days=11))
+    replacement, _ = _failed(owner, JobType.module_generation, document=doc_id,
+                             status=JobStatus.done, created_at=now - timedelta(days=10))
+    with SessionLocal.begin() as db:
+        db.get(Job, old).finished_at = now - timedelta(days=11)
+        db.get(Job, replacement).finished_at = now - timedelta(days=9)
+        course_id = db.get(Document, doc_id).course_id
+
+    purge_old_records()
+
+    with SessionLocal() as db:
+        assert db.get(Job, replacement) is None
+        assert db.get(Job, old).status == JobStatus.failed
+    assert str(old) not in _failed_ids(admin)
+    headers = {"Authorization": f"Bearer {create_access_token(owner)}"}
+    listed = client.get("/documents", params={"course_id": course_id}, headers=headers)
+    assert listed.status_code == 200 and listed.json()[0]["failures"] == []
+    assert client.post(f"/jobs/{old}/retry", headers=headers).status_code == 409
+
+
+def test_retry_reports_a_revoked_co_teacher_as_unauthorized(monkeypatch):
+    from app.api import jobs
+    from app.models import CourseMember
+
+    owner, co_teacher = _lecturer(), _lecturer()
+    job_id, document_id = _failed(owner)
+    with SessionLocal.begin() as db:
+        course_id = db.get(Document, document_id).course_id
+        db.add(CourseMember(course_id=course_id, user_id=co_teacher, role="teacher"))
+    real_retry = jobs.retry_failed_job
+
+    def retry_after_revocation(db, job_id):
+        with SessionLocal.begin() as other:
+            other.get(CourseMember, (course_id, co_teacher)).role = "learner"
+        return real_retry(db, job_id)
+
+    monkeypatch.setattr(jobs, "retry_failed_job", retry_after_revocation)
+    headers = {"Authorization": f"Bearer {create_access_token(co_teacher)}"}
+    response = client.post(f"/jobs/{job_id}/retry", headers=headers)
+    assert response.status_code == 404
+    with SessionLocal() as db:
+        assert db.get(Job, job_id).status == JobStatus.failed

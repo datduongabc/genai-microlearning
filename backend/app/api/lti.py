@@ -13,7 +13,8 @@ import logging
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -64,11 +65,20 @@ async def _params(request: Request) -> dict[str, str]:
 @router.post("/lti/login", operation_id="lti_login_post")
 @limiter.limit(shared_address_limit)
 async def lti_login(request: Request, db: Session = Depends(get_db)):
-    params = await _params(request)
+    return await run_in_threadpool(_login, request, db, await _params(request))
+
+
+def _browser_cookie(response: Response, state: str, value: str, max_age: int) -> None:
+    response.set_cookie(f"__Host-lti-{state}", value, max_age=max_age, secure=True, httponly=True, samesite="none")
+    # Starlette's Partitioned option requires Python 3.14; the backend also supports 3.12 and 3.13.
+    response.headers["set-cookie"] += "; Partitioned"
+
+
+def _login(request: Request, db: Session, params: dict[str, str]) -> Response:
     if not params.get("iss") or not params.get("login_hint"):
         return _refused(request, lti.LaunchRefused("login without iss or login_hint"))
     try:
-        url = lti.login(
+        url, state, browser_secret = lti.login(
             db, issuer=params["iss"], login_hint=params["login_hint"],
             target_link_uri=params.get("target_link_uri"), client_id=params.get("client_id"),
             lti_message_hint=params.get("lti_message_hint"),
@@ -76,13 +86,20 @@ async def lti_login(request: Request, db: Session = Depends(get_db)):
     except lti.LaunchRefused as refused:
         return _refused(request, refused)
     db.commit()
-    return RedirectResponse(url, status_code=302)
+    response = RedirectResponse(url, status_code=302, headers={"Cache-Control": "no-store"})
+    _browser_cookie(response, state, browser_secret, int(lti.LOGIN_STATE_TTL.total_seconds()))
+    return response
 
 
 @router.post("/lti/launch")
 @limiter.limit(shared_address_limit)
 def lti_launch(request: Request, id_token: str = Form(max_length=20_000), state: str = Form(max_length=200),
                db: Session = Depends(get_db)):
+    if not lti.state_matches_browser(state, request.cookies.get(f"__Host-lti-{state}")):
+        return _refused(request, lti.LaunchRefused(
+            "missing browser binding",
+            "Không xác minh được phiên mở công cụ. Hãy mở lại hoạt động Moodle trong cửa sổ mới.",
+        ))
     try:
         code, course_id = lti.launch(db, id_token=id_token, state=state)
     except lti.LaunchRefused as refused:
@@ -91,12 +108,14 @@ def lti_launch(request: Request, id_token: str = Form(max_length=20_000), state:
         db.rollback()
         lti.discard_state(db, state)
         db.commit()
-        return _refused(request, refused)
-    db.commit()
-    # A fragment, not a query: it is not sent to any server, so it reaches no access log.
-    # 303 turns the LMS's POST into a GET of the frontend page.
-    return RedirectResponse(f"{settings.public_url.rstrip('/')}/lti/launch#code={code}&course={course_id}",
-                            status_code=303)
+        response = _refused(request, refused)
+    else:
+        db.commit()
+        # The fragment keeps the code out of access logs. A 303 turns the LMS's POST into a GET.
+        response = RedirectResponse(f"{settings.public_url.rstrip('/')}/lti/launch#code={code}&course={course_id}",
+                                    status_code=303)
+    _browser_cookie(response, state, "", 0)
+    return response
 
 
 class ExchangeRequest(BaseModel):
@@ -115,10 +134,13 @@ class LtiToken(Token):
 def lti_session(request: Request, payload: ExchangeRequest, db: Session = Depends(get_db)):
     try:
         user, course_id = lti.exchange(db, payload.code)
+        refresh_token = sessions.start_session(db, user.id)
+    except sessions.RefreshRejected:
+        # The account can be disabled while the exchange is waiting for its session lock.
+        raise HTTPException(status_code=401, detail="Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.") from None
     except lti.LaunchRefused as refused:
         logger.warning("lti_refused path=%r reason=%s", request.url.path, refused.reason)
         raise HTTPException(status_code=401, detail=refused.message) from None
-    refresh_token = sessions.start_session(db, user.id)
     db.commit()
     lti.act_as(db, user.id)
     course = db.get(Course, course_id)

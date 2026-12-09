@@ -39,7 +39,8 @@ def made():
         def job(status: JobStatus, age_days: float, job_type=JobType.document_pipeline) -> uuid.UUID:
             db = SessionLocal()
             try:
-                job = Job(job_type=job_type, step="embed", status=status, created_at=_now() - timedelta(days=age_days))
+                stamp = _now() - timedelta(days=age_days)
+                job = Job(job_type=job_type, step="embed", status=status, created_at=stamp, finished_at=stamp)
                 db.add(job)
                 db.commit()
                 job_ids.append(job.id)
@@ -172,14 +173,15 @@ def fast_worker(monkeypatch):
     monkeypatch.setattr(job_queue, "MAINTENANCE_INTERVAL_SECONDS", 0.05)
     monkeypatch.setattr(job_queue, "MAINTENANCE_FIRST_RUN_DELAY_SECONDS", 0)
 
-    def run(*, run_sweeper: bool, purge):
+    monkeypatch.setattr(job_queue, "sync_rosters", lambda: None)
+
+    def run(*, maintenance: bool, purge):
         monkeypatch.setattr(job_queue, "purge_old_records", purge)
         job_queue._stop_event.clear()
-        thread = threading.Thread(
-            target=job_queue._worker_loop, args=("test-worker",), kwargs={"run_sweeper": run_sweeper}, daemon=True
-        )
+        target = job_queue._maintenance_loop if maintenance else lambda: job_queue._worker_loop("test-worker")
+        thread = threading.Thread(target=target, daemon=True)
         thread.start()
-        time.sleep(0.6)
+        time.sleep(0.2)
         job_queue._stop_event.set()
         thread.join(timeout=5)
         job_queue._stop_event.clear()
@@ -191,7 +193,7 @@ def fast_worker(monkeypatch):
 def test_the_worker_runs_maintenance_repeatedly(fast_worker):
     run, calls = fast_worker
 
-    run(run_sweeper=True, purge=lambda: calls.append("purge"))
+    run(maintenance=True, purge=lambda: calls.append("purge"))
 
     assert len(calls) >= 2
 
@@ -199,7 +201,7 @@ def test_the_worker_runs_maintenance_repeatedly(fast_worker):
 def test_only_the_designated_worker_runs_maintenance(fast_worker):
     run, calls = fast_worker
 
-    run(run_sweeper=False, purge=lambda: calls.append("purge"))
+    run(maintenance=False, purge=lambda: calls.append("purge"))
 
     assert calls == []
 
@@ -211,6 +213,37 @@ def test_a_failing_maintenance_run_does_not_stop_the_worker(fast_worker):
         calls.append("purge")
         raise RuntimeError("database hiccup")
 
-    run(run_sweeper=True, purge=exploding_purge)
+    run(maintenance=True, purge=exploding_purge)
 
     assert len(calls) >= 2  # it kept running and tried again
+
+
+def test_the_sweeper_runs_while_the_only_worker_is_busy(monkeypatch):
+    job_started = threading.Event()
+    release_job = threading.Event()
+    swept = threading.Event()
+    monkeypatch.setattr(settings, "worker_pool_size", 1)
+    monkeypatch.setattr(settings, "worker_queue", "render")
+    monkeypatch.setattr(job_queue, "SWEEP_INTERVAL_SECONDS", 0.01)
+    monkeypatch.setattr(job_queue, "POLL_INTERVAL_SECONDS", 0.01)
+    monkeypatch.setattr(job_queue, "sweep_stuck_jobs", swept.set)
+    monkeypatch.setattr(job_queue, "claim_next_job",
+                        lambda _: Job(id=uuid.uuid4(), job_type=JobType.video_render, step="render"))
+
+    def busy_job(*_):
+        job_started.set()
+        assert release_job.wait(5)
+
+    monkeypatch.setattr(job_queue, "run_claimed_job", busy_job)
+    monkeypatch.setattr(job_queue, "_worker_threads", [])
+    monkeypatch.setattr(job_queue, "_worker_ids", [])
+    monkeypatch.setattr(job_queue, "_stop_event", threading.Event())
+    job_queue.start_worker()
+    try:
+        assert job_started.wait(2)
+        assert swept.wait(2)
+    finally:
+        job_queue._stop_event.set()
+        release_job.set()
+        for thread in job_queue._worker_threads:
+            thread.join(timeout=5)

@@ -28,6 +28,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db import WorkerSessionLocal
 from app.jobs.failures import lecturer_message
+from app.jobs.file_deletions import drain_file_deletions
 from app.jobs.maintenance import purge_old_records
 from app.llm.gateway import waiting_on_rate_limits
 from app.lti.roster import sync_rosters
@@ -55,7 +56,7 @@ SWEEP_INTERVAL_SECONDS = 60
 # after start so a backend that is restarted often still gets it, then hourly.
 MAINTENANCE_INTERVAL_SECONDS = 60 * 60
 MAINTENANCE_FIRST_RUN_DELAY_SECONDS = 60
-# How often the sweeping worker looks for courses whose member list is due to be read from the LMS
+# How often the maintenance thread looks for courses whose member list is due to be read from the LMS
 # (app/lti/roster.py); how old a list may get is LTI_ROSTER_SYNC_MINUTES.
 ROSTER_CHECK_INTERVAL_SECONDS = 5 * 60
 POLL_INTERVAL_SECONDS = 2.0
@@ -191,7 +192,7 @@ def claim_next_job(worker_id: str) -> Job | None:
         if job is None:
             return None
         job.status = JobStatus.running
-        job.locked_at = datetime.now(UTC)
+        job.started_at = job.locked_at = datetime.now(UTC)
         job.locked_by = worker_id
         db.commit()
         db.refresh(job)
@@ -446,38 +447,42 @@ def release_jobs_of(worker_ids: list[str]) -> int:
         db.close()
 
 
-def _worker_loop(worker_id: str, *, run_sweeper: bool) -> None:
-    logger.info(f"[job_queue] worker {worker_id} started (sweeper={run_sweeper})")
-    next_sweep_at = datetime.now(UTC) + timedelta(seconds=SWEEP_INTERVAL_SECONDS)
-    next_maintenance_at = datetime.now(UTC) + timedelta(seconds=MAINTENANCE_FIRST_RUN_DELAY_SECONDS)
-    next_roster_check_at = next_maintenance_at
-    run_maintenance = run_sweeper and settings.worker_queue != "render"
+def _sweeper_loop() -> None:
+    while not _stop_event.wait(SWEEP_INTERVAL_SECONDS):
+        try:
+            sweep_stuck_jobs()
+        except Exception:
+            logger.exception("[job_queue] sweeper error")
 
+
+def _maintenance_loop() -> None:
+    if _stop_event.wait(MAINTENANCE_FIRST_RUN_DELAY_SECONDS):
+        return
+    next_purge = next_roster = 0.0
     while not _stop_event.is_set():
-        # One thread per process sweeps. Several processes overlap safely, see sweep_stuck_jobs().
-        if run_sweeper:
-            now = datetime.now(UTC)
-            if now >= next_sweep_at:
-                try:
-                    sweep_stuck_jobs()
-                except Exception:
-                    logger.exception("[job_queue] sweeper error")
-                next_sweep_at = datetime.now(UTC) + timedelta(seconds=SWEEP_INTERVAL_SECONDS)
-            # Same designated worker as the sweeper: the clean-up is safe to
-            # run twice but pointless to run on every thread.
-            if run_maintenance and now >= next_maintenance_at:
-                try:
-                    purge_old_records()
-                except Exception:
-                    logger.exception("[job_queue] maintenance error")
-                next_maintenance_at = datetime.now(UTC) + timedelta(seconds=MAINTENANCE_INTERVAL_SECONDS)
-            if run_maintenance and now >= next_roster_check_at:
-                try:
-                    sync_rosters()
-                except Exception:
-                    logger.exception("[job_queue] roster sync error")
-                next_roster_check_at = datetime.now(UTC) + timedelta(seconds=ROSTER_CHECK_INTERVAL_SECONDS)
+        if time.monotonic() >= next_purge:
+            try:
+                purge_old_records()
+            except Exception:
+                logger.exception("[job_queue] maintenance error")
+            next_purge = time.monotonic() + MAINTENANCE_INTERVAL_SECONDS
+        else:
+            try:
+                drain_file_deletions()
+            except Exception:
+                logger.exception("[job_queue] file cleanup error")
+        if time.monotonic() >= next_roster:
+            try:
+                sync_rosters()
+            except Exception:
+                logger.exception("[job_queue] roster sync error")
+            next_roster = time.monotonic() + ROSTER_CHECK_INTERVAL_SECONDS
+        _stop_event.wait(min(60, MAINTENANCE_INTERVAL_SECONDS, ROSTER_CHECK_INTERVAL_SECONDS))
 
+
+def _worker_loop(worker_id: str) -> None:
+    logger.info(f"[job_queue] worker {worker_id} started")
+    while not _stop_event.is_set():
         job = None
         try:
             job = claim_next_job(worker_id)
@@ -508,8 +513,7 @@ def _reembed_loop() -> None:
 
 
 def _metrics_loop() -> None:
-    """A thread of its own: the sweeper's thread also runs jobs, and a backlog is exactly when it
-    would be busy with a long one and the scaling signal would stop."""
+    """Queue reporting stays available while job threads are busy."""
     from app.jobs.metrics import report_queue_metrics
 
     while not _stop_event.wait(METRICS_INTERVAL_SECONDS):
@@ -529,19 +533,20 @@ def start_worker() -> None:
     _stop_event.clear()
     _worker_threads = []
     _worker_ids = []
-    for i in range(settings.worker_pool_size):
+    for _ in range(settings.worker_pool_size):
         worker_id = f"worker-{uuid.uuid4().hex[:6]}"
         _worker_ids.append(worker_id)
-        t = threading.Thread(target=_worker_loop, args=(worker_id,), kwargs={"run_sweeper": i == 0}, daemon=True)
+        t = threading.Thread(target=_worker_loop, args=(worker_id,), daemon=True)
         t.start()
         _worker_threads.append(t)
+    services = [_sweeper_loop]
     if settings.queue_metrics:
-        t = threading.Thread(target=_metrics_loop, daemon=True)
-        t.start()
-        _worker_threads.append(t)
-    # Renderers only render; the general workers hold the gateway work.
+        services.append(_metrics_loop)
+    # General workers have the storage permissions and gateway access these loops need.
     if settings.worker_queue != "render":
-        t = threading.Thread(target=_reembed_loop, daemon=True)
+        services.extend((_maintenance_loop, _reembed_loop))
+    for service in services:
+        t = threading.Thread(target=service, daemon=True)
         t.start()
         _worker_threads.append(t)
 

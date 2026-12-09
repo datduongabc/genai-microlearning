@@ -766,6 +766,8 @@ it('renders numbered inline citations in reading order and opens the exact chunk
   expect(screen.getByRole('dialog')).toHaveTextContent('Second physical chunk')
   expect(screen.getByRole('dialog')).not.toHaveTextContent('First physical chunk')
   await userEvent.click(screen.getByRole('button', { name: 'Đóng nguồn' }))
+  // Opening redraws the lesson, so the marker is a new element: focus goes to the one in its place.
+  expect(screen.getAllByRole('button', { name: 'Nguồn 1' })[0]).toHaveFocus()
   await userEvent.click(screen.getByRole('button', { name: 'Nguồn 2' }))
   expect(screen.getByRole('dialog')).toHaveTextContent('First physical chunk')
 })

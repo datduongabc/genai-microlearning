@@ -27,7 +27,11 @@ Phạm vi bản này: launch cho giảng viên và sinh viên. Giảng viên dù
 
 Redirection URI phải khớp từng ký tự với `{PUBLIC_URL}/api/lti/launch`. Sau khi lưu, bấm biểu tượng *Xem chi tiết cấu hình* của công cụ để lấy Platform ID, Client ID, Deployment ID và các URL dùng ở bước 2.
 
-**Vì sao mở cửa sổ mới:** khi chạy trong iframe, trình duyệt tách riêng bộ nhớ của trang con theo trang cha, nên phiên đăng nhập trong iframe không dùng chung với tab mở trực tiếp. Launch vẫn chạy được trong iframe, vì nó không dựa vào cookie.
+**Vì sao mở cửa sổ mới:** khi chạy trong iframe, trình duyệt tách riêng bộ nhớ của trang con theo trang cha, nên phiên đăng nhập trong iframe không dùng chung với tab mở trực tiếp.
+Công cụ gắn lần mở với trình duyệt bằng cookie ngắn hạn `Secure; HttpOnly; SameSite=None; Partitioned` qua HTTPS.
+Trong iframe, trình duyệt cần cho phép cookie đã phân vùng theo trang Moodle.
+Nếu trình duyệt từ chối cookie đó, hãy mở lại hoạt động trong cửa sổ mới.
+Safari và các trình duyệt chặn cả cookie đã phân vùng sẽ từ chối launch trong iframe, nên với các trình duyệt này hãy dùng cửa sổ mới.
 
 ### 2. Trong công cụ
 
@@ -71,10 +75,10 @@ sequenceDiagram
     B->>M: Mở hoạt động
     M->>A: /api/lti/login (iss, login_hint)
     A->>A: Lưu state và nonce, hết hạn sau 10 phút
-    A->>B: 302 tới auth.php của Moodle
+    A->>B: Đặt cookie và chuyển hướng tới auth.php của Moodle
     B->>M: Yêu cầu xác thực
     M->>A: POST /api/lti/launch (id_token, state)
-    A->>A: Xóa state, kiểm chữ ký với JWKS của Moodle, kiểm claim
+    A->>A: Kiểm cookie, xóa state, kiểm chữ ký và claim
     A->>A: Tìm hoặc tạo người dùng, khóa học
     A->>B: 303 tới /lti/launch#code=...
     B->>F: Mở trang
@@ -85,10 +89,12 @@ sequenceDiagram
 
 Kiểm tra trên id_token:
 
-- Chữ ký RS256 với khóa trong JWKS của platform. Bộ khóa được cache; khi gặp key id lạ thì tải lại, để bắt kịp lúc platform đổi khóa.
+- Chữ ký RS256 với khóa trong JWKS của platform. Bộ khóa được lưu tối đa 5 phút.
+  Các khóa riêng lẻ hết hạn cùng bộ khóa, nên khóa đã rút mất hiệu lực khi bộ khóa được tải lại.
 - `iss`, `aud` đúng đăng ký. Nếu có nhiều `aud` thì `azp` phải là công cụ này.
 - `exp`, `iat`, cho lệch đồng hồ 60 s.
-- `nonce` khớp lần đăng nhập. State dùng được một lần, kể cả khi launch bị từ chối.
+- `nonce` khớp lần đăng nhập. Trình duyệt phải gửi lại cookie đã nhận ở bước đăng nhập.
+  Một lần launch có cookie khớp tiêu thụ state kể cả khi token bị từ chối.
 - `deployment_id` đã đăng ký, `version` là `1.3.0`, `message_type` là `LtiResourceLinkRequest`, và có `context`.
 
 ## Người dùng và khóa học
@@ -116,11 +122,23 @@ Kiểm tra trên id_token:
 
 ## Rời lớp
 
-Launch chỉ thêm sinh viên vào khóa học, không nói khi nào họ rời lớp. Vì vậy worker hỏi LMS bằng Names and Role Provisioning Services 2.0 (`backend/app/lti/roster.py`):
+Mỗi lần mở công cụ cập nhật vai trò do Moodle cấp trong khóa học đó.
+Nếu một giảng viên mở lại với vai trò `Learner`, họ mất quyền soạn nội dung do Moodle cấp cho khóa và vẫn xem được nội dung dành cho sinh viên.
+Với khóa do LTI tạo, bản ghi chủ khóa vẫn dùng để bàn giao khóa, còn quyền soạn và sửa khóa theo vai trò từ Moodle.
+Quyền sở hữu được cấp trong ứng dụng và quyền giảng viên được giữ khi quản trị viên bàn giao khóa có hiệu lực độc lập với Moodle.
+Trước migration 0060, lịch sử bàn giao khóa không được lưu trong DB, nên không phân biệt được quyền do Moodle cấp với quyền do quản trị viên cấp.
+Vì vậy migration 0060 coi mọi khóa đã có là khóa sở hữu trong ứng dụng và đổi các dòng giảng viên `course_members.source = 'lti'` đã có thành `legacy`.
+Đồng bộ danh sách lớp không thu hồi các quyền này khi giảng viên bị rút khỏi khóa Moodle, và launch với vai trò `Learner` cũng không hạ quyền của chủ khóa có trước migration 0060 hay dòng giảng viên `legacy`.
+Chỉ khóa và quyền giảng viên được tạo sau migration 0060 mới bị thu hồi hoặc hạ quyền tự động.
+
+Worker dùng Names and Role Provisioning Services 2.0 (`backend/app/lti/roster.py`) để phát hiện thay đổi kể cả khi thành viên chưa mở lại công cụ.
 
 - **Địa chỉ danh sách lớp:** lấy từ claim `namesroleservice` của launch gần nhất, lưu ở `lti_contexts.memberships_url`. Địa chỉ phải cùng origin với issuer, vì access token sẽ được gửi tới đó. Launch của giảng viên hay sinh viên đều cập nhật được nó.
 - **Access token:** công cụ ký một assertion bằng `LTI_PRIVATE_KEY` và đổi ở token endpoint của LMS (OAuth 2 client credentials, scope `contextmembership.readonly`). Khóa công khai nằm ở `/api/lti/jwks`; key id là thumbprint RFC 7638, nên đổi khóa thì id cũng đổi.
-- **Chu kỳ:** cứ 5 phút worker xem khóa nào có danh sách cũ hơn `LTI_ROSTER_SYNC_MINUTES` (mặc định 60), đọc hết các trang và gỡ những thành viên không còn được liệt kê là `Learner` hay `Instructor` ở trạng thái `Active`. Ghi danh bị tạm ngưng (`Inactive`) cũng tính là đã rời. Sinh viên bị gỡ sẽ mất khóa học ngay ở request tiếp theo (RLS). Phiên đăng nhập của họ được giữ, vì họ có thể còn là thành viên khóa khác. Nếu được ghi danh lại, họ launch lại là vào được.
+- **Chu kỳ:** cứ 5 phút worker xem khóa nào có danh sách cũ hơn `LTI_ROSTER_SYNC_MINUTES` (mặc định 60) và đọc hết các trang của các lớp Moodle liên kết với khóa đó.
+  Đồng bộ áp dụng vai trò `Learner` hoặc `Instructor` ở trạng thái `Active` và thu hồi quyền do Moodle cấp nếu không còn thấy ghi danh phù hợp.
+  Người bị gỡ mất quyền truy cập khóa ở request tiếp theo (RLS).
+  Họ giữ phiên đăng nhập để dùng các khóa khác và có thể mở lại công cụ sau khi được ghi danh lại.
 - **Không gỡ ai khi chưa chắc:** lấy danh sách lỗi, token bị từ chối, trang tiếp theo nằm ngoài LMS, danh sách trống (đến giảng viên cũng không có), hoặc khóa học có một context LMS chưa có địa chỉ danh sách. Gặp các trường hợp này thì bỏ qua và thử lại ở lần kiểm tra sau.
 
 ## Kiểm chứng
@@ -139,6 +157,11 @@ Launch chỉ thêm sinh viên vào khóa học, không nói khi nào họ rời 
 - **Các trường hợp lỗi:** `backend/tests/integration/test_lti_launch.py` dùng một LMS giả ký bằng khóa RSA thật: sai chữ ký, sai audience, hết hạn, sai nonce, deployment lạ, phát lại state, dùng lại mã, và luồng sinh viên (vào trước giảng viên, chỉ chat được, hạn mức, đổi vai trò).
 - **Quyền ở tầng DB:** `backend/tests/integration/test_course_membership_rls.py` chạy SQL trực tiếp bằng role của request: thành viên đọc được gì, không sửa hay thêm được gì, và ai thấy chat của ai.
 - **Đồng bộ thành viên:** `backend/tests/integration/test_lti_roster.py` dùng LMS giả, kiểm assertion bằng chính key set mà công cụ công bố: gỡ người đã rời, ghi danh bị tạm ngưng, vai trò không được phục vụ, đọc nhiều trang, mỗi chu kỳ đọc một lần, và các trường hợp không được gỡ ai.
+- **Cookie bên thứ ba bị chặn (2026-12-04):** Chromium 158 headless chạy với `--test-third-party-cookie-phaseout` mở công cụ trong iframe của một LMS thử nghiệm qua HTTPS cục bộ (`lms.localhost` nhúng `tool.localhost`).
+  LMS thử nghiệm ký một launch LTI hợp lệ bằng khóa của fixture, rồi trình duyệt đi qua đúng các endpoint login, launch và đổi mã phiên của công cụ.
+  Trong iframe, cookie đối chứng `SameSite=None; Secure` không phân vùng bị chặn (`control_cookie=False`), nhưng launch vẫn trả 303, đổi mã phiên thành công và ảnh chụp accessibility hiện "Course session verified".
+  Khi mở trực tiếp ở tab chính, launch cũng trả 303, đổi mã phiên thành công và cookie đối chứng có mặt (`control_cookie=True`).
+  Lần chạy này không kiểm Safari; trình duyệt chặn cả cookie đã phân vùng phải mở công cụ trong cửa sổ mới.
 - **Trình duyệt thật:** `devops/browser-e2e` (2026-11-07) cho Chromium đóng giảng viên và sinh viên, đi qua Moodle 5.2 tới tận trang của frontend.
 
 ## Giới hạn
@@ -149,5 +172,3 @@ Launch chỉ thêm sinh viên vào khóa học, không nói khi nào họ rời 
   Video và flashcard thì chỉ xem được trong công cụ, không đi vào Book, Quiz hay gói SCORM.
 - **Phần video và flashcard chưa được kiểm bằng một launch LTI thật.** Nó được kiểm bằng tài khoản thành viên có `course_members.source = 'lti'` (xem [số đo](../measurements/2026-11-12-video-trial.md)); quyền đọc cùng tầng RLS với chat, nhưng chưa đi qua Moodle.
 - **Rời lớp không có hiệu lực ngay.** Sinh viên mất khóa học trong vòng khoảng `LTI_ROSTER_SYNC_MINUTES` cộng 5 phút sau khi bị rút khỏi khóa LMS, chứ không phải tức thì. Nếu LMS không bật Names and Role Provisioning hoặc công cụ không có khóa thì thời hạn vẫn là 14 ngày như trước.
-- **State không gắn với trình duyệt.** Không có cookie, nên kẻ tấn công có thể khiến nạn nhân đăng nhập vào tài khoản LTI của chính kẻ tấn công (login CSRF). Họ không lấy được gì của nạn nhân, nhưng nạn nhân có thể vô tình tải tài liệu vào khóa học của kẻ tấn công. Gắn state với cookie `SameSite=None` khi mở cửa sổ mới sẽ chặn được.
-

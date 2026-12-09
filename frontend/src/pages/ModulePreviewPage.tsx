@@ -68,11 +68,20 @@ export function ModulePreviewPage() {
   const [module, setModule] = useState<ModuleDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [opened, setOpened] = useState<OpenedSource | null>(null)
-  const openedFrom = useRef<HTMLElement | null>(null)
+  // The place of the opening marker among all markers: opening and closing draw the lesson's markdown
+  // again, which replaces every marker, so the element itself is gone by the time the panel closes.
+  const openedFrom = useRef<number>(-1)
+  const returning = useRef(false)
   const openSource = useCallback((source: OpenedSource, from: HTMLElement) => {
-    openedFrom.current = from
+    openedFrom.current = [...document.querySelectorAll('.citation-marker')].indexOf(from)
     setOpened(source)
   }, [])
+  // Back to the marker the lecturer opened it from, so reading goes on where it stopped.
+  useEffect(() => {
+    if (opened || !returning.current) return
+    returning.current = false
+    document.querySelectorAll<HTMLElement>('.citation-marker')[openedFrom.current]?.focus()
+  }, [opened])
   // Each editor swaps its "Sửa" button for fields and back, and the browser drops the keyboard focus
   // on the page body when the focused button goes. Focus is put back in the same editor instead.
   useEffect(() => {
@@ -93,9 +102,8 @@ export function ModulePreviewPage() {
     return () => { document.removeEventListener('focusin', remember); observer.disconnect() }
   }, [])
   const closeSource = useCallback(() => {
+    returning.current = true
     setOpened(null)
-    // Back to the marker the lecturer opened it from, so reading goes on where it stopped.
-    openedFrom.current?.focus()
   }, [])
 
   const [loadFailed, setLoadFailed] = useState(false)

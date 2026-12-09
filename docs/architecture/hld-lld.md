@@ -80,7 +80,7 @@ Mỗi request chạy bằng role `app_runtime`, đặt `app.current_user_id` cho
 Không có quyền thì trả 404, không phải 403, để một id không tự xác nhận là có tồn tại; riêng đồng giảng viên chạm vào việc chỉ owner được làm thì nhận 403 có lý do.
 Thao tác admin xuyên tenant đi qua hàm `SECURITY DEFINER` có kiểm tra `current_user_is_admin()`.
 `erase_user` (0048) xóa email, tên, mật khẩu, liên kết Moodle, chat, membership, phiên đăng nhập và tên trong danh sách người chấm; giữ dòng user để lượt chấm còn khóa ngoại; từ chối khi người đó còn sở hữu môn học.
-`transfer_course` (0050) chuyển một môn cho giảng viên khác: chỉ đổi `courses.owner_id`, nên tài liệu, module, flashcard, video và liên kết Moodle đi theo môn; người cũ ở lại làm `teacher` nếu admin chọn. Admin chuyển hết môn trước, rồi mới xóa dữ liệu được.
+`transfer_course` (0050, sửa ở 0060) chuyển một môn cho giảng viên khác: đổi `courses.owner_id` và xóa `lti_owner_role`, nên tài liệu, module, flashcard, video và liên kết Moodle đi theo môn và quyền chủ mới không phụ thuộc Moodle; người cũ ở lại làm `teacher` với `source = 'transfer'` nếu admin chọn, nên đồng bộ danh sách lớp không thu hồi quyền này (xem [LTI: Rời lớp](../integration/lti.md#rời-lớp)). Admin chuyển hết môn trước, rồi mới xóa dữ liệu được.
 
 ### 2.2 LTI 1.3 và người trong môn
 
@@ -93,7 +93,7 @@ sequenceDiagram
   API->>DB: lưu state, nonce (10 phút)
   API-->>M: redirect tới auth Moodle
   M->>API: /lti/launch id_token
-  API->>API: kiểm chữ ký JWKS, iss, aud, nonce, deployment
+  API->>API: kiểm cookie gắn state, chữ ký JWKS, iss, aud, nonce, deployment
   alt Instructor, môn chưa mở
     API->>DB: tạo course, lti_context, chủ sở hữu
   else Instructor, môn đã có chủ khác
@@ -124,6 +124,9 @@ stateDiagram-v2
 Bảy loại job: `document_pipeline`, `module_generation`, `flashcard_generation`, `video_script`, `video_images`, `video_render`, `study_judge`.
 `handle_job_error` đánh dấu job và đối tượng của nó (document, set, video) thất bại trong một transaction.
 Worker và renderer xin ECS scale-in protection khi đang có job; khi bị dừng, nó trả job về hàng đợi sau 100 s mà không tính một lần thử.
+Luồng quét lease chạy riêng với các job, dọn dữ liệu và đồng bộ danh sách Moodle.
+Thời hạn giữ job tính từ lúc chuyển sang `done` hoặc `failed`.
+Lỗi đã có job thay thế vẫn được ẩn khi job thay thế hết thời hạn giữ.
 
 ### 2.4 Nạp tài liệu
 
@@ -131,13 +134,20 @@ Worker và renderer xin ECS scale-in protection khi đang có job; khi bị dừ
 flowchart LR
   U[Trình duyệt] -->|B1: tạo document| API
   U -->|B2: presigned POST| S3[(S3 uploads/)]
-  U -->|B3: báo xong| API --> Q[job document_pipeline]
+  U -->|B3: báo xong| API --> SEAL[Bản gốc đã chốt] --> Q[job document_pipeline]
   Q --> X[extract<br/>PDF: PyMuPDF + OCR + đọc lại công thức<br/>PPTX: slide, bảng, notes<br/>audio/video: Whisper 600 s]
   X --> C[chunk theo cấu trúc<br/>340 token, có locator]
   C --> E[embed qua gateway<br/>embed-default]
   E --> DB[(chunks + vector)]
-  E --> D[xóa file gốc]
+  SEAL --> REF[Giữ bản gốc để tham chiếu trong nghiên cứu]
 ```
+
+API chốt bản sao riêng trên S3 trước khi ghi nhận tải xong.
+Biểu mẫu ký sẵn chỉ ghi vào khóa đầu vào.
+Với kho local, API kiểm tra lại trạng thái dưới khóa hàng ngay trước khi đổi tên tệp đã nhận.
+Một lần báo xong gửi lại trả về cùng job nhập liệu trong thời gian job đó còn được giữ.
+Các thao tác xóa ghi khóa tệp cần dọn trong cùng giao dịch với việc xóa hàng dữ liệu.
+Worker dọn các khóa này và thử lại từng khóa khi kho lưu trữ gặp lỗi.
 
 ### 2.5 Truy hồi
 
@@ -174,7 +184,9 @@ flowchart TB
 
 Mỗi mô-đun khoảng 14-25 lệnh gọi model.
 Điều kiện no-RAG của nghiên cứu chạy cùng các bước, bỏ khối nguồn; mô-đun đối chứng không xuất bản được.
-Mỗi bước xong (Learning Objective, Content, Slides, Example, từng câu hỏi) được ghi ngay vào `jobs.checkpoint`; job chạy lại sau khi bị dừng hoặc lỗi bắt đầu từ bước chưa xong, nên không trả tiền hai lần cho một lệnh gọi model.
+Worker kiểm tra lease trước khi ghi mỗi bước đã xong (Learning Objective, Content, Slides, Example, từng câu hỏi) vào `jobs.checkpoint`.
+Checkpoint lưu đầu ra, model thực tế và số liệu thời gian, token, chi phí đã nhận.
+Lần chạy tiếp tục dùng lại đầu ra và gộp số liệu của từng bước đã lưu vào mô-đun.
 
 ### 2.7 Flashcard và video
 

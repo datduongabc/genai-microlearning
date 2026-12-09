@@ -15,6 +15,7 @@ from app.auth.security import create_access_token
 from app.config import settings
 from app.db import SessionLocal
 from app.generation.video_script import MAX_ILLUSTRATIONS, Scene
+from app.jobs.file_deletions import drain_file_deletions
 from app.llm import catalog
 from app.main import app
 from app.models import (
@@ -376,6 +377,7 @@ def test_scenes_keep_their_pictures_and_flags_when_moved_or_removed(world):
     assert (rewritten["image_key"], rewritten["voice_key"], rewritten["author"]) == (None, None, "lecturer")
     assert body["scenes"][1]["needs_image"] is True
     # The scene that is gone takes its files with it; the one still shown keeps its picture.
+    drain_file_deletions()
     assert media_store().size("videos/v/img-0-a.jpg") is None
     assert media_store().size("videos/v/voice-0-a.wav") is None
     assert media_store().size("videos/v/img-1-b.jpg") is not None
@@ -432,6 +434,7 @@ def test_emptying_the_description_drops_the_picture_and_its_file(world):
     stored = stored_video(video_id).scenes[0]
     assert (stored["image_prompt"], stored["image_key"], stored["image_prompt_used"]) == (None, None, None)
     assert (body["scenes"][0]["has_image"], body["scenes"][0]["needs_image"]) == (False, False)
+    drain_file_deletions()
     assert media_store().size("videos/v/img-0-a.jpg") is None
     # The slide is printed without the picture: a text slide, nothing to draw, nothing missing.
     assert body["render_problems"] == []
@@ -823,7 +826,37 @@ def test_deleting_waits_for_a_running_job_then_removes_the_row_and_its_files(wor
     assert client.delete(f"/videos/{video_id}", headers=h).status_code == 200
 
     assert client.get(f"/videos/{video_id}", headers=h).status_code == 404
+    drain_file_deletions()
     assert all(media_store().size(k) is None for k in keys)
+
+
+def test_a_video_file_the_store_fails_to_delete_is_retried_after_the_row_is_gone(world, monkeypatch):
+    from app.models.models import FileDeletion
+    from app.storage import LocalUploadStore
+    keys = ["videos/o/v1.mp4", "videos/o/img-0.jpg"]
+    video_id = make_video(world, [scene(world, kind="illustration", image_prompt="q", image_key=keys[1])],
+                          video_key=keys[0], rendered_version=1)
+    for key in keys:
+        store_file(key)
+    real_delete = LocalUploadStore.delete
+
+    def outage(self, key):
+        if key == keys[1]:
+            raise OSError("temporary storage outage")
+        real_delete(self, key)
+
+    monkeypatch.setattr(LocalUploadStore, "delete", outage)
+    assert client.delete(f"/videos/{video_id}", headers=headers(world["owner"])).status_code == 200
+    drain_file_deletions()
+    with SessionLocal() as db:
+        assert db.get(Video, video_id) is None
+    assert [media_store().size(k) for k in keys] == [None, 1]
+
+    monkeypatch.setattr(LocalUploadStore, "delete", real_delete)
+    with SessionLocal.begin() as db:
+        db.get(FileDeletion, ("media", keys[1])).not_before = datetime.now(UTC)
+    drain_file_deletions()
+    assert media_store().size(keys[1]) is None
 
 
 def test_deleting_a_video_deletes_its_jobs_so_no_failure_outlives_it(world):

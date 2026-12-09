@@ -101,10 +101,14 @@ def login(request: Request, payload: LoginRequest, db: Session = Depends(get_db)
     if user is None or not password_ok:
         log_auth_event(audit.LOGIN_FAILED, request, email=payload.email, detail={"reason": "credentials"})
         raise HTTPException(status_code=401, detail=WRONG_CREDENTIALS)
-    if not user.is_active:
-        log_auth_event(audit.LOGIN_FAILED, request, user_id=user.id, email=user.email, detail={"reason": "disabled"})
-        raise HTTPException(status_code=403, detail=ACCOUNT_DISABLED)
-    refresh_token = sessions.start_session(db, user.id)
+    try:
+        refresh_token = sessions.start_session(db, user.id, verified_password_hash=user.hashed_password)
+    except sessions.RefreshRejected as rejected:
+        log_auth_event(audit.LOGIN_FAILED, request, user_id=user.id, email=user.email,
+                       detail={"reason": rejected.reason})
+        if rejected.reason == "disabled":
+            raise HTTPException(status_code=403, detail=ACCOUNT_DISABLED) from None
+        raise HTTPException(status_code=401, detail=WRONG_CREDENTIALS) from None
     access_token = create_access_token(subject=user.id)
     db.commit()
     log_auth_event(audit.LOGIN_SUCCESS, request, user_id=user.id, email=user.email)
