@@ -126,7 +126,7 @@ def test_the_presigned_post_is_capped_at_the_declared_size(s3, world):
 
     response = client.post(
         "/documents/uploads", params={"course_id": world["course"]},
-        json={"filename": "lecture.mp4", "size": 1234}, headers=_headers(world),
+        json={"filename": "lecture.mp4", "size": 1234, "allow_external_transcription": True}, headers=_headers(world),
     )
 
     assert response.status_code == 200, response.text

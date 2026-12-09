@@ -92,6 +92,12 @@ trích lại nó như một ví dụ.
 """
 
 
+GROUNDEDNESS_EVIDENCE_RULE = """Đối chiếu từng khẳng định với đúng các đoạn nguồn đã trích.
+Nếu không có mã trích dẫn, đối chiếu với toàn bộ các đoạn nguồn được cung cấp.
+Đánh trượt cả dữ kiện nghe hợp lý hoặc đúng ngoài đời nếu các đoạn đó không bảo chứng.
+Nêu nguyên văn khẳng định bị lỗi và mã nguồn liên quan để dùng làm phản hồi sinh lại."""
+
+
 def source_id(index: int) -> str:
     """The ID a chunk shows in a prompt, by its position in the list: S1 for the first."""
     return f"S{index + 1}"

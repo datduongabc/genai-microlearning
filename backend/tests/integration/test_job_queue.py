@@ -29,6 +29,7 @@ from app.jobs.queue import (
     sweep_stuck_jobs,
 )
 from app.models import Course, Document, DocumentStatus, Job, JobStatus, JobType, User
+from tests.job_helpers import claimed
 
 
 @pytest.fixture
@@ -97,8 +98,8 @@ def test_unreadable_pdf_fails_on_first_extract_attempt(seed_document, tmp_path, 
                           document_id=doc_id, payload={"storage_key": path.name})
         db.commit()
         job_id = job.id
-        with pytest.raises(Exception) as failure:
-            execute_job_step(job)
+        with pytest.raises(ValueError) as failure:
+            execute_job_step(claimed(db, job_id))
         handle_job_error(job_id, failure.value)
         db.expire_all()
         assert db.get(Job, job_id).status == JobStatus.failed

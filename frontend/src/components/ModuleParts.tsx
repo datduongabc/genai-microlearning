@@ -237,10 +237,19 @@ function MarkdownFieldEditor({
       sources.set(citation.source_id, { number: sources.size + 1, citation })
     }
   }
-  const rendered = component.content.source_map ? original.replace(/\[(S[0-9]+)\]/g, (marker, code: string) => {
-    const source = sources.get(code)
-    return source ? `[${source.number}](#citation-${code})` : marker
-  }) : original
+  let rendered = original
+  if (component.content.source_map && citations?.length) {
+    // The API returns Python character offsets into the original Markdown.
+    const characters = Array.from(original)
+    for (const citation of [...citations].reverse()) {
+      const { marker_start: start, marker_end: end, source_id: code } = citation
+      const source = code ? sources.get(code) : undefined
+      if (source && start != null && end != null && characters.slice(start, end).join('') === `[${code}]`) {
+        characters.splice(start, end - start, `[${source.number}](#citation-${code})`)
+      }
+    }
+    rendered = characters.join('')
+  }
   const markdownComponents: Components = {
     ...MARKDOWN,
     a: ({ href, children }) => {

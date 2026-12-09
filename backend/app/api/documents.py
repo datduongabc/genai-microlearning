@@ -14,8 +14,10 @@ from app.api.upload_body import save_upload_body
 from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
 from app.ingestion.document_readers import (
+    AUDIO_VIDEO_EXTENSIONS,
     LEGACY_EXTENSIONS,
     SUPPORTED_EXTENSIONS,
+    TRANSCRIPTION_CONSENT_REQUIRED,
 )
 from app.jobs.failures import open_failures, status_error
 from app.jobs.file_deletions import (
@@ -111,6 +113,7 @@ def _owned_document(
 class UploadRequest(BaseModel):
     filename: str = Field(min_length=1, max_length=255)
     size: int = Field(gt=0)
+    allow_external_transcription: bool = Field(default=False, strict=True)
 
 
 @router.post("/uploads")
@@ -132,7 +135,14 @@ def request_upload(
     if body.size > size_limit:
         raise HTTPException(status_code=413, detail=size_error)
 
-    doc = Document(course_id=course_id, filename=body.filename, status=DocumentStatus.awaiting_upload)
+    is_media = suffix in AUDIO_VIDEO_EXTENSIONS
+    if is_media and not body.allow_external_transcription:
+        raise HTTPException(status_code=422, detail=TRANSCRIPTION_CONSENT_REQUIRED)
+
+    doc = Document(
+        course_id=course_id, filename=body.filename, status=DocumentStatus.awaiting_upload,
+        allow_external_transcription=is_media and body.allow_external_transcription,
+    )
     db.add(doc)
     db.commit()
 
@@ -206,8 +216,11 @@ def complete_upload(
     storage_key, size = completed_upload(store, original_key)
     if size is None:
         raise HTTPException(status_code=409, detail="Chưa nhận được tệp, hãy tải lên trước.")
-    size_limit, size_error = _size_limit(Path(doc.filename).suffix.lower())
+    suffix = Path(doc.filename).suffix.lower()
+    size_limit, size_error = _size_limit(suffix)
     try:
+        if suffix in AUDIO_VIDEO_EXTENSIONS and not doc.allow_external_transcription:
+            raise HTTPException(status_code=422, detail=TRANSCRIPTION_CONSENT_REQUIRED)
         if size > size_limit:
             raise HTTPException(status_code=413, detail=size_error)
         _refuse_while_processing(db, doc.course_id, other_than=doc.id)

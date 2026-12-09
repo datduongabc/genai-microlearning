@@ -318,16 +318,18 @@ describe('CourseDetailPage - delete document', () => {
     })
   })
 
-  it('says once, without pages, how much was redacted and that an older file has the same name', async () => {
+  it('shows document notes, PDF page warnings and audio time ranges', async () => {
     vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
     vi.mocked(api.listDocuments).mockResolvedValue([{ ...sampleDocument, extraction_warnings: [
       { code: 'ocr_failed', page: 3 }, { code: 'redacted', page: 0, count: 2 }, { code: 'same_name', page: 0 },
+      { code: 'audio_no_speech', page: 0, start_ms: 598000, end_ms: 1200000 },
     ] }])
     renderPage()
 
     expect(await screen.findByText(/đã che 2 thông tin nhạy cảm/i)).toHaveClass('doc-note')
     expect(screen.getByText(/đã có tài liệu cùng tên/i)).toHaveClass('doc-warning')
     expect(screen.getByText(/không nhận dạng được chữ ở trang 3\./i)).toBeInTheDocument()
+    expect(screen.getByText(/không nhận dạng được lời nói trong đoạn 9:58-20:00/i)).toHaveClass('doc-warning')
   })
 
   it('shows learners\' chat feedback to the lecturer, problems first and without names', async () => {
@@ -446,9 +448,18 @@ describe('CourseDetailPage - upload availability', () => {
 
     const lectureFile = new File(['x'], 'lecture.mp4', { type: 'video/mp4' })
     await userEvent.upload(uploadInput(), lectureFile)
+    expect(await screen.findByRole('dialog', { name: 'Chép lời âm thanh' })).toHaveAccessibleDescription(
+      /gửi âm thanh gốc của tệp tới dịch vụ bên ngoài/i,
+    )
+    expect(api.uploadDocument).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(api.uploadDocument).toHaveBeenCalledTimes(1)
+
+    await userEvent.upload(uploadInput(), lectureFile)
+    await userEvent.click(await screen.findByRole('button', { name: 'Đồng ý và tải lên' }))
     expect(await screen.findByText('Đang tải lên 42%')).toBeInTheDocument()
     expect(uploadInput()).toBeDisabled()
-    expect(api.uploadDocument).toHaveBeenLastCalledWith('course-1', lectureFile, expect.any(Function))
+    expect(api.uploadDocument).toHaveBeenLastCalledWith('course-1', lectureFile, expect.any(Function), true)
 
     await act(async () => resolveUpload({ id: 'doc-2', status: 'uploaded', job_id: 'job-1' }))
     expect(await screen.findByText(/đang xử lý tài liệu/i)).toBeInTheDocument()

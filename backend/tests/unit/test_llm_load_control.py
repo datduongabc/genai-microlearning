@@ -1,6 +1,8 @@
 """A rate limit waits inside the one call, so it does not restart a whole job."""
 
 import socket
+import threading
+import time
 from types import SimpleNamespace
 
 import httpx
@@ -58,6 +60,72 @@ def test_a_rate_limit_is_retried_inside_the_call_and_recorded(monkeypatch, no_wa
 def test_the_providers_retry_after_is_followed_up_to_the_limit():
     assert 2.0 <= gateway._rate_limit_wait(_rate_limit(headers={"retry-after": "2"}), 0) <= 3.0
     assert gateway._rate_limit_wait(_rate_limit(headers={"retry-after": "9000"}), 0) <= 90.0
+
+
+@pytest.mark.parametrize("retry_after", ["-2", "nan", "inf"])
+def test_invalid_retry_after_uses_normal_backoff(retry_after):
+    assert 5.0 <= gateway._rate_limit_wait(_rate_limit(headers={"retry-after": retry_after}), 0) <= 7.5
+
+
+def test_a_structured_call_skips_retries_after_the_deadline(monkeypatch):
+    now = 0.0
+    calls = []
+
+    def fake(**kwargs):
+        nonlocal now
+        calls.append(kwargs["timeout"])
+        now += 55
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="invalid JSON"))])
+
+    monkeypatch.setattr(gateway, "monotonic", lambda: now, raising=False)
+    monkeypatch.setattr(litellm, "completion", fake)
+    with pytest.raises(litellm.Timeout):
+        gateway.complete_structured("hello", _Reply, timeout=55)
+    assert calls == [55]
+
+
+def test_job_rate_limit_retries_use_only_the_remaining_budget(monkeypatch, no_waiting):
+    now = 0.0
+    calls = []
+
+    def fake(**kwargs):
+        nonlocal now
+        calls.append(kwargs["timeout"])
+        now += 3
+        raise _rate_limit(headers={"retry-after": "2"})
+
+    def sleep(wait):
+        nonlocal now
+        no_waiting.append(wait)
+        now += wait
+
+    monkeypatch.setattr(gateway, "monotonic", lambda: now, raising=False)
+    monkeypatch.setattr(gateway.time, "sleep", sleep)
+    monkeypatch.setattr(gateway.random, "uniform", lambda *_: 1.0)
+    monkeypatch.setattr(litellm, "completion", fake)
+    with pytest.raises(litellm.RateLimitError):
+        gateway.complete("hello", timeout=9)
+    # One fixed per-phase timeout keeps LiteLLM's client, and its connections, from one call to the next.
+    assert calls == [9, 9]
+    assert no_waiting == [2]
+
+
+def test_a_reply_still_arriving_at_the_deadline_is_abandoned_then(monkeypatch):
+    # The HTTP client times each read on its own, so a reply trickling in would outlive the budget.
+    released = threading.Event()
+
+    def trickling(**_):
+        released.wait(10)
+        return _reply()
+
+    monkeypatch.setattr(litellm, "completion", trickling)
+    started = time.monotonic()
+    try:
+        with pytest.raises(litellm.Timeout):
+            gateway.complete("hello", timeout=0.3)
+    finally:
+        released.set()
+    assert time.monotonic() - started < 2
 
 
 def test_it_gives_up_after_the_configured_retries(monkeypatch, no_waiting):

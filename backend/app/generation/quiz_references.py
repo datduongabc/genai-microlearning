@@ -15,13 +15,18 @@ _AFTER_LABEL = re.compile(
     r"\s+(?:(?:trình bày|mô tả|nói|nêu|xác nhận|xác định|phân biệt|liệt kê|minh họa|đặt|xem|gắn|xếp|đề cập|liên hệ|dùng|quy định)\b"
     r"|(?:describes?|states?|notes?|lists?|mentions?|explains?|shows?)\b)", re.IGNORECASE,
 )
-_CODE_OR_MATH = re.compile(r"(?P<backticks>`+)[\s\S]+?(?P=backticks)|\$[^$\n]+\$|\\\([^\n]+?\\\)|\\\[[\s\S]+?\\\]")
+_CODE_OR_MATH = re.compile(
+    r"(?m)^ {0,3}~~~+[^\n]*\n[\s\S]*?^ {0,3}~~~+[ \t]*(?=\n|$)"
+    r"|(?<![`\\])(?P<backticks>`+)(?!`)[\s\S]+?(?<!`)(?P=backticks)(?!`)"
+    r"|(?<!\\)\$\$[\s\S]+?\$\$|(?<![\$\\])\$(?!\$)[^$\n]+\$"
+    r"|\\\([^\n]+?\\\)|\\\[[\s\S]+?\\\]"
+)
 _VIETNAMESE = re.compile(
     r"[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]", re.IGNORECASE,
 )
 
 
-def _prose_matches(pattern: re.Pattern, value: str):
+def prose_matches(pattern: re.Pattern, value: str):
     protected = [m.span() for m in _CODE_OR_MATH.finditer(value)]
     return (m for m in pattern.finditer(value) if not any(m.start() < end and m.end() > start for start, end in protected))
 
@@ -32,15 +37,15 @@ def _bare_source(match: re.Match, value: str) -> bool:
 
 def has_quiz_reference(value: str) -> bool:
     """Keep symbols in formulas, code, and ordinary identifiers such as a state named S1."""
-    return next(_prose_matches(_ASIDE, value), None) is not None or any(
-        _bare_source(m, value) for m in _prose_matches(_REFERENCE, value)
+    return next(prose_matches(_ASIDE, value), None) is not None or any(
+        _bare_source(m, value) for m in prose_matches(_REFERENCE, value)
     )
 
 
-def _replace_in_prose(pattern: re.Pattern, value: str, replacement) -> str:
+def replace_in_prose(pattern: re.Pattern, value: str, replacement) -> str:
     parts = []
     end = 0
-    for match in _prose_matches(pattern, value):
+    for match in prose_matches(pattern, value):
         parts.extend([value[end:match.start()], replacement(match)])
         end = match.end()
     return "".join([*parts, value[end:]])
@@ -50,14 +55,14 @@ def clean_quiz_text(value: str, *, vietnamese: bool) -> str:
     """Hide internal codes in old questions while retaining the words around them."""
     if not has_quiz_reference(value):
         return value
-    value = _replace_in_prose(_ASIDE, value, lambda m: " " if m.start() and value[m.end():m.end() + 1].isalnum() else "")
+    value = replace_in_prose(_ASIDE, value, lambda m: " " if m.start() and value[m.end():m.end() + 1].isalnum() else "")
 
     def sentence_start(offset: int) -> bool:
         prefix = value[:offset].rstrip().rstrip('“"«').rstrip()
         return not prefix or prefix[-1] in ".!?"
 
     # Attribution without a referent adds no information to the sentence.
-    value = _replace_in_prose(
+    value = replace_in_prose(
         _ATTRIBUTION, value, lambda m: m["next"].upper() if sentence_start(m.start()) else m["next"],
     )
 
@@ -68,7 +73,7 @@ def clean_quiz_text(value: str, *, vietnamese: bool) -> str:
         # A detached source code can be the subject of the sentence, including quoted options.
         return source[0].upper() + source[1:] if sentence_start(match.start()) else source
 
-    return _replace_in_prose(_REFERENCE, value, use_source).strip()
+    return replace_in_prose(_REFERENCE, value, use_source).strip()
 
 
 def quiz_text_for_readers(stem: str, choices: list[str], explanation: str) -> tuple[str, list[str], str]:
