@@ -7,9 +7,9 @@ from uuid import UUID
 
 import httpx
 from rank_bm25 import BM25Okapi
-from sqlalchemy import String, cast, func, literal_column
+from sqlalchemy import String, and_, cast, func, literal_column, or_
 from sqlalchemy.dialects.postgresql import aggregate_order_by
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app import timing
 from app.ingestion.embeddings import embed_text
@@ -20,6 +20,7 @@ from app.retrieval.reranker import rerank_scored
 # tinh chinh trong so thu cong.
 RRF_K = 60
 CHAT_RERANK_ATTEMPTS = 2
+CHAT_RERANK_TIMEOUT_SECONDS = 5.0
 
 logger = logging.getLogger(__name__)
 
@@ -128,9 +129,14 @@ def sparse_search(
             return []
         bm25, chunk_ids = index
 
-        scores = bm25.get_scores(_tokenize(query))
-        ranked = sorted(zip(chunk_ids, scores, strict=True), key=lambda pair: pair[1], reverse=True)
-    top_ids = [chunk_id for chunk_id, score in ranked[:top_k] if score > 0]
+        terms = _tokenize(query)
+        scores = bm25.get_scores(terms)
+        # A term present in much of a small corpus can have zero or negative IDF.
+        matches = ((chunk_id, score) for chunk_id, score, frequencies in zip(
+            chunk_ids, scores, bm25.doc_freqs, strict=True,
+        ) if any(term in frequencies for term in terms))
+        ranked = sorted(matches, key=lambda pair: pair[1], reverse=True)
+    top_ids = [chunk_id for chunk_id, _ in ranked[:top_k]]
     if not top_ids:
         return []
     by_id = {c.id: c for c in db.query(Chunk).filter(Chunk.id.in_(top_ids))}
@@ -219,9 +225,10 @@ def retrieve(
     chunk của 1 tài liệu và bỏ sót pseudocode BFS/DFS dù có sẵn trong nguồn.
 
     wait=False for a request someone is waiting on: a refused embedding raises at once
-    (app/main.py answers 503) instead of waiting out the provider's per-minute limit."""
+    (app/main.py answers 503) instead of waiting out the provider's per-minute limit, and the
+    reranker gets the chat's short deadline."""
     candidates = hybrid_search(db, course_id, query, top_k=candidate_k, candidate_k=candidate_k, scope=scope, wait=wait)
-    return _reranked(query, candidates, top_k, min_k)
+    return _reranked(query, candidates, top_k, min_k, waiting=not wait)
 
 
 def retrieve_for_generation(
@@ -255,10 +262,11 @@ def search_for_chat(db: Session, course_id: UUID, query: str, candidate_k: int =
 def rerank_scored_for_chat(query: str, candidates: list[Chunk], top_k: int = 8) -> tuple[list[Chunk], list[float] | None]:
     """The best `top_k` with the reranker's scores, or the hybrid order and None when the reranker failed. A
     reranker that fails or stays busy costs the answer some ordering, not the answer: someone is waiting for the
-    first word, so it gets one retry."""
+    first word, so queueing, requests and retries share a short deadline."""
     span: dict = {}
     try:
-        scored = rerank_scored(query, candidates, attempts=CHAT_RERANK_ATTEMPTS, span=span)[:top_k]
+        scored = rerank_scored(query, candidates, attempts=CHAT_RERANK_ATTEMPTS, span=span,
+                                timeout=CHAT_RERANK_TIMEOUT_SECONDS)[:top_k]
     except (httpx.HTTPError, ValueError) as error:
         logger.warning("rerank failed, chat keeps the hybrid order: %s", error)
         return candidates[:top_k], None
@@ -280,8 +288,10 @@ def retrieve_for_chat(reads: Session, course_id: UUID, query: str, top_k: int = 
     return rerank_scored_for_chat(query, candidates, top_k)
 
 
-def _reranked(query: str, candidates: list[Chunk], top_k: int | None, min_k: int) -> list[Chunk]:
-    scored = rerank_scored(query, candidates)
+def _reranked(query: str, candidates: list[Chunk], top_k: int | None, min_k: int, waiting: bool = False) -> list[Chunk]:
+    # Someone waiting on the request gets the chat's bounded rerank; past it the hybrid order stands.
+    policy = {"attempts": CHAT_RERANK_ATTEMPTS, "timeout": CHAT_RERANK_TIMEOUT_SECONDS} if waiting else {}
+    scored = rerank_scored(query, candidates, **policy)
     if top_k is not None:
         return [c for c, _ in scored[:top_k]]
     k = _adaptive_k_largest_gap(scored, min_k=min_k)
@@ -299,32 +309,13 @@ def expand_with_parent_context(
     if not chunks:
         return []
 
-    # Trước đây: 1 truy vấn/child chunk (N+1, 8-15 round-trip/lần sinh
-    # module). Gộp thành 1 truy vấn duy nhất -- lấy hết chunk của các
-    # document liên quan rồi cắt window trong Python (số chunk/document
-    # thường nhỏ, dư sức giữ trong bộ nhớ).
-    doc_ids = {c.document_id for c in chunks}
-    doc_chunks_query = db.query(Chunk).filter(Chunk.document_id.in_(doc_ids))
-    if scope is not None:
-        doc_chunks_query = doc_chunks_query.filter(
-            Chunk.chunk_index.between(scope.first_chunk_index, scope.last_chunk_index)
-        )
-    all_doc_chunks = doc_chunks_query.order_by(Chunk.chunk_index).all()
-    chunks_by_doc: dict = {}
-    for c in all_doc_chunks:
-        chunks_by_doc.setdefault(c.document_id, []).append(c)
-
-    expanded: dict = {}
-    for child in chunks:
-        lo_idx = max(0, child.chunk_index - window)
-        hi_idx = child.chunk_index + window
-        if scope is not None:
-            # Keep the parent window within the caller's requested chunk range.
-            lo_idx = max(lo_idx, scope.first_chunk_index)
-            hi_idx = min(hi_idx, scope.last_chunk_index)
-        for sibling in chunks_by_doc.get(child.document_id, []):
-            if lo_idx <= sibling.chunk_index <= hi_idx:
-                expanded[sibling.id] = sibling
+    windows = [and_(Chunk.document_id == child.document_id,
+                    Chunk.chunk_index.between(max(0, child.chunk_index - window), child.chunk_index + window))
+               for child in chunks]
+    query = db.query(Chunk).options(load_only(
+        Chunk.id, Chunk.document_id, Chunk.chunk_index, Chunk.content, Chunk.source_ref,
+    )).filter(or_(*windows))
+    expanded = _scoped(query, scope).all()
     # Preserve document relevance order, and physical reading order within each document.
     doc_order = {doc_id: i for i, doc_id in enumerate(dict.fromkeys(c.document_id for c in chunks))}
-    return sorted(expanded.values(), key=lambda c: (doc_order[c.document_id], c.chunk_index))
+    return sorted(expanded, key=lambda c: (doc_order[c.document_id], c.chunk_index))

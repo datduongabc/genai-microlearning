@@ -7,6 +7,7 @@ from app.auth.rate_limit import limiter
 from app.auth.security import create_access_token
 from app.db import SessionLocal
 from app.generation import module_generation_pipeline as pipeline
+from app.generation import planner as planner_step
 from app.generation.module_generation_pipeline import _get_or_cache_planner
 from app.generation.planner import Concept, PlannerOutput
 from app.main import app
@@ -214,6 +215,41 @@ def test_the_concepts_come_most_important_first_and_are_asked_for_once(lecturer,
     assert again.json() == first.json()
     # Without the lecturer's guidance: typing it in the dialog must not ask the planner again.
     assert planner == [("vi", "")]
+
+
+def test_concept_picker_refreshes_old_long_document_cache_with_middle_and_final_sections(lecturer, monkeypatch):
+    with SessionLocal() as db:
+        doc = db.get(Document, lecturer["doc"])
+        doc.raw_text = "\n\n".join(
+            f"{heading}\n{intro} " + "Additional course material. " * 350
+            for heading, intro in [("Binary trees", "Trees store ordered data."),
+                                   ("Graph traversal", "Breadth-first search visits neighbors first."),
+                                   ("Hash tables", "Collisions can be handled with chaining.")]
+        )
+        db.commit()
+
+    prompts = []
+
+    def complete(prompt, response_model, **kwargs):
+        prompts.append(prompt)
+        return response_model(concepts=[Concept(name="Hash tables", priority=1, summary="Collision handling")])
+
+    monkeypatch.setattr(planner_step, "complete_structured", complete)
+    assert _concepts(lecturer).status_code == 200
+    assert "Binary trees" in prompts[0]
+    assert "Graph traversal" in prompts[0] and "Breadth-first search visits neighbors first." in prompts[0]
+    assert "Hash tables" in prompts[0] and "Collisions can be handled with chaining." in prompts[0]
+
+    prompts.clear()
+    with SessionLocal() as db:
+        doc = db.get(Document, lecturer["doc"])
+        doc.planner_concepts = [{**PLANNED[0].model_dump(), "output_language": "vi", "custom_instructions": ""}]
+        db.commit()
+
+    refreshed = _concepts(lecturer)
+    assert refreshed.json() == [{"name": "Hash tables", "summary": "Collision handling"}]
+    assert _concepts(lecturer).json() == refreshed.json()
+    assert len(prompts) == 1
 
 
 def test_another_language_asks_the_planner_in_that_language(lecturer, planner):

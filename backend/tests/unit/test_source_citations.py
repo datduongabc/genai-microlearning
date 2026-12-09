@@ -36,7 +36,7 @@ class Rows:
     def __init__(self, chunks):
         self.chunks = chunks
 
-    def query(self, _model):
+    def query(self, *_columns):
         return self
 
     def filter(self, *_):
