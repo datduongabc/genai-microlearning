@@ -279,7 +279,7 @@ def test_question_edit_after_manual_quiz_edit_keeps_original_rows():
     # A quiz is no longer edited whole; this is what such an edit, made before that, left behind.
     component.content = {"questions": [], "ai_original": modules._ai_original(component)}
     original = component.content["ai_original"]
-    modules._apply_question_update(module, component, component.questions[0], modules.QuestionUpdate(
+    modules._apply_question_update(module.components[-1], component, component.questions[0], modules.QuestionUpdate(
         stem="Teacher question", choices=["New A", "New B"], answer_key=1,
         explanation="Teacher explanation", version=1))
     assert module_packet(module, []).quiz[0].stem == "AI question"
@@ -306,7 +306,7 @@ def test_legacy_quiz_edit_then_other_question_edit_keeps_ai_explanation():
     explanation.content = {
         "items": [{"component": "quiz", "position": 0, "explanation_text": "Teacher quiz explanation"}]
     }
-    modules._apply_question_update(module, practice, practice.questions[0], modules.QuestionUpdate(
+    modules._apply_question_update(explanation, practice, practice.questions[0], modules.QuestionUpdate(
         stem="Teacher practice", choices=["New A", "New B"], answer_key=1,
         explanation="Teacher practice explanation", version=1))
     packet = module_packet(module, [])

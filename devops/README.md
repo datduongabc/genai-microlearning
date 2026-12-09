@@ -26,6 +26,12 @@ The frontend is served as a static production build behind Caddy; pass `-f devop
 The site is then at `https://localhost:8443`.
 Caddy signs the local certificate with its own CA, so trust it once with `docker exec do-an-proxy caddy trust`.
 
+### Moodle bridge upgrades
+
+Moodle publishing requires the bundled `local_lms_bridge` plugin and its database upgrade, which creates the activity receipt table.
+The Compose entrypoint runs Moodle's upgrade at startup, so restart the Moodle container after updating the mounted plugin files.
+For a separately managed Moodle installation, update the plugin and complete Moodle's database upgrade before publishing from the updated application.
+
 ## Who holds which credential
 
 - `migrate` (one shot, runs before the backend) holds the database owner's URL.

@@ -8,6 +8,7 @@ export interface MoodleCourse {
 }
 
 export interface MoodleSection {
+  id: number
   sectionnum: number
   name: string
 }
@@ -78,9 +79,9 @@ export interface PublishToMoodleResult {
   quiz_cmid?: number
 }
 
-export async function publishToMoodle(moduleId: string, sectionNum: number, republish = false) {
+export async function publishToMoodle(moduleId: string, sectionId: number | null, republish = false) {
   const { data } = await noticingRelink(
-    api.post<PublishToMoodleResult>(`/modules/${moduleId}/publish-to-moodle`, { section_num: sectionNum, republish }),
+    api.post<PublishToMoodleResult>(`/modules/${moduleId}/publish-to-moodle`, { section_id: sectionId, republish }),
   )
   return data
 }

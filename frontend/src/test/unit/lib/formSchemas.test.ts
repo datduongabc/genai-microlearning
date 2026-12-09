@@ -213,12 +213,12 @@ describe('linkMoodleCourseSchema', () => {
 })
 
 describe('publishToMoodleSchema', () => {
-  it('takes a section number the server accepts', () => {
-    expect(publishToMoodleSchema.safeParse({ sectionNum: 0, addNewSection: false }).success).toBe(true)
-    expect(publishToMoodleSchema.safeParse({ sectionNum: 1000, addNewSection: true }).success).toBe(true)
-    expect(publishToMoodleSchema.safeParse({ sectionNum: -1, addNewSection: false }).success).toBe(false)
-    expect(publishToMoodleSchema.safeParse({ sectionNum: 1001, addNewSection: false }).success).toBe(false)
-    expect(publishToMoodleSchema.safeParse({ sectionNum: Number.NaN, addNewSection: false }).success).toBe(false)
+  it('takes a section ID the server accepts', () => {
+    expect(publishToMoodleSchema.safeParse({ sectionId: 0, addNewSection: true }).success).toBe(true)
+    expect(publishToMoodleSchema.safeParse({ sectionId: 2350, addNewSection: false }).success).toBe(true)
+    expect(publishToMoodleSchema.safeParse({ sectionId: -1, addNewSection: false }).success).toBe(false)
+    expect(publishToMoodleSchema.safeParse({ sectionId: 2 ** 53, addNewSection: false }).success).toBe(false)
+    expect(publishToMoodleSchema.safeParse({ sectionId: Number.NaN, addNewSection: false }).success).toBe(false)
   })
 })
 

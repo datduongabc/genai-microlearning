@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/lms_bridge/db" VERSION="20261008" COMMENT="Moodle account confirmation requests"
+<XMLDB PATH="local/lms_bridge/db" VERSION="20261205" COMMENT="Moodle bridge requests"
  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
  <TABLES><TABLE NAME="local_lms_bridge_requests" COMMENT="Requests awaiting consent from their Moodle owner">
  <FIELDS>
@@ -13,6 +13,17 @@
   <FIELD NAME="status" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false"/>
   <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
   <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+ </FIELDS><KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+ <INDEXES><INDEX NAME="requestid" UNIQUE="true" FIELDS="requestid"/></INDEXES>
+ </TABLE>
+ <TABLE NAME="local_lms_bridge_exports" COMMENT="Activity IDs for requests that may be retried">
+ <FIELDS>
+  <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+  <FIELD NAME="requestid" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
+  <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+  <FIELD NAME="sectionid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+  <FIELD NAME="kind" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
+  <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
  </FIELDS><KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
  <INDEXES><INDEX NAME="requestid" UNIQUE="true" FIELDS="requestid"/></INDEXES>
  </TABLE></TABLES></XMLDB>

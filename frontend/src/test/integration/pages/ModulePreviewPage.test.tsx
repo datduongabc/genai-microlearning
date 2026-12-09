@@ -170,7 +170,7 @@ it('labels a control module and hides SCORM, Moodle publishing, and chat edit ev
 describe('ModulePreviewPage - publish to Moodle', () => {
   it('says when a module already went to Moodle and publishes again only after the lecturer confirms', async () => {
     vi.mocked(api.getModule).mockResolvedValue({ ...baseModule, moodle_course_id: 6, moodle_published_at: '2026-11-18T03:00:00Z' })
-    vi.mocked(api.getMoodleSections).mockResolvedValue([{ sectionnum: 0, name: 'General' }])
+    vi.mocked(api.getMoodleSections).mockResolvedValue([{ id: 50, sectionnum: 0, name: 'General' }])
     vi.mocked(api.publishToMoodle).mockResolvedValue({ moodle_course_id: 6, book_cmid: 42 })
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
 
@@ -184,7 +184,7 @@ describe('ModulePreviewPage - publish to Moodle', () => {
     expect(api.publishToMoodle).not.toHaveBeenCalled()
 
     await userEvent.click(button)
-    await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 0, true))
+    await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 50, true))
   })
 
   it('shows an error and hides publishing when access cannot be confirmed again after failure', async () => {
@@ -689,7 +689,11 @@ describe('ModulePreviewPage - forms', () => {
 
   describe('publishing to Moodle', () => {
     const linked = { ...baseModule, moodle_course_id: 6 }
-    const sections = [{ sectionnum: 0, name: 'General' }, { sectionnum: 1, name: 'Tuần 1' }, { sectionnum: 2, name: 'Tuần 2' }]
+    const sections = [
+      { id: 50, sectionnum: 0, name: 'General' },
+      { id: 81, sectionnum: 1, name: 'Tuần 1' },
+      { id: 125, sectionnum: 2, name: 'Tuần 2' },
+    ]
     const result = { moodle_course_id: 6, book_cmid: 1 }
 
     it('fetches sections once, pushes to section 2, disables against double-click, and lists created activities', async () => {
@@ -707,10 +711,10 @@ describe('ModulePreviewPage - forms', () => {
       expect(button).toBeEnabled()
       expect(api.getMoodleSections).toHaveBeenCalledOnce()
 
-      await userEvent.selectOptions(screen.getByRole('combobox'), '2')
+      await userEvent.selectOptions(screen.getByRole('combobox'), '125')
       await userEvent.click(button)
 
-      await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 2, false))
+      await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 125, false))
       await waitFor(() => {
         expect(screen.getByRole('button', { name: /đã xuất bản lên moodle/i })).toBeDisabled()
       })
@@ -725,16 +729,22 @@ describe('ModulePreviewPage - forms', () => {
       expect(api.publishToMoodle).toHaveBeenCalledTimes(1)
     })
 
-    it('pushes to a new section, numbered after the existing ones, and hides the drop-down', async () => {
+    it('retries the new-topic request after Moodle adds a topic to the list', async () => {
       vi.mocked(api.getModule).mockResolvedValue(linked)
-      vi.mocked(api.getMoodleSections).mockResolvedValue(sections)
-      vi.mocked(api.publishToMoodle).mockResolvedValue(result)
+      vi.mocked(api.getMoodleSections)
+        .mockResolvedValueOnce(sections)
+        .mockResolvedValue([...sections, { id: 200, sectionnum: 3, name: 'Tuần 3' }])
+      vi.mocked(api.publishToMoodle).mockRejectedValueOnce(new Error('lost response')).mockResolvedValue(result)
       renderPage()
       await screen.findByRole('combobox')
       await userEvent.click(screen.getByRole('checkbox', { name: /tạo chủ đề mới/i }))
       expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
       await userEvent.click(screen.getByRole('button', { name: /^xuất bản lên moodle$/i }))
-      await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 3, false))
+      await waitFor(() => expect(api.getMoodleSections).toHaveBeenCalledTimes(2))
+      await userEvent.click(await screen.findByRole('button', { name: /^xuất bản lên moodle$/i }))
+      await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledTimes(2))
+      expect(api.publishToMoodle).toHaveBeenNthCalledWith(1, 'module-1', 0, false)
+      expect(api.publishToMoodle).toHaveBeenNthCalledWith(2, 'module-1', 0, false)
     })
   })
 })
@@ -980,7 +990,7 @@ describe('ModulePreviewPage - audit regressions (C9, C11, C18)', () => {
     expect(screen.queryByText('Không tải được mô-đun.')).not.toBeInTheDocument()
   })
 
-  it('preserves extra fields when saving examples and explanations, and uses max sectionnum + 1 for a new Moodle section (C18)', async () => {
+  it('preserves extra fields when saving examples and explanations, and asks Moodle to append a new section (C18)', async () => {
     vi.mocked(api.getModule).mockResolvedValue({
       ...baseModule,
       moodle_course_id: 42,
@@ -1005,9 +1015,9 @@ describe('ModulePreviewPage - audit regressions (C9, C11, C18)', () => {
     })
     vi.mocked(api.updateComponentContent).mockResolvedValue(undefined as never)
     vi.mocked(api.getMoodleSections).mockResolvedValue([
-      { sectionnum: 0, name: 'Chung' },
-      { sectionnum: 2, name: 'Tuần 2' },
-      { sectionnum: 3, name: 'Tuần 3' },
+      { id: 101, sectionnum: 0, name: 'Chung' },
+      { id: 102, sectionnum: 2, name: 'Tuần 2' },
+      { id: 103, sectionnum: 3, name: 'Tuần 3' },
     ])
     vi.mocked(api.publishToMoodle).mockResolvedValue({
       moodle_course_id: 42, book_cmid: 1, practice_cmid: null, quiz_cmid: null,
@@ -1037,7 +1047,7 @@ describe('ModulePreviewPage - audit regressions (C9, C11, C18)', () => {
 
     await userEvent.click(await screen.findByLabelText('Tạo chủ đề mới'))
     await userEvent.click(screen.getByRole('button', { name: 'Xuất bản lên Moodle' }))
-    await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 4, false))
+    await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 0, false))
   })
 })
 

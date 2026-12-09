@@ -2,7 +2,7 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -26,17 +26,29 @@ from app.moodle.errors import MOODLE_FAILURES, moodle_failure
 
 router = APIRouter(prefix="/modules", tags=["moodle"], dependencies=[Depends(get_current_user)])
 
+
 class PublishRequest(BaseModel):
-    # Which existing Moodle section to add the Book/Quiz into (0 = the
-    # course's general/top section) -- see /courses/{id}/moodle-sections for
-    # the list a teacher picks from. Defaults to 0 for backwards
-    # compatibility with older frontend builds that don't send it yet.
-    section_num: int = Field(default=0, ge=0, le=1000)
+    """Use a stable Moodle section ID, 0 to append a section, or null for the general section."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    section_id: int | None = Field(default=None, ge=0, le=2**53 - 1)
     # The lecturer confirmed that a module already on Moodle goes there a second time.
     republish: bool = False
 
 
 _PARTS = (("book_cmid", "Book"), ("practice_cmid", "Practice"), ("quiz_cmid", "Quiz"))
+_MISSING_ACTIVITY = (
+    "Một hoạt động hoặc chủ đề của lần xuất bản trước đã bị xóa hay di chuyển trên Moodle, nên lần đó đã được hủy. "
+    "Lần xuất bản tiếp theo sẽ tạo lại đầy đủ; hãy xóa các hoạt động còn sót lại của lần trước nếu không cần."
+)
+
+
+def _hold_publish(db: Session, module_id: uuid.UUID) -> None:
+    # Serialize publishes without holding a row lock that would block edits during Moodle calls.
+    if not db.scalar(text("SELECT pg_try_advisory_xact_lock(hashtextextended(:key, 0))"),
+                     {"key": f"moodle-publish:{module_id}"}):
+        raise HTTPException(status_code=409, detail="Mô-đun đang được xuất bản lên Moodle. Hãy chờ lần này xong.")
 
 
 @router.post("/{module_id}/publish-to-moodle")
@@ -69,8 +81,11 @@ def publish_to_moodle(
             "Lý do ghi dưới từng câu; hãy sửa trước khi đẩy lên Moodle.",
         )
 
-    course = db.get(Course, module.course_id)
-    if course.moodle_course_id is None:
+    _hold_publish(db, module_id)
+    db.refresh(module)
+    course = db.get(Course, module.course_id, populate_existing=True)
+    course_id = course.moodle_course_id
+    if course_id is None:
         raise HTTPException(
             status_code=400,
             detail="Course is not linked to a Moodle course yet -- link one first "
@@ -82,48 +97,84 @@ def publish_to_moodle(
     chapters = build_book_chapters(module, moodle_math=True)
     if not chapters:
         raise HTTPException(status_code=422, detail="Mô-đun chưa có nội dung nào để đẩy lên Moodle.")
-    # Held until this request commits: a double click or a second tab would otherwise pass the
-    # check below too and put everything on Moodle twice. A lock, not a row lock, so editing the
-    # module is not held up while Moodle takes its seconds.
-    if not db.scalar(text("SELECT pg_try_advisory_xact_lock(hashtextextended(:key, 0))"),
-                     {"key": f"moodle-publish:{module.id}"}):
-        raise HTTPException(status_code=409, detail="Mô-đun đang được xuất bản lên Moodle. Hãy chờ lần này xong.")
-    db.refresh(module)  # what a publish that just finished wrote
     if module.moodle_published_at is not None and not payload.republish:
         raise HTTPException(status_code=409, detail="Mô-đun này đã được xuất bản lên Moodle. Xuất bản lại sẽ tạo thêm một bản nữa.")
 
-    # A publish that failed part way left these on Moodle: they are kept, not created again.
-    result = {"moodle_course_id": course.moodle_course_id, **(module.moodle_partial_cmids or {})}
+    checkpoint = module.moodle_partial_cmids
+    if checkpoint is not None:
+        if "section_id" not in checkpoint:
+            raise HTTPException(status_code=409, detail=(
+                "Lần xuất bản trước chưa hoàn tất và không lưu định danh chủ đề trên Moodle. "
+                "Hãy nhờ quản trị viên kiểm tra các hoạt động đã tạo trên Moodle."
+            ))
+        if course_id != checkpoint["course_id"]:
+            raise HTTPException(status_code=409, detail=(
+                f"Lần xuất bản trước chưa hoàn tất. Hãy liên kết lại khóa học Moodle {checkpoint['course_id']} để tiếp tục."
+            ))
+
+    section_id = payload.section_id
     try:
-        # Re-check the linked user before any activity write.
-        require_course_author(db, current_user, course.moodle_course_id)
-        if "book_cmid" not in result:
-            result["book_cmid"] = moodle_client.create_book(
-                course.moodle_course_id, plain(module.title) or "Mô-đun", chapters, payload.section_num, actor_user_id=actor_user_id
-            )
+        require_course_author(db, current_user, course_id)
+        if section_id is None:
+            sections = moodle_client.get_course_sections(course_id)
+            section_id = next((section["id"] for section in sections if section["sectionnum"] == 0), None)
+            if section_id is None:
+                raise HTTPException(status_code=409, detail="Không tìm thấy chủ đề đã chọn trong khóa học Moodle.")
+    except MOODLE_FAILURES as e:
+        raise moodle_failure(e, db, course) from e
+
+    if checkpoint is not None and section_id != checkpoint["section_id"]:
+        target = "Tạo chủ đề mới" if checkpoint["section_id"] == 0 else f"chủ đề Moodle #{checkpoint['section_id']}"
+        raise HTTPException(status_code=409, detail=f"Lần xuất bản trước chưa hoàn tất. Hãy chọn lại {target} để tiếp tục.")
+
+    if checkpoint is None:
+        # A request key must survive even a crash before the first Moodle response arrives.
+        checkpoint = {"attempt_id": uuid.uuid4().hex, "course_id": course_id, "section_id": section_id, "cmids": {}}
+        module.moodle_partial_cmids = checkpoint
+        db.commit()
+        _hold_publish(db, module_id)
+        db.refresh(module)
+        if module.moodle_partial_cmids != checkpoint or course.moodle_course_id != course_id:
+            raise HTTPException(status_code=409, detail="Lần xuất bản hoặc khóa học Moodle đã thay đổi. Hãy tải lại trang.")
+
+    attempt_id = checkpoint["attempt_id"]
+    book_request_id = f"{attempt_id}-book"
+    cmids = dict(checkpoint["cmids"])
+    try:
+        cmids["book_cmid"] = moodle_client.create_book(
+            course_id, plain(module.title) or "Mô-đun", chapters, section_id,
+            actor_user_id=actor_user_id, request_id=book_request_id, acknowledged_cmids=list(cmids.values()),
+        )
 
         # Practice comes before the quiz: it is the rehearsal.
         practice = find_component(module, ComponentType.practice)
-        if practice and practice.questions and "practice_cmid" not in result:
-            result["practice_cmid"] = moodle_client.create_quiz(
-                course.moodle_course_id, f"{plain(module.title)} - Practice",
-                build_questions(practice, explanations(module, ComponentType.practice), moodle_math=True), payload.section_num,
-                actor_user_id=actor_user_id, behaviour="immediatefeedback",
+        if practice and practice.questions and "practice_cmid" not in cmids:
+            cmids["practice_cmid"] = moodle_client.create_quiz(
+                course_id, f"{plain(module.title)} - Practice",
+                build_questions(practice, explanations(module, ComponentType.practice), moodle_math=True),
+                actor_user_id=actor_user_id, behaviour="immediatefeedback", request_id=f"{attempt_id}-practice",
+                book_request_id=book_request_id,
             )
 
         quiz = find_component(module, ComponentType.quiz)
-        if quiz and quiz.questions and "quiz_cmid" not in result:
-            result["quiz_cmid"] = moodle_client.create_quiz(
-                course.moodle_course_id, f"{plain(module.title)} - Quiz",
-                build_questions(quiz, explanations(module, ComponentType.quiz), moodle_math=True), payload.section_num,
-                actor_user_id=actor_user_id, behaviour="deferredfeedback",
+        if quiz and quiz.questions and "quiz_cmid" not in cmids:
+            cmids["quiz_cmid"] = moodle_client.create_quiz(
+                course_id, f"{plain(module.title)} - Quiz",
+                build_questions(quiz, explanations(module, ComponentType.quiz), moodle_math=True),
+                actor_user_id=actor_user_id, behaviour="deferredfeedback", request_id=f"{attempt_id}-quiz",
+                book_request_id=book_request_id,
             )
     except MOODLE_FAILURES as e:
-        failure = moodle_failure(e, db, course)
-        created = [f"{name} (cmid {result[key]})" for key, name in _PARTS if key in result]
-        if created:
-            module.moodle_partial_cmids = {key: result[key] for key, _ in _PARTS if key in result}
+        missing = isinstance(e, moodle_client.MoodleError) and e.errorcode == "publishactivitymissing"
+        if missing:
+            module.moodle_partial_cmids = None
+        elif cmids != checkpoint["cmids"]:
+            module.moodle_partial_cmids = {**checkpoint, "cmids": cmids}
+        failure = HTTPException(status_code=409, detail=_MISSING_ACTIVITY) if missing else moodle_failure(e, db, course)
+        if missing or cmids != checkpoint["cmids"]:
             db.commit()
+        created = [f"{name} (cmid {cmids[key]})" for key, name in _PARTS if key in cmids]
+        if created and not missing:
             failure.detail += (f" Đã có trên Moodle: {', '.join(created)}. Lần xuất bản tiếp theo chỉ tạo các phần "
                                "còn thiếu, nên đừng xóa các hoạt động này.")
         raise failure from e
@@ -131,4 +182,4 @@ def publish_to_moodle(
     module.moodle_published_at = datetime.now(UTC)
     module.moodle_partial_cmids = None
     db.commit()
-    return result
+    return {"moodle_course_id": course_id, **cmids}
