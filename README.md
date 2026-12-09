@@ -8,7 +8,8 @@ GENAILMS là công cụ cho giảng viên:
 4. Giảng viên đối chiếu nguồn và sửa bài, bằng tay hoặc qua chat với AI; bản gốc AI luôn được giữ lại.
 5. Bài có thể [xuất bản lên Moodle hoặc tải dưới dạng gói SCORM](#xuất-bài-sang-lms).
 
-Giảng viên và sinh viên mở công cụ từ Moodle qua LTI 1.3. Sinh viên chỉ được hỏi đáp trên tài liệu của khóa học mình.
+Giảng viên và sinh viên mở công cụ từ Moodle qua LTI 1.3.
+Sinh viên có thể hỏi đáp trên tài liệu được chia sẻ và xem video, flashcard đã giao trong khóa học của mình.
 
 Báo cáo cuối kỳ: [`final-report/report.pdf`](final-report/report.pdf). Đề bài: [`GenerativeAI.md`](GenerativeAI.md).
 
@@ -21,13 +22,13 @@ Báo cáo cuối kỳ: [`final-report/report.pdf`](final-report/report.pdf). Đ�
 | Sinh mô-đun | Planner đề xuất danh sách khái niệm để giảng viên chọn (không chọn thì lấy khái niệm ưu tiên nhất), sinh LO và sub-objective, kiểm tra độ liên quan rồi viết lại truy vấn khi thiếu nguồn, viết Content kèm `[S#]`, sau đó Slides và Example. Câu hỏi do model tự kiểm, có bẫy cú pháp và luật cân bằng độ dài; khi trượt thì giữ bản ít lỗi nhất. |
 | Biên tập | Mở đoạn nguồn của từng trích dẫn, sửa từng thành phần hoặc từng câu hỏi, sửa qua chat, xuất slide ra PPTX. |
 | Moodle | Liên kết tài khoản, xác nhận ngay trong Moodle. Kiểm quyền giảng viên theo khóa học. Tạo Book và thêm Practice (phản hồi ngay), Quiz (phản hồi sau khi nộp) khi có câu hỏi, kèm điều kiện hoàn thành để khóa học tính được và cấp chứng chỉ. |
-| LTI 1.3 | Giảng viên và sinh viên vào thẳng từ hoạt động External tool. Danh sách lớp được đồng bộ qua NRPS, sinh viên rời lớp bị gỡ quyền sau khoảng một giờ. |
+| LTI 1.3 | Giảng viên và sinh viên vào thẳng từ hoạt động External tool. Danh sách lớp được đồng bộ qua NRPS, sinh viên [rời lớp](docs/integration/lti.md#rời-lớp) bị gỡ quyền sau khoảng một giờ. |
 | Hỏi đáp | Chat theo khóa học, chỉ gửi và lưu các câu có mã nguồn hợp lệ hoặc lời báo thiếu nguồn. Sinh viên được 30 tin mỗi ngày. |
 | Nghiên cứu | Cặp module RAG và không RAG, gói chấm mù với thứ tự xáo riêng cho từng người chấm, chấm bằng model judge, phân tích độ đồng thuận. |
 | Quản trị | Quản lý tài khoản; xem job lỗi mà không đọc được nội dung của giảng viên, thử lại lỗi do hệ thống sau khi sửa nguyên nhân; lỗi do nội dung để giảng viên tự xử lý. |
 
 Bài có phần Nội dung trượt kiểm tra nguồn được giữ ở dạng bản nháp.
-Giảng viên đối chiếu tài liệu, sửa và lưu phần Nội dung trước khi tải SCORM, tải PPTX hoặc xuất bản lên Moodle.
+Giảng viên đối chiếu tài liệu, rồi sửa phần Nội dung hoặc bấm "Đã đối chiếu, giữ nguyên" trước khi tải SCORM, tải PPTX hoặc xuất bản lên Moodle.
 Khi bật tự kiểm trên bài có truy hồi, lời giải Quiz và Practice được kiểm riêng trong cùng lượt chấm câu hỏi.
 
 ## Kiến trúc
@@ -52,20 +53,20 @@ Chính sách định tuyến, fallback và ghim model khi đo xem ở [docs/gate
 
 | Đường dẫn | Nội dung |
 | --- | --- |
-| `backend/app` | API và worker, chia theo chức năng: `api`, `auth`, `ingestion`, `retrieval`, `generation`, `chat`, `jobs`, `llm`, `lti`, `moodle`, `study`, `models`. |
+| `backend/app` | API và worker, chia theo chức năng: `api`, `auth`, `ingestion`, `retrieval`, `generation`, `export`, `video`, `chat`, `jobs`, `llm`, `lti`, `moodle`, `study`, `models`. |
 | `backend/alembic` | Migration, gồm cả role và policy RLS. |
 | `backend/tests` | Test unit, integration và e2e. |
 | `backend/scripts` | Script vận hành (tạo admin, đăng ký nền tảng LTI, embed lại) và các script đo. |
 | `frontend/src` | Trang, component, API client và test. |
 | `moodle-plugin/local_lms_bridge` | Plugin Moodle và test PHPUnit. |
-| `devops` | Compose, cấu hình gateway, image reranker, Caddy, load test, các kịch bản e2e trình duyệt và LTI. |
+| `devops` | Compose, cấu hình gateway, image Moodle, Caddy, load test, các kịch bản e2e trình duyệt và LTI. |
 | `infra` | Terraform cho AWS và script triển khai. |
 | `docs` | Báo cáo đo kèm dữ liệu thô, rubric, giao thức nghiên cứu, ghi chú thiết kế. |
 | `final-report` | Báo cáo cuối kỳ (chỉ lưu PDF trong git). |
 
 ## Yêu cầu
 
-- Docker và Docker Compose. Muốn embed bằng GPU thì cần thêm NVIDIA Container Toolkit.
+- Docker và Docker Compose.
 - Mã nguồn Moodle 5.2, tải riêng (xem bước 2 bên dưới).
 - Khóa API trong `devops/.env`:
   - `OPENROUTER_API_KEY` cho mọi model: GPT-6 Luna (mặc định), Gemini, Claude, DeepSeek và Whisper (phiên âm).
@@ -178,12 +179,14 @@ npm run build
 - Model, reranker, Moodle và nền tảng LTI đều được thay bằng hàm giả: không test nào gửi tài liệu ra ngoài.
 - Test sinh mô-đun bằng model thật mang marker `live_llm` và không chạy trong CI.
 
+Số ca dưới đây tính cả tham số của từng bộ CI và loại trừ `live_llm`.
+
 | Bộ test | Số test |
 | --- | ---: |
 | Backend unit / integration / e2e | 1.224 / 1.348 / 2 |
 | Frontend unit / integration | 148 / 260 |
 | Plugin Moodle (PHPUnit) | 42 |
-| Terraform (`terraform test`, provider giả lập) | 8 |
+| Terraform (`terraform test`, provider giả lập) | 11 |
 
 CI (`.github/workflows/ci.yml`) có năm job: `backend`, `frontend`, `images`, `infra` và `moodle-plugin`.
 Job `images` build image backend và gateway từ đúng Dockerfile mà `deploy.sh` dùng, rồi quét bằng Trivy: lỗ hổng CRITICAL hoặc HIGH đã có bản vá làm pull request trượt.
@@ -193,7 +196,8 @@ Load test và kiểm thử lỗi nằm trong `devops/loadtest`. Kịch bản tr�
 
 ## Kết quả đo chính
 
-Đo trên năm môn: Lập trình nâng cao, Giải tích 1, Học máy, Hệ điều hành, Chủ nghĩa xã hội khoa học (23 tệp, 920 đoạn theo cách cắt hiện tại). Chi tiết ở chương Results của báo cáo và trong `docs/measurements/`.
+Các phép đo năm môn dùng tài liệu Lập trình nâng cao, Giải tích 1, Học máy, Hệ điều hành và Chủ nghĩa xã hội khoa học (23 tệp, 920 đoạn theo cách cắt hiện tại).
+Các kết quả ở từng thời điểm, gồm cả những lần đo sau khi chốt báo cáo, nằm trong [docs/measurements/](docs/measurements/).
 
 | Chỉ số | Kết quả |
 | --- | --- |
@@ -202,21 +206,26 @@ Load test và kiểm thử lỗi nằm trong `devops/loadtest`. Kịch bản tr�
 | Chat, bốn model hiện có (Ragas, 50 câu) | GPT-6 Luna (mặc định): faithfulness 0,917, answer relevancy 0,776; bốn model 0,872–0,939 faithfulness |
 | Pilot 10 cặp module | RAG: 0/120 ý không có nguồn; không RAG: 17/101 |
 | Năm môn với Jev và Gemini 3.5 Flash Lite | Upload 33,7 s/tệp, chat 2,1 s, mô-đun 28,9 s |
-| Rubric v3, 19 cặp RAG / không RAG, hai judge khác họ | "Thông tin bịa": RAG 3,95 so với 2,84 (Claude) và 3,37 so với 2,21 (GPT), Holm p 0,007 và 0,018 |
+| Rubric v3, [29 cặp RAG / không RAG](docs/measurements/2026-11-28-luna-modules.md) | Điểm "Không bịa thông tin" của Claude là 4,17 (RAG) và 2,93 (không RAG) khi gộp 19 cặp lịch sử với 10 cặp Luna đã làm sạch (Holm p < 0,001). |
+| [Sinh mô-đun bằng GPT-6 Luna](docs/measurements/2026-11-28-luna-modules.md#thời-gian-và-chi-phí-sinh-một-mô-đun), 28/11 | Hai phép đo cho trung bình 192–204 s mỗi mô-đun. |
 | AWS, một môn (11/19) | Một task api 1 vCPU ~124 request/s, tự thêm task khi tải; chat 279 tin/phút; khôi phục RDS 16-18 phút, mất tối đa 7-8 phút dữ liệu |
 | AWS, sinh đồng thời và đọc có nghỉ (11/22) | 10 giảng viên cùng sinh mô-đun, flashcard, video: mọi job xong, chờ do autoscale; một task api giữ p95 dưới 1 s tới 86 request/s, bão hoà ~127 |
+| [AWS, 4 task API và LTI](docs/measurements/2026-11-29-aws.md), 29/11 | Tải đọc với 40 môn và 2.400 người dùng giả lập đạt 344,8 request/s (p95 770 ms). Đợt LTI có tới 1.200 yêu cầu launch từ LMS giả lập qua một IP chung và có lượt bị giới hạn tốc độ. |
 | Mở LTI từ Moodle (đo ở máy) | Lần đầu 0,026 s; ~50-60 lượt/s mỗi vCPU; 300/300 học viên sau một địa chỉ NAT |
 | Prompt injection trong chat | 22/80 → 4/80 sau khi thêm luật chống chỉ thị nhúng |
 
 ## Giới hạn hiện tại
 
-- Chất lượng quiz còn thấp: đáp án đúng thường là phương án dài nhất, câu hỏi chủ yếu ở mức nhớ.
-- Chưa có người chấm thật; điểm rubric mới đến từ hai model judge khác họ trên 19 cặp mô-đun.
-- Trên AWS mới đo tải một môn; sức chứa 30.000 người dùng là ước tính từ số đo, chưa phải số đo ở quy mô đó.
-- Chưa có LTI Deep Linking và chưa trả điểm về Moodle: quiz xuất sang hoạt động Quiz gốc của Moodle nên điểm đã nằm bên Moodle.
+- Chưa có người chấm thật để xác nhận chất lượng quiz và độ khớp mức Bloom.
+  [Phép đo rubric v1](docs/measurements/2026-11-08-jev-five-subjects.md) với Gemini 3.5 Flash Lite ghi nhận đáp án đúng thường dài nhất và câu hỏi chủ yếu ở mức nhớ.
+  Trong [phân tích rubric v3 ban đầu trên 29 cặp](docs/measurements/module-study/analysis-v3-three-sets.json), Claude chấm trung bình RAG 4,34 cho quiz và 3,76 cho Bloom, không khác biệt có ý nghĩa giữa RAG và không RAG ở hai tiêu chí này.
+- Sức chứa 30.000 người dùng là ước tính từ [phép đo AWS](docs/measurements/2026-11-29-aws.md).
+- Compose vẫn phục vụ frontend bằng Vite dev server (AWS phục vụ bản build tĩnh qua S3 và CloudFront).
+- Xem [giới hạn tích hợp LTI](docs/integration/lti.md#giới-hạn) cho các hoạt động và điểm trên Moodle.
 - Khi sửa công thức PDF bị vỡ, model chỉ nhận vùng ảnh quanh công thức. Nhưng nếu PDF có watermark email đã chuyển thành nét vẽ (không còn là chữ) và đè đúng lên công thức đó, email vẫn nằm trong ảnh gửi đi; watermark dạng chữ thì vẫn bị chặn.
 
-Danh sách đầy đủ và kế hoạch phát triển nằm ở chương Conclusion của báo cáo.
+Chương Conclusion của báo cáo ghi lại kế hoạch ở thời điểm nộp.
+Xem [luồng sinh mô-đun hiện tại](docs/architecture/hld-lld.md#26-sinh-mô-đun) để biết các bước kiểm tra câu hỏi đã triển khai.
 
 ## Tài liệu
 

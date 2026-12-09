@@ -2,7 +2,8 @@
 
 Giảng viên bấm vào một hoạt động External tool trong khóa học Moodle. Công cụ đăng nhập họ, không cần mật khẩu, và mở đúng khóa học tương ứng ở đây. Plugin `local_lms_bridge` vẫn giữ việc xuất Book và Quiz sang Moodle.
 
-Phạm vi bản này: launch cho giảng viên và sinh viên. Giảng viên dùng đủ công cụ; sinh viên chỉ chat với tài liệu của khóa (xem [Sinh viên](#sinh-viên)). Chưa có Deep Linking, trả điểm và danh sách lớp (xem [Giới hạn](#giới-hạn)).
+Công cụ hỗ trợ launch cho giảng viên và [sinh viên](#sinh-viên), kèm [đồng bộ danh sách lớp qua NRPS 2.0](#rời-lớp).
+Các giới hạn về hoạt động Moodle và quyền truy cập nằm ở mục [Giới hạn](#giới-hạn).
 
 ## Cài đặt
 
@@ -109,7 +110,7 @@ Kiểm tra trên id_token:
 ## Sinh viên
 
 - **Vào khóa nào:** launch với vai trò `Learner` mở khóa học mà giảng viên đã gắn với cùng `(platform, deployment, context id)`, và thêm sinh viên vào `course_members`. Nếu chưa giảng viên nào mở công cụ trong khóa LMS đó thì từ chối: chưa có gì để chat.
-- **Được làm gì:** chat với tài liệu của khóa (`/courses/{id}/chat`, `/chat/stream`, `/chat/latest`, `/chat/{session}/history`), xem video và lật flashcard mà giảng viên đã giao.
+- **Được làm gì:** chat với tài liệu của khóa mà giảng viên đã cho phép sinh viên dùng (`/courses/{id}/chat`, `/chat/stream`, `/chat/latest`, `/chat/{session}/history`), xem video và lật flashcard mà giảng viên đã giao.
   Frontend đưa sinh viên tới `/learn/{course}`, không có danh sách khóa, tài liệu hay module.
 - **Video và flashcard:** trang `/learn/{course}` liệt kê các video ("Video: <tên> · 4:30") và bộ thẻ ("<tên> · 8 thẻ") đã giao.
   Video mở ra trình phát với danh sách cảnh có mốc thời gian, bấm một cảnh thì nhảy tới đó, và mỗi cảnh ghi đoạn nguồn ("Nguồn: trang ...").
@@ -166,9 +167,11 @@ Worker dùng Names and Role Provisioning Services 2.0 (`backend/app/lti/roster.p
 
 ## Giới hạn
 
+- **Chưa có Deep Linking hoặc trả điểm qua LTI.** Điểm của Practice và Quiz xuất bản bằng plugin nằm trong Moodle.
 - **Sinh viên không thấy module đã xuất bản trong công cụ.** Họ đọc Book và Quiz trên Moodle như trước.
   Khi khóa học bật theo dõi hoàn thành, Book tính là xong khi đã mở, Practice khi có điểm, Quiz khi đạt từ 5/10.
   Nhờ vậy luồng ghi danh, học, kiểm tra, cấp chứng chỉ (badge hoặc certificate của Moodle) chạy được mà giảng viên không phải sửa từng hoạt động.
   Video và flashcard thì chỉ xem được trong công cụ, không đi vào Book, Quiz hay gói SCORM.
 - **Phần video và flashcard chưa được kiểm bằng một launch LTI thật.** Nó được kiểm bằng tài khoản thành viên có `course_members.source = 'lti'` (xem [số đo](../measurements/2026-11-12-video-trial.md)); quyền đọc cùng tầng RLS với chat, nhưng chưa đi qua Moodle.
-- **Rời lớp không có hiệu lực ngay.** Sinh viên mất khóa học trong vòng khoảng `LTI_ROSTER_SYNC_MINUTES` cộng 5 phút sau khi bị rút khỏi khóa LMS, chứ không phải tức thì. Nếu LMS không bật Names and Role Provisioning hoặc công cụ không có khóa thì thời hạn vẫn là 14 ngày như trước.
+- **Rời lớp không có hiệu lực ngay.** Khi đồng bộ danh sách lớp hoạt động, sinh viên mất quyền trong vòng khoảng `LTI_ROSTER_SYNC_MINUTES` cộng 5 phút sau khi bị rút khỏi khóa LMS.
+  Khi thiếu cấu hình đồng bộ, việc rời lớp không tự gỡ thành viên và sinh viên giữ quyền đến khi phiên đăng nhập hết hạn (mặc định 14 ngày).
