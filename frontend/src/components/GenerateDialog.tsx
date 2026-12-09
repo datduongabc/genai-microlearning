@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { listModuleConcepts, type MediaChoice, type ModuleConcept } from "../api";
@@ -44,11 +44,21 @@ export interface GenerateChoice {
 
 type Concepts = ModuleConcept[] | "loading" | "failed";
 
+interface ConceptsCache {
+  byKey: Record<string, ModuleConcept[] | "failed">;
+  asked: RefObject<Set<string>>;
+  setByKey: Dispatch<SetStateAction<Record<string, ModuleConcept[] | "failed">>>;
+}
+
 // The planner's concepts for a module, by document and language. Asked when the dialog opens and when
-// the language changes, never as the guidance is typed, and kept, so switching back costs nothing.
-function useModuleConcepts(documentId: string | undefined, language: "vi" | "en", wanted: boolean): Concepts | null {
-  const [byKey, setByKey] = useState<Record<string, ModuleConcept[] | "failed">>({});
-  const asked = useRef(new Set<string>());
+// the language changes, never as the guidance is typed, and kept in the dialog's cache across opens.
+function useModuleConcepts(
+  cache: ConceptsCache,
+  documentId: string | undefined,
+  language: "vi" | "en",
+  wanted: boolean,
+): Concepts | null {
+  const { byKey, asked, setByKey } = cache;
   const key = documentId ? `${documentId}:${language}` : null;
   useEffect(() => {
     if (!wanted || !documentId || !key || asked.current.has(key)) return;
@@ -62,7 +72,7 @@ function useModuleConcepts(documentId: string | undefined, language: "vi" | "en"
         setByKey((was) => ({ ...was, [key]: "failed" }));
       },
     );
-  }, [wanted, documentId, language, key]);
+  }, [wanted, documentId, language, key, asked, setByKey]);
   return wanted && key ? (byKey[key] ?? "loading") : null;
 }
 
@@ -101,13 +111,69 @@ export function GenerateDialog({ open, onOpenChange, returnFocusTo, onGenerate, 
   // The document a module is for: its concepts are listed to pick from.
   documentId?: string;
 }) {
-  const text = KIND_TEXT[kind];
   const models = useMediaModels(kind === "video");
-  const choices = models && models !== "failed" ? models : null;
-  // "" until the lecturer picks one: the system's default, which the server applies.
+  // Kept across opens in the dialog wrapper; only language, instructions, and conceptPick reset.
   const [voicePick, setVoicePick] = useState("");
   const [imagePick, setImagePick] = useState("");
   const [modelAlias, setModelAlias] = useState("");
+  const [byKey, setByKey] = useState<Record<string, ModuleConcept[] | "failed">>({});
+  const asked = useRef(new Set<string>());
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="ui-dialog" aria-describedby={undefined}
+        onCloseAutoFocus={(event) => { if (returnFocusTo) { event.preventDefault(); returnFocusTo.focus(); } }}>
+        {open && (
+          <GenerateForm
+            key={`${kind}:${documentId ?? ""}`}
+            kind={kind}
+            documentId={documentId}
+            models={models}
+            modelAlias={modelAlias}
+            onModelAliasChange={setModelAlias}
+            voicePick={voicePick}
+            onVoicePickChange={setVoicePick}
+            imagePick={imagePick}
+            onImagePickChange={setImagePick}
+            conceptsCache={{ byKey, asked, setByKey }}
+            onClose={() => onOpenChange(false)}
+            onGenerate={onGenerate}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function GenerateForm({
+  kind,
+  documentId,
+  models,
+  modelAlias,
+  onModelAliasChange,
+  voicePick,
+  onVoicePickChange,
+  imagePick,
+  onImagePickChange,
+  conceptsCache,
+  onClose,
+  onGenerate,
+}: {
+  kind: GenerateKind;
+  documentId?: string;
+  models: ReturnType<typeof useMediaModels>;
+  modelAlias: string;
+  onModelAliasChange: (alias: string) => void;
+  voicePick: string;
+  onVoicePickChange: (alias: string) => void;
+  imagePick: string;
+  onImagePickChange: (alias: string) => void;
+  conceptsCache: ConceptsCache;
+  onClose: () => void;
+  onGenerate: (language: "vi" | "en", instructions: string, choice: GenerateChoice) => void;
+}) {
+  const text = KIND_TEXT[kind];
+  const choices = models && models !== "failed" ? models : null;
   const voiceAlias = voicePick || undefined;
   const imageAlias = imagePick || undefined;
   const {
@@ -119,22 +185,19 @@ export function GenerateDialog({ open, onOpenChange, returnFocusTo, onGenerate, 
     resolver: zodResolver(generateModuleSchema),
     defaultValues: { language: "vi", instructions: "" },
   });
-  const concepts = useModuleConcepts(documentId, useWatch({ control, name: "language" }), kind === "module" && open);
+  const concepts = useModuleConcepts(conceptsCache, documentId, useWatch({ control, name: "language" }), kind === "module");
   // The name picked; "" until the list is there, which then means its first, the most important.
   const [conceptPick, setConceptPick] = useState("");
   const listed = Array.isArray(concepts) ? concepts : null;
   const concept = listed ? (listed.find((c) => c.name === conceptPick) ?? listed[0]) : undefined;
 
   function onValid(values: GenerateModuleFormValues) {
-    onOpenChange(false);
+    onClose();
     onGenerate(values.language, values.instructions,
       kind === "video" ? { modelAlias, voiceAlias, imageAlias } : concept ? { modelAlias, concept } : { modelAlias });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="ui-dialog" aria-describedby={undefined}
-        onCloseAutoFocus={(event) => { if (returnFocusTo) { event.preventDefault(); returnFocusTo.focus(); } }}>
       <form noValidate onSubmit={(event) => void handleSubmit(onValid)(event)}>
         <DialogTitle className="ui-dialog-title">{text.title}</DialogTitle>
         <label className="flex flex-col gap-2 text-sm">
@@ -165,25 +228,23 @@ export function GenerateDialog({ open, onOpenChange, returnFocusTo, onGenerate, 
           <textarea {...register("instructions")} maxLength={1000} rows={4} className="ui-input w-full" />
         </label>
         {errors.instructions && <p className="mt-1 text-sm danger-text">{text.tooLong || errors.instructions.message}</p>}
-        <ModelPicker value={modelAlias} onChange={setModelAlias} />
+        <ModelPicker value={modelAlias} onChange={onModelAliasChange} />
         {kind === "video" && (
           <>
             {models === "failed" ? (
               <p className="course-hint">Không tải được danh sách giọng đọc và mô hình vẽ hình.</p>
             ) : (
               <>
-                <MediaSelect label="Giọng đọc" value={voicePick} onChange={setVoicePick} choices={choices?.voices ?? null} />
-                <MediaSelect label="Vẽ hình" value={imagePick} onChange={setImagePick} choices={choices?.images ?? null} />
+                <MediaSelect label="Giọng đọc" value={voicePick} onChange={onVoicePickChange} choices={choices?.voices ?? null} />
+                <MediaSelect label="Vẽ hình" value={imagePick} onChange={onImagePickChange} choices={choices?.images ?? null} />
               </>
             )}
           </>
         )}
         <div className="mt-6 flex justify-end gap-3">
-          <button type="button" onClick={() => onOpenChange(false)} className="ui-button">Hủy</button>
+          <button type="button" onClick={onClose} className="ui-button">Hủy</button>
           <button type="submit" className="ui-button primary">{text.title}</button>
         </div>
       </form>
-      </DialogContent>
-    </Dialog>
   );
 }

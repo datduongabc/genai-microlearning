@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoodleAccountSection, type MoodleAccountState } from '../components/MoodleAccountSection'
 import { confirmAction } from '../lib/confirm'
 import { notifyDone, notifyFailed } from '../lib/notify'
+import { useLeaveGuard } from '../lib/useLeaveGuard'
 import {
   chatEditSchema,
   moduleTitleSchema,
@@ -64,8 +65,13 @@ function SourcePanel({ opened, onClose }: { opened: OpenedSource | null; onClose
   )
 }
 
+// Keyed by the module, so moving to another module drops old state, errors and open panels.
 export function ModulePreviewPage() {
   const { moduleId } = useParams<{ moduleId: string }>()
+  return <ModulePreview key={moduleId} moduleId={moduleId} />
+}
+
+function ModulePreview({ moduleId }: { moduleId?: string }) {
   const [module, setModule] = useState<ModuleDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [opened, setOpened] = useState<OpenedSource | null>(null)
@@ -110,6 +116,11 @@ export function ModulePreviewPage() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [renaming, setRenaming] = useState(false)
+  const [editingCount, setEditingCount] = useState(0)
+  const trackEditing = useCallback((delta: number) => {
+    setEditingCount((n) => n + delta)
+  }, [])
+  useLeaveGuard(renaming || editingCount > 0)
   const refresh = useCallback(async () => {
     if (!moduleId) return
     setModule(await getModule(moduleId))
@@ -211,6 +222,7 @@ export function ModulePreviewPage() {
                   citations={module.claim_citations}
                   explanations={explanationsByQuestion(module, c.type)}
                   onSaved={refresh}
+                  onEditingChange={trackEditing}
                 />
               ))}
             </div>
@@ -411,10 +423,12 @@ function PublishToMoodleSection({
     register,
     handleSubmit,
     control,
+    getValues,
+    setValue,
     formState: { isSubmitting: publishing },
   } = useForm<PublishToMoodleFormValues>({
     resolver: zodResolver(publishToMoodleSchema),
-    defaultValues: { sectionNum: 0, addNewSection: false },
+    defaultValues: { sectionId: 0, addNewSection: false },
   })
   const addNewSection = useWatch({ control, name: 'addNewSection' })
   // When Moodle itself cannot be reached, the account section above already says so; the failed
@@ -432,6 +446,9 @@ function PublishToMoodleSection({
       (list) => {
         if (cancelled) return
         setSections(list)
+        if (!list.some((section) => section.id === getValues('sectionId'))) {
+          setValue('sectionId', list[0]?.id ?? 0)
+        }
         setAuthorizedCourse(courseScope)
       },
       (err) => {
@@ -443,7 +460,7 @@ function PublishToMoodleSection({
       },
     )
     return () => { cancelled = true }
-  }, [courseId, moodleCourseId, courseScope, onRefresh, accountFailed, accessCheck])
+  }, [courseId, moodleCourseId, courseScope, onRefresh, accountFailed, accessCheck, getValues, setValue])
 
   // Asked before the form submits, so the button does not read "Đang xuất bản…" while the question is open.
   async function confirmThenPublish(event: React.FormEvent) {
@@ -456,12 +473,10 @@ function PublishToMoodleSection({
     await handleSubmit(handlePublish)()
   }
 
-  async function handlePublish({ sectionNum, addNewSection }: PublishToMoodleFormValues) {
+  async function handlePublish({ sectionId, addNewSection }: PublishToMoodleFormValues) {
     setResult(null)
     try {
-      // "Thêm section mới" gửi 1 số section chưa tồn tại (tổng số section
-      // hiện có) -- plugin tự tạo mới đúng section đó khi push.
-      const target = addNewSection ? sections.length : sectionNum
+      const target = addNewSection ? 0 : sectionId || null
       const published = await publishToMoodle(moduleId, target, publishedAt !== null)
       setResult(published)
       notifyDone(`Đã tạo trên khóa học Moodle #${published.moodle_course_id}: sách nội dung${published.practice_cmid ? ', bài luyện tập' : ''}${published.quiz_cmid ? ', quiz' : ''}.`)
@@ -501,12 +516,12 @@ function PublishToMoodleSection({
           <label htmlFor="publish-section">Chủ đề trên Moodle:</label>
           <select
             id="publish-section"
-            {...register('sectionNum', { valueAsNumber: true })}
+            {...register('sectionId', { valueAsNumber: true })}
             disabled={result !== null}
             className="ui-select"
           >
             {sections.map((s) => (
-              <option key={s.sectionnum} value={s.sectionnum}>
+              <option key={s.id} value={s.id}>
                 {s.name || `Chủ đề ${s.sectionnum}`}
               </option>
             ))}

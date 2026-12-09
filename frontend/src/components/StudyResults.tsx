@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { downloadStudyFile, getStudyResults, type StudyResults as Results } from "../api/studies";
-import { apiErrorMessage } from "../api/client";
+import { apiErrorMessage, blobErrorMessage } from "../api/client";
+import { saveBlob } from "../api/upload";
 import { GROUP_LABEL, ITEM_WRITING_FLAWS, mediaRubric, rubric } from "../lib/ratingSchema";
 import { notifyFailed } from "../lib/notify";
 
@@ -12,17 +13,6 @@ const FIELD_LABEL: Record<string, string> = {
 const FLAW_LABEL: Record<string, string> = Object.fromEntries(ITEM_WRITING_FLAWS);
 const CRITERION_LABEL: Record<string, string> = Object.fromEntries(
   [...rubric, ...mediaRubric.flashcards, ...mediaRubric.video].map((c) => [c.key, c.label]));
-
-async function save(studyId: string, file: string, name: string) {
-  const url = URL.createObjectURL(await downloadStudyFile(studyId, file));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
 
 // What the raters gave in one study: who has rated how much, and each packet's scores and
 // findings, so the admin can read what to fix without running the export on the server.
@@ -37,8 +27,8 @@ export function StudyResults({ studyId }: { studyId: string }) {
   }, [studyId]);
 
   async function download(file: string, name: string) {
-    try { await save(studyId, file, name); }
-    catch (e) { notifyFailed(apiErrorMessage(e, "Không tải được tệp.")); }
+    try { saveBlob(await downloadStudyFile(studyId, file), name); }
+    catch (e) { notifyFailed(await blobErrorMessage(e, "Không tải được tệp.")); }
   }
 
   if (error) return <section className="ui-card study-results"><p role="alert">{error}</p></section>;

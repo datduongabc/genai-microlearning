@@ -240,9 +240,14 @@ Sinh viên có trần chat mỗi ngày; giảng viên không đọc chat của s
 flowchart LR
   MOD[(module)] --> LES[lesson.py<br/>Markdown → HTML, lọc bằng nh3]
   LES --> BOOK[Moodle Book + Quiz<br/>qua plugin bridge, cần liên kết Moodle]
-  LES --> SCORM[gói SCORM 1.2<br/>một SCO, chấm điểm trong trang]
-  SCORM --> ANY[LMS bất kỳ]
+  LES --> SCORM[gói SCORM 1.2<br/>một SCO]
+  SCORM --> LMS[LMS hỗ trợ SCORM 1.2]
 ```
+
+API lưu mã lần xuất bản và đích Moodle trước khi gọi plugin, rồi dùng mã lần xuất bản để tạo khóa yêu cầu riêng cho Book, Practice và Quiz.
+Plugin lưu khóa cùng ID của hoạt động trong cùng giao dịch với thao tác tạo, nên có thể trả lại ID cũ nếu phản hồi bị mất.
+Practice và Quiz lấy chủ đề từ bản ghi yêu cầu của Book.
+Xem [mã xử lý yêu cầu của plugin](../../moodle-plugin/local_lms_bridge/classes/activity_requests.php) và [hướng dẫn xuất bài](../../README.md#xuất-bài-sang-lms).
 
 ### 2.10 Nghiên cứu chấm điểm
 

@@ -88,8 +88,6 @@ interface SceneSlide {
   picturesDrawn: number
   // The saved scene this one came from, which is what its slide shows.
   origin: VideoScene | undefined
-  // Whether the scene differs from that saved one.
-  changed: boolean
 }
 
 // One scene: read as the learner will see it (its slide and what the voice says) until the lecturer

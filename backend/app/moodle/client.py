@@ -100,15 +100,16 @@ def get_course(course_id: int) -> dict[str, Any] | None:
 
 
 def get_course_sections(course_id: int) -> list[dict[str, Any]]:
-    """List a linked Moodle course's existing sections, so a teacher can pick
-    where to place newly-pushed Page/Quiz activities instead of everything
-    always landing in section 0."""
-    result = call("core_course_get_contents", courseid=course_id)
-    return [{"sectionnum": s["section"], "name": s["name"]} for s in result]
+    """List the stable IDs and current positions of a linked course's sections."""
+    result = call("core_course_get_contents", courseid=course_id, options=[{"name": "excludemodules", "value": 1}])
+    return [{"id": s["id"], "sectionnum": s["section"], "name": s["name"]} for s in result]
 
 
-def create_book(course_id: int, name: str, chapters: list[dict[str, Any]], section_num: int = 0, *, actor_user_id: int) -> int:
-    """Returns the created Book's course module id (cmid).
+def create_book(
+    course_id: int, name: str, chapters: list[dict[str, Any]], section_id: int,
+    *, actor_user_id: int, request_id: str, acknowledged_cmids: list[int] | None = None,
+) -> int:
+    """Returns the Book's course module id (cmid).
 
     Each item in `chapters` needs: title (str), content (HTML str), subchapter (int, 1 when the
     chapter sits under the previous top-level one, else 0). An int and not a bool: Moodle reads
@@ -120,7 +121,9 @@ def create_book(course_id: int, name: str, chapters: list[dict[str, Any]], secti
         courseid=course_id,
         name=name,
         chapters=chapters,
-        sectionnum=section_num,
+        sectionid=section_id,
+        requestid=request_id,
+        acknowledgedcmids=acknowledged_cmids or [],
     ))
 
 
@@ -128,11 +131,10 @@ def create_quiz(
     course_id: int,
     name: str,
     questions: list[dict[str, Any]],
-    section_num: int = 0,
     behaviour: str = "deferredfeedback",
-    *, actor_user_id: int,
+    *, actor_user_id: int, request_id: str, book_request_id: str,
 ) -> int:
-    """Returns the created quiz's course module id (cmid).
+    """Returns the quiz's course module id (cmid).
 
     Each item in `questions` needs: stem (str), choices (list[str]),
     correct_index (int), explanation (str, optional). `behaviour` is Moodle's
@@ -145,8 +147,9 @@ def create_quiz(
         courseid=course_id,
         name=name,
         questions=questions,
-        sectionnum=section_num,
+        bookrequestid=book_request_id,
         behaviour=behaviour,
+        requestid=request_id,
     ))
 
 

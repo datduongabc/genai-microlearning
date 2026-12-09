@@ -222,6 +222,33 @@ describe('AdminPage - accounts', () => {
     await waitFor(() => expect(api.transferCourse).toHaveBeenCalledWith('c-1', 'u-3', true))
   })
 
+  it('shows retry and close controls in failure recovery, closes on failure, and recovers on retry (C15)', async () => {
+    const tuan: AdminUser = { ...minh, id: 'u-3', email: 'tuan@example.com', name: 'Tuấn Lê', is_active: true }
+    vi.mocked(api.listUsers).mockResolvedValue([admin, lan, minh, tuan])
+    vi.mocked(api.listUserCourses)
+      .mockRejectedValueOnce(new Error('network'))
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce([{ id: 'c-1', name: 'Hệ điều hành', moodle_course_id: 2, created_at: '2026-01-05T00:00:00Z' }])
+    renderPage()
+    const row = (await screen.findByText('lan@example.com')).closest('li')!
+
+    // Failure state Close dismisses the form.
+    await openRowMenu(row)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Chuyển môn học' }))
+    expect(await within(row).findByRole('alert')).toHaveTextContent('Không tải được danh sách môn học.')
+    expect(within(row).queryByText('Đang tải môn học…')).not.toBeInTheDocument()
+    await userEvent.click(within(row).getByRole('button', { name: 'Đóng' }))
+    expect(within(row).queryByRole('alert')).not.toBeInTheDocument()
+
+    // Reopen, fail, then Retry recovers and shows the loaded form without a duplicate Close button.
+    await openRowMenu(row)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Chuyển môn học' }))
+    expect(await within(row).findByRole('alert')).toHaveTextContent('Không tải được danh sách môn học.')
+    await userEvent.click(within(row).getByRole('button', { name: 'Thử lại' }))
+    expect(await within(row).findByRole('combobox', { name: 'Môn học cần chuyển' })).toBeInTheDocument()
+    expect(within(row).queryByRole('button', { name: 'Đóng' })).not.toBeInTheDocument()
+  })
+
   it('says so when the list cannot be loaded', async () => {
     vi.mocked(api.listUsers).mockRejectedValue(new Error('down'))
     renderPage()

@@ -6,7 +6,7 @@ GENAILMS là công cụ cho giảng viên:
 2. Sinh một mô-đun Microlearning gồm bảy phần: Learning Objective, Content, Slides, Example, Practice, Quiz, Explanation.
 3. Mỗi ý quan trọng trong bài có trích dẫn tới đúng đoạn nguồn (trang, slide hoặc mốc thời gian).
 4. Giảng viên đối chiếu nguồn và sửa bài, bằng tay hoặc qua chat với AI; bản gốc AI luôn được giữ lại.
-5. Bài được xuất bản lên Moodle thành một Book và hai quiz.
+5. Bài có thể [xuất bản lên Moodle hoặc tải dưới dạng gói SCORM](#xuất-bài-sang-lms).
 
 Giảng viên và sinh viên mở công cụ từ Moodle qua LTI 1.3.
 Sinh viên có thể hỏi đáp trên tài liệu được chia sẻ và xem video, flashcard đã giao trong khóa học của mình.
@@ -21,7 +21,7 @@ Báo cáo cuối kỳ: [`final-report/report.pdf`](final-report/report.pdf). Đ�
 | Truy xuất | Dense (Gemini Embedding qua gateway) cộng BM25, gộp bằng Reciprocal Rank Fusion, rerank bằng Jev; Jev lỗi thì giữ thứ tự hybrid. Số đoạn chọn theo adaptive-k. |
 | Sinh mô-đun | Planner đề xuất danh sách khái niệm để giảng viên chọn (không chọn thì lấy khái niệm ưu tiên nhất), sinh LO và sub-objective, kiểm tra độ liên quan rồi viết lại truy vấn khi thiếu nguồn, viết Content kèm `[S#]`, sau đó Slides và Example. Câu hỏi do model tự kiểm, có bẫy cú pháp và luật cân bằng độ dài; khi trượt thì giữ bản ít lỗi nhất. |
 | Biên tập | Mở đoạn nguồn của từng trích dẫn, sửa từng thành phần hoặc từng câu hỏi, sửa qua chat, xuất slide ra PPTX. |
-| Moodle | Liên kết tài khoản, xác nhận ngay trong Moodle. Kiểm quyền giảng viên theo khóa học. Tạo Book, Practice (phản hồi ngay) và Quiz (phản hồi sau khi nộp), kèm điều kiện hoàn thành để khóa học tính được và cấp chứng chỉ. |
+| Moodle | Liên kết tài khoản, xác nhận ngay trong Moodle. Kiểm quyền giảng viên theo khóa học. Tạo Book và thêm Practice (phản hồi ngay), Quiz (phản hồi sau khi nộp) khi có câu hỏi, kèm điều kiện hoàn thành để khóa học tính được và cấp chứng chỉ. |
 | LTI 1.3 | Giảng viên và sinh viên vào thẳng từ hoạt động External tool. Danh sách lớp được đồng bộ qua NRPS, sinh viên [rời lớp](docs/integration/lti.md#rời-lớp) bị gỡ quyền sau khoảng một giờ. |
 | Hỏi đáp | Chat theo khóa học, chỉ gửi và lưu các câu có mã nguồn hợp lệ hoặc lời báo thiếu nguồn. Sinh viên được 30 tin mỗi ngày. |
 | Nghiên cứu | Cặp module RAG và không RAG, gói chấm mù với thứ tự xáo riêng cho từng người chấm, chấm bằng model judge, phân tích độ đồng thuận. |
@@ -75,17 +75,18 @@ Chính sách định tuyến, fallback và ghim model khi đo xem ở [docs/gate
 
 ## Chạy hệ thống
 
-1. Tạo file môi trường, điền khóa, rồi đặt mật khẩu ngẫu nhiên cho các role database và admin Moodle:
+1. Tạo file môi trường, sinh sẵn mật khẩu và khóa ngẫu nhiên (chế độ `0600`, chưa cần Docker chạy), rồi điền `OPENROUTER_API_KEY` (và tùy chọn `GEMINI_API_KEY`, `TYPESAFE_API_KEY`) trong `devops/.env`:
 
    ```bash
    cp devops/.env.example devops/.env
-   python devops/scripts/rotate_secrets.py
+   python3 devops/scripts/rotate_secrets.py --init
    ```
 
 2. Giải nén mã nguồn Moodle vào thư mục `moodle/` ở gốc kho mã, sao cho có tệp `moodle/public/version.php`.
    Thư mục này không nằm trong git vì nặng khoảng 1,4 GB và là mã của bên thứ ba.
    Nếu database Moodle đã có dữ liệu thì mã nguồn phải bằng hoặc mới hơn phiên bản đã ghi (hiện là 5.2.3+, `2026042003.01`).
    Nếu cũ hơn, Moodle báo "The code you are using is older than the version recorded in the database".
+   (Nếu muốn chạy thử ứng dụng cốt lõi mà chưa cần Moodle, bỏ qua bước này và chỉ khởi động các service cốt lõi ở bước 3.)
 
 3. Khởi động stack:
 
@@ -93,7 +94,9 @@ Chính sách định tuyến, fallback và ghim model khi đo xem ở [docs/gate
    ./devops/scripts/compose.sh up -d
    ```
 
-   Migration chạy một lần trong service `migrate` trước khi backend khởi động.
+   Khi volume database mới được khởi tạo, Postgres tự tạo role và database riêng cho Moodle (`devops/db/init-moodle.sh`), migration chạy một lần trong service `migrate` trước khi backend khởi động, và `frontend` chạy bản build tĩnh (Nginx có SPA fallback) sau Caddy.
+   Nếu bỏ qua bước 2 (chưa có `moodle/`), chạy `./devops/scripts/compose.sh up -d db migrate redis gateway backend worker frontend proxy`.
+   Khi phát triển giao diện và cần hot reload của Vite, chạy kèm `./devops/scripts/compose.sh -f devops/docker-compose.dev.yml up -d`.
 
 4. Tin chứng chỉ cục bộ của Caddy một lần, rồi tạo admin đầu tiên:
 
@@ -122,6 +125,22 @@ Chạy trên nhiều máy thì cần `UPLOAD_STORE=s3`. Cách đưa ra địa ch
 
 Nếu mọi thao tác Moodle báo lỗi quyền truy cập (nhật ký backend ghi `Access control exception`), nghĩa là lần cài Moodle đầu đã bị ngắt giữa chừng.
 Dựng lại image để script tự sửa: `./devops/scripts/compose.sh up -d --build moodle`.
+
+## Xuất bài sang LMS
+
+Trong mục **Xuất bản** của trang xem trước mô-đun, chọn chủ đề Moodle có sẵn hoặc **Tạo chủ đề mới**.
+Nếu lần xuất bản bị gián đoạn, hãy thử lại với cùng khóa học và cùng chủ đề, hoặc chọn lại **Tạo chủ đề mới** nếu đã dùng lựa chọn đó.
+Hệ thống dùng lại các hoạt động đã tạo trong lần xuất bản đang dở, kể cả khi Moodle đã tạo hoạt động nhưng phản hồi bị mất.
+Giữ nguyên các hoạt động đã tạo trong lúc thử lại.
+Nếu hệ thống báo đã hủy lần xuất bản do hoạt động hoặc chủ đề bị xóa hay di chuyển, lần xuất bản tiếp theo sẽ tạo lại đầy đủ.
+Hãy kiểm tra và dọn các hoạt động còn sót nếu không cần.
+Nếu lần xuất bản cũ chưa lưu định danh chủ đề, hãy nhờ quản trị viên kiểm tra các hoạt động đã tạo trên Moodle.
+
+Chọn **Tải gói SCORM (.zip)** để nhập bài vào một LMS hỗ trợ SCORM 1.2.
+Tùy chọn tải gói có cả khi chưa liên kết Moodle.
+Ngôn ngữ khai báo trong gói và các nhãn cho người học theo ngôn ngữ đầu ra của mô-đun, mặc định là tiếng Việt nếu mô-đun cũ chưa lưu lựa chọn này.
+Với bài có Quiz, LMS nhận điểm và trạng thái đạt hoặc chưa đạt khi người học nộp bài.
+Với bài không có Quiz, người học chọn **Đánh dấu hoàn thành** (**Mark complete**) trong LMS để ghi nhận hoàn thành.
 
 ## Cấu hình thường dùng
 
@@ -164,9 +183,9 @@ Số ca dưới đây tính cả tham số của từng bộ CI và loại trừ
 
 | Bộ test | Số test |
 | --- | ---: |
-| Backend unit / integration / e2e | 1.179 / 1.250 / 2 |
-| Frontend unit / integration | 144 / 239 |
-| Plugin Moodle (PHPUnit) | 39 |
+| Backend unit / integration / e2e | 1.224 / 1.348 / 2 |
+| Frontend unit / integration | 148 / 260 |
+| Plugin Moodle (PHPUnit) | 42 |
 | Terraform (`terraform test`, provider giả lập) | 11 |
 
 CI (`.github/workflows/ci.yml`) có năm job: `backend`, `frontend`, `images`, `infra` và `moodle-plugin`.

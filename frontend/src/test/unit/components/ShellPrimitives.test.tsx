@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmHost } from '../../../components/ConfirmHost'
 import { ErrorBoundary } from '../../../components/ErrorBoundary'
 import { Tabs } from '../../../components/Tabs'
+import { Sheet, SheetContent, SheetTitle } from '../../../components/ui/sheet'
 import { confirmAction } from '../../../lib/confirm'
 
 describe('ErrorBoundary', () => {
@@ -86,5 +87,32 @@ describe('ConfirmHost', () => {
     expect(screen.getByRole('button', { name: 'Hủy' })).toHaveFocus()
     await userEvent.keyboard('{Escape}')
     await expect(answer).resolves.toBe(false)
+  })
+
+  it('resolves an earlier pending confirmation as false when a new one replaces it', async () => {
+    render(<ConfirmHost />)
+    const first = askConfirm()
+    await screen.findByRole('alertdialog')
+    let second!: Promise<boolean>
+    act(() => {
+      second = confirmAction({ title: 'Xóa môn học?', action: 'Xóa môn học', destructive: true })
+    })
+    await expect(first).resolves.toBe(false)
+    expect(await screen.findByRole('alertdialog', { name: 'Xóa môn học?' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Xóa môn học' }))
+    await expect(second).resolves.toBe(true)
+  })
+})
+
+describe('Sheet', () => {
+  it('labels its close button in Vietnamese', async () => {
+    render(
+      <Sheet open>
+        <SheetContent>
+          <SheetTitle>Menu</SheetTitle>
+        </SheetContent>
+      </Sheet>,
+    )
+    expect(await screen.findByRole('button', { name: 'Đóng' })).toBeInTheDocument()
   })
 })

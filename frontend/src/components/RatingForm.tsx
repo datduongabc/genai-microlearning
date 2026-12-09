@@ -8,8 +8,8 @@ import {
 } from "../lib/ratingSchema";
 import { apiErrorMessage } from "../api/client";
 import { notifyDone, notifyFailed } from "../lib/notify";
+import { useLeaveGuard } from "../lib/useLeaveGuard";
 
-const UNSAVED_PROMPT = "Đánh giá chưa lưu sẽ bị mất. Bạn vẫn muốn rời khỏi gói này?";
 const BLOOM_LABELS: Record<string, string> = {
   remember: "Nhớ", understand: "Hiểu", apply: "Áp dụng",
   analyze: "Phân tích", evaluate: "Đánh giá", create: "Sáng tạo",
@@ -63,26 +63,9 @@ export function RatingForm({
     setValue("scores.quiz_quality.score", remainingQuestions ? 0 : quizQualityScore(quizFlaws), { shouldValidate: isSubmitted });
   }, [kind, quizFlaws, remainingQuestions, isSubmitted, setValue]);
   const { fields, append, remove } = useFieldArray({ control, name: "hallucination_findings" });
-  // Unsaved input is not kept as a draft, so leaving it (another item, another page, logging
-  // out, a reload or closing the tab) asks first. Links and the logout button are caught here
-  // because the form does not own them.
-  useEffect(() => {
-    if (!isDirty) return;
-    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    const onClick = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
-      if (!event.target.closest("a[href], [data-leaves-page]")) return;
-      if (window.confirm(UNSAVED_PROMPT)) return;
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    window.addEventListener("beforeunload", onUnload);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [isDirty]);
+  // Unsaved input is not kept as a draft, so leaving it (another item, another page, Back/Forward,
+  // logging out, a reload or closing the tab) asks first.
+  useLeaveGuard(isDirty);
   return (
     <form
       noValidate
@@ -187,13 +170,11 @@ export function RatingForm({
         </div>
         {fields.map((field, i) => (
           <fieldset key={field.id} className="finding">
-            <div className="finding-head">
-              <legend>Phát hiện {i + 1}</legend>
-              <button type="button" onClick={() => remove(i)} className="finding-remove" aria-label={`Xóa phát hiện ${i + 1}`}>
-                <Trash2 aria-hidden="true" className="size-4" />
-                Xóa
-              </button>
-            </div>
+            <legend>Phát hiện {i + 1}</legend>
+            <button type="button" onClick={() => remove(i)} className="finding-remove" aria-label={`Xóa phát hiện ${i + 1}`}>
+              <Trash2 aria-hidden="true" className="size-4" />
+              Xóa
+            </button>
             <label className="finding-field">
               <span>Khẳng định{" "}<span className="sr-only">{i + 1}</span></span>
               <textarea

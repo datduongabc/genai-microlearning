@@ -107,19 +107,28 @@ describe('upload and download helpers', () => {
     expect(get).not.toHaveBeenCalled()
   })
 
-  it('followDownload fetches an API path with the token and saves it as a blob', async () => {
-    const blob = new Blob(['%PDF'])
-    const get = vi.spyOn(api, 'get').mockResolvedValue({ data: blob })
-    const createUrl = vi.fn(() => 'blob:ref')
-    const revokeUrl = vi.fn()
-    vi.stubGlobal('URL', { ...URL, createObjectURL: createUrl, revokeObjectURL: revokeUrl })
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  it('followDownload fetches an API path with the token and defers revoking the blob URL', async () => {
+    vi.useFakeTimers()
+    try {
+      const blob = new Blob(['%PDF'])
+      const get = vi.spyOn(api, 'get').mockResolvedValue({ data: blob })
+      const createUrl = vi.fn(() => 'blob:ref')
+      const revokeUrl = vi.fn()
+      vi.stubGlobal('URL', { ...URL, createObjectURL: createUrl, revokeObjectURL: revokeUrl })
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
-    await followDownload({ url: '/studies/mine/s1/items/i1/reference/content', via_api: true, filename: 'a.pdf' })
+      await followDownload({ url: '/studies/mine/s1/items/i1/reference/content', via_api: true, filename: 'a.pdf' })
 
-    expect(get).toHaveBeenCalledWith('/studies/mine/s1/items/i1/reference/content', { responseType: 'blob' })
-    expect(createUrl).toHaveBeenCalledWith(blob)
-    expect(click).toHaveBeenCalledOnce()
-    expect(revokeUrl).toHaveBeenCalledWith('blob:ref')
+      expect(get).toHaveBeenCalledWith('/studies/mine/s1/items/i1/reference/content', { responseType: 'blob' })
+      expect(createUrl).toHaveBeenCalledWith(blob)
+      expect(click).toHaveBeenCalledOnce()
+      expect(revokeUrl).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(999)
+      expect(revokeUrl).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(1)
+      expect(revokeUrl).toHaveBeenCalledWith('blob:ref')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

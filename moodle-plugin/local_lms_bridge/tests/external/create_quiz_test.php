@@ -6,6 +6,50 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(create_quiz::class)]
 final class create_quiz_test extends \advanced_testcase {
+    public function test_replaying_practice_and_quiz_requests_reuses_their_own_course_modules(): void {
+        global $DB, $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $questions = [['stem' => 'Q?', 'choices' => ['A', 'B'], 'correct_index' => 0]];
+        $chapters = [['title' => 'Chapter', 'content' => '<p>Reading</p>', 'subchapter' => 0]];
+        $sections = \core_courseformat\formatactions::section($course);
+        $sections->create();
+        $book = create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'attempt-book', 0);
+        $sectionid = $DB->get_field('course_modules', 'section', ['id' => $book], MUST_EXIST);
+        $section = get_fast_modinfo($course)->get_section_info_by_id($sectionid);
+        $this->assertTrue($sections->move_at($section, 1));
+        $this->assertSame($book, create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'attempt-book', 0));
+        $cmids = [];
+
+        foreach (['immediatefeedback' => 'practice', 'deferredfeedback' => 'quiz'] as $behaviour => $part) {
+            $cmids[$part] = create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part, 'attempt-book');
+            $retry = create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part, 'attempt-book');
+            $this->assertSame($cmids[$part], $retry);
+            $this->assertEquals($sectionid, $DB->get_field('course_modules', 'section', ['id' => $retry]));
+        }
+
+        $this->assertNotSame($cmids['practice'], $cmids['quiz']);
+        $this->assertEquals(2, $DB->count_records('quiz', ['course' => $course->id]));
+
+        foreach (['immediatefeedback' => 'practice', 'deferredfeedback' => 'quiz'] as $behaviour => $part) {
+            \core_courseformat\formatactions::cm($course)->delete($cmids[$part]);
+            try {
+                create_book::execute($course->id, 'Book', $chapters, $USER->id, 0, 'attempt-book', 0, [$book, $cmids[$part]]);
+                $this->fail('A deleted acknowledged activity was accepted');
+            } catch (\moodle_exception $error) {
+                $this->assertSame('publishactivitymissing', $error->errorcode);
+            }
+            try {
+                create_quiz::execute($course->id, $part, $questions, $USER->id, 0, $behaviour, $part, 'attempt-book');
+                $this->fail('A deleted activity was returned on replay');
+            } catch (\moodle_exception $error) {
+                $this->assertSame('publishactivitymissing', $error->errorcode);
+            }
+        }
+        $this->assertSame(0, $DB->count_records('quiz', ['course' => $course->id]));
+    }
+
     public function test_creation_persists_behaviour_and_during_attempt_feedback(): void {
         global $DB, $USER;
         $this->resetAfterTest();
@@ -99,6 +143,8 @@ final class create_quiz_test extends \advanced_testcase {
     public function test_a_question_moodle_refuses_leaves_no_quiz_behind(): void {
         global $DB, $USER;
         $this->resetAfterTest();
+        // The bridge's rollback must be the outermost transaction, as in a web service call, not the test's wrapper.
+        $this->preventResetByRollback();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $quizcount = $DB->count_records('quiz');

@@ -5,7 +5,7 @@ import { notifyDone, notifyFailed } from "../lib/notify";
 import { BookOpenText, ChevronDown, Clapperboard, Ellipsis, Layers, Pencil, Plus, Trash2, Unlink } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../components/ui/dropdown-menu";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -20,15 +20,12 @@ import {
   generateFlashcards,
   generateModule,
   generateVideo,
-  getMoodleAccount,
-  MOODLE_ACCOUNT_CHANGED_EVENT,
   linkMoodleCourse,
   listCourses,
   listDocuments,
   listFlashcardSets,
   listModules,
   listVideos,
-  renameCourse,
   retryJob,
   listMoodleCourses,
   unlinkMoodleCourse,
@@ -39,7 +36,6 @@ import {
   type FlashcardSetSummary,
   type ModuleConcept,
   type ModuleSummary,
-  type MoodleAccount,
   type MoodleCourse,
   type VideoSummary,
 } from "../api";
@@ -47,15 +43,15 @@ import { AppShell } from "../components/AppShell";
 import { openAccountMenu } from "../lib/accountMenu";
 import { CourseChat } from "../components/CourseChat";
 import { ChatFeedbackList } from "../components/ChatFeedbackList";
-import type { MoodleAccountState } from "../components/MoodleAccountSection";
+import { RenameCourseForm } from "../components/RenameCourseForm";
 import { GenerateDialog, type GenerateKind, type GenerateChoice } from "../components/GenerateDialog";
 import { focusReturnTarget } from "../lib/focusReturn";
+import { createLimiter } from "../lib/limiter";
+import { useMoodleAccount } from "../lib/useMoodleAccount";
 import {
-  createCourseSchema,
   isMediaUpload,
   linkMoodleCourseSchema,
   uploadDocumentSchema,
-  type CreateCourseFormValues,
   type LinkMoodleCourseFormValues,
   type UploadDocumentFormValues,
 } from "../lib/formSchemas";
@@ -73,9 +69,10 @@ const STATUS_LABEL: Record<string, string> = {
 // still being generated": survives a page refresh, navigation and other tabs,
 // unlike component or store state.
 const DOCUMENT_POLL_INTERVAL_MS = 3000;
+const MODULE_LOAD_CONCURRENCY = 4;
 
 function isPipelineActive(doc: DocumentInfo): boolean {
-  return doc.status === "uploaded" || doc.status === "processing";
+  return doc.status === "uploaded" || doc.status === "processing" || doc.status === "chunked";
 }
 
 // The list can be narrowed to what needs attention. "Lỗi" also catches a ready document whose
@@ -92,7 +89,7 @@ const FILTER_LABEL: Record<StatusFilter, string> = {
 function matchesFilter(doc: DocumentInfo, filter: StatusFilter): boolean {
   switch (filter) {
     case "processing":
-      return doc.status === "uploaded" || doc.status === "processing" || doc.status === "chunked";
+      return isPipelineActive(doc);
     case "ready":
       return doc.status === "embedded";
     case "failed":
@@ -260,27 +257,76 @@ interface CoursePageSetters {
   setModulesByDoc: (modules: Record<string, ModuleSummary[]>) => void;
   setFlashcardSets: (sets: FlashcardSetSummary[]) => void;
   setVideos: (videos: VideoSummary[]) => void;
+  onCoreLoaded?: () => void;
 }
 
-// Hands over the documents as soon as they arrive and their modules a moment
-// later, so the list appears without waiting for one request per document.
-async function loadCoursePage(courseId: string, apply: CoursePageSetters) {
-  const [courses, docs, sets, videos] = await Promise.all([
+// Shared course-load boundary for initial load and refreshes: releases the document list as soon
+// as core course data arrives, confirms idle zero-count snapshots before skipping listModules
+// (closing the backend module_count/generating race), shares one concurrency limiter, and drops
+// stale responses from superseded refreshes.
+async function loadCoursePage(
+  courseId: string,
+  limiter: ReturnType<typeof createLimiter>,
+  isStale: () => boolean,
+  apply: CoursePageSetters,
+) {
+  const [courses, initialDocs, sets, videos] = await Promise.all([
     listCourses(), listDocuments(courseId), listFlashcardSets(courseId), listVideos(courseId),
   ]);
+  if (isStale()) return;
+
   apply.setCourse(courses.find((c) => c.id === courseId) ?? null);
-  apply.setDocuments(docs);
+  apply.setDocuments(initialDocs);
   apply.setFlashcardSets(sets);
   apply.setVideos(videos);
-  const entries = await Promise.all(
-    docs.map(async (d) => [d.id, await listModules(d.id)] as const),
+  apply.onCoreLoaded?.();
+
+  let docs = initialDocs;
+  if (docs.some((d) => d.status === "embedded" && d.module_count === 0 && !d.generating)) {
+    try {
+      const confirmed = await listDocuments(courseId);
+      if (isStale()) return;
+      docs = confirmed;
+      apply.setDocuments(docs);
+    } catch {
+      if (isStale()) return;
+    }
+  }
+
+  const withModules = docs.filter((d) => d.module_count > 0);
+  if (withModules.length === 0) {
+    if (!isStale()) apply.setModulesByDoc({});
+    return;
+  }
+  const results = await Promise.allSettled(
+    withModules.map((d) => limiter.run(async () => [d.id, await listModules(d.id)] as const, isStale)),
   );
+  if (isStale()) return;
+  const entries = results.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
   apply.setModulesByDoc(Object.fromEntries(entries));
+  if (results.some((r) => r.status === "rejected")) {
+    notifyFailed("Không tải được danh sách mô-đun của một số tài liệu.");
+  }
 }
 
+// Keyed by the course, so moving to another course starts fresh without keeping old state or errors.
 export function CourseDetailPage() {
   const { courseId } = useParams<{ courseId: string }>();
+  return <CourseDetail key={courseId} courseId={courseId} />;
+}
+
+function CourseDetail({ courseId }: { courseId?: string }) {
   const navigate = useNavigate();
+  const limiter = useMemo(() => createLimiter(MODULE_LOAD_CONCURRENCY), []);
+  const loadSeq = useRef(0);
+  const unmounted = useRef(false);
+  useEffect(() => {
+    unmounted.current = false;
+    return () => {
+      unmounted.current = true;
+      loadSeq.current += 1;
+    };
+  }, []);
   const [course, setCourse] = useState<Course | null>(null);
   const [renamingCourse, setRenamingCourse] = useState(false);
   const [deletingCourse, setDeletingCourse] = useState(false);
@@ -320,39 +366,36 @@ export function CourseDetailPage() {
   const nextPending = useRef(0);
   const refresh = useCallback(async () => {
     if (!courseId) return;
-    await loadCoursePage(courseId, { setCourse, setDocuments, setModulesByDoc, setFlashcardSets, setVideos });
-  }, [courseId]);
+    const seq = ++loadSeq.current;
+    await loadCoursePage(courseId, limiter, () => unmounted.current || seq !== loadSeq.current, {
+      setCourse, setDocuments, setModulesByDoc, setFlashcardSets, setVideos,
+    });
+  }, [courseId, limiter]);
 
   // The first load drops whatever arrives after the page has gone, and sets
   // state only from promise callbacks.
   useEffect(() => {
     let cancelled = false;
-    const guarded =
-      <T,>(set: (value: T) => void) =>
-      (value: T) => {
-        if (!cancelled) set(value);
-      };
+    const seq = ++loadSeq.current;
+    const isStale = () => cancelled || unmounted.current || seq !== loadSeq.current;
     const first = courseId
-      ? loadCoursePage(courseId, {
-          setCourse: guarded(setCourse),
-          setDocuments: guarded(setDocuments),
-          setModulesByDoc: guarded(setModulesByDoc),
-          setFlashcardSets: guarded(setFlashcardSets),
-          setVideos: guarded(setVideos),
+      ? loadCoursePage(courseId, limiter, isStale, {
+          setCourse, setDocuments, setModulesByDoc, setFlashcardSets, setVideos,
+          onCoreLoaded: () => { if (!isStale()) setLoading(false); },
         })
-      : Promise.resolve();
-    first
+      : Promise.resolve().then(() => { if (!cancelled) setLoading(false); });
+    first.catch(() => {
       // An empty list after a failed load would read "no documents yet": say it failed instead.
-      .catch(() => {
-        if (!cancelled) setLoadFailed(true);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+      if (!isStale()) {
+        setLoadFailed(true);
+        setLoading(false);
+      }
+    });
     return () => {
       cancelled = true;
+      loadSeq.current += 1;
     };
-  }, [courseId, attempt]);
+  }, [courseId, limiter, attempt]);
 
   function retryLoad() {
     setLoading(true);
@@ -709,8 +752,9 @@ export function CourseDetailPage() {
       ) : undefined}
     >
       {renamingCourse && course && (
-        <CourseRenameBar
+        <RenameCourseForm
           course={course}
+          className="mb-6"
           onDone={async (renamed) => {
             setRenamingCourse(false);
             if (renamed) await refresh().catch(() => notifyFailed("Không tải lại được thông tin môn học, hãy tải lại trang."));
@@ -720,10 +764,10 @@ export function CourseDetailPage() {
       <GenerateDialog {...dialogProps("module")} documentId={asking?.document.id} onGenerate={(language, instructions, { modelAlias, concept }) => {
         if (asking) void handleGenerate(asking.document, language, instructions, modelAlias, concept);
       }} />
-      <GenerateDialog {...dialogProps("flashcards")} onGenerate={(language, focus, { modelAlias }) => {
+      <GenerateDialog {...dialogProps("flashcards")} documentId={asking?.document.id} onGenerate={(language, focus, { modelAlias }) => {
         if (asking) void handleGenerateFlashcards(asking.document, language, focus, modelAlias);
       }} />
-      <GenerateDialog {...dialogProps("video")} onGenerate={(language, focus, choice) => {
+      <GenerateDialog {...dialogProps("video")} documentId={asking?.document.id} onGenerate={(language, focus, choice) => {
         if (asking) void handleGenerateVideo(asking.document, language, focus, choice);
       }} />
       {course && course.is_owner !== false && <MoodleLinkSection course={course} onLinked={refresh} />}
@@ -799,6 +843,10 @@ export function CourseDetailPage() {
           <p role="alert" className="danger-text">Không tải được tài liệu của môn học.</p>
           <button type="button" onClick={retryLoad} className="ui-button mt-3">Thử lại</button>
         </div>
+      ) : documents.length === 0 ? (
+        <p className="course-empty">Chưa có tài liệu. Tải tài liệu lên để bắt đầu.</p>
+      ) : visibleDocuments.length === 0 ? (
+        <p className="course-empty">Không có tài liệu nào ở trạng thái này.</p>
       ) : (
         <ul className="doc-list">
           {visibleDocuments.map((d) => (
@@ -921,12 +969,6 @@ export function CourseDetailPage() {
               )}
             </li>
           ))}
-          {documents.length === 0 && (
-            <p className="course-empty">Chưa có tài liệu. Tải tài liệu lên để bắt đầu.</p>
-          )}
-          {documents.length > 0 && visibleDocuments.length === 0 && (
-            <p className="course-empty">Không có tài liệu nào ở trạng thái này.</p>
-          )}
         </ul>
       )}
       {courseId && !loading && <ChatFeedbackList key={courseId} courseId={courseId} />}
@@ -946,73 +988,10 @@ export function CourseDetailPage() {
   );
 }
 
-function CourseRenameBar({ course, onDone }: { course: Course; onDone: (renamed: boolean) => void }) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<CreateCourseFormValues>({ resolver: zodResolver(createCourseSchema), defaultValues: { name: course.name } });
-
-  async function save({ name }: CreateCourseFormValues) {
-    if (name === course.name) return onDone(false);
-    try {
-      await renameCourse(course.id, name);
-    } catch (err) {
-      notifyFailed(apiErrorMessage(err, "Đổi tên môn học thất bại"));
-      return;
-    }
-    notifyDone(`Đã đổi tên thành "${name}".`);
-    onDone(true);
-  }
-
-  return (
-    <form
-      onSubmit={handleSubmit(save)}
-      noValidate
-      className="course-create course-rename mb-6"
-      onKeyDown={(e) => { if (e.key === "Escape") onDone(false); }}
-    >
-      <input {...register("name")} aria-label="Tên môn học" autoFocus className="ui-input min-w-0 flex-1" />
-      <button disabled={isSubmitting} className="ui-button primary">{isSubmitting ? "Đang lưu…" : "Lưu"}</button>
-      <button type="button" onClick={() => onDone(false)} className="ui-button">Hủy</button>
-      {errors.name && <p className="basis-full text-sm danger-text">{errors.name.message}</p>}
-    </form>
-  );
-}
-
 function MoodleLinkSection({ course, onLinked }: { course: Course; onLinked: () => void }) {
   // The account is linked from the account menu; here we reflect all 4 lecturer states so it stays
   // obvious why courses cannot be picked yet or which Moodle course is linked.
-  const [accountInfo, setAccountInfo] = useState<MoodleAccount | null>(null);
-  const lastAccount = useRef<MoodleAccount | null>(null);
-  const account: MoodleAccountState = accountInfo?.status ?? "unknown";
-  const [reloads, setReloads] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    let timer: number | undefined;
-    async function loadAccount() {
-      try {
-        const answer = await getMoodleAccount();
-        if (!cancelled && answer) {
-          lastAccount.current = answer;
-          setAccountInfo(answer);
-        }
-      } catch {
-        // Keep the last confirmation state until Moodle can be reached again.
-      } finally {
-        if (!cancelled && lastAccount.current?.status === "pending") {
-          timer = window.setTimeout(() => void loadAccount(), 5000);
-        }
-      }
-    }
-    void loadAccount();
-    return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [reloads]);
-  useEffect(() => {
-    const reload = () => setReloads((n) => n + 1);
-    window.addEventListener(MOODLE_ACCOUNT_CHANGED_EVENT, reload);
-    return () => window.removeEventListener(MOODLE_ACCOUNT_CHANGED_EVENT, reload);
-  }, []);
+  const { account: accountInfo, status: account } = useMoodleAccount();
 
   const [courses, setCourses] = useState<MoodleCourse[]>([]);
   const [busy, setBusy] = useState(false);

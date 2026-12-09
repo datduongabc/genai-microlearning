@@ -1,8 +1,9 @@
 import { ConfirmHost } from "./components/ConfirmHost";
 import { Toaster } from "./components/ui/sonner";
 import { useEffect } from "react";
-import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider, useRouteError } from "react-router-dom";
+import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider, useLocation, useRouteError } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
+import { useAuth } from "./auth/useAuth";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -42,9 +43,40 @@ function RethrowRouteError(): never {
   throw useRouteError();
 }
 
+const PUBLIC_ROUTES = new Set(["/login", "/register", "/lti/launch"]);
+
+// Prefetches only the chunks the signed-in role can open, and never while a public route such as
+// /login is visible (including after pressing Back with an active session).
+function RoutePrefetch() {
+  const { token, user } = useAuth();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!token || !user || PUBLIC_ROUTES.has(pathname)) return;
+    const loaders = user.can_author === false
+      ? [loadLearnerChat, loadLearnFlashcards, loadLearnVideo]
+      : [
+          loadCourses, loadCourse, loadStudies, loadModule, loadFlashcards, loadVideo,
+          ...(user.is_admin ? [loadAdmin] : []),
+        ];
+    const prefetch = () => { for (const load of loaders) void load().catch(() => {}); };
+    const timer = window.setTimeout(prefetch, 1500);
+    return () => window.clearTimeout(timer);
+  }, [token, user, pathname]);
+  return null;
+}
+
+function RootLayout() {
+  return (
+    <>
+      <RoutePrefetch />
+      <PageChange />
+    </>
+  );
+}
+
 // A data router, so that an editor can ask before its unsaved edits are left (useBlocker).
 const router = createBrowserRouter(createRoutesFromElements(
-  <Route element={<PageChange />} errorElement={<RethrowRouteError />}>
+  <Route element={<RootLayout />} errorElement={<RethrowRouteError />}>
     <Route path="/login" element={<LoginPage />} />
     <Route path="/register" element={<RegisterPage />} />
     <Route path="/lti/launch" element={<LtiLaunchPage />} />
@@ -73,13 +105,6 @@ const router = createBrowserRouter(createRoutesFromElements(
 
 // AuthProvider wraps the router: the routes need the session, and nothing in it needs the router.
 function App() {
-  // The split pages are fetched once the first screen is up, so the first visit to one after a
-  // reload does not blank the whole window, sidebar included, while its code downloads.
-  useEffect(() => {
-    const prefetch = () => { for (const load of [loadCourses, loadCourse, loadStudies, loadModule, loadFlashcards, loadVideo, loadAdmin, loadLearnerChat, loadLearnFlashcards, loadLearnVideo]) void load().catch(() => {}); };
-    const timer = window.setTimeout(prefetch, 1500);
-    return () => window.clearTimeout(timer);
-  }, []);
   return (
     <AuthProvider>
       <ErrorBoundary>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api'
 import type { VideoDetail } from '../../api'
@@ -71,5 +71,107 @@ describe('App', () => {
 
     expect(await screen.findByText('Đã có phiên bản mới, tải lại trang.')).toBeInTheDocument()
     vi.doUnmock('../../pages/CoursesPage')
+  })
+
+  it('prefetches off-route chunks strictly by role and never on /login even with an active session (C14)', async () => {
+    vi.useFakeTimers()
+    const adminLoaded = vi.fn()
+    const coursesLoaded = vi.fn()
+    const learnFlashcardsLoaded = vi.fn()
+    const installMocks = () => {
+      vi.resetModules()
+      vi.doMock('../../pages/AdminPage', () => { adminLoaded(); return { AdminPage: () => <p>Admin</p> } })
+      vi.doMock('../../pages/CoursesPage', () => { coursesLoaded(); return { CoursesPage: () => <p>Courses</p> } })
+      vi.doMock('../../pages/LearnFlashcardsPage', () => { learnFlashcardsLoaded(); return { LearnFlashcardsPage: () => <p>LearnFC</p> } })
+      vi.doMock('../../pages/StudiesPage', () => ({ StudiesPage: () => <p>Studies</p>, BlindRatingPage: () => <p>Blind</p> }))
+      vi.doMock('../../pages/LearnerChatPage', () => ({ LearnerChatPage: () => <p>Learn</p> }))
+    }
+    vi.mocked(api.getAuthOptions).mockResolvedValue({ self_registration: false })
+    try {
+      // Unauthenticated on /login: nothing prefetched.
+      installMocks()
+      localStorage.clear()
+      window.history.pushState(null, '', '/login')
+      const { default: AppUnauth } = await import('../../App')
+      const unauthView = render(<AppUnauth />)
+      await act(async () => { await Promise.resolve() })
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+      expect(adminLoaded).not.toHaveBeenCalled()
+      expect(coursesLoaded).not.toHaveBeenCalled()
+      expect(learnFlashcardsLoaded).not.toHaveBeenCalled()
+      unauthView.unmount()
+
+      // Signed-in lecturer on /login (e.g., pressed Back right after login): still no prefetch.
+      installMocks()
+      localStorage.setItem('auth', JSON.stringify({
+        token: 't', refreshToken: 'r', user: { id: 'u1', email: 'lan@x.edu', name: 'Lan', can_author: true, is_admin: true },
+      }))
+      window.history.pushState(null, '', '/login')
+      const { default: AppSignedInLogin } = await import('../../App')
+      const signedInLoginView = render(<AppSignedInLogin />)
+      await act(async () => { await Promise.resolve() })
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+      expect(adminLoaded).not.toHaveBeenCalled()
+      expect(coursesLoaded).not.toHaveBeenCalled()
+      expect(learnFlashcardsLoaded).not.toHaveBeenCalled()
+      signedInLoginView.unmount()
+
+      // Learner (can_author: false) on /learn: prefetches off-route learner chunk, never courses or admin.
+      installMocks()
+      localStorage.setItem('auth', JSON.stringify({
+        token: 't', refreshToken: 'r', user: { id: 's1', email: 'sv@x.edu', name: 'SV', can_author: false, is_admin: false },
+      }))
+      window.history.pushState(null, '', '/learn')
+      const { default: AppLearner } = await import('../../App')
+      const learnerView = render(<AppLearner />)
+      await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+      expect(screen.getByText('Learn')).toBeInTheDocument()
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+      expect(learnFlashcardsLoaded).toHaveBeenCalledTimes(1)
+      expect(coursesLoaded).not.toHaveBeenCalled()
+      expect(adminLoaded).not.toHaveBeenCalled()
+      learnerView.unmount()
+
+      // Lecturer (can_author: true, is_admin: false) on /studies: prefetches off-route CoursesPage, never AdminPage.
+      installMocks()
+      coursesLoaded.mockClear()
+      adminLoaded.mockClear()
+      localStorage.setItem('auth', JSON.stringify({
+        token: 't', refreshToken: 'r', user: { id: 'u1', email: 'lan@x.edu', name: 'Lan', can_author: true, is_admin: false },
+      }))
+      window.history.pushState(null, '', '/studies')
+      const { default: AppLecturer } = await import('../../App')
+      const lecturerView = render(<AppLecturer />)
+      await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+      expect(screen.getByText('Studies')).toBeInTheDocument()
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+      expect(coursesLoaded).toHaveBeenCalledTimes(1)
+      expect(adminLoaded).not.toHaveBeenCalled()
+      lecturerView.unmount()
+
+      // Admin (can_author: true, is_admin: true) on /studies: prefetches off-route CoursesPage AND AdminPage.
+      installMocks()
+      coursesLoaded.mockClear()
+      adminLoaded.mockClear()
+      localStorage.setItem('auth', JSON.stringify({
+        token: 't', refreshToken: 'r', user: { id: 'a1', email: 'admin@x.edu', name: 'Admin', can_author: true, is_admin: true },
+      }))
+      window.history.pushState(null, '', '/studies')
+      const { default: AppAdmin } = await import('../../App')
+      const adminView = render(<AppAdmin />)
+      await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+      expect(screen.getByText('Studies')).toBeInTheDocument()
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+      expect(coursesLoaded).toHaveBeenCalledTimes(1)
+      expect(adminLoaded).toHaveBeenCalledTimes(1)
+      adminView.unmount()
+    } finally {
+      vi.doUnmock('../../pages/AdminPage')
+      vi.doUnmock('../../pages/CoursesPage')
+      vi.doUnmock('../../pages/LearnFlashcardsPage')
+      vi.doUnmock('../../pages/StudiesPage')
+      vi.doUnmock('../../pages/LearnerChatPage')
+      vi.useRealTimers()
+    }
   })
 })

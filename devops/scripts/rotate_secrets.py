@@ -6,6 +6,7 @@ Postgres, Moodle's config.php (written once at install) and the admin account in
 Moodle's database. Changing .env alone leaves the rest on the old value or stops the
 services from connecting, which is why this is a script and not a checklist.
 
+    python devops/scripts/rotate_secrets.py --init       fill empty secrets before first compose up
     python devops/scripts/rotate_secrets.py              rotate all four passwords
     python devops/scripts/rotate_secrets.py --dry-run    say what would change, touch nothing
     python devops/scripts/rotate_secrets.py --only worker,moodle-admin
@@ -67,6 +68,48 @@ def generate_password(length: int = 32, *, for_moodle: bool = False) -> str:
         if (re.search(r"[a-z]", password) and re.search(r"[A-Z]", password)
                 and re.search(r"\d", password) and re.search(r"[_-]", password)):
             return password
+
+
+def generate_moodle_token(length: int = 32) -> str:
+    """32 alphanumeric characters matching Moodle's web service token format (configure-webservice.php)."""
+    return "".join(secrets.choice(LETTERS_DIGITS) for _ in range(length))
+
+
+def init_secrets(env: dict[str, str]) -> dict[str, str]:
+    """Generate initial random values for any unset/empty secrets in a fresh .env."""
+    new: dict[str, str] = {}
+    for key in ("DATABASE_PASSWORD", "APP_RUNTIME_DB_PASSWORD", "APP_WORKER_DB_PASSWORD"):
+        if not env.get(key):
+            new[key] = generate_password()
+    if not env.get("MOODLE_DB_PASSWORD"):
+        if moodle_uses_owner_role(env):
+            owner_pw = new.get("DATABASE_PASSWORD") or env.get("DATABASE_PASSWORD")
+            if owner_pw:
+                new["MOODLE_DB_PASSWORD"] = owner_pw
+        else:
+            new["MOODLE_DB_PASSWORD"] = generate_password()
+    if not env.get("MOODLE_ADMIN_PASSWORD"):
+        new["MOODLE_ADMIN_PASSWORD"] = generate_password(for_moodle=True)
+    if not env.get("SECRET_KEY"):
+        new["SECRET_KEY"] = generate_password(48)
+    if not env.get("LLM_GATEWAY_KEY"):
+        new["LLM_GATEWAY_KEY"] = "sk-" + generate_password(32)
+    if not env.get("MOODLE_TOKEN"):
+        new["MOODLE_TOKEN"] = generate_moodle_token()
+    return new
+
+
+def _write_secret_file(path: pathlib.Path, content: str) -> None:
+    """Write a secret-bearing file with mode 0600 from creation so it is never world-readable."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.chmod(fd, 0o600)
+        handle = os.fdopen(fd, "w", encoding="utf-8", newline="")
+    except Exception:
+        os.close(fd)
+        raise
+    with handle:
+        handle.write(content)
 
 
 def _strip_quotes(raw: str) -> tuple[str, str]:
@@ -193,9 +236,15 @@ def _container(service: str) -> str:
 
 
 def _set_database_passwords(env: dict[str, str], new: dict[str, str]) -> None:
+    db_user = env.get("DATABASE_USER", "")
+    db_name = env.get("DATABASE_NAME", "")
+    if not db_user or not SAFE.fullmatch(db_user):
+        raise ValueError("DATABASE_USER contains characters that are not safe for SQL identifiers")
+    if not db_name or not SAFE.fullmatch(db_name):
+        raise ValueError("DATABASE_NAME contains characters that are not safe for SQL identifiers")
     statements = []
     if "DATABASE_PASSWORD" in new:
-        statements.append(f'ALTER ROLE "{env["DATABASE_USER"]}" PASSWORD \'{new["DATABASE_PASSWORD"]}\';')
+        statements.append(f'ALTER ROLE "{db_user}" PASSWORD \'{new["DATABASE_PASSWORD"]}\';')
     for variable, role in (("APP_RUNTIME_DB_PASSWORD", "app_runtime"), ("APP_WORKER_DB_PASSWORD", "app_worker")):
         if variable in new:
             # A role that does not exist yet is created by its migration with the password
@@ -205,7 +254,7 @@ def _set_database_passwords(env: dict[str, str], new: dict[str, str]) -> None:
                 f"ALTER ROLE {role} PASSWORD '{new[variable]}'; END IF; END $$;"
             )
     if statements:
-        _docker(["exec", "-i", _container(DB_SERVICE), "psql", "-U", env["DATABASE_USER"], "-d", env["DATABASE_NAME"],
+        _docker(["exec", "-i", _container(DB_SERVICE), "psql", "-U", db_user, "-d", db_name,
                  "-v", "ON_ERROR_STOP=1"], stdin="\n".join(statements) + "\n")
 
 
@@ -235,7 +284,9 @@ def _wait_for_backend(seconds: int = 180) -> bool:
 
 def build_parser() -> argparse.ArgumentParser:
     """Tách khỏi main() để test đọc được giá trị mặc định mà không phải dò văn bản --help."""
-    parser = argparse.ArgumentParser(description="Rotate the database and Moodle admin passwords.")
+    parser = argparse.ArgumentParser(description="Rotate or initialize the database and service secrets.")
+    parser.add_argument("--init", action="store_true",
+                        help="generate initial random values for empty secrets in .env without Docker running")
     parser.add_argument("--dry-run", action="store_true", help="say what would change and touch nothing")
     parser.add_argument("--only", default=",".join(KINDS), help=f"comma separated subset of: {', '.join(KINDS)}")
     # Hai mặc định này phải trỏ đúng chỗ tệp thật đang nằm, vì người chạy script để rotate
@@ -263,6 +314,32 @@ def main(argv: list[str] | None = None) -> int:
         if required not in env:
             parser.error(f"{required} is not set in {env_path}")
 
+    if args.init:
+        new = init_secrets(env)
+        sync_urls = {
+            key: env[key]
+            for key in ("DATABASE_PASSWORD", "APP_RUNTIME_DB_PASSWORD", "APP_WORKER_DB_PASSWORD")
+            if key not in new and env.get(key) and "<mat-khau>" in env_text
+        }
+        to_write = {**sync_urls, **new}
+        if not to_write:
+            print(f"All initial secrets are already set in {env_path.name}.")
+            if not args.dry_run:
+                os.chmod(env_path, 0o600)
+            return 0
+        print("Secrets to initialize:")
+        for name, value in new.items():
+            print(f"  {name}: not set yet -> new value of {len(value)} characters")
+        if args.dry_run:
+            print("Dry run: nothing was changed.")
+            return 0
+        new_env_text = update_env(env_text, to_write)
+        staged = env_path.with_name(env_path.name + ".rotating")
+        _write_secret_file(staged, new_env_text)
+        os.replace(staged, env_path)
+        print(f"{env_path.name} initialized (mode 0600). Nothing was printed.")
+        return 0
+
     new = {KINDS[name]: generate_password(for_moodle=name == "moodle-admin") for name in chosen}
     old = {name: env[name] for name in new if name in env}
 
@@ -278,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
 
     new_env_text = update_env(env_text, new)
     staged = env_path.with_name(env_path.name + ".rotating")
-    staged.write_text(new_env_text, encoding="utf-8", newline="")
+    _write_secret_file(staged, new_env_text)
     try:
         print("Setting the new passwords on the database roles...")
         _set_database_passwords(env, new)

@@ -4,15 +4,19 @@ question that failed the quality gate). No Moodle link is needed: that is what t
 
 import io
 import json
+import tempfile
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 from io import BytesIO
+from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
 from bs4 import BeautifulSoup
 from fastapi.testclient import TestClient
+from lxml import etree
+from playwright.sync_api import sync_playwright
 from pptx import Presentation
 
 from app.auth.security import create_access_token
@@ -28,7 +32,28 @@ from tests.integration.test_moodle_publish_book import (
 )
 
 client = TestClient(app)
-NS = {"cp": "http://www.imsproject.org/xsd/imscp_rootv1p1p2", "adlcp": "http://www.adlnet.org/xsd/adlcp_rootv1p2"}
+NS = {
+    "cp": "http://www.imsproject.org/xsd/imscp_rootv1p1p2",
+    "adlcp": "http://www.adlnet.org/xsd/adlcp_rootv1p2",
+    "imsmd": "http://www.imsglobal.org/xsd/imsmd_rootv1p2p1",
+}
+PACKAGE_LANGUAGE = "cp:metadata/imsmd:lom/imsmd:general/imsmd:language"
+# The SCORM 1.2 schemas (ADL, IMS CP 1.1.2, IMS MD 1.2.1) the package ships at its root.
+SCORM_SCHEMAS = ["adlcp_rootv1p2.xsd", "ims_xml.xsd", "imscp_rootv1p1p2.xsd", "imsmd_rootv1p2p1.xsd"]
+
+
+def validate_with_packaged_schemas(archive: zipfile.ZipFile) -> None:
+    """Validate the manifest exactly as shipped, resolving each schema it names relative to the package root."""
+    with tempfile.TemporaryDirectory() as root:
+        archive.extractall(root)
+        manifest = etree.parse(Path(root) / "imsmanifest.xml").getroot()
+        locations = manifest.get("{http://www.w3.org/2001/XMLSchema-instance}schemaLocation").split()
+        imports = "".join(
+            f'<xsd:import namespace="{namespace}" schemaLocation="{(Path(root) / location).as_uri()}"/>'
+            for namespace, location in zip(locations[::2], locations[1::2], strict=True)
+        )
+        driver = etree.fromstring(f'<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">{imports}</xsd:schema>')
+        etree.XMLSchema(driver).assertValid(manifest)
 
 
 @pytest.fixture
@@ -48,7 +73,8 @@ def export(p: Published, module_id, headers=None):
 
 def unpack(response) -> tuple[ET.Element, BeautifulSoup, dict]:
     archive = zipfile.ZipFile(io.BytesIO(response.content))
-    assert sorted(archive.namelist()) == ["imsmanifest.xml", "index.html"]
+    assert sorted(archive.namelist()) == sorted(["imsmanifest.xml", "index.html", *SCORM_SCHEMAS])
+    validate_with_packaged_schemas(archive)
     manifest = ET.fromstring(archive.read("imsmanifest.xml"))
     page = BeautifulSoup(archive.read("index.html").decode(), "html.parser")
     data = json.loads(page.find("script", id="module-data").string)
@@ -63,6 +89,7 @@ def test_the_package_is_one_sco_an_lms_can_import(owner):
     assert unquote(response.headers["content-disposition"]) == "attachment; filename*=UTF-8''Encapsulation - SCORM.zip"
     manifest, _, data = unpack(response)
     assert manifest.findtext("cp:metadata/cp:schemaversion", namespaces=NS) == "1.2"
+    assert manifest.findtext(PACKAGE_LANGUAGE, namespaces=NS) == "vi"
     resource = manifest.find("cp:resources/cp:resource", NS)
     assert resource.get("href") == "index.html"
     assert resource.get(f"{{{NS['adlcp']}}}scormtype") == "sco"
@@ -74,6 +101,7 @@ def test_the_package_is_one_sco_an_lms_can_import(owner):
 def test_the_page_has_the_reading_then_the_practice_then_the_quiz(owner):
     _, page, data = unpack(export(owner, full_module(owner)))
 
+    assert page.html["lang"] == "vi"
     headings = [h.get_text() for h in page.select("main > section > h2")]
     assert headings == ["Mục tiêu học tập", "Nội dung", "Slide", "Khái niệm", "Lợi ích", "Ví dụ", "Luyện tập", "Kiểm tra"]
     # The content's own headings sit under its chapter title.
@@ -181,6 +209,66 @@ def test_a_module_without_questions_is_still_a_valid_package(owner):
     assert data["quiz"] == [] and page.find(id="quiz-submit") is None
     with SessionLocal() as db:
         assert db.query(ModuleComponent).filter(ModuleComponent.module_id == module_id).count() == 1
+
+
+def test_scorm_english_package_uses_english_labels(owner):
+    manifest, page, _ = unpack(export(owner, full_module(owner, generation_payload={"output_language": "en"})))
+
+    assert manifest.findtext(PACKAGE_LANGUAGE, namespaces=NS) == "en"
+    assert page.html["lang"] == "en"
+    assert [str(h.string) for h in page.select("main > section > h2")][:3] == [
+        "Learning objective", "Content", "Slide",
+    ]
+    assert page.select_one("#quiz-0 legend").get_text() == "Question 1"
+    assert page.find(id="quiz-submit").get_text() == "Submit quiz"
+    assert page.find(id="lesson-complete") is None
+
+
+@pytest.mark.parametrize("with_practice", [False, True])
+def test_scorm_without_a_quiz_can_report_completion(owner, with_practice):
+    components = [(ComponentType.content, {"markdown": "Reading"}, [])]
+    if with_practice:
+        components.append((ComponentType.practice, {"questions": [{"passed": True}]}, [("Question", "Explanation")]))
+    module_id = owner.module(components=components, generation_payload={"output_language": "en"})
+    manifest, page, _ = unpack(export(owner, module_id))
+    assert manifest.find(".//adlcp:masteryscore", NS) is None
+
+    with sync_playwright() as playwright, playwright.chromium.launch() as browser:
+        learner = browser.new_page()
+        learner.set_content(str(page))
+        complete = learner.get_by_role("button", name="Mark complete")
+        assert complete.is_disabled()
+        assert learner.get_by_role("status").inner_text() == "Open the lesson in your LMS to mark it complete."
+
+        learner.evaluate("""() => {
+          window.committed = [];
+          window.allowCompletion = false;
+          const values = {'cmi.core.lesson_status': 'not attempted'};
+          window.API = {
+            LMSInitialize: () => 'true',
+            LMSGetValue: (key) => values[key],
+            LMSSetValue: (key, value) => { values[key] = value; return 'true'; },
+            LMSCommit: () => {
+              if (values['cmi.core.lesson_status'] === 'completed' && !window.allowCompletion) return 'false';
+              window.committed.push({...values});
+              return 'true';
+            },
+            LMSFinish: () => 'true',
+          };
+        }""")
+        learner.set_content(str(page))
+        assert learner.evaluate("window.committed") == [{"cmi.core.lesson_status": "incomplete"}]
+        complete = learner.get_by_role("button", name="Mark complete")
+        assert complete.count() == 1
+        complete.click()
+        assert complete.is_enabled()
+        assert learner.get_by_role("status").inner_text() == "Completion could not be saved. Please try again."
+        assert learner.evaluate("window.committed")[-1] == {"cmi.core.lesson_status": "incomplete"}
+        learner.evaluate("window.allowCompletion = true")
+        complete.click()
+        assert complete.is_disabled()
+        assert learner.get_by_role("status").inner_text() == "Lesson completed."
+        assert learner.evaluate("window.committed")[-1] == {"cmi.core.lesson_status": "completed"}
 
 
 @pytest.fixture

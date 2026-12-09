@@ -33,4 +33,28 @@ describe('usePolling', () => {
     await act(async () => { vi.advanceTimersByTime(5000) })
     expect(load).toHaveBeenCalledTimes(1)
   })
+
+  it('drops an in-flight result if polling turns off or unmounts before it arrives', async () => {
+    let resolveFirst!: (value: string) => void
+    let resolveSecond!: (value: string) => void
+    const load = vi.fn()
+      .mockReturnValueOnce(new Promise<string>((r) => { resolveFirst = r }))
+      .mockReturnValueOnce(new Promise<string>((r) => { resolveSecond = r }))
+    const applied: string[] = []
+    const { rerender, unmount } = renderHook(
+      ({ active }) => usePolling(active, load, (value: string) => { applied.push(value) }, 1000),
+      { initialProps: { active: true } },
+    )
+
+    await act(async () => { vi.advanceTimersByTime(1000) })
+    rerender({ active: false })
+    await act(async () => { resolveFirst('stale-after-inactive') })
+    expect(applied).toEqual([])
+
+    rerender({ active: true })
+    await act(async () => { vi.advanceTimersByTime(1000) })
+    unmount()
+    await act(async () => { resolveSecond('stale-after-unmount') })
+    expect(applied).toEqual([])
+  })
 })

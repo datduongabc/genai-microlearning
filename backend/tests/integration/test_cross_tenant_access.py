@@ -200,7 +200,7 @@ ATTACKS = [
     ("DELETE", "/modules/{module}", None, {}),
     ("PATCH", "/modules/{module}/components/{component}", None, {"json": {"content": {"markdown": "pwned"}, "version": 1}}),
     ("PATCH", "/modules/{module}/questions/{question}", None, {"json": {"stem": "pwned", "choices": ["A", "B"], "answer_key": 0, "explanation": "pwned", "version": 1}}),
-    ("POST", "/modules/{module}/publish-to-moodle", None, {"json": {"section_num": 0}}),
+    ("POST", "/modules/{module}/publish-to-moodle", None, {"json": {"section_id": 0}}),
     ("POST", "/flashcard-sets", {"document_id": "{document}"}, {"json": {"output_language": "vi"}}),
     ("GET", "/courses/{course}/flashcard-sets", None, {}),
     ("GET", "/flashcard-sets/{flashcard_set}", None, {}),

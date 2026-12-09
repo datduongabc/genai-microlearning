@@ -93,10 +93,10 @@ def test_a_moodle_course_id_outside_the_range_of_ids_is_refused(world, moodle_id
     assert response.status_code == 422
 
 
-@pytest.mark.parametrize("section", [-1, 1001, 10**9])
-def test_a_moodle_section_number_outside_a_sane_range_is_refused(world, section):
+@pytest.mark.parametrize("section", [-1, 2**53])
+def test_an_invalid_moodle_section_id_is_refused(world, section):
     response = client.post(
-        f"/modules/{world['module']}/publish-to-moodle", json={"section_num": section}, headers=world["headers"]
+        f"/modules/{world['module']}/publish-to-moodle", json={"section_id": section}, headers=world["headers"]
     )
 
     assert response.status_code == 422

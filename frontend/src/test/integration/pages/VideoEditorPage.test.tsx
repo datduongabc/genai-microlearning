@@ -683,4 +683,17 @@ describe('VideoEditorPage', () => {
     expect(screen.queryByLabelText('Tiêu đề cảnh 2')).not.toBeInTheDocument()
     expect(screen.queryByText(/có thay đổi chưa lưu/)).not.toBeInTheDocument()
   })
+
+  it('resets load error state when navigating to a different video id (C11)', async () => {
+    vi.mocked(api.getVideo)
+      .mockRejectedValueOnce(axiosFailure(500, 'boom'))
+      .mockResolvedValueOnce(video([scene(1)], { id: 'video-2', focus: 'Video hai' }))
+
+    const { router } = renderPage()
+    expect(await screen.findByText('Không tải được video.')).toBeInTheDocument()
+
+    await act(async () => { await router.navigate('/videos/video-2') })
+    expect(await screen.findByRole('button', { name: 'Sửa cảnh 1' })).toBeInTheDocument()
+    expect(screen.queryByText('Không tải được video.')).not.toBeInTheDocument()
+  })
 })
