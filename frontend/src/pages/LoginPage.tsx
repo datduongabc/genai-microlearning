@@ -9,10 +9,9 @@ import { loginSchema, type LoginFormValues } from "../lib/authSchemas";
 import { AuthLayout } from "../components/AuthLayout";
 import { useDocumentTitle } from "../lib/documentTitle";
 
-const SUPPORT_EMAIL = "dat.duongtandat385@gmail.com";
-
 export function LoginPage() {
   useDocumentTitle("Đăng nhập");
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL?.trim() || "";
   const selfRegistration = useSelfRegistration();
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -80,7 +79,11 @@ export function LoginPage() {
           <div className="flex items-center justify-between text-sm">
             <label htmlFor="login-password" className="font-medium">Mật khẩu</label>
             <span className="forgot">
-              <a href={`mailto:${SUPPORT_EMAIL}`} aria-describedby="forgot-tip" className="text-accent underline underline-offset-2">Quên mật khẩu?</a>
+              {supportEmail ? (
+                <a href={`mailto:${supportEmail}`} aria-describedby="forgot-tip" className="text-accent underline underline-offset-2">Quên mật khẩu?</a>
+              ) : (
+                <span tabIndex={0} aria-describedby="forgot-tip" className="text-accent underline underline-offset-2">Quên mật khẩu?</span>
+              )}
               <span id="forgot-tip" role="tooltip" className="tip">Liên hệ quản trị viên để đặt lại mật khẩu.</span>
             </span>
           </div>

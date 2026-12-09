@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { act } from 'react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -115,6 +115,53 @@ describe('MoodleAccountSection', () => {
       expect(screen.getByText('Chưa liên kết')).toBeInTheDocument()
       expect(screen.getByText('Tài khoản Moodle đã liên kết với một tài khoản khác.')).toBeInTheDocument()
       expect(screen.getByLabelText('Email Moodle')).toBeInTheDocument()
+    } finally { vi.useRealTimers() }
+  })
+
+  it('keeps polling after resubmitting a link request while pending, whether the resubmission succeeds or fails', async () => {
+    vi.useFakeTimers()
+    try {
+      let resolveInFlightGet!: (value: api.MoodleAccount) => void
+      const get = vi.spyOn(api, 'getMoodleAccount')
+        .mockResolvedValueOnce({ email: 'old@example.com', status: 'pending', confirmation_url: 'http://localhost:48081/confirm.php' })
+        .mockImplementationOnce(() => new Promise((resolve) => { resolveInFlightGet = resolve }))
+        .mockResolvedValueOnce({ email: 'new@example.com', status: 'pending', confirmation_url: 'http://localhost:48081/confirm2.php' })
+        .mockResolvedValue({ email: 'new@example.com', status: 'linked' })
+      vi.spyOn(api, 'requestMoodleLink')
+        .mockResolvedValueOnce({ email: 'new@example.com', status: 'pending', confirmation_url: 'http://localhost:48081/confirm2.php' })
+        .mockRejectedValueOnce(new Error('temporary error'))
+
+      render(<MoodleAccountSection />)
+      await act(async () => { await Promise.resolve() })
+      expect(screen.getByText('Chờ xác nhận trong Moodle')).toBeInTheDocument()
+
+      // Fire timer so GET #2 is in flight, then resubmit before GET #2 resolves.
+      await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+      expect(get).toHaveBeenCalledTimes(2)
+
+      fireEvent.change(screen.getByLabelText('Email Moodle'), { target: { value: 'new@example.com' } })
+      await act(async () => {
+        fireEvent.submit(screen.getByRole('button', { name: 'Yêu cầu liên kết' }).closest('form')!)
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+      // Stale GET #2 resolves with old state: must be ignored.
+      await act(async () => { resolveInFlightGet({ email: 'old@example.com', status: 'not_linked' }) })
+      expect(screen.getByText('Chờ xác nhận trong Moodle')).toBeInTheDocument()
+
+      // Polling must still be armed after resubmission returning pending.
+      await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+      expect(get).toHaveBeenCalledTimes(3)
+
+      // A failed resubmission while pending must also rearm polling.
+      await act(async () => {
+        fireEvent.submit(screen.getByRole('button', { name: 'Yêu cầu liên kết' }).closest('form')!)
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+      await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+      expect(get).toHaveBeenCalledTimes(4)
+      expect(screen.getByText('Đã liên kết')).toBeInTheDocument()
     } finally { vi.useRealTimers() }
   })
 })

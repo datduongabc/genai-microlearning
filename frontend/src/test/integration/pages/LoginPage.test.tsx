@@ -126,12 +126,31 @@ describe('LoginPage', () => {
     expect(screen.getByLabelText('Mật khẩu')).toHaveAttribute('autocomplete', 'current-password')
   })
 
-  it('offers open registration and admin support', async () => {
-    vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: true })
-    renderLoginPage()
-    expect(await screen.findByRole('link', { name: 'Đăng ký' })).toHaveAttribute('href', '/register')
-    expect(screen.getByRole('link', { name: 'Quên mật khẩu?' })).toHaveAttribute('href', expect.stringContaining('mailto:'))
-    expect(screen.getByRole('link', { name: 'Quên mật khẩu?' })).toHaveAccessibleDescription('Liên hệ quản trị viên để đặt lại mật khẩu.')
+  it('offers open registration and configured admin support mailto link', async () => {
+    vi.stubEnv('VITE_SUPPORT_EMAIL', 'support@uni.edu.vn')
+    try {
+      vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: true })
+      renderLoginPage()
+      expect(await screen.findByRole('link', { name: 'Đăng ký' })).toHaveAttribute('href', '/register')
+      expect(screen.getByRole('link', { name: 'Quên mật khẩu?' })).toHaveAttribute('href', 'mailto:support@uni.edu.vn')
+      expect(screen.getByRole('link', { name: 'Quên mật khẩu?' })).toHaveAccessibleDescription('Liên hệ quản trị viên để đặt lại mật khẩu.')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('keeps admin contact guidance readable without a broken mailto link when VITE_SUPPORT_EMAIL is unset', async () => {
+    vi.stubEnv('VITE_SUPPORT_EMAIL', '')
+    try {
+      vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: false })
+      renderLoginPage()
+      await waitFor(() => expect(api.getAuthOptions).toHaveBeenCalled())
+      expect(screen.queryByRole('link', { name: 'Quên mật khẩu?' })).not.toBeInTheDocument()
+      expect(screen.getByText('Quên mật khẩu?')).toHaveAccessibleDescription('Liên hệ quản trị viên để đặt lại mật khẩu.')
+      expect(screen.getByRole('tooltip')).toHaveTextContent('Liên hệ quản trị viên để đặt lại mật khẩu.')
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 
   it('drops the sign-up link when registration is closed', async () => {

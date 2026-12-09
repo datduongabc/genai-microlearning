@@ -6,11 +6,12 @@ export function usePolling<T>(active: boolean, load: () => Promise<T>, apply: (v
   // One read at a time: on a slow server a read started while another is out could answer first,
   // and the older answer arriving after it would put the old status back.
   const reading = useRef(false)
-  const tick = useEffectEvent(async () => {
+  const tick = useEffectEvent(async (isCancelled: () => boolean) => {
     if (reading.current) return
     reading.current = true
     try {
-      apply(await load())
+      const value = await load()
+      if (!isCancelled()) apply(value)
     } catch {
       // transient failure: the next tick retries
     } finally {
@@ -19,7 +20,11 @@ export function usePolling<T>(active: boolean, load: () => Promise<T>, apply: (v
   })
   useEffect(() => {
     if (!active) return
-    const timer = setInterval(() => void tick(), intervalMs)
-    return () => clearInterval(timer)
+    let cancelled = false
+    const timer = setInterval(() => void tick(() => cancelled), intervalMs)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
   }, [active, intervalMs])
 }

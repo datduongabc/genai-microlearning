@@ -24,6 +24,7 @@ import { notifyDone, notifyFailed } from '../lib/notify'
 import { editorTitle } from '../lib/editorTitle'
 import { createLimiter } from '../lib/limiter'
 import { confirmLeave, useLeaveGuard } from '../lib/useLeaveGuard'
+import { usePolling } from '../lib/usePolling'
 import { editsKey, estimatedSeconds, newScene, toDrafts, toEdits, type SceneDraft } from '../lib/videoDraft'
 
 // One toast for a job's failure, so a poll and the first load do not show it twice.
@@ -61,8 +62,13 @@ interface Base {
   edits: string
 }
 
+// Keyed by the video, so moving to another video drops old state, errors and edits.
 export function VideoEditorPage() {
   const { id } = useParams<{ id: string }>()
+  return <VideoEditor key={id} id={id} />
+}
+
+function VideoEditor({ id }: { id?: string }) {
   const navigate = useNavigate()
   const [saved, setSaved] = useState<VideoDetail | null>(null)
   const [scenes, setScenes] = useState<SceneDraft[]>([])
@@ -164,35 +170,9 @@ export function VideoEditorPage() {
     }
   }, [id, attempt, adopt])
 
-  // A job runs in the worker, so the server's detail is the truth until it ends. One read at a
-  // time: the next is planned only once the last has answered, and never while one is still out
-  // from an earlier round of polling.
+  // A job runs in the worker, so the server's detail is the truth until it ends.
   const runningJob: JobType | null = saved ? (saved.job?.job_type ?? STATUS_JOB[saved.status] ?? awaitingJob) : null
-  const polling = useRef(false)
-  useEffect(() => {
-    if (!runningJob || !id) return
-    let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const tick = async () => {
-      if (!polling.current) {
-        polling.current = true
-        try {
-          const video = await getVideo(id)
-          if (!cancelled) follow(video)
-        } catch {
-          // transient failure: the next tick retries
-        } finally {
-          polling.current = false
-        }
-      }
-      if (!cancelled) timer = setTimeout(() => void tick(), POLL_INTERVAL_MS)
-    }
-    timer = setTimeout(() => void tick(), POLL_INTERVAL_MS)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [runningJob, id, follow])
+  usePolling(runningJob !== null && !!id, () => getVideo(id!), follow, POLL_INTERVAL_MS)
 
   const dirty = editsKey(scenes) !== base.edits
   const unsaved = saved !== null && saved.status !== 'generating' && dirty
@@ -235,8 +215,6 @@ export function VideoEditorPage() {
   const seconds = estimatedSeconds(scenes)
   const overLong = seconds > saved.max_seconds
   const toDraw = saved.scenes.filter((s) => s.needs_image || s.image_outdated).length
-  // The saved scenes as edits, to tell which scene's slide no longer shows what is being edited.
-  const savedEdits = toEdits(toDrafts(saved, () => 0)).map((e) => JSON.stringify(e))
   const canStartJob = !dirty && openKey === null && !jobRunning && busy === null
   const openIndex = openKey === null ? -1 : scenes.findIndex((s) => s.key === openKey)
   const openScene = openIndex >= 0 ? scenes[openIndex] : undefined
@@ -426,7 +404,6 @@ export function VideoEditorPage() {
                 limiter,
                 picturesDrawn,
                 origin: s.fromIndex === null ? undefined : saved.scenes[s.fromIndex],
-                changed: s.fromIndex !== null && JSON.stringify(toEdits([s])[0]) !== savedEdits[s.fromIndex],
               }}
               canDraw={canStartJob}
               nextKey={nextKey}

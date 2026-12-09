@@ -6,7 +6,7 @@ import {
   uploadStudyFile,
   type Assignments, type StudyFile, type StudyItemSummary,
 } from "../api/studies";
-import { apiErrorMessage } from "../api/client";
+import { apiErrorMessage, blobErrorMessage } from "../api/client";
 import { confirmAction } from "../lib/confirm";
 import { formatSize } from "../lib/fileSize";
 import { notifyDone, notifyFailed } from "../lib/notify";
@@ -116,7 +116,7 @@ export function StudyContent({ studyId, assignments, version, onAdded, onSaved }
   }
   async function download(file: StudyFile) {
     try { await downloadStudyReference(studyId, file.id); }
-    catch (e) { notifyFailed(apiErrorMessage(e, `Không tải được ${file.filename}.`)); }
+    catch (e) { notifyFailed(await blobErrorMessage(e, `Không tải được ${file.filename}.`)); }
   }
 
   const rows = items ? rowsOf(items) : [];

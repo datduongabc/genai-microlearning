@@ -4,6 +4,7 @@ import { addMedia, addPair, listMediaCandidates, listPairCandidates, type MediaC
 import { apiErrorMessage } from "../api/client";
 import { confirmAction } from "../lib/confirm";
 import { notifyDone, notifyFailed } from "../lib/notify";
+import { usePolling } from "../lib/usePolling";
 import { Tabs } from "./Tabs";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 
@@ -25,43 +26,84 @@ export function AddStudyContent({ studyId, version, onAdded }: { studyId: string
   const [busy, setBusy] = useState<string | null>(null);
   // Asked for here and still being made: added by itself once its control is ready.
   const waiting = useRef(new Set<string>());
+  const inFlightAdds = useRef(new Set<string>());
+  const readSeq = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
+  const addModuleRef = useRef<(row: PairCandidate) => Promise<void>>(async () => {});
+
+  const reconcileCandidates = useCallback((seq: number, data: PairCandidate[]) => {
+    if (!mounted.current || seq !== readSeq.current) return;
+    setModules(data);
+    for (const row of data) {
+      if (row.state === "ready" && waiting.current.has(row.id) && !inFlightAdds.current.has(row.id)) {
+        waiting.current.delete(row.id);
+        void addModuleRef.current(row);
+      }
+    }
+  }, []);
 
   const addModule = useCallback(async (row: PairCandidate) => {
+    if (inFlightAdds.current.has(row.id)) return;
+    inFlightAdds.current.add(row.id);
+    waiting.current.delete(row.id);
     setBusy(row.id);
+    let snapshot: { seq: number; data: PairCandidate[] } | null = null;
     try {
-      if (await addPair(studyId, row.id) === "added") {
-        waiting.current.delete(row.id);
+      let status: "added" | "generating";
+      try {
+        status = await addPair(studyId, row.id);
+      } finally {
+        inFlightAdds.current.delete(row.id);
+      }
+      if (status === "added") {
         notifyDone(`Đã thêm "${row.title}".`);
         onAdded();
       } else {
         waiting.current.add(row.id);
       }
-      setModules(await listPairCandidates(studyId));
+      const seq = ++readSeq.current;
+      snapshot = { seq, data: await listPairCandidates(studyId) };
     } catch (e) {
       waiting.current.delete(row.id);
       notifyFailed(apiErrorMessage(e, `Không thêm được "${row.title}".`));
-    } finally { setBusy(null); }
-  }, [studyId, onAdded]);
+    } finally {
+      setBusy((current) => (current === row.id ? null : current));
+    }
+    if (snapshot) reconcileCandidates(snapshot.seq, snapshot.data);
+  }, [studyId, onAdded, reconcileCandidates]);
+
+  useEffect(() => {
+    addModuleRef.current = addModule;
+  }, [addModule]);
 
   useEffect(() => {
     let active = true;
+    const seq = ++readSeq.current;
     Promise.all([listPairCandidates(studyId), listMediaCandidates(studyId)])
-      .then(([m, f]) => { if (active) { setModules(m); setMedia(f); } })
+      .then(([m, f]) => {
+        if (!active) return;
+        reconcileCandidates(seq, m);
+        setMedia(f);
+      })
       .catch((e) => { if (active) setError(apiErrorMessage(e, "Không tải được nội dung có thể thêm.")); });
     return () => { active = false; };
-  }, [studyId, version]);
+  }, [studyId, version, reconcileCandidates]);
 
   const generating = modules?.filter((r) => r.state === "generating") ?? [];
-  useEffect(() => {
-    if (generating.length === 0) return;
-    const timer = window.setInterval(() => {
-      listPairCandidates(studyId).then((data) => {
-        setModules(data);
-        for (const row of data) if (row.state === "ready" && waiting.current.has(row.id)) void addModule(row);
-      }, () => {});
-    }, POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [generating.length, studyId, addModule]);
+  usePolling(
+    generating.length > 0,
+    async () => {
+      const seq = ++readSeq.current;
+      return { seq, data: await listPairCandidates(studyId) };
+    },
+    ({ seq, data }) => reconcileCandidates(seq, data),
+    POLL_MS,
+  );
 
   async function askModule(row: PairCandidate) {
     // Making the control is a paid generation, like generating a module.

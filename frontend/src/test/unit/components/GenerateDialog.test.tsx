@@ -198,6 +198,51 @@ describe('GenerateDialog', () => {
     expect(videos.getMediaModels).not.toHaveBeenCalled()
   })
 
+  it('resets guidance, language, and picked concept while keeping model selection and concept cache across opens (C8)', async () => {
+    // Both documents share "Xung đột" as a non-default option so resetting conceptPick cannot be masked by fallback.
+    const doc2Concepts = [
+      { name: 'Tích phân', summary: 'Diện tích dưới đường cong.' },
+      { name: 'Xung đột', summary: 'Khái niệm trùng tên ở tài liệu hai.' },
+    ]
+    vi.mocked(api.listModuleConcepts).mockImplementation(async (doc, language) =>
+      doc === 'doc-1' ? concepts[language] : doc2Concepts,
+    )
+    const onGenerate = vi.fn()
+    const onOpenChange = vi.fn()
+    const { rerender } = render(
+      <GenerateDialog open onOpenChange={onOpenChange} onGenerate={onGenerate} kind="module" documentId="doc-1" />,
+    )
+
+    const select = await screen.findByRole('combobox', { name: 'Khái niệm của mô-đun' })
+    await waitFor(() => expect(select).toHaveValue('Bảng băm'))
+    await userEvent.selectOptions(select, 'Xung đột')
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Mô hình' }), 'deepseek-flash')
+    await userEvent.selectOptions(screen.getByLabelText(/^Ngôn ngữ đầu ra$/), 'en')
+    await userEvent.type(screen.getByLabelText(/Yêu cầu thêm cho mô-đun/), 'Đạo hàm hàm hợp')
+
+    rerender(<GenerateDialog open={false} onOpenChange={onOpenChange} onGenerate={onGenerate} kind="module" documentId="doc-1" />)
+    rerender(<GenerateDialog open onOpenChange={onOpenChange} onGenerate={onGenerate} kind="module" documentId="doc-2" />)
+
+    expect(screen.getByLabelText(/^Ngôn ngữ đầu ra$/)).toHaveValue('vi')
+    expect(screen.getByLabelText(/Yêu cầu thêm cho mô-đun/)).toHaveValue('')
+    const secondSelect = await screen.findByRole('combobox', { name: 'Khái niệm của mô-đun' })
+    await waitFor(() => expect(secondSelect).toHaveValue('Tích phân'))
+    expect(await screen.findByRole('combobox', { name: 'Mô hình' })).toHaveValue('deepseek-flash')
+    await userEvent.click(screen.getByRole('button', { name: 'Tạo mô-đun' }))
+
+    await waitFor(() => expect(onGenerate).toHaveBeenCalledWith('vi', '', {
+      modelAlias: 'deepseek-flash', concept: doc2Concepts[0],
+    }))
+
+    // Reopening doc-1 reuses its cached concepts without another API call.
+    const callsBeforeReopen = vi.mocked(api.listModuleConcepts).mock.calls.length
+    rerender(<GenerateDialog open={false} onOpenChange={onOpenChange} onGenerate={onGenerate} kind="module" documentId="doc-2" />)
+    rerender(<GenerateDialog open onOpenChange={onOpenChange} onGenerate={onGenerate} kind="module" documentId="doc-1" />)
+    const reopenedSelect = await screen.findByRole('combobox', { name: 'Khái niệm của mô-đun' })
+    expect(reopenedSelect).toHaveValue('Bảng băm')
+    expect(vi.mocked(api.listModuleConcepts)).toHaveBeenCalledTimes(callsBeforeReopen)
+  })
+
   it('leaves the voice and image model to the server when their list cannot be loaded', async () => {
     vi.mocked(videos.getMediaModels).mockRejectedValue(new Error('offline'))
     const { onGenerate } = renderDialog('video')
