@@ -25,7 +25,7 @@ from app.generation.evaluation import (
     QuizQuestionInput,
     SlideInput,
 )
-from app.generation.inline_citations import MARKER, derive_citations
+from app.generation.inline_citations import derive_citations, replace_markers
 from app.generation.module_generation_pipeline import (
     IncompleteModuleError,
     concept_query_of,
@@ -203,7 +203,7 @@ def blind_module_packet(packet: ModuleContentInput) -> ModuleContentInput:
 
     return packet.model_copy(update={
         # Blanking markers keeps offsets used by the claim evaluation outputs.
-        "content_markdown": MARKER.sub(lambda m: " " * len(m[0]), packet.content_markdown),
+        "content_markdown": replace_markers(packet.content_markdown, lambda m: " " * len(m[0])),
         "quiz": [blind(q) for q in packet.quiz],
         "practice": blind(packet.practice),
     })

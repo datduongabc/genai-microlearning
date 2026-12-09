@@ -361,7 +361,7 @@ describe('ModulePreviewPage - reading the module', () => {
     vi.mocked(api.getModule).mockResolvedValue({
       ...baseModule,
       claim_citations: [
-        { source_id: 'S1', claim: 'Claim', locator: 'doc.pdf · trang 1', chunk_content: 'Đoạn gốc', resolution: 'resolved' as const },
+        { source_id: 'S1', claim: 'Claim', marker_start: 55, marker_end: 59, locator: 'doc.pdf · trang 1', chunk_content: 'Đoạn gốc', resolution: 'resolved' as const },
       ],
       components: [
         {
@@ -748,16 +748,18 @@ it('renders numbered inline citations in reading order and opens the exact chunk
   vi.mocked(api.getModule).mockResolvedValue({
     ...baseModule,
     claim_citations: [
-      { claim: 'Fact.', source_id: 'S2', locator: 'page 2', chunk_content: 'Second physical chunk', resolution: 'resolved' },
-      { claim: 'Fact.', source_id: 'S1', locator: 'page 1', chunk_content: 'First physical chunk', resolution: 'resolved' },
+      { claim: 'Fact.', source_id: 'S2', marker_start: 28, marker_end: 32, locator: 'page 2', chunk_content: 'Second physical chunk', resolution: 'resolved' },
+      { claim: 'Fact.', source_id: 'S1', marker_start: 32, marker_end: 36, locator: 'page 1', chunk_content: 'First physical chunk', resolution: 'resolved' },
+      { claim: 'Repeated source.', source_id: 'S2', marker_start: 56, marker_end: 60, locator: 'page 2', chunk_content: 'Second physical chunk', resolution: 'resolved' },
     ],
     components: [{ id: 'content-1', type: 'content', version: 1, questions: [], content: {
-      markdown: '- Fact. [S2][S1]\n- Repeated source. [S2]\n- Unresolved. [S3]', source_map: {},
+      markdown: '- 💡 Fact about `state[S2]`. [S2][S1]\n- Repeated source. [S2]\n- Unresolved. [S3]', source_map: {},
     } }],
   } as ModuleDetail)
   renderPage()
   const buttons = await screen.findAllByRole('button', { name: 'Nguồn 1' })
   expect(buttons).toHaveLength(2)
+  expect(screen.getByText('state[S2]')).toBeInTheDocument()
   // A marker with no resolved citation stays as written instead of becoming a dead link.
   expect(screen.getByText(/Unresolved\. \[S3\]/)).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Nguồn 3' })).not.toBeInTheDocument()
@@ -915,5 +917,46 @@ describe('ModulePreviewPage - UX-01 chat-edit history', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
     await waitFor(() => expect(api.chatEditModule).toHaveBeenLastCalledWith('module-1', 'Đổi câu hỏi', 'session-fresh'))
     expect(log).toHaveTextContent('Bắt đầu mạch mới.')
+  })
+})
+
+describe('ModulePreviewPage - content that failed the source check', () => {
+  const content = { id: 'content-1', type: 'content' as const, content: { markdown: 'Lesson text' }, version: 4, questions: [] }
+  const blocked = {
+    ...baseModule,
+    components: [content],
+    content_review: 'Nội dung chưa đạt kiểm tra nguồn. Hãy đối chiếu tài liệu, rồi sửa Nội dung hoặc xác nhận giữ nguyên trước khi xuất. The timeout is absent.',
+  }
+
+  it('says why exports are blocked and lets the lecturer keep the checked text as it is', async () => {
+    vi.mocked(api.getModule).mockResolvedValueOnce(blocked).mockResolvedValueOnce({ ...blocked, content_review: null })
+    vi.mocked(api.confirmContentReview).mockResolvedValue({ id: 'content-1', content: content.content, version: 5 })
+    renderPage()
+
+    const notice = await screen.findByRole('region', { name: 'Nội dung cần đối chiếu nguồn' })
+    expect(within(notice).getByText(/The timeout is absent\./)).toBeInTheDocument()
+    await userEvent.click(within(notice).getByRole('button', { name: 'Đã đối chiếu, giữ nguyên' }))
+
+    expect(api.confirmContentReview).toHaveBeenCalledWith('module-1', 4)
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Nội dung cần đối chiếu nguồn' })).not.toBeInTheDocument())
+  })
+
+  it('keeps the notice and says so when the confirmation fails', async () => {
+    vi.mocked(api.getModule).mockResolvedValue(blocked)
+    vi.mocked(api.confirmContentReview).mockRejectedValue(new Error('network'))
+    renderPage()
+
+    const notice = await screen.findByRole('region', { name: 'Nội dung cần đối chiếu nguồn' })
+    await userEvent.click(within(notice).getByRole('button', { name: 'Đã đối chiếu, giữ nguyên' }))
+
+    expect(await within(notice).findByRole('alert')).toBeInTheDocument()
+    expect(within(notice).getByRole('button', { name: 'Đã đối chiếu, giữ nguyên' })).toBeEnabled()
+  })
+
+  it('shows no notice when nothing needs checking', async () => {
+    vi.mocked(api.getModule).mockResolvedValue({ ...blocked, content_review: null })
+    renderPage()
+    expect(await screen.findByText('Lesson text')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Nội dung cần đối chiếu nguồn' })).not.toBeInTheDocument()
   })
 })

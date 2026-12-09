@@ -74,23 +74,23 @@ def passthrough_rerank(monkeypatch):
 
 def test_the_answer_arrives_in_pieces_and_is_saved_with_its_citations(world, monkeypatch, passthrough_rerank):
     client, headers, course_id, chunk_ids = world
-    _scripted_model(monkeypatch, "Heap là ", "cây nhị phân [", "S1].")
+    _scripted_model(monkeypatch, "Heap là ", "cây nhị phân [", "S1]. Nó có các nút [S1].")
 
     response = client.post(f"/courses/{course_id}/chat/stream", json={"message": "Heap là gì?"}, headers=headers)
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     events = _events(response)
-    assert [name for name, _ in events] == ["session", "delta", "delta", "delta", "done"]
+    assert [name for name, _ in events] == ["session", "delta", "delta", "done"]
     # The marker arrives whole, as the number the reader sees, though the model wrote it in two pieces.
-    assert "".join(data["text"] for name, data in events if name == "delta") == "Heap là cây nhị phân [S1]."
+    assert "".join(data["text"] for name, data in events if name == "delta") == "Heap là cây nhị phân [S1]. Nó có các nút [S1]."
     done = events[-1][1]
-    assert done["content"] == "Heap là cây nhị phân [S1]."
+    assert done["content"] == "Heap là cây nhị phân [S1]. Nó có các nút [S1]."
     assert len(done["citations"]) == 1
     assert done["citations"][0]["chunk_id"] in chunk_ids
     session_id = events[0][1]["session_id"]
     history = client.get(f"/courses/{course_id}/chat/{session_id}/history", headers=headers).json()
-    assert [m["content"] for m in history] == ["Heap là gì?", "Heap là cây nhị phân [S1]."]
+    assert [m["content"] for m in history] == ["Heap là gì?", "Heap là cây nhị phân [S1]. Nó có các nút [S1]."]
 
 
 def test_an_invented_source_is_dropped(world, monkeypatch, passthrough_rerank):
@@ -104,7 +104,7 @@ def test_an_invented_source_is_dropped(world, monkeypatch, passthrough_rerank):
 
 def test_a_follow_up_carries_the_earlier_turn(world, monkeypatch, passthrough_rerank):
     client, headers, course_id, _ = world
-    _scripted_model(monkeypatch, "Heap là cây.")
+    _scripted_model(monkeypatch, "Heap là cây [S1].")
     session_id = _events(client.post(f"/courses/{course_id}/chat/stream", json={"message": "Heap?"}, headers=headers))[0][1]["session_id"]
     prompts = []
     _scripted_model(monkeypatch, "Hai tính chất.", prompts=prompts)
@@ -112,13 +112,13 @@ def test_a_follow_up_carries_the_earlier_turn(world, monkeypatch, passthrough_re
     client.post(f"/courses/{course_id}/chat/stream", json={"message": "Nó có mấy tính chất?", "session_id": session_id},
                 headers=headers)
 
-    assert "Heap là cây." in prompts[0]
+    assert "Heap là cây" in prompts[0]
     assert "Nó có mấy tính chất?" not in prompts[0].split("CÂU HỎI MỚI NHẤT")[0]
 
 
 def test_the_answer_is_given_the_rewritten_follow_up(world, monkeypatch, passthrough_rerank):
     client, headers, course_id, _ = world
-    _scripted_model(monkeypatch, "Heap là cây.")
+    _scripted_model(monkeypatch, "Heap là cây [S1].")
     session_id = _events(client.post(f"/courses/{course_id}/chat/stream", json={"message": "Heap?"}, headers=headers))[0][1]["session_id"]
     answers = []
 

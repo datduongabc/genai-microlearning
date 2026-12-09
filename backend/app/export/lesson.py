@@ -11,7 +11,7 @@ from markdown.extensions import Extension
 from markdown.inlinepatterns import InlineProcessor
 from markdown.util import AtomicString
 
-from app.generation.inline_citations import MARKER_GROUP
+from app.generation.inline_citations import strip_markers
 from app.generation.quiz_references import quiz_text_for_readers
 from app.models import ComponentType, Module, ModuleComponent
 
@@ -21,7 +21,6 @@ from app.models import ComponentType, Module, ModuleComponent
 # Moodle (a Book chapter is FORMAT_HTML and quiz text is PARAM_RAW, both rendered unescaped).
 _ALLOWED_TAGS = {"h1", "h2", "h3", "h4", "p", "ul", "ol", "li", "strong", "em", "b", "i", "br", "code", "pre", "blockquote"}
 
-_CONTENT_CITATIONS = re.compile(rf"[ \t]*{MARKER_GROUP.pattern}")
 # A display formula may span lines, as cases or aligned do.
 _MATH = (
     r"(?<!\\)(?:\$\$(?P<display>(?s:.+?))\$\$|(?<!\$)\$(?![\s$])(?P<inline>(?:\\.|[^$\\\n])+?)(?<!\s)\$(?![$\d])"
@@ -99,7 +98,7 @@ def build_book_chapters(module: Module, *, moodle_math: bool = False) -> list[di
         add("Mục tiêu học tập", objective_html(module), "Mục tiêu học tập")
 
     content = find_component(module, ComponentType.content)
-    text = _CONTENT_CITATIONS.sub("", content.content.get("markdown") or "") if content else ""
+    text = strip_markers(content.content.get("markdown") or "") if content else ""
     if text.strip():
         extensions = [_MoodleMathExtension()] if moodle_math else []
         add("Nội dung", markdown.markdown(text, extensions=extensions), "Nội dung")
@@ -174,3 +173,14 @@ def failing_questions(module: Module) -> list[str]:
             if position in positions and q.get("passed") is False:
                 failing.append(f"{component.type.value} {position + 1}")
     return failing
+
+
+def content_review_required(module: Module) -> str | None:
+    content = find_component(module, ComponentType.content)
+    if content is None or content.content.get("groundedness_reviewed") is True:
+        return None
+    for check in module.evaluations:
+        if check.criterion == "content_groundedness_pass" and check.score == 0:
+            detail = "Nội dung chưa đạt kiểm tra nguồn. Hãy đối chiếu tài liệu, rồi sửa Nội dung hoặc xác nhận giữ nguyên trước khi xuất."
+            return f"{detail} {check.notes}" if check.notes else detail
+    return None

@@ -27,11 +27,11 @@ from app.chat.service import HISTORY_TURNS, QuizQuestionEdit, module_edit_count,
 from app.citations import citation_label
 from app.db import get_db
 from app.export import scorm
-from app.export.lesson import build_book_chapters, failing_questions
+from app.export.lesson import build_book_chapters, content_review_required, failing_questions
 from app.generation.common import OutputLanguage
 from app.generation.content import ContentOutput, resolve_citations
 from app.generation.example import ExampleOutput
-from app.generation.inline_citations import MARKER, citation_content
+from app.generation.inline_citations import citation_content, has_markers
 from app.generation.limits import has_full_access, reserve_edit, reserve_generations
 from app.generation.module_generation_pipeline import (
     IncompleteModuleError,
@@ -370,6 +370,8 @@ def get_module(
         "is_control": control,
         "claim_citations": citations,
         "chat_edit_count": module_edit_count(db, module.id),
+        # Why exports are blocked until the lecturer checks the content against its sources, if they are.
+        "content_review": None if control else content_review_required(module),
         "components": [
             {
                 "id": c.id,
@@ -392,6 +394,8 @@ def export_slides(
     module_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     module = _owned_module(db, module_id, current_user)
+    if review := content_review_required(module):
+        raise HTTPException(status_code=422, detail=review)
     component = next((c for c in module.components if c.type == ComponentType.slides), None)
     if component is None:
         raise HTTPException(status_code=404, detail="Slides not found")
@@ -420,6 +424,8 @@ def export_scorm(
     module = _owned_module(db, module_id, current_user)
     if is_control(db, module.id):
         raise HTTPException(status_code=422, detail="Bản đối chứng chỉ dùng cho nghiên cứu nên không xuất ra ngoài được.")
+    if review := content_review_required(module):
+        raise HTTPException(status_code=422, detail=review)
     failing = failing_questions(module)
     if failing:
         raise HTTPException(
@@ -578,7 +584,7 @@ def update_component(
         markdown = content.get("markdown")
         if not isinstance(markdown, str):
             raise HTTPException(status_code=422, detail="Content Markdown is required")
-        for key in ("source_map", "inline_citations", "claim_citations", "source_locators"):
+        for key in ("groundedness_reviewed", "source_map", "inline_citations", "claim_citations", "source_locators"):
             content.pop(key, None)
         if "source_map" in component.content:
             try:
@@ -587,14 +593,44 @@ def update_component(
             except ValueError as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
         else:
-            if MARKER.search(markdown):
+            if has_markers(markdown):
                 raise HTTPException(status_code=422, detail="Content without a source map must not contain citations")
             # Keep legacy display on unchanged text; changed text cannot retain copied old claims.
             unchanged = markdown == component.content.get("markdown")
             content["claim_citations"] = component.content.get("claim_citations", []) if unchanged else []
             content["source_locators"] = component.content.get("source_locators", []) if unchanged else []
     content["ai_original"] = _ai_original(component)
+    if component.type == ComponentType.content:
+        original = content["ai_original"].get("markdown", "")
+        previously_reviewed = component.content.get("groundedness_reviewed") is True
+        changed = markdown.strip() != (component.content.get("markdown") or "").strip()
+        if markdown.strip() and markdown.strip() != (original or "").strip() and (changed or previously_reviewed):
+            content["groundedness_reviewed"] = True
     component.content = content
+    component.version += 1
+    db.commit()
+    return {"id": component.id, "content": component.content, "version": component.version}
+
+
+class ContentReview(BaseModel):
+    # The content's version the lecturer checked.
+    version: int
+
+
+@router.post("/{module_id}/content-review")
+def confirm_content_review(
+    module_id: uuid.UUID, payload: ContentReview, db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """The lecturer checked the content against its sources and keeps it as it is, which unblocks its exports."""
+    module = _owned_module(db, module_id, current_user)
+    content = next((c for c in module.components if c.type == ComponentType.content), None)
+    if content is None:
+        raise HTTPException(status_code=404, detail="Component not found")
+    component = db.get(ModuleComponent, content.id, with_for_update=True)
+    # Confirms the text the lecturer read, not one an edit has since replaced.
+    _check_version(component, payload.version)
+    component.content = {**component.content, "groundedness_reviewed": True}
     component.version += 1
     db.commit()
     return {"id": component.id, "content": component.content, "version": component.version}
@@ -724,6 +760,8 @@ def chat_edit_module(
                     content = sourced.model_dump()
                     content["markdown"] = content.pop("content")
                 prior = {k: v for k, v in component.content.items() if edit.target != "content" or k != "claim_citations"}
+                if edit.target == "content" and content["markdown"] != prior.get("markdown"):
+                    prior.pop("groundedness_reviewed", None)
                 component.content = {**prior, **content,
                                      "ai_original": component.content.get("ai_original", component.content)}
                 component.version += 1

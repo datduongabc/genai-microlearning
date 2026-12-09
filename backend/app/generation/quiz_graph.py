@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 
 from app.generation.common import (
     BLOOM_LEVEL_ANCHORS,
+    GROUNDEDNESS_EVIDENCE_RULE,
     MAX_CORRECTION_RETRY,
     OutputLanguage,
     custom_instructions_instruction,
@@ -129,6 +130,8 @@ class AnswerabilityCheck(BaseModel):
 class GroundednessAnswerabilityCheck(AnswerabilityCheck):
     groundedness_pass: bool = Field(description="Câu hỏi/đáp án có được bảo chứng hoàn toàn bởi nguồn không")
     groundedness_reason: str = Field(description="Dẫn ID SOURCE CHUNK và chi tiết bảo chứng key; fail khi thiếu bằng chứng")
+    explanation_groundedness_pass: bool
+    explanation_groundedness_reason: str
 
 
 class QuizResult(TypedDict, total=False):
@@ -270,11 +273,11 @@ Chấm các tiêu chí sau:
   nhưng chỉ cần nhận lại một câu có sẵn trong tài liệu là chọn được đáp án.
 """
 
-_QUESTION_CHECK_SOURCE_RULES = """- groundedness_pass (tài liệu là các đoạn nguồn): `stem`, đáp án đúng, và
-  `explanation` có được bảo chứng HOÀN TOÀN bởi nội dung nguồn không (không
-  suy diễn/thêm dữ kiện ngoài nguồn)? Kiểm TỪNG ý của `explanation`, kể cả
-  lý do bác bỏ mỗi phương án nhiễu: một ứng dụng, ví dụ, con số hay khái niệm
-  mà nguồn không có là fail, kể cả khi nó đúng ngoài đời.
+_QUESTION_CHECK_SOURCE_RULES = GROUNDEDNESS_EVIDENCE_RULE + """
+- groundedness_pass: kiểm stem và đáp án đúng dựa trên các SOURCE CHUNK.
+- explanation_groundedness_pass: áp dụng cùng quy tắc cho từng khẳng định trong thành phần
+  Explanation (reasoning và explanation), kể cả lý do bác bỏ mỗi phương án nhiễu.
+  Một ứng dụng, ví dụ, con số hay khái niệm không được nguồn bảo chứng là fail.
 
 Nếu vi phạm bất kỳ tiêu chí nào, đặt pass=false và nêu rõ lý do cụ thể (để
 dùng làm feedback sinh lại).
@@ -380,6 +383,8 @@ class QuestionCheck:
 
     groundedness_pass: bool = True
     groundedness_reason: str = ""
+    explanation_groundedness_pass: bool = True
+    explanation_groundedness_reason: str = ""
     answerability_pass: bool = True
     answerability_reason: str = ""
     bloom_level_pass: bool = True
@@ -396,6 +401,7 @@ class QuestionCheck:
 
 QUESTION_CRITERIA = [
     ("groundedness", "Groundedness"),
+    ("explanation_groundedness", "Explanation groundedness"),
     ("answerability", "Answerability"),
     ("bloom_level", "Bloom's level"),
     ("distractors", "Distractors"),
@@ -444,6 +450,8 @@ def _verify_question(
             prompt, GroundednessAnswerabilityCheck, system_instruction=GROUNDEDNESS_SYSTEM_INSTRUCTION
         )
         result.groundedness_pass, result.groundedness_reason = check.groundedness_pass, check.groundedness_reason
+        result.explanation_groundedness_pass = check.explanation_groundedness_pass
+        result.explanation_groundedness_reason = check.explanation_groundedness_reason
     else:
         check = complete_structured(
             prompt, AnswerabilityCheck, system_instruction=NO_SOURCE_QUESTION_CHECK_SYSTEM_INSTRUCTION
