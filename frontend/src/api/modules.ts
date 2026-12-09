@@ -60,6 +60,8 @@ export interface ModuleDetail {
   moodle_published_at?: string | null
   components: ModuleComponentInfo[]
   chat_edit_count?: number
+  // Why exports stay blocked until the lecturer checks the content against its sources; null when they are not.
+  content_review?: string | null
   claim_citations?: {
     claim: string
     source_id?: string | null
@@ -121,6 +123,12 @@ export async function deleteModule(moduleId: string) {
 export async function updateModuleTitle(moduleId: string, title: string) {
   const { data } = await api.patch(`/modules/${moduleId}`, null, { params: { title } })
   return data
+}
+
+// The lecturer checked the content against its sources and keeps it as it is.
+export async function confirmContentReview(moduleId: string, version: number) {
+  const { data } = await api.post(`/modules/${moduleId}/content-review`, { version })
+  return data as { id: string; content: Record<string, unknown>; version: number }
 }
 
 export async function updateComponentContent(

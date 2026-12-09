@@ -21,6 +21,7 @@ import {
 import {
   apiErrorMessage,
   chatEditModule,
+  confirmContentReview,
   getLatestModuleChat,
   getMoodleSections,
   getModule,
@@ -215,6 +216,9 @@ export function ModulePreviewPage() {
             </div>
             {/* After the lesson: the lecturer knows what to change only once it has been read. */}
             {!module.is_control && <ModuleChatPanel key={module.id} module={module} onSaved={refresh} />}
+            {!module.is_control && module.content_review && (
+              <ContentReviewNotice module={module} reason={module.content_review} onConfirmed={refresh} />
+            )}
             {!module.is_control && <div id="part-publish"><PublishToMoodleSection
               moduleId={module.id}
               courseId={module.course_id}
@@ -228,6 +232,44 @@ export function ModulePreviewPage() {
         </div>
       </SourceContext.Provider>
     </AppShell>
+  )
+}
+
+// Exports stay blocked while the content fails the source check: the lecturer either edits the
+// content or, having checked it against the sources, keeps it as it is.
+function ContentReviewNotice({ module, reason, onConfirmed }: {
+  module: ModuleDetail; reason: string; onConfirmed: () => Promise<void>
+}) {
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const content = module.components.find((c) => c.type === 'content')
+
+  async function confirm() {
+    if (!content) return
+    setSaving(true)
+    setError('')
+    try {
+      await confirmContentReview(module.id, content.version)
+      await onConfirmed()
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Chưa xác nhận được. Hãy thử lại.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section aria-label="Nội dung cần đối chiếu nguồn" className="doc-warning video-flag module-review">
+      <span>{reason}</span>
+      {content && (
+        <div className="video-flag-actions">
+          <button type="button" className="ui-button" onClick={confirm} disabled={saving}>
+            Đã đối chiếu, giữ nguyên
+          </button>
+        </div>
+      )}
+      {error && <p role="alert" className="text-sm danger-text w-full">{error}</p>}
+    </section>
   )
 }
 

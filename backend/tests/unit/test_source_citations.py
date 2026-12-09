@@ -375,3 +375,36 @@ def test_study_packet_and_citations_use_original_while_preview_uses_saved_edits(
         assert packet.content_markdown[citation.start:citation.end] == citation.claim
         assert citation.chunk_content == "Original fact."
         assert resolved_citations(db, module) == []
+
+
+def test_citations_keep_code_and_math_and_cover_figure_abbreviations():
+    from app.export.lesson import build_book_chapters
+
+    markdown = "See Fig. 2 for `state[S2]` and $x[S3]$. [S1]"
+    sources = {"S1": {"chunk_id": "demo", "locator": "page 1"}}
+    citations = derive_citations(markdown, sources)
+    assert [c.claim for c in citations] == ["See Fig. 2 for `state[S2]` and $x[S3]$."]
+    module = Module(components=[ModuleComponent(type=ComponentType.content, content={"markdown": markdown})])
+    html = build_book_chapters(module, moodle_math=True)[0]["content"]
+    assert "<code>state[S2]</code>" in html
+    assert r"\(x[S3]\)" in html
+    assert "[S1]" not in html
+
+
+def test_a_failed_content_review_keeps_the_draft_and_reason_after_retry(monkeypatch):
+    chosen = ContentOutput(content="A heap insertion takes exactly 20 seconds. [S1]")
+    reason = "S1 gives a complexity bound and no elapsed time."
+    calls = []
+
+    def complete(prompt, schema, **kwargs):
+        calls.append(schema)
+        if schema is ContentOutput:
+            return chosen
+        return schema(groundedness_pass=False, groundedness_reason=reason,
+                      completeness_pass=True, completeness_reason="", scope_pass=True, scope_reason="")
+
+    monkeypatch.setattr(content, "complete_structured", complete)
+    draft, verdict = content.generate_content(LO, [_chunk("Heap insertion is O(log n).")])
+    assert calls == [ContentOutput, content.ContentVerification] * 2
+    assert draft.content == chosen.content
+    assert not verdict.groundedness_pass and verdict.groundedness_reason == reason

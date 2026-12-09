@@ -356,7 +356,7 @@ def test_each_inline_code_is_checked_against_its_own_chunk_and_uncited_claims_ar
         if model is ce.ClaimExtraction:
             return ce.ClaimExtraction(claims=[
                 ce.ExtractedClaim(text="A holds.", start=0, end=8),
-                ce.ExtractedClaim(text="Uncited C.", start=19, end=29)])
+                ce.ExtractedClaim(text="Uncited C.", start=20, end=30)])
         return ce.SupportVerdict(supported="A" in data["evidence"], reason="own chunk")
 
     monkeypatch.setattr(ce, "complete_structured", complete)
@@ -399,3 +399,19 @@ def test_a_sentence_citing_two_chunks_is_checked_against_both_together(monkeypat
     assert seen[0] == ["All living things are made of cells.", "Darwin described evolution."]
     assert [c.supported for c in result.citations] == [True, True, False]
     assert result.citation_accuracy == pytest.approx(2 / 3)
+
+
+def test_a_changed_quantity_cannot_be_scored_as_the_original_span(monkeypatch):
+    content = "The wait is 20 minutes."
+    disguised = "The wait is 10 minutes."
+
+    def fake(prompt, schema, **kwargs):
+        if schema is ce.ClaimExtraction:
+            return schema(claims=[{"text": disguised, "start": 0, "end": len(content)}])
+        data = json.loads(prompt)
+        assert data.get("content_span") == content
+        return schema(supported=True, matches_span=False, reason="The quantities differ.")
+
+    monkeypatch.setattr(ce, "complete_structured", fake)
+    with pytest.raises(ValueError, match="does not match"):
+        ce.assess_content(content, [disguised], reference())

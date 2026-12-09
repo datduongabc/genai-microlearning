@@ -32,7 +32,7 @@ from app.generation.content import (
     generate_content,
 )
 from app.generation.example import ExampleOutput, generate_example
-from app.generation.inline_citations import MARKER
+from app.generation.inline_citations import strip_markers
 from app.generation.objective import LearningObjective, generate_learning_objective
 from app.generation.planner import Concept, PlannerOutput, run_planner
 from app.generation.quiz_graph import (
@@ -95,8 +95,8 @@ def _get_or_cache_planner(
     return planner_out
 
 
-def _log_hallucination_check(db: Session, module_id: uuid.UUID, criterion: str, passed: bool) -> None:
-    db.add(Evaluation(module_id=module_id, criterion=criterion, score=1.0 if passed else 0.0))
+def _log_hallucination_check(db: Session, module_id: uuid.UUID, criterion: str, passed: bool, notes: str | None = None) -> None:
+    db.add(Evaluation(module_id=module_id, criterion=criterion, score=1.0 if passed else 0.0, notes=notes))
 
 
 class IncompleteModuleError(ValueError):
@@ -493,8 +493,8 @@ def _content_component(module: Module, content_out, corrected: CorrectiveResult 
 
 def _explanation_items(asked: list[_Asked]) -> list[dict]:
     # The Explanation component is what each question already wrote along with its answer: its
-    # reasoning, written before the choices, and the explanation drawn from it, both checked along
-    # with the question against its own passages. A separate step would only cost more model calls.
+    # reasoning, written before the choices, and the explanation drawn from it, both scored for
+    # groundedness in the question review, against the same passages.
     items = []
     positions = {ComponentType.quiz: 0, ComponentType.practice: 0}
     for a in asked:
@@ -612,7 +612,7 @@ def _generate_module(
             checkpoint.put("content", _content_out(content_out, content_check, corrected), provenance)
     content_component = _content_component(module, content_out, corrected)
 
-    lesson_text = MARKER.sub("", content_out.content)
+    lesson_text = strip_markers(content_out.content)
     slides_out = _step(checkpoint, "slides", SlidesOutput, lambda: generate_slides(lo, lesson_text, **language))
     slides_component = ModuleComponent(
         module_id=module.id, type=ComponentType.slides,
@@ -644,7 +644,10 @@ def _generate_module(
     if corrected is not None:
         _log_hallucination_check(db, module.id, "content_relevance_pass", corrected.confidence == "high")
     if content_check is not None and use_retrieval:
-        _log_hallucination_check(db, module.id, "content_groundedness_pass", content_check.groundedness_pass)
+        _log_hallucination_check(
+            db, module.id, "content_groundedness_pass", content_check.groundedness_pass,
+            content_check.groundedness_reason if not content_check.groundedness_pass else None,
+        )
     _save_questions(db, module.id, asked, self_check, use_retrieval)
     if items:
         db.add(ModuleComponent(module_id=module.id, type=ComponentType.explanation, content={"items": items}))

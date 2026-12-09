@@ -213,3 +213,31 @@ def test_taking_feedback_back_clears_it(world):
     cleared = client.put(url, json={"feedback": None}, headers=_as(ids["learner"])).json()
     assert cleared["feedback"] is None
     assert client.get(f"/courses/{ids['course']}/chat/feedback", headers=_as(ids["owner"])).json() == []
+
+
+@pytest.mark.parametrize("answer,expected", [
+    ("A heap is always balanced [S99].", service.NOT_COVERED_EN),
+    ("A heap is a tree. [S1] It is always balanced [S99].", "A heap is a tree. [S1]"),
+    ('"A heap is always balanced." A heap is a tree [S1].', "A heap is a tree [S1]."),
+    ("A heap is always balanced `state[S1]`.", service.NOT_COVERED_EN),
+])
+def test_unsupported_sentences_never_reach_sse_history_or_cache(world, monkeypatch, answer, expected):
+    ids, calls = world
+
+    async def model(prompt, **kwargs):
+        calls.append(prompt)
+        yield answer[:33]
+        yield answer[33:]
+
+    monkeypatch.setattr(service, "stream_text", model)
+    for _ in range(2):
+        events = _events(client.post(f"/courses/{ids['course']}/chat/stream", json={
+            "message": "What is a heap?",
+        }, headers=_as(ids["learner"])))
+        assert "".join(data["text"] for name, data in events if name == "delta") == expected
+        assert events[-1][1]["content"] == expected
+        history = client.get(
+            f"/courses/{ids['course']}/chat/{events[0][1]['session_id']}/history", headers=_as(ids["learner"]),
+        )
+        assert history.json()[-1]["content"] == expected
+    assert len(calls) == 2
