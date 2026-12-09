@@ -17,15 +17,19 @@ Báo cáo cuối kỳ: [`final-report/report.pdf`](final-report/report.pdf). Đ�
 
 | Nhóm | Chức năng |
 | --- | --- |
-| Tài liệu | Upload ba bước, có thể gửi thẳng lên S3 bằng presigned POST. Đọc PDF có sửa công thức, OCR trang và chữ trong hình. Đọc slide, ghi chú và SmartArt của PPTX. Phiên âm audio/video bằng Whisper, giữ mốc thời gian. Chia đoạn theo cấu trúc nguồn. |
+| Tài liệu | Upload ba bước, có thể gửi thẳng lên S3 bằng presigned POST. Đọc PDF, sửa công thức từ vùng ảnh đã cắt, OCR trang và chữ trong hình. Đọc slide, ghi chú và SmartArt của PPTX. Chép lời audio/video bằng Whisper sau khi người tải đồng ý gửi âm thanh gốc ra dịch vụ bên ngoài, giữ mốc thời gian. Chia đoạn theo cấu trúc nguồn. |
 | Truy xuất | Dense (Gemini Embedding qua gateway) cộng BM25, gộp bằng Reciprocal Rank Fusion, rerank bằng Jev; Jev lỗi thì giữ thứ tự hybrid. Số đoạn chọn theo adaptive-k. |
 | Sinh mô-đun | Planner đề xuất danh sách khái niệm để giảng viên chọn (không chọn thì lấy khái niệm ưu tiên nhất), sinh LO và sub-objective, kiểm tra độ liên quan rồi viết lại truy vấn khi thiếu nguồn, viết Content kèm `[S#]`, sau đó Slides và Example. Câu hỏi do model tự kiểm, có bẫy cú pháp và luật cân bằng độ dài; khi trượt thì giữ bản ít lỗi nhất. |
 | Biên tập | Mở đoạn nguồn của từng trích dẫn, sửa từng thành phần hoặc từng câu hỏi, sửa qua chat, xuất slide ra PPTX. |
 | Moodle | Liên kết tài khoản, xác nhận ngay trong Moodle. Kiểm quyền giảng viên theo khóa học. Tạo Book, Practice (phản hồi ngay) và Quiz (phản hồi sau khi nộp), kèm điều kiện hoàn thành để khóa học tính được và cấp chứng chỉ. |
-| LTI 1.3 | Vào thẳng từ hoạt động External tool, hỗ trợ [đồng bộ danh sách lớp qua NRPS](docs/integration/lti.md#rời-lớp). |
-| Hỏi đáp | Chat theo khóa học, câu trả lời stream (SSE), có trích dẫn và lưu lịch sử. Sinh viên được 30 tin mỗi ngày. |
+| LTI 1.3 | Giảng viên và sinh viên vào thẳng từ hoạt động External tool. Danh sách lớp được đồng bộ qua NRPS, sinh viên [rời lớp](docs/integration/lti.md#rời-lớp) bị gỡ quyền sau khoảng một giờ. |
+| Hỏi đáp | Chat theo khóa học, chỉ gửi và lưu các câu có mã nguồn hợp lệ hoặc lời báo thiếu nguồn. Sinh viên được 30 tin mỗi ngày. |
 | Nghiên cứu | Cặp module RAG và không RAG, gói chấm mù với thứ tự xáo riêng cho từng người chấm, chấm bằng model judge, phân tích độ đồng thuận. |
 | Quản trị | Quản lý tài khoản; xem job lỗi mà không đọc được nội dung của giảng viên, thử lại lỗi do hệ thống sau khi sửa nguyên nhân; lỗi do nội dung để giảng viên tự xử lý. |
+
+Bài có phần Nội dung trượt kiểm tra nguồn được giữ ở dạng bản nháp.
+Giảng viên đối chiếu tài liệu, rồi sửa phần Nội dung hoặc bấm "Đã đối chiếu, giữ nguyên" trước khi tải SCORM, tải PPTX hoặc xuất bản lên Moodle.
+Khi bật tự kiểm trên bài có truy hồi, lời giải Quiz và Practice được kiểm riêng trong cùng lượt chấm câu hỏi.
 
 ## Kiến trúc
 
@@ -199,6 +203,7 @@ Các kết quả ở từng thời điểm, gồm cả những lần đo sau khi
 - Sức chứa 30.000 người dùng là ước tính từ [phép đo AWS](docs/measurements/2026-11-29-aws.md).
 - Compose vẫn phục vụ frontend bằng Vite dev server (AWS phục vụ bản build tĩnh qua S3 và CloudFront).
 - Xem [giới hạn tích hợp LTI](docs/integration/lti.md#giới-hạn) cho các hoạt động và điểm trên Moodle.
+- Khi sửa công thức PDF bị vỡ, model chỉ nhận vùng ảnh quanh công thức. Nhưng nếu PDF có watermark email đã chuyển thành nét vẽ (không còn là chữ) và đè đúng lên công thức đó, email vẫn nằm trong ảnh gửi đi; watermark dạng chữ thì vẫn bị chặn.
 
 Chương Conclusion của báo cáo ghi lại kế hoạch ở thời điểm nộp.
 Xem [luồng sinh mô-đun hiện tại](docs/architecture/hld-lld.md#26-sinh-mô-đun) để biết các bước kiểm tra câu hỏi đã triển khai.

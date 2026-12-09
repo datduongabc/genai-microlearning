@@ -23,6 +23,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 from litellm.exceptions import RateLimitError
 from sqlalchemy import func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -33,6 +34,7 @@ from app.jobs.maintenance import purge_old_records
 from app.llm.gateway import waiting_on_rate_limits
 from app.lti.roster import sync_rosters
 from app.models import Job, JobStatus, JobType
+from app.models.models import DOCUMENT_HASH_INDEX
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +138,14 @@ def retry_failed_job(db: Session, job_id: uuid.UUID) -> bool:
     on what the system failed (migration 0055): the work is the database function retry_failed_job, which an admin
     could not do with plain statements because row level security hides other lecturers' jobs from
     them. The caller commits."""
-    return bool(db.scalar(select(func.retry_failed_job(job_id))))
+    try:
+        with db.begin_nested():
+            return bool(db.scalar(select(func.retry_failed_job(job_id))))
+    except IntegrityError as error:
+        if error.orig.diag.constraint_name != DOCUMENT_HASH_INDEX:
+            raise
+        # Another upload now holds the hash of this failed document.
+        return False
 
 
 class LostJob(Exception):

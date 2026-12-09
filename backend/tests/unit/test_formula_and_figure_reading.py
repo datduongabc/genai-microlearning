@@ -1,6 +1,4 @@
-"""Công thức và hình phải tới được văn bản của tài liệu: trang PDF còn công thức vỡ được đọc lại từ
-ảnh trang qua gateway (chỉ những trang đó, và chỉ nhận bản chép trung thành với lớp chữ), còn chữ
-trong hình nội dung của slide và trang PDF được OCR, bỏ qua hình trang trí."""
+"""Công thức vỡ được đọc từ vùng ảnh tương ứng, còn hình nội dung được OCR tại chỗ."""
 
 import io
 
@@ -55,14 +53,14 @@ def _no_ocr(monkeypatch):
 # --- công thức PDF ---------------------------------------------------------------
 
 
-def test_only_pages_with_a_broken_formula_are_re_read_and_a_faithful_transcription_replaces_them(
+def test_only_a_broken_formula_is_replaced(
     tmp_path, monkeypatch,
 ):
     sent = []
 
     def model(prompt, png, **kwargs):
         sent.append(prompt)
-        return "Gioi han cua day so\n$x = \\left( \\frac{1}{n} \\right)$"
+        return "$x = \\left( \\frac{1}{n} \\right)$"
 
     monkeypatch.setattr(formula_repair, "complete_with_image", model)
     path = _pdf(tmp_path, lambda doc: (
@@ -73,7 +71,7 @@ def test_only_pages_with_a_broken_formula_are_re_read_and_a_faithful_transcripti
     units = read_pdf(path)
 
     assert len(sent) == 1
-    assert "Gioi han cua day so" in sent[0]
+    assert "Gioi han cua day so" not in sent[0]
     second = [u for u in units if u.locator["page"] == 2]
     assert second[0].text == "Gioi han cua day so\n$x = \\left( \\frac{1}{n} \\right)$"
     assert second[0].locator["extraction_method"] == "vision"
@@ -83,9 +81,10 @@ def test_only_pages_with_a_broken_formula_are_re_read_and_a_faithful_transcripti
 @pytest.mark.parametrize(
     "transcription",
     [
-        "Giới hạn của dãy số\n$x = 1$",  # đổi dấu tiếng Việt so với lớp chữ
-        "$x = 1$",  # bỏ mất câu chữ
-        "Gioi han cua day so\nDay la giai thich ma trang khong he co\n$x = 1$",  # thêm chữ
+        "Giới hạn của dãy số\n$x = 1$",
+        "$x = 1$\n$y = 2$",
+        "",
+        "The formula is $x = 1$.",
     ],
 )
 def test_a_transcription_that_changes_the_prose_is_refused_and_the_page_is_flagged(
@@ -194,17 +193,6 @@ def test_a_beamer_sans_math_fraction_split_into_two_lines_is_flagged(tmp_path, m
 
     assert units[0].text.split("\n")[-2:] == ["x^n", "a^x"]
     assert units[0].warnings == [{"code": "formula_unverified", "page": 1}]
-
-
-def test_latex_commands_for_functions_do_not_count_as_lost_words():
-    assert formula_repair._faithful("Ta có $\\lim_{x \\to 0} \\sin x / x = 1$", "Ta có lim sin x/x = 1")
-
-
-def test_latex_environment_names_are_not_words_added_to_the_page():
-    assert formula_repair._faithful(
-        "Hệ phương trình $\\begin{cases} x = 1 \\\\ y = 2 \\end{cases}$ có nghiệm",
-        "Hệ phương trình { x = 1 y = 2 có nghiệm",
-    )
 
 
 # --- hình ------------------------------------------------------------------------
@@ -431,3 +419,26 @@ def test_a_huge_picture_in_a_small_file_is_skipped_before_it_is_decoded(monkeypa
     assert called == []
     # Decoding it took 1.5 GB; skipped, the process grows by far less.
     assert resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - before < 200 * 1024
+
+
+
+def test_formula_repair_sends_a_crop_and_preserves_unmarked_numbers(tmp_path, monkeypatch):
+    sent = []
+
+    def model(prompt, png, **kwargs):
+        sent.append((prompt, Image.open(io.BytesIO(png)).size))
+        if "100 observations" in prompt:
+            return "The sample has 200 observations. contact@example.com\n$x = 1$"
+        return "$x = 1$"
+
+    monkeypatch.setattr(formula_repair, "complete_with_image", model)
+    path = _pdf(tmp_path, lambda doc: _broken_formula_page(
+        doc, "The sample has 100 observations. contact@example.com",
+    ))
+
+    units = read_pdf(path)
+
+    [(prompt, (width, height))] = sent
+    assert "contact@example.com" not in prompt
+    assert width < 300 and height < 100
+    assert units[0].text == "The sample has 100 observations. contact@example.com\n$x = 1$"

@@ -5,11 +5,35 @@ import re
 from pydantic import BaseModel
 
 from app.generation.common import source_id
+from app.generation.quiz_references import prose_matches, replace_in_prose
 from app.models import Chunk
 
 MARKER = re.compile(r"\[(S[0-9]+)\]")
 CITATION_LIKE = re.compile(r"\[\s*S[0-9]+[^\]]*\]", re.IGNORECASE)
 MARKER_GROUP = re.compile(r"\[S[0-9]+\](?:[ \t]*\[S[0-9]+\])*")
+
+
+_SENTENCE_BREAK = re.compile(
+    r"""(?<=[.!?。！？])(?P<closing>['"’”»*_~)]*)(?:[^\S\n]+(?=\S)|(?=[\[【])|(?=[A-Z][a-z]))"""
+    r"|(?<=[。！？!?])(?=[^\W\d_])"
+)
+_ABBREVIATION = re.compile(r"\b(?:figs?|eqs?|refs?|nos?|e\.g|i\.e|dr|mr|mrs|prof|vs)\.$", re.IGNORECASE)
+
+
+def sentence_breaks(value: str):
+    return (m for m in prose_matches(_SENTENCE_BREAK, value) if not _ABBREVIATION.search(value[:m.start()]))
+
+
+def has_markers(value: str) -> bool:
+    return next(prose_matches(MARKER, value), None) is not None
+
+
+def replace_markers(value: str, replacement) -> str:
+    return replace_in_prose(MARKER, value, replacement)
+
+
+def strip_markers(value: str) -> str:
+    return replace_in_prose(re.compile(rf"[ \t]*{MARKER_GROUP.pattern}"), value, lambda _: "")
 
 
 class CitationSource(BaseModel):
@@ -33,7 +57,7 @@ def prompt_source_map(chunks: list[Chunk]) -> dict[str, CitationSource]:
 
 def unknown_source_codes(markdown: str, source_map: dict) -> list[str]:
     unknown = []
-    for candidate in CITATION_LIKE.finditer(markdown):
+    for candidate in prose_matches(CITATION_LIKE, markdown):
         marker = MARKER.fullmatch(candidate[0])
         code = marker[1] if marker else candidate[0]
         if marker is None or code not in source_map:
@@ -53,11 +77,11 @@ def derive_citations(markdown: str, source_map: dict) -> list[InlineCitation]:
         raise ValueError(f"Content cites unknown source IDs: {', '.join(unknown)}")
     citations = []
     previous_end = 0
-    for group in MARKER_GROUP.finditer(markdown):
+    for group in prose_matches(MARKER_GROUP, markdown):
         start = max(previous_end, markdown.rfind("\n", 0, group.start()) + 1)
         prefix = markdown[start:group.start()].rstrip()
         # Keep the last sentence only. A trailing full stop belongs to that sentence.
-        boundaries = list(re.finditer(r"(?<=[.!?。！？])\s+(?=\S)", prefix))
+        boundaries = list(sentence_breaks(prefix))
         if boundaries:
             start += boundaries[-1].end()
             prefix = markdown[start:group.start()].rstrip()

@@ -407,3 +407,19 @@ def test_a_reply_with_no_answer_says_the_output_limit_ran_out(monkeypatch):
     ):
         llm.complete_structured("hello", _Answer, client=client)
     assert len(calls) == 1
+
+
+
+@pytest.mark.parametrize("reply", [
+    SimpleNamespace(text="missing segments"),
+    SimpleNamespace(text="speech lost", segments=[]),
+    SimpleNamespace(text="", segments=None),
+    SimpleNamespace(text="bad time", segments=[{"text": "bad time", "start": 0, "end": float("nan")}]),
+])
+def test_malformed_transcription_is_not_silence(monkeypatch, tmp_path, reply):
+    path = tmp_path / "audio.mp3"
+    path.write_bytes(b"audio")
+    monkeypatch.setattr(litellm, "transcription", lambda **kwargs: reply)
+
+    with pytest.raises(ValueError, match="transcription"):
+        llm.transcribe_audio(str(path))

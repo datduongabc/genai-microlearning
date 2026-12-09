@@ -180,6 +180,7 @@ flowchart TB
   EXP --> MOD[(module + evaluations)]
 ```
 
+Với tài liệu dài, Planner nhận tối đa 8.000 ký tự: trước hết là tiêu đề và câu mở đầu của mọi mục, phần còn lại chia cho các mục dài dưới dạng đoạn trích rải từ đầu đến cuối mục.
 Mỗi mô-đun khoảng 14-25 lệnh gọi model.
 Khi sinh theo RAG, lượt tự kiểm đối chiếu từng ý trong lời giải và lý do loại mỗi phương án nhiễu với các đoạn nguồn của câu hỏi.
 Sau khi sinh bộ câu hỏi, pipeline có thể sinh lại tối đa hai lần để giảm số câu có đáp án đúng dài nhất, rồi xáo phương án và cập nhật vị trí đáp án đúng.

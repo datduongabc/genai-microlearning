@@ -4,7 +4,7 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
 from app.generation import claim_evaluation as ce
@@ -340,8 +340,20 @@ def test_small_document_without_section_is_complete_reference(monkeypatch):
         monkeypatch.setattr(sp, "REFERENCE_MAX_CHUNKS", 1)
         scopes = []
         monkeypatch.setattr(sp, "retrieve", lambda *a, **k: scopes.append(k["scope"]) or chunks[:1])
-        sources = sp.reference_chunks(db, module)
-        evidence, _ = sp.study_evidence(db, module, sources)
+        db.expunge_all()
+        loaded = []
+
+        def record(chunk, _context):
+            loaded.append(chunk)
+
+        event.listen(Chunk, "load", record)
+        try:
+            sources = sp.reference_chunks(db, module)
+            evidence, _ = sp.study_evidence(db, module, sources)
+        finally:
+            event.remove(Chunk, "load", record)
+        # Too large for a complete reference: its passages are counted, never read.
+        assert loaded == []
         assert sources == ["First fact"]
         assert scopes == [ChunkScope(document_id)]
         assert evidence.coverage == "unknown" and evidence.total_chunks is None
@@ -356,7 +368,7 @@ def test_each_inline_code_is_checked_against_its_own_chunk_and_uncited_claims_ar
         if model is ce.ClaimExtraction:
             return ce.ClaimExtraction(claims=[
                 ce.ExtractedClaim(text="A holds.", start=0, end=8),
-                ce.ExtractedClaim(text="Uncited C.", start=19, end=29)])
+                ce.ExtractedClaim(text="Uncited C.", start=20, end=30)])
         return ce.SupportVerdict(supported="A" in data["evidence"], reason="own chunk")
 
     monkeypatch.setattr(ce, "complete_structured", complete)
@@ -399,3 +411,19 @@ def test_a_sentence_citing_two_chunks_is_checked_against_both_together(monkeypat
     assert seen[0] == ["All living things are made of cells.", "Darwin described evolution."]
     assert [c.supported for c in result.citations] == [True, True, False]
     assert result.citation_accuracy == pytest.approx(2 / 3)
+
+
+def test_a_changed_quantity_cannot_be_scored_as_the_original_span(monkeypatch):
+    content = "The wait is 20 minutes."
+    disguised = "The wait is 10 minutes."
+
+    def fake(prompt, schema, **kwargs):
+        if schema is ce.ClaimExtraction:
+            return schema(claims=[{"text": disguised, "start": 0, "end": len(content)}])
+        data = json.loads(prompt)
+        assert data.get("content_span") == content
+        return schema(supported=True, matches_span=False, reason="The quantities differ.")
+
+    monkeypatch.setattr(ce, "complete_structured", fake)
+    with pytest.raises(ValueError, match="does not match"):
+        ce.assess_content(content, [disguised], reference())

@@ -27,6 +27,10 @@ A key of a billed project removes that cost without any other change.
 Left empty, the direct route fails like any provider without a key, one more failed attempt at the end of the chain, so leaving it empty turns the fallback off.
 
 Whisper (`transcribe`) returns segment timestamps through OpenRouter (`verbose_json`), which citations of recordings need.
+Audio and video uploads require per-file consent (`allow_external_transcription: true` on `POST /documents/uploads`) because the gateway receives the original audio content before transcript redaction.
+If a window has no recognized speech, the document shows its time range.
+A malformed response fails ingestion with the affected time range.
+PDF formula repair sends individual formula crops through the vision route and preserves the surrounding text layer.
 LiteLLM has no OpenRouter transcription route, so the alias uses the OpenAI protocol with OpenRouter's `api_base`.
 
 Every OpenRouter alias sends `provider: {order: [<one upstream>], allow_fallbacks: false, data_collection: deny}`.

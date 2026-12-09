@@ -1026,7 +1026,7 @@ def _revise_model(monkeypatch, scenes, reply="Đã sửa."):
     monkeypatch.setattr(generation, "retrieve", lambda *a, **k: [])
     monkeypatch.setattr(fact_check, "judge_alias", lambda alias: "claude-fast")
     monkeypatch.setattr(fact_check, "check_items_against_sources", lambda batches, alias, language: [
-        ["Câu 1: không có trong nguồn" if any("WRONG" in text for _, text in items) else None] for items, _ in batches])
+        ["Câu 1: không có trong nguồn" if any("WRONG" in text for _, text, _ in items) else None] for items, _ in batches])
     return seen
 
 
