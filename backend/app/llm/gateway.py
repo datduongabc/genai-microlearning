@@ -5,6 +5,7 @@ a configuration change, not a code change.
 """
 
 import base64
+import concurrent.futures
 import contextlib
 import contextvars
 import json
@@ -13,6 +14,7 @@ import random
 import re
 import time
 from collections.abc import AsyncIterator
+from time import monotonic
 
 import httpx
 import litellm
@@ -121,7 +123,9 @@ def _rate_limit_wait(error: litellm.RateLimitError, attempt: int) -> float:
     headers = getattr(getattr(error, "response", None), "headers", None) or {}
     try:
         wait = float(headers.get("retry-after", ""))
-    except ValueError:
+    except (TypeError, ValueError):
+        wait = math.nan
+    if not math.isfinite(wait) or wait < 0:
         wait = 5.0 * 2**attempt
     return min(wait, MAX_RATE_LIMIT_WAIT_SECONDS) * random.uniform(1.0, 1.5)
 
@@ -148,27 +152,51 @@ def _never_connected(error: BaseException) -> bool:
     return False
 
 
-def _call_with_rate_limit_retries(alias: str, **request):
+def _remaining_time(deadline: float, alias: str) -> float:
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise litellm.Timeout("LLM completion deadline expired", model=alias, llm_provider="openai")
+    return remaining
+
+
+# The HTTP client times each network phase, not the whole reply, so the caller waits here for one deadline
+# while the call runs in this pool. A call abandoned at its deadline still ends at the client's own timeout.
+_calls = concurrent.futures.ThreadPoolExecutor(64, thread_name_prefix="llm")
+
+
+def _completion_before(deadline: float, alias: str, **request):
+    remaining = _remaining_time(deadline, alias)
+    call = _calls.submit(contextvars.copy_context().run, litellm.completion, **request)
+    try:
+        return call.result(timeout=remaining)
+    except concurrent.futures.TimeoutError:
+        call.cancel()
+        raise litellm.Timeout("LLM completion deadline expired", model=alias, llm_provider="openai") from None
+
+
+def _call_with_rate_limit_retries(alias: str, deadline: float, **request):
     retries = settings.llm_rate_limit_retries if _waits_on_rate_limit.get() else 0
     attempt = 0
     reconnected = False
     while True:
         with timing.timed("llm", requested_alias=alias) as span:
             try:
-                response = litellm.completion(**request)
-            except litellm.RateLimitError as error:
-                span["rate_limited"] = True
-                if attempt == retries or _NOT_A_RATE_LIMIT.search(str(error)):
-                    raise
-                wait = _rate_limit_wait(error, attempt)
-                attempt += 1
+                response = _completion_before(deadline, alias, **request)
             except Exception as error:
-                # With max_retries=0 the client no longer retries a gateway that is restarting: one more
-                # try, once, costs nothing, where a failed call requeues the whole job.
-                if reconnected or not _never_connected(error):
+                if isinstance(error, litellm.RateLimitError):
+                    span["rate_limited"] = True
+                    if attempt == retries or _NOT_A_RATE_LIMIT.search(str(error)):
+                        raise
+                    wait = _rate_limit_wait(error, attempt)
+                    attempt += 1
+                elif not reconnected and _never_connected(error):
+                    # A connection that never reached the gateway can be retried without billing another call.
+                    reconnected = True
+                    wait = 2
+                else:
                     raise
-                reconnected = True
-                wait = 2
+                if wait >= deadline - monotonic():
+                    raise
             else:
                 usage = getattr(response, "usage", None)
                 span["prompt_tokens"] = getattr(usage, "prompt_tokens", None)
@@ -249,7 +277,9 @@ def _restore_tex(value):
     return value
 
 
-def _completion(**kwargs):
+def _completion(*, timeout: float = GATEWAY_TIMEOUT_SECONDS, deadline: float | None = None, **kwargs):
+    if deadline is None:
+        deadline = monotonic() + timeout
     alias = active_model()
     extra_body = dict(kwargs.pop("extra_body", None) or {})
     # Keep the provider model in the HTTP response instead of the proxy's routing alias.
@@ -259,15 +289,16 @@ def _completion(**kwargs):
     if pinned():
         extra_body["disable_fallbacks"] = True
     # "openai/" only means "speak the OpenAI-compatible protocol to api_base";
-    # the gateway decides which provider actually serves the alias.
+    # the gateway decides which provider actually serves the alias. The fixed per-phase `timeout`
+    # keeps LiteLLM's client cache key, and with it the connection pool, the same from call to call.
     response = _call_with_rate_limit_retries(
-        alias,
+        alias, deadline,
+        timeout=timeout,
         model=f"openai/{alias}",
         api_base=settings.llm_gateway_url,
         api_key=settings.llm_gateway_key,
         extra_body=extra_body,
-        # A caller such as the study judge may set its own, shorter bound.
-        **{"max_retries": 0, "timeout": GATEWAY_TIMEOUT_SECONDS, **kwargs},
+        **{"max_retries": 0, **kwargs},
     )
     calls = _model_calls.get()
     served = getattr(response, "model", None)
@@ -355,14 +386,17 @@ _REPLY_BROKE_SCHEMA = re.compile(r"does not match the expected schema|failed_gen
 
 def complete_structured[T: BaseModel](
     prompt: str, response_model: type[T], system_instruction: str | None = None,
-    response_format: dict | None = None, validation_context: dict | None = None, **kwargs
+    response_format: dict | None = None, validation_context: dict | None = None, *,
+    timeout: float = GATEWAY_TIMEOUT_SECONDS, **kwargs,
 ) -> T:
     """JSON-schema-constrained completion -- litellm maps `response_format`
     to each provider's native structured-output mechanism (Gemini's
     response_schema, OpenAI's json_schema, ...). `response_format` can constrain
     the schema for this call, while the reply is still parsed as `response_model`.
     `validation_context` reaches the model's validators, so a reply that breaks a rule the schema
-    cannot state (one depending on the prompt) is asked again like a malformed one."""
+    cannot state (one depending on the prompt) is asked again like a malformed one.
+    `timeout` covers all attempts, including provider backoff and malformed replies."""
+    deadline = monotonic() + timeout
     messages = []
     if system_instruction:
         messages.append({"role": "system", "content": system_instruction})
@@ -372,6 +406,7 @@ def complete_structured[T: BaseModel](
             response = _completion(
                 messages=messages,
                 response_format=response_format if response_format is not None else response_model,
+                timeout=timeout, deadline=deadline,
                 **kwargs,
             )
         except litellm.BadRequestError as error:
@@ -390,8 +425,9 @@ def complete_structured[T: BaseModel](
             # thức, và trình đọc nghiêm từ chối cả câu trả lời dù nó vẫn đọc được. Schema vẫn được
             # kiểm đầy đủ ngay sau đó.
             parsed = json.loads(_keep_tex_backslashes(choice.message.content), strict=False)
-            return response_model.model_validate(_restore_tex(_no_nul(parsed)),
-                                                 context=validation_context)
+            result = response_model.model_validate(_restore_tex(_no_nul(parsed)), context=validation_context)
+            _remaining_time(deadline, active_model())
+            return result
         except (json.JSONDecodeError, ValidationError):
             # Both are ValueError, which the job queue treats as permanent: without asking again here,
             # one bad reply late in a module would throw away every paid call made before it.

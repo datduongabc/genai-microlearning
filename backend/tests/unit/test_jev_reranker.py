@@ -105,6 +105,42 @@ def test_a_caller_with_someone_waiting_can_limit_the_tries(jev):
     assert len(calls) == 2
 
 
+def test_a_rerank_deadline_limits_the_http_timeout_and_skips_backoff(jev, monkeypatch):
+    requests = []
+    waits = []
+
+    def busy(request):
+        requests.append(request)
+        # The last passage answers at once with the best score; the others are busy.
+        if json.loads(request.content)["state"]["passage"] == "c":
+            return _noul(0.9)
+        return httpx.Response(429, headers={"Retry-After": "5"})
+
+    jev(busy)
+    monkeypatch.setattr(reranker.time, "sleep", waits.append)
+    span = {}
+    ranked = reranker.rerank_scored("q", _chunks("a", "b", "c"), span=span, timeout=2)
+    # Late Jev answers leave the search order whole, not a partial Jev ranking.
+    assert [c.content for c, _ in ranked] == ["a", "b", "c"]
+    assert requests and all(0 < r.extensions["timeout"]["read"] <= 2 for r in requests)
+    assert waits == [] and span["fallback"] is True
+
+
+@pytest.mark.parametrize("noul", ["true", '"0.7"', "-0.1", "1.1", "NaN", "Infinity", "null"])
+def test_an_invalid_probability_uses_the_search_order(jev, noul):
+    def answer(request):
+        # One malformed answer among valid ones that would otherwise reverse the order.
+        passage = json.loads(request.content)["state"]["passage"]
+        value = {"a": noul, "b": "0.5", "c": "0.9"}[passage]
+        return httpx.Response(200, content='{"answers":{"relevant":{"noul":' + value + "}}}")
+
+    jev(answer)
+    span = {}
+    ranked = reranker.rerank_scored("q", _chunks("a", "b", "c"), span=span)
+    assert [c.content for c, _ in ranked] == ["a", "b", "c"]
+    assert span["fallback"] is True
+
+
 @pytest.mark.parametrize("retry_after", ["120", "Wed, 21 Oct 2026 07:28:00 GMT", "nan", "-3"])
 def test_a_long_or_odd_retry_after_waits_a_few_seconds_at_most(jev, monkeypatch, retry_after):
     # A wait of minutes would hold one of the shared rerank threads, while keeping the search
@@ -157,7 +193,7 @@ def test_without_a_key_nothing_is_sent_and_the_search_order_stands(monkeypatch):
 
 def test_rerank_keeps_the_top_k(monkeypatch):
     monkeypatch.setattr(settings, "typesafe_api_key", "test-key")
-    monkeypatch.setattr(reranker, "_ask_jev", lambda query, text, attempts: (len(text) / 10, 0))
+    monkeypatch.setattr(reranker, "_ask_jev", lambda query, text, attempts, deadline: (len(text) / 10, 0))
 
     assert [c.content for c in reranker.rerank("q", _chunks("a", "ccc", "bb"), top_k=2)] == ["ccc", "bb"]
 

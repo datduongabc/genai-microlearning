@@ -127,7 +127,7 @@ def test_reranked_and_rerank_for_chat_and_scoped_filter(monkeypatch):
     monkeypatch.setattr(
         search,
         "rerank_scored",
-        lambda query, cands, attempts=None, span=None: [
+        lambda query, cands, **kwargs: [
             (cands[0], 0.95),
             (cands[1], 0.92),
             (cands[2], 0.10),
@@ -144,7 +144,7 @@ def test_reranked_and_rerank_for_chat_and_scoped_filter(monkeypatch):
     assert search.rerank_scored_for_chat("q", chunks, top_k=2) == (chunks[:2], [0.95, 0.92])
 
     # Jev did not answer and the search order stood in: its numbers are not scores to hold to the threshold.
-    def fell_back(query, cands, attempts=None, span=None):
+    def fell_back(query, cands, attempts=None, span=None, *, timeout=None):
         span["fallback"] = True
         return [(c, 1 / (60 + i)) for i, c in enumerate(cands)]
     monkeypatch.setattr(search, "rerank_scored", fell_back)

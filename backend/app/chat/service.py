@@ -418,7 +418,7 @@ def propose_module_edit(message: str, module: Module, chunks: list[Chunk], histo
               f"HISTORY: {json.dumps(history, ensure_ascii=False)}\n"
               f"{source_block(chunks)}\nYÊU CẦU: {message}")
     return complete_structured(
-        # The lecturer waits on this inside the request.
+        # The lecturer waits inside the request, including time spent retrying invalid replies.
         prompt, ModuleEdit, temperature=0.0, timeout=REQUEST_TIMEOUT_SECONDS,
         system_instruction=EDIT_SYSTEM_INSTRUCTION + output_language_instruction(output_language)
         + "\nEXCEPTION: reply luôn viết bằng tiếng Việt ngắn gọn, có dấu.",

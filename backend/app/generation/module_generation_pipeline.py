@@ -34,7 +34,7 @@ from app.generation.content import (
 from app.generation.example import ExampleOutput, generate_example
 from app.generation.inline_citations import MARKER
 from app.generation.objective import LearningObjective, generate_learning_objective
-from app.generation.planner import Concept, PlannerOutput, run_planner
+from app.generation.planner import PLANNER_INPUT_VERSION, PLANNER_MAX_INPUT_CHARS, Concept, PlannerOutput, run_planner
 from app.generation.quiz_graph import (
     LENGTH_TELL_FEEDBACK,
     QuizQuestion,
@@ -76,20 +76,25 @@ def _get_or_cache_planner(
     moi lan sau.
     """
     instructions = custom_instructions.strip()
+    text = doc.raw_text
+    needs_full_coverage = len(text or "") > PLANNER_MAX_INPUT_CHARS
     def same_key(c: dict) -> bool:
         return c.get("output_language") == output_language and c.get("custom_instructions", "") == instructions
-    cached = [c for c in doc.planner_concepts or [] if same_key(c)]
+    cached = [c for c in doc.planner_concepts or [] if same_key(c)
+              and (not needs_full_coverage or c.get("planner_input_version") == PLANNER_INPUT_VERSION)]
     if cached:
         return PlannerOutput(concepts=[Concept(**c) for c in cached])
 
     # Do not retain the source reads while waiting on the planner.
     db.commit()
-    planner_out = run_planner(doc.raw_text, output_language=output_language, custom_instructions=custom_instructions)
+    planner_out = run_planner(text, output_language=output_language, custom_instructions=custom_instructions)
     # Another request may have cached its own list while the planner ran.
     db.refresh(doc, ["planner_concepts"], with_for_update=True)
     # Each (language, instructions) keeps its own list, so asking for another never evicts this one.
     doc.planner_concepts = [c for c in doc.planner_concepts or [] if not same_key(c)] + [
-        {**c.model_dump(), "output_language": output_language, "custom_instructions": instructions} for c in planner_out.concepts
+        {**c.model_dump(), "output_language": output_language, "custom_instructions": instructions,
+         **({"planner_input_version": PLANNER_INPUT_VERSION} if needs_full_coverage else {})}
+        for c in planner_out.concepts
     ]
     db.commit()
     return planner_out

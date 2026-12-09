@@ -44,7 +44,12 @@ from app.generation.module_generation_pipeline import (
 )
 from app.generation.planner import Concept
 from app.generation.slides import SlidesOutput
-from app.generation.study_packets import reference_scope_chunks, resolved_citations, small_reference
+from app.generation.study_packets import (
+    reference_scope_chunks,
+    reference_size,
+    resolved_citations,
+    small_reference,
+)
 from app.jobs.failures import status_error
 from app.jobs.queue import enqueue_job
 from app.llm import catalog
@@ -670,13 +675,17 @@ def chat_edit_module(
         ChatMessage.created_at.desc(), ChatMessage.id.desc(),
     ).limit(HISTORY_TURNS).all()
     history = [{"role": r.role.value, "content": r.content} for r in reversed(history_rows)]
-    scope_chunks = chunks = reference_scope_chunks(db, module)
-    if chunks and not small_reference(chunks):
+    count, characters = reference_size(db, module)
+    chunks = []
+    if small_reference(count, characters):
+        chunks = reference_scope_chunks(db, module)
+    elif count:
         chunks = retrieve(db, module.course_id, message, top_k=8, scope=ChunkScope(module.document_id), wait=False)
     # The passages the content already cites stay citable: the model sees them under IDs too.
     citations = resolved_citations(db, module) or []
-    cited = {c.chunk_id for c in citations} - {str(c.id) for c in chunks}
-    chunks = [*chunks, *(c for c in scope_chunks if str(c.id) in cited)]
+    cited = {c.chunk_id for c in citations if c.chunk_id} - {str(c.id) for c in chunks}
+    if cited:
+        chunks = [*chunks, *reference_scope_chunks(db, module, cited)]
     generation = generation_payload_of(db, module.id)
     try:
         with using_model(catalog.served_or_default(generation.get("model_alias"))):

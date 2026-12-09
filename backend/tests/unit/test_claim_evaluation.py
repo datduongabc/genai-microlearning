@@ -4,7 +4,7 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
 from app.generation import claim_evaluation as ce
@@ -340,8 +340,20 @@ def test_small_document_without_section_is_complete_reference(monkeypatch):
         monkeypatch.setattr(sp, "REFERENCE_MAX_CHUNKS", 1)
         scopes = []
         monkeypatch.setattr(sp, "retrieve", lambda *a, **k: scopes.append(k["scope"]) or chunks[:1])
-        sources = sp.reference_chunks(db, module)
-        evidence, _ = sp.study_evidence(db, module, sources)
+        db.expunge_all()
+        loaded = []
+
+        def record(chunk, _context):
+            loaded.append(chunk)
+
+        event.listen(Chunk, "load", record)
+        try:
+            sources = sp.reference_chunks(db, module)
+            evidence, _ = sp.study_evidence(db, module, sources)
+        finally:
+            event.remove(Chunk, "load", record)
+        # Too large for a complete reference: its passages are counted, never read.
+        assert loaded == []
         assert sources == ["First fact"]
         assert scopes == [ChunkScope(document_id)]
         assert evidence.coverage == "unknown" and evidence.total_chunks is None
