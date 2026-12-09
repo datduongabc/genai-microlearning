@@ -52,15 +52,29 @@ def _request(texts: list[str], rate_limit_retries: int = MAX_RATE_LIMIT_RETRIES,
 def _unit(vector: list[float]) -> list[float]:
     """A vector the provider cut down to a smaller size is no longer of length 1, and the
     database compares by cosine distance."""
-    norm = math.sqrt(sum(x * x for x in vector))
-    return [x / norm for x in vector] if norm else list(vector)
+    try:
+        if any(type(value) not in (int, float) or not math.isfinite(value) for value in vector):
+            raise ValueError("the provider gave an embedding with a non-finite or non-numeric value")
+    except OverflowError as error:
+        raise ValueError("the provider gave an embedding value outside the float range") from error
+    scale = max(abs(value) for value in vector)
+    if scale == 0:
+        raise ValueError("the provider gave a zero embedding")
+    scaled = [value / scale for value in vector]
+    norm = math.hypot(*scaled)
+    return [value / norm for value in scaled]
 
 
 def _embed_batch(texts: list[str], **request) -> list[list[float]]:
-    items = sorted(_request(texts, **request)["data"], key=lambda item: item["index"])
+    items = _request(texts, **request)["data"]
+    if len(items) != len(texts):
+        raise ValueError(f"the provider gave {len(items)} vectors for {len(texts)} texts")
+    if any(type(item.get("index")) is not int for item in items):
+        raise ValueError("the provider gave a missing or invalid embedding index")
+    items = sorted(items, key=lambda item: item["index"])
+    if [item["index"] for item in items] != list(range(len(texts))):
+        raise ValueError("the provider gave duplicate or out-of-range embedding indices")
     vectors = [item["embedding"] for item in items]
-    if len(vectors) != len(texts):
-        raise ValueError(f"the provider gave {len(vectors)} vectors for {len(texts)} texts")
     for vector in vectors:
         # A ValueError is not retried by the job queue: asking again would give the same size.
         if len(vector) != EMBEDDING_DIM:

@@ -239,3 +239,14 @@ def test_token_count_is_the_estimate_of_the_stored_content():
     chunks = chunk_units([_unit("Short text on a slide.", {"page": 1, "heading": "Slide"})], title="Deck")
 
     assert all(c.token_count == estimate_tokens(c.content) for c in chunks)
+
+
+
+def test_the_entire_chunk_with_its_heading_fits_even_for_a_single_long_word():
+    text = "a" * 12000
+    heading = "very long heading " * 300
+    for locator in ({"page": 1, "heading": heading}, {"start_ms": 0, "end_ms": 100}, {"heading": heading}):
+        chunks = chunk_units([_unit(text, locator)], title="Lecture")
+        assert len(chunks) > 1
+        assert all(c.token_count == estimate_tokens(c.content) <= MAX_CONTENT_TOKENS for c in chunks)
+        assert sum(c.content.rsplit("\n", 1)[-1].count("a") for c in chunks) >= len(text)

@@ -150,7 +150,7 @@ def test_failed_segment_retries_without_resending_successful_segments(error):
     with patch.object(readers, "transcribe_audio", side_effect=[error, [
         {"start": 0, "end": 2, "text": "speech"}
     ]]), patch.object(failed, "wait", return_value=False) as sleep:
-        result = readers._transcribe_piece("part.mp3", 598, readers.time.monotonic() + 600, failed)
+        result = readers._transcribe_piece("part.mp3", 598, 602, readers.time.monotonic() + 600, failed)
     assert result[0]['text'] == 'speech'
     assert sleep.call_count == 1
 
@@ -206,7 +206,7 @@ def test_queued_segment_does_not_upload_after_document_deadline():
     with patch.object(readers, "transcribe_audio") as transcribe, pytest.raises(
         ValueError, match="09:58.*TimeoutError"
     ):
-        readers._transcribe_piece("part.mp3", 598, readers.time.monotonic() - 1, threading.Event())
+        readers._transcribe_piece("part.mp3", 598, 602, readers.time.monotonic() - 1, threading.Event())
     transcribe.assert_not_called()
 
 
@@ -237,7 +237,7 @@ def test_permanently_failed_segment_stops_after_three_attempts():
     with patch.object(readers, "transcribe_audio", side_effect=_rate_limit('1')) as transcribe, patch.object(
         failed, "wait", return_value=False
     ), pytest.raises(ValueError, match="09:58.*hạn mức chuyển âm thanh"):
-        readers._transcribe_piece('part.mp3', 598, readers.time.monotonic() + 600, failed)
+        readers._transcribe_piece('part.mp3', 598, 602, readers.time.monotonic() + 600, failed)
     assert transcribe.call_count == 3
 
 
@@ -255,7 +255,7 @@ def test_exhausted_transient_errors_remain_retryable_by_the_job_queue(error):
     with patch.object(readers, "transcribe_audio", side_effect=error) as transcribe, patch.object(
         failed, "wait", return_value=False
     ) as backoff, pytest.raises(type(error)) as caught:
-        readers._transcribe_piece("part.mp3", 598, readers.time.monotonic() + 600, failed)
+        readers._transcribe_piece("part.mp3", 598, 602, readers.time.monotonic() + 600, failed)
     assert transcribe.call_count == 3
     assert [call.args[0] for call in backoff.call_args_list] == [1, 2]
     assert caught.value is error
@@ -411,3 +411,19 @@ def test_sibling_sleeping_on_backoff_never_reuploads_after_document_failure(tmp_
         with pytest.raises(ValueError, match='09:58.*BadRequestError'):
             future.result(timeout=5)
     assert sorted(uploaded) == ['part000', 'part001']
+
+
+
+def test_a_silent_window_keeps_its_time_range_as_a_warning(tmp_path, monkeypatch):
+    audio = tmp_path / "window.mp3"
+    audio.write_bytes(b"audio")
+    monkeypatch.setattr(readers, "_duration_seconds", lambda path: 1200)
+    monkeypatch.setattr(readers, "_transcode_to_mp3", lambda *a, **kw: str(audio))
+    monkeypatch.setattr(readers, "_transcribe_piece", lambda path, offset, *a: [
+        {"text": "Introduction", "start": 5, "end": 6},
+    ] if offset == 0 else [])
+
+    units = readers.read_audio_video("lecture.mp4")
+
+    assert [unit.text for unit in units] == ["Introduction"]
+    assert units[0].warnings == [{"code": "audio_no_speech", "page": 0, "start_ms": 598000, "end_ms": 1200000}]

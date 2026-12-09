@@ -118,24 +118,24 @@ def _bam(*phan: str | bytes) -> str:
 
 
 def _doc_hai_cach(tep: Path, khoa: str) -> dict[str, list]:
-    """Units of one file under the old and the new heading rule; one vision call per page image."""
+    """Units of one file under the old and the new heading rule; reuse vision calls for the same formula crop."""
     if tep.suffix.lower() != ".pdf":
         units = read_document(str(tep), course_id=khoa, source_id=None)
         return {"cu": units, "moi": units}
     bo_nho = _BoNhoJsonl("vision_cache.jsonl")
-    goc = document_readers.repair_page
-    def doc_lai(png: bytes, lop_chu: str) -> str | None:
+    goc = document_readers.repair_formula
+    def doc_lai(png: bytes) -> str | None:
         # The reader would turn a failed call into a warning and keep the broken text, so one cutting
         # could get the repaired page and the other not. Stop instead; a rerun reuses the cache.
         def goi() -> str | None:
             try:
-                return goc(png, lop_chu)
+                return goc(png)
             except Exception as loi:
                 # Raised inside the reader's thread pool, where an exception would be swallowed.
                 print(f"vision failed, rerun nap: {loi}", file=sys.stderr, flush=True)
                 os._exit(3)
-        return bo_nho.lay_hoac_tinh(_bam(settings.formula_vision_model, png, lop_chu), goi)
-    document_readers.repair_page = doc_lai
+        return bo_nho.lay_hoac_tinh(_bam(settings.formula_vision_model, png), goi)
+    document_readers.repair_formula = doc_lai
     try:
         ket_qua = {}
         for cach, quy_tac in (("moi", TIEU_DE_MOI), ("cu", lambda dong: bool(TIEU_DE_CU.match(dong)))):
@@ -143,7 +143,7 @@ def _doc_hai_cach(tep: Path, khoa: str) -> dict[str, list]:
             ket_qua[cach] = read_document(str(tep), course_id=khoa, source_id=None)
         return ket_qua
     finally:
-        document_readers.repair_page = goc
+        document_readers.repair_formula = goc
         document_readers.is_numbered_heading = TIEU_DE_MOI
 
 
