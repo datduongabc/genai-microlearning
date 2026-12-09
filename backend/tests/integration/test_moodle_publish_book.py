@@ -24,6 +24,7 @@ from app.models import (
     ComponentType,
     Course,
     Document,
+    Evaluation,
     Module,
     ModuleComponent,
     Question,
@@ -825,3 +826,73 @@ def test_publish_to_moodle_refuses_when_course_not_linked():
         f"/modules/{module_id}/publish-to-moodle", headers={"Authorization": f"Bearer {token}"}
     )
     assert response.status_code == 400
+
+
+def test_ungrounded_content_blocks_exports_until_lecturer_corrects_it(published, moodle):
+    module_id = full_module(published)
+    with SessionLocal() as db:
+        component = next(c for c in db.get(Module, module_id).components if c.type == ComponentType.content)
+        component_id, version = component.id, component.version
+        original = component.content["markdown"]
+        db.add(Evaluation(module_id=module_id, criterion="content_groundedness_pass", score=0,
+                          notes="The timeout is absent from the source."))
+        db.commit()
+
+    scorm = f"/modules/{module_id}/scorm.zip"
+    edit = f"/modules/{module_id}/components/{component_id}"
+    blocked = client.get(scorm, headers=published.headers)
+    assert blocked.status_code == 422
+    assert "The timeout is absent from the source." in blocked.json()["detail"]
+    slides = f"/modules/{module_id}/slides.pptx"
+    assert client.get(slides, headers=published.headers).status_code == 422
+    assert published.publish(module_id).status_code == 422
+    assert moodle == []
+    saved = client.patch(edit, headers=published.headers, json={
+        "version": version, "content": {"markdown": original, "groundedness_reviewed": True},
+    })
+    assert saved.status_code == 200
+    assert client.get(scorm, headers=published.headers).status_code == 422
+    revised = client.patch(edit, headers=published.headers, json={
+        "version": saved.json()["version"], "content": {"markdown": "A corrected lesson."},
+    })
+    assert revised.status_code == 200
+    assert client.get(scorm, headers=published.headers).status_code == 200
+    assert client.get(slides, headers=published.headers).status_code == 200
+    assert published.publish(module_id).status_code == 200
+
+
+def test_lecturer_can_confirm_ungrounded_content_without_editing_it(published, moodle):
+    """A lecturer who checked the sources and found the text right must not have to change it to export it."""
+    module_id = full_module(published)
+    with SessionLocal() as db:
+        component = next(c for c in db.get(Module, module_id).components if c.type == ComponentType.content)
+        version, original = component.version, component.content["markdown"]
+        db.add(Evaluation(module_id=module_id, criterion="content_groundedness_pass", score=0,
+                          notes="The timeout is absent from the source."))
+        db.commit()
+
+    detail = client.get(f"/modules/{module_id}", headers=published.headers).json()
+    assert "The timeout is absent from the source." in detail["content_review"]
+    review = f"/modules/{module_id}/content-review"
+    assert client.post(review, headers=published.headers, json={"version": version + 1}).status_code == 409
+    assert published.publish(module_id).status_code == 422
+
+    confirmed = client.post(review, headers=published.headers, json={"version": version})
+    assert confirmed.status_code == 200
+    assert confirmed.json()["content"]["markdown"] == original
+    assert confirmed.json()["version"] == version + 1
+    assert client.get(f"/modules/{module_id}", headers=published.headers).json()["content_review"] is None
+    assert client.get(f"/modules/{module_id}/scorm.zip", headers=published.headers).status_code == 200
+    assert published.publish(module_id).status_code == 200
+
+
+def test_content_review_is_refused_to_someone_outside_the_course(published):
+    module_id = full_module(published)
+    with SessionLocal() as db:
+        version = next(c for c in db.get(Module, module_id).components if c.type == ComponentType.content).version
+    other = Published()
+    try:
+        response = client.post(f"/modules/{module_id}/content-review", headers=other.headers, json={"version": version})
+        assert response.status_code == 404
+    finally:
+        other.cleanup()

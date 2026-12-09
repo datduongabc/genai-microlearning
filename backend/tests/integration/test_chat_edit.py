@@ -7,10 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 
 from app.api import modules as modules_api
 from app.chat import service
-from app.db import SessionLocal
+from app.db import SessionLocal, request_engine
+from app.llm import gateway
 from app.main import app
 from app.models import (
     ChatMessage,
@@ -28,6 +30,7 @@ from app.models import (
     RefreshToken,
     User,
 )
+from app.retrieval import search
 from app.retrieval.search import ChunkScope
 from tests.auth_helpers import create_and_login
 
@@ -303,6 +306,33 @@ def test_large_scope_sends_only_retrieved_document_chunks(lesson, monkeypatch):
     assert "A stack is LIFO." in prompts[0] and "Filler chunk" not in prompts[0]
 
 
+def test_large_scope_edit_bounds_the_rerank_like_chat_and_keeps_the_search_order(lesson, monkeypatch):
+    ids, _ = lesson
+    with SessionLocal() as db:
+        document_id = db.get(Module, ids["module"]).document_id
+        db.add_all([Chunk(document_id=document_id, course_id=ids["course"], chunk_index=i,
+            content=f"Filler chunk {i} about stacks.", source_ref=f"lesson.txt#{i}") for i in range(1, 70)])
+        db.commit()
+    reranks = []
+
+    def slow_jev(query, chunks, **policy):
+        reranks.append(policy)
+        return [(c, 1.0) for c in chunks]
+
+    monkeypatch.setattr(search, "rerank_scored", slow_jev)
+    prompts = []
+
+    def fake(prompt, response_model, **kw):
+        prompts.append(prompt)
+        return response_model(target=None, question_number=None, revised=None, reply="Bạn muốn sửa slide nào?")
+
+    monkeypatch.setattr(service, "complete_structured", fake)
+    assert send(lesson, "stacks").status_code == 200
+    # The lecturer waits on this request, so Jev gets the chat's attempts and shared deadline.
+    assert reranks == [{"attempts": search.CHAT_RERANK_ATTEMPTS, "timeout": search.CHAT_RERANK_TIMEOUT_SECONDS}]
+    assert "Filler chunk" in prompts[0]
+
+
 def test_large_scope_content_edit_keeps_citations_outside_retrieved_chunks(lesson, monkeypatch):
     ids, _ = lesson
     with SessionLocal() as db:
@@ -329,9 +359,20 @@ def test_large_scope_content_edit_keeps_citations_outside_retrieved_chunks(lesso
             reply="Đã rút gọn nội dung.")
 
     monkeypatch.setattr(service, "complete_structured", fake)
-    response = send(lesson, "shorten the content")
+    loaded = []
+
+    def record(chunk, _context):
+        loaded.append((chunk.chunk_index, "embedding" in vars(chunk)))
+
+    event.listen(Chunk, "load", record)
+    try:
+        response = send(lesson, "shorten the content")
+    finally:
+        event.remove(Chunk, "load", record)
     assert response.status_code == 200, response.text
     assert '"claim": "Filler 42.", "source_id": "S2"' in prompts[0]
+    # The retrieved passage, then only the cited one, without its vector: never the 70-passage document.
+    assert loaded == [(0, True), (42, False)]
     with SessionLocal() as db:
         stored = db.get(ModuleComponent, content_id).content
         assert stored["markdown"] == "Filler 42. [S2]" and stored["source_locators"] == ["lesson.txt#42"]
@@ -536,19 +577,60 @@ def test_chat_remaps_old_codes_to_the_edit_prompt_and_rederives_saved_citations(
 
 
 def test_a_chat_edit_gives_up_before_cloudfront_does(lesson, monkeypatch):
-    """CloudFront answers 504 at 60 s: a model call still waiting after that only holds one of the task's slots."""
-    import litellm
-
+    """Malformed replies can be retried only within the original request budget."""
+    now = 0.0
     timeouts = []
+    replies = iter([(30, "invalid JSON"), (20, "{}"), (1, json.dumps(
+        {"target": None, "question_number": None, "revised": None, "reply": "Bạn muốn sửa slide nào?"},
+    ))])
 
     def fake(**kwargs):
+        nonlocal now
         timeouts.append(kwargs["timeout"])
-        return SimpleNamespace(model="x", usage=None, choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(
-            {"target": None, "question_number": None, "revised": None, "reply": "Bạn muốn sửa slide nào?"})))])
+        duration, content = next(replies)
+        now += duration
+        return SimpleNamespace(model="x", usage=None, choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
 
-    monkeypatch.setattr(litellm, "completion", fake)
+    monkeypatch.setattr(gateway, "monotonic", lambda: now, raising=False)
+    monkeypatch.setattr(gateway.litellm, "completion", fake)
     assert send(lesson).status_code == 200
-    assert timeouts and all(t < 60 for t in timeouts)
+    # Each malformed reply is asked again while the shared 55 s budget lasts.
+    assert timeouts == [55, 55, 55]
+
+
+def test_module_details_only_load_cited_chunks_and_legacy_locator_matches(lesson):
+    ids, headers = lesson
+    with SessionLocal() as db:
+        module = db.get(Module, ids["module"])
+        cited = db.query(Chunk).filter_by(document_id=module.document_id).one()
+        db.add_all(Chunk(document_id=module.document_id, course_id=module.course_id, chunk_index=i,
+                         content=f"Chunk {i}", source_ref=locator)
+                   for i, locator in enumerate(["lesson.txt", "p2", "p2", "p3", "p4"], 1))
+        db.add(ModuleComponent(module_id=module.id, type=ComponentType.content, content={"claim_citations": [
+            {"claim": "A stack is LIFO.", "locator": cited.source_ref, "chunk_id": str(cited.id)},
+            {"claim": "Old ambiguous citation", "locator": "p2"},
+            {"claim": "Old unique citation", "locator": "p3"},
+            {"claim": "Missing citation", "locator": "p4", "chunk_id": "invalid stored ID"},
+        ]}))
+        db.commit()
+
+    reads = []
+
+    def read_chunks(conn, cursor, statement, *args):
+        if "FROM chunks" in statement:
+            reads.append((cursor.rowcount, {column.name for column in cursor.description}))
+
+    event.listen(request_engine, "after_cursor_execute", read_chunks)
+    try:
+        response = client.get(f"/modules/{ids['module']}", headers=headers)
+    finally:
+        event.remove(request_engine, "after_cursor_execute", read_chunks)
+
+    assert response.status_code == 200
+    assert [(c["resolution"], c["chunk_content"]) for c in response.json()["claim_citations"]] == [
+        ("resolved", "A stack is LIFO."), ("ambiguous", None), ("resolved", "Chunk 4"), ("missing", None),
+    ]
+    assert reads == [(4, {"chunks_id", "chunks_source_ref", "chunks_content"})]
 
 
 def test_a_save_while_the_model_edits_a_question_is_not_written_over(lesson, monkeypatch):

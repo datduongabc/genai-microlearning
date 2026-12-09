@@ -121,8 +121,8 @@ class ItemVerdicts(BaseModel):
 # The single-claim criteria, unchanged, so the two checks cannot drift apart; only how the answer
 # is laid out differs.
 _ITEMS_INSTRUCTION = _SUPPORT_INSTRUCTION + """
-The claims are numbered. Judge each claim on its own against the whole evidence, by the criteria
-above, and return one verdict for every number."""
+The claims are numbered. Judge each claim using only the 1-based evidence positions in its source_numbers list.
+An empty list means the claim has no evidence. Return one verdict for every claim number."""
 
 
 # Items are a video scene's slide and narration, and narration greets the viewer and says what comes
@@ -136,9 +136,10 @@ ví dụ") makes no claim about the subject: it is supported. A sentence that al
 is judged on that fact."""
 
 
-def _judge_items(claims: list[str], passages: list[str], language: OutputLanguage) -> list[ItemVerdict]:
+def _judge_items(items: list[tuple[str, str, list[int]]], passages: list[str], language: OutputLanguage) -> list[ItemVerdict]:
     reply = claim_evaluation.complete_structured(
-        json.dumps({"claims": [{"number": n, "claim": c} for n, c in enumerate(claims, 1)], "evidence": passages},
+        json.dumps({"claims": [{"number": n, "claim": text, "source_numbers": sources}
+                              for n, (_, text, sources) in enumerate(items, 1)], "evidence": passages},
                    ensure_ascii=False),
         ItemVerdicts, system_instruction=_with_language(_ITEMS_INSTRUCTION + _FRAMING_RULE, language), temperature=0,
         extra_body=_PINNED,
@@ -147,10 +148,10 @@ def _judge_items(claims: list[str], passages: list[str], language: OutputLanguag
 
 
 def check_items_against_sources(
-    groups: list[tuple[list[tuple[str, str]], list[str]]], generator_alias: str, language: OutputLanguage,
+    groups: list[tuple[list[tuple[str, str, list[int]]], list[str]]], generator_alias: str, language: OutputLanguage,
 ) -> list[list[str | None]]:
-    """For each group of (label, item) sharing passages, such as the bullets and sentences of one
-    video scene: None for an item the passages support, otherwise "label: why not".
+    """For each scene, items name their own 1-based indices into its passage list.
+    Return None for an item its passages support, otherwise "label: why not".
 
     One judge call per group, not per item: every call sends the passages again, and a scene has
     a dozen items. The guarantees of check_against_sources hold: another family judges, an unknown
@@ -160,24 +161,24 @@ def check_items_against_sources(
     with using_model(judge):
         for items, passages in groups:
             if not passages:
-                flags.append([f"{label}: {_NO_PASSAGE}" for label, _ in items])
+                flags.append([f"{label}: {_NO_PASSAGE}" for label, _, _ in items])
                 continue
             try:
-                verdicts = _judge_items([text for _, text in items], passages, language)
+                verdicts = _judge_items(items, passages, language)
             except Exception as err:
                 # The check flags, it never blocks: an outage must not cost the lecturer the script.
                 logger.warning("fact check could not run: %s", err)
-                flags.append([f"{label}: {_JUDGE_FAILED}: {str(err)[:120]}" for label, _ in items])
+                flags.append([f"{label}: {_JUDGE_FAILED}: {str(err)[:120]}" for label, _, _ in items])
                 continue
             numbers = sorted(v.number for v in verdicts)
             if numbers != list(range(1, len(items) + 1)):
                 # A repeated, missing or shifted number means no verdict can be matched to its item
                 # for sure, and a "supported" given to the wrong item would hide a real error.
-                flags.append([f"{label}: {_JUDGE_FAILED}: bước kiểm tra trả lời sai thứ tự" for label, _ in items])
+                flags.append([f"{label}: {_JUDGE_FAILED}: bước kiểm tra trả lời sai thứ tự" for label, _, _ in items])
                 continue
             by_number = {v.number: v for v in verdicts}
             flags.append([
                 None if by_number[n].supported else f"{label}: {by_number[n].reason or 'Không được đoạn nguồn xác nhận'}"
-                for n, (label, _) in enumerate(items, 1)])
+                for n, (label, _, _) in enumerate(items, 1)])
     _report("items", [flag for group in flags for flag in group])
     return flags

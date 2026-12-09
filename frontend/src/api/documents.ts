@@ -20,8 +20,8 @@ export interface DocumentInfo {
   generating: boolean
   // Open failures stay here after a reload: a failed generation makes no module to show them on.
   failures: DocumentFailure[]
-  // page 0: a note about the whole document (`redacted` with its count, `same_name`).
-  extraction_warnings: { code: string; page: number; count?: number }[]
+  // Page 0 carries document-wide notes or a time range for an audio window.
+  extraction_warnings: { code: string; page: number; count?: number; start_ms?: number; end_ms?: number }[]
   // The course's learners may ask the chat about it. A new document starts closed.
   learner_access: boolean
 }
@@ -45,10 +45,12 @@ export async function deleteDocument(documentId: string) {
 // 1. ask where to send it (the server checks the format and size and creates the document),
 // 2. send it, reporting progress, 3. report it sent, which queues the background pipeline.
 // The pipeline then runs as a job; callers follow it with listDocuments()/getDocumentJobStatus().
-export async function uploadDocument(courseId: string, file: File, onProgress?: (fraction: number) => void) {
+export async function uploadDocument(
+  courseId: string, file: File, onProgress?: (fraction: number) => void, allowExternalTranscription = false,
+) {
   const { data: started } = await api.post<{ document_id: string; upload: UploadTarget }>(
     '/documents/uploads',
-    { filename: file.name, size: file.size },
+    { filename: file.name, size: file.size, ...(allowExternalTranscription && { allow_external_transcription: true }) },
     { params: { course_id: courseId } },
   )
   await sendFile(started.upload, file, onProgress)

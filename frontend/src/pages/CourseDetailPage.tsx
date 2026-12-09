@@ -1,7 +1,9 @@
 import { confirmAction } from "../lib/confirm";
+import { formatClock } from "../lib/duration";
 import { usePolling } from "../lib/usePolling";
 import { notifyDone, notifyFailed } from "../lib/notify";
 import { BookOpenText, ChevronDown, Clapperboard, Ellipsis, Layers, Pencil, Plus, Trash2, Unlink } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../components/ui/dropdown-menu";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -50,6 +52,7 @@ import { GenerateDialog, type GenerateKind, type GenerateChoice } from "../compo
 import { focusReturnTarget } from "../lib/focusReturn";
 import {
   createCourseSchema,
+  isMediaUpload,
   linkMoodleCourseSchema,
   uploadDocumentSchema,
   type CreateCourseFormValues,
@@ -128,8 +131,13 @@ function extractionWarningLines(warnings: DocumentInfo["extraction_warnings"]) {
   const notes = [];
   for (const w of warnings) {
     // Redaction is done, not a problem: said as information. A second file of the same name may need action.
-    if (w.page === 0) notes.push({ code: w.code, info: w.code === "redacted", text: DOCUMENT_NOTE[w.code]?.(w.count ?? 0) ?? w.code });
-    else pagesByCode.set(w.code, [...(pagesByCode.get(w.code) ?? []), w.page]);
+    if (w.code === "audio_no_speech" && w.start_ms !== undefined && w.end_ms !== undefined) {
+      const range = `${formatClock(w.start_ms / 1000)}-${formatClock(w.end_ms / 1000)}`;
+      notes.push({ code: `${w.code}-${w.start_ms}`, info: false,
+        text: `Không nhận dạng được lời nói trong đoạn ${range}. Hãy kiểm tra âm thanh gốc.` });
+    } else if (w.page === 0) {
+      notes.push({ code: w.code, info: w.code === "redacted", text: DOCUMENT_NOTE[w.code]?.(w.count ?? 0) ?? w.code });
+    } else pagesByCode.set(w.code, [...(pagesByCode.get(w.code) ?? []), w.page]);
   }
   return [...[...pagesByCode].map(([code, pages]) => ({
     code,
@@ -358,6 +366,8 @@ export function CourseDetailPage() {
   const pipelineActive = documents.some(isPipelineActive);
   const upload = useForm<UploadDocumentFormValues>({ resolver: zodResolver(uploadDocumentSchema) });
   const uploading = upload.formState.isSubmitting;
+  const [mediaToUpload, setMediaToUpload] = useState<File | null>(null);
+  const uploadInput = useRef<HTMLInputElement>(null);
   // Share of the file sent, while it is being sent; null otherwise.
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const uploadBusy = uploading || pipelineActive;
@@ -403,14 +413,18 @@ export function CourseDetailPage() {
     ]);
   }, [flashcardSets, videos, courseId]);
 
-  async function handleUpload({ file }: UploadDocumentFormValues) {
+  async function handleUpload({ file }: UploadDocumentFormValues, allowExternalTranscription = false) {
     if (!courseId) return;
+    if (isMediaUpload(file.name) && !allowExternalTranscription) {
+      setMediaToUpload(file);
+      return;
+    }
     try {
       // Ends once the file is stored and the job queued; the processing itself (extract/chunk/
       // embed, and for audio/video the Whisper transcription first) runs in the background.
       // One refresh shows the new document as uploaded; the polling above follows it from there.
       setUploadProgress(0);
-      await uploadDocument(courseId, file, setUploadProgress);
+      await uploadDocument(courseId, file, setUploadProgress, allowExternalTranscription);
       await refresh();
     } catch (err) {
       notifyFailed(apiErrorMessage(err, "Tải tài liệu thất bại"));
@@ -718,7 +732,7 @@ export function CourseDetailPage() {
       <h2 id="course-documents-title" className="course-section-title">Tài liệu</h2>
       <div className="course-toolbar">
         <label
-          className={`ui-button primary ${
+          className={`ui-button primary focus-within:outline-2 focus-within:outline-offset-2 ${
             loading || uploadBusy ? "cursor-not-allowed opacity-60" : "cursor-pointer"
           }`}
         >
@@ -728,20 +742,37 @@ export function CourseDetailPage() {
               ? "Đang xử lý tài liệu…"
               : "Tải tài liệu lên"}
           <input
+            ref={uploadInput}
             type="file"
-            className="hidden"
+            className="sr-only"
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
               if (!file) return;
               upload.setValue("file", file);
-              void upload.handleSubmit(handleUpload, (errors) => { if (errors.file?.message) notifyFailed(errors.file.message); })();
+              void upload.handleSubmit((values) => handleUpload(values), (errors) => { if (errors.file?.message) notifyFailed(errors.file.message); })();
             }}
             disabled={loading || uploadBusy}
             accept=".pdf,.pptx,.docx,.html,.htm,.mp3,.wav,.m4a,.flac,.ogg,.aac,.mp4,.mkv,.webm,.mov,.avi"
           />
         </label>
       </div>
+      <Dialog open={mediaToUpload !== null} onOpenChange={(open) => { if (!open) setMediaToUpload(null); }}>
+        <DialogContent className="ui-dialog" aria-describedby="transcription-consent"
+          onCloseAutoFocus={(event) => { event.preventDefault(); uploadInput.current?.focus(); }}>
+          <DialogTitle className="ui-dialog-title">Chép lời âm thanh</DialogTitle>
+          <p id="transcription-consent">
+            Để chép lời, hệ thống sẽ gửi âm thanh gốc của tệp tới dịch vụ bên ngoài trước khi che thông tin nhạy cảm.
+          </p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" className="ui-button" onClick={() => setMediaToUpload(null)}>Hủy</button>
+            <button type="button" className="ui-button primary" disabled={!mediaToUpload || uploadBusy} onClick={() => {
+              setMediaToUpload(null);
+              void upload.handleSubmit((values) => handleUpload(values, true))();
+            }}>Đồng ý và tải lên</button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {!loading && documents.length > 0 && (
         <div className="course-filter">

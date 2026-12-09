@@ -182,6 +182,7 @@ flowchart TB
   EXP --> MOD[(module + evaluations)]
 ```
 
+Với tài liệu dài, Planner nhận tối đa 8.000 ký tự: trước hết là tiêu đề và câu mở đầu của mọi mục, phần còn lại chia cho các mục dài dưới dạng đoạn trích rải từ đầu đến cuối mục.
 Mỗi mô-đun khoảng 14-25 lệnh gọi model.
 Điều kiện no-RAG của nghiên cứu chạy cùng các bước, bỏ khối nguồn; mô-đun đối chứng không xuất bản được.
 Worker kiểm tra lease trước khi ghi mỗi bước đã xong (Learning Objective, Content, Slides, Example, từng câu hỏi) vào `jobs.checkpoint`.

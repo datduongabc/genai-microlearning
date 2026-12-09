@@ -12,6 +12,7 @@ import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
+from itertools import zip_longest
 from typing import Any
 from zipfile import BadZipFile, ZipFile
 
@@ -40,9 +41,10 @@ from pptx.shapes.picture import Picture
 
 from app.config import settings
 from app.ingestion.figures import MAX_RENDER_PIXELS, is_content_figure, is_page_scan, new_text, ocr_figures
-from app.ingestion.formula_repair import repair_page
+from app.ingestion.formula_repair import is_isolated_formula, repair_formula
 from app.ingestion.pdf_layout import map_font_text, page_lines, suspect_formula_lines, title_candidates
-from app.llm.gateway import transcribe_audio
+from app.ingestion.redaction import redact
+from app.llm.gateway import InvalidTranscription, transcribe_audio
 
 logger = logging.getLogger(__name__)
 
@@ -112,29 +114,51 @@ def _page_figures(page: pymupdf.Page, figure_pages: dict[str, int], page_text: s
 _FORMULA_WORKERS = 4
 
 
-def _repair_formulas(repairs: list[tuple[dict, bytes | None]]) -> None:
-    """Gửi các trang còn công thức vỡ có ảnh cho model đọc ảnh; trang nào không có bản chép đáng
-    tin thì giữ bản dựng lại kèm cảnh báo, để giảng viên biết trang nào cần soát."""
-    chosen = [(page, png) for page, png in repairs if png is not None]
-    results: list[str | None] = []
-    if chosen:
-        with ThreadPoolExecutor(max_workers=_FORMULA_WORKERS) as pool:
-            # Each call in a copy of the job's context: a 429 then waits as it does for the job, and
-            # the call joins the job's record of served models and timings.
-            futures = [pool.submit(contextvars.copy_context().run, repair_page, png, page["text"])
-                       for page, png in chosen]
-        for (page, _), future in zip(chosen, futures, strict=True):
-            try:
-                results.append(future.result())
-            except Exception as e:
-                logger.warning(f"[document_readers] formula re-read failed on page {page['page']}: {e}")
-                results.append(None)
-    for index, (page, _) in enumerate(repairs):
-        text = results[index] if index < len(results) else None
-        if text:
-            page.update(text=text, code_lines=set(), extraction_method="vision")
-        else:
-            page["warnings"].append({"code": "formula_unverified", "page": page["page"]})
+def _formula_crops(
+    page: pymupdf.Page, lines: list[str], boxes: list[pymupdf.Rect], candidates: list[int],
+) -> dict[int, bytes]:
+    crops = {}
+    image_boxes = [pymupdf.Rect(info["bbox"]) for info in page.get_image_info()]
+    for index in candidates:
+        if not is_isolated_formula(lines[index]) or redact(lines[index])[1]:
+            continue
+        box = boxes[index] + (-1, -1, 1, 1)
+        if (any(other != index and box.intersects(bounds) for other, bounds in enumerate(boxes))
+                or any(box.intersects(bounds) for bounds in image_boxes)):
+            continue
+        clip = (box * page.rotation_matrix) & page.rect
+        if not clip.is_empty:
+            crops[index] = page.get_pixmap(clip=clip, dpi=_render_dpi(clip, 150), annots=False).tobytes("png")
+    return crops
+
+
+def _repair_formulas(repairs: list[tuple[dict, list[int], dict[int, bytes]]]) -> None:
+    if not repairs:
+        return
+    with ThreadPoolExecutor(max_workers=_FORMULA_WORKERS) as pool:
+        pending = [
+            (page, candidates, {
+                index: pool.submit(contextvars.copy_context().run, repair_formula, png)
+                for index, png in crops.items()
+            })
+            for page, candidates, crops in repairs
+        ]
+        for page, candidates, futures in pending:
+            lines = page["text"].split("\n")
+            repaired = 0
+            for index, future in futures.items():
+                try:
+                    replacement = future.result()
+                except Exception as error:
+                    logger.warning("Formula re-read failed on page %s: %s", page["page"], type(error).__name__)
+                    continue
+                if replacement:
+                    lines[index] = replacement
+                    repaired += 1
+            if repaired:
+                page.update(text="\n".join(lines), extraction_method="vision")
+            if repaired < len(candidates):
+                page["warnings"].append({"code": "formula_unverified", "page": page["page"]})
 
 
 def read_pdf(path: str) -> list[DocumentUnit]:
@@ -144,11 +168,13 @@ def read_pdf(path: str) -> list[DocumentUnit]:
             raise ValueError("PDF được mã hóa; hãy bỏ mật khẩu rồi tải lại tài liệu.")
         figure_pages = _figure_pages(doc)
         page_records: list[dict] = []
-        repairs: list[tuple[dict, bytes | None]] = []
+        repairs: list[tuple[dict, list[int], dict[int, bytes]]] = []
+        sent_pages = 0
         for page_index, page in enumerate(doc):
             code_lines: set[int] = set()
             math_lines: set[int] = set()
-            lines = page_lines(page, code_lines=code_lines, math_lines=math_lines)
+            line_boxes: list[pymupdf.Rect] = []
+            lines = page_lines(page, code_lines=code_lines, math_lines=math_lines, line_boxes=line_boxes)
             record = {
                 "page": page_index + 1, "text": "\n".join(lines), "code_lines": code_lines,
                 "titles": title_candidates(page), "extraction_method": "text_layer", "warnings": [], "figures": [],
@@ -171,10 +197,13 @@ def read_pdf(path: str) -> list[DocumentUnit]:
                     if not record["text"].strip():
                         record["warnings"].append({"code": "ocr_failed", "page": page_index + 1})
                 continue
-            if suspect_formula_lines([lines[i] for i in sorted(math_lines)]):
-                # Chỉ vẽ trang sẽ thật sự gửi cho model; các trang còn lại chỉ nhận cảnh báo.
-                sent = settings.formula_vision_model and len(repairs) < settings.formula_vision_max_pages
-                repairs.append((record, page.get_pixmap(dpi=_render_dpi(page.rect, 150)).tobytes("png") if sent else None))
+            suspect = set(suspect_formula_lines([lines[i] for i in sorted(math_lines)]))
+            candidates = [i for i in sorted(math_lines - code_lines) if lines[i] in suspect]
+            if candidates:
+                allowed = settings.formula_vision_model and sent_pages < settings.formula_vision_max_pages
+                crops = _formula_crops(page, lines, line_boxes, candidates) if allowed else {}
+                sent_pages += bool(crops)
+                repairs.append((record, candidates, crops))
             for text in ocr_figures(_page_figures(page, figure_pages, record["text"])):
                 if text and new_text(text, "\n".join([record["text"], *record["figures"]])):
                     record["figures"].append(text)
@@ -411,8 +440,11 @@ def _table_rows(rows: list[list[str]]) -> list[tuple[int, str]]:
         most_common_count = max(non_empty.count(v) for v in set(non_empty))
         return most_common_count / len(non_empty) > 0.5
 
-    if len(rows) < 2:
+    if not rows:
         return []
+    if len(rows) == 1:
+        cells = [cell for cell in rows[0] if cell]
+        return [(0, "\n".join(cells))] if cells else []
     # The header must leave at least one row after it to serve as data.
     header_index = 0
     while header_index < len(rows) - 2 and banner(rows[header_index]):
@@ -420,7 +452,7 @@ def _table_rows(rows: list[list[str]]) -> list[tuple[int, str]]:
     header = rows[header_index]
     out = []
     for row_index, cells in enumerate(rows[header_index + 1:], start=header_index + 1):
-        parts = [f"{h}: {v}" if h else v for h, v in zip(header, cells, strict=False) if v]
+        parts = [f"{h}: {v}" if h else v for h, v in zip_longest(header, cells, fillvalue="") if v]
         if parts:
             out.append((row_index, "\n".join(parts)))
     return out
@@ -510,7 +542,7 @@ def read_docx(path: str) -> list[DocumentUnit]:
 # viên chỉ biết khi vào trang theo dõi lỗi. Mọi phần mềm soạn thảo hiện nay đều lưu được
 # sang định dạng mới, nên từ chối kèm cách sửa rẻ hơn nhiều so với mang LibreOffice vào ảnh.
 LEGACY_EXTENSIONS = {".ppt": ".pptx", ".odp": ".pptx", ".doc": ".docx", ".odt": ".docx", ".rtf": ".docx"}
-_AUDIO_VIDEO_EXTENSIONS = {
+AUDIO_VIDEO_EXTENSIONS = {
     ".mp3", ".wav", ".m4a", ".flac", ".ogg", ".aac",
     ".mp4", ".mkv", ".webm", ".mov", ".avi",
 }
@@ -518,7 +550,11 @@ _AUDIO_VIDEO_EXTENSIONS = {
 # Nguồn duy nhất cho danh sách định dạng được hỗ trợ -- dùng ở đây (nhánh
 # read_document()) VÀ ở app/api/documents.py (kiểm tra sớm trước khi đọc file
 # vào bộ nhớ), tránh 2 danh sách lệch nhau.
-SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".html", ".htm"} | _AUDIO_VIDEO_EXTENSIONS
+SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".html", ".htm"} | AUDIO_VIDEO_EXTENSIONS
+
+TRANSCRIPTION_CONSENT_REQUIRED = (
+    "Hãy tải lại tệp và đồng ý gửi âm thanh gốc tới dịch vụ chép lời bên ngoài."
+)
 
 # Giới hạn đầu vào đã chốt: tài liệu tối đa 150 trang/slide, audio/video tối đa 90 phút.
 MAX_DOCUMENT_PAGES = 150
@@ -609,14 +645,14 @@ def preflight_limits(path: str) -> None:
                 pages = doc.page_count
         elif ext == ".pptx":
             pages = len(Presentation(path).slides)
-        elif ext in _AUDIO_VIDEO_EXTENSIONS:
+        elif ext in AUDIO_VIDEO_EXTENSIONS:
             duration = _duration_seconds(path)
             pages = 0
         else:
             return
     except Exception:
         return
-    if ext in _AUDIO_VIDEO_EXTENSIONS:
+    if ext in AUDIO_VIDEO_EXTENSIONS:
         _check_duration(duration)
     elif pages > MAX_DOCUMENT_PAGES:
         unit = "slide" if ext == ".pptx" else "trang"
@@ -626,7 +662,7 @@ def preflight_limits(path: str) -> None:
         )
 
 
-def _transcribe_piece(path: str, offset: float, deadline: float,
+def _transcribe_piece(path: str, offset: float, length: float, deadline: float,
                       failed: threading.Event) -> list[dict]:
     for attempt in range(3):
         # A sibling already failed the document; never spend ASR quota on it.
@@ -655,11 +691,15 @@ def _transcribe_piece(path: str, offset: float, deadline: float,
                 raise
             if not transient or attempt == 2 or time.monotonic() + delay >= deadline:
                 minutes, seconds = divmod(int(offset), 60)
+                end_minutes, end_seconds = divmod(math.ceil(offset + length), 60)
                 reason = "Đã hết hạn mức chuyển âm thanh thành chữ" if rate_limited else type(exc).__name__
+                if isinstance(exc, InvalidTranscription):
+                    reason = "dịch vụ trả về bản chép lời không hợp lệ"
                 # ValueError is terminal and is shown in the document's job monitor.
                 # Never return a successful but incomplete document.
                 raise ValueError(
-                    f"Không chuyển được đoạn {minutes:02d}:{seconds:02d} thành chữ ({reason}). "
+                    f"Không chuyển được đoạn {minutes:02d}:{seconds:02d}-{end_minutes:02d}:{end_seconds:02d} "
+                    f"thành chữ ({reason}). "
                     "Tài liệu chưa được nhập, hãy thử lại sau."
                 ) from exc
             failed.wait(delay)
@@ -719,7 +759,7 @@ def _transcribe_window(path: str, tmp: str, index: int, start: float,
             raise ValueError(f"Không xử lý được đoạn {minutes:02d}:{seconds:02d} của tệp âm thanh") from exc
         if os.path.getsize(piece) > _AUDIO_UPLOAD_BYTES:
             raise ValueError("Audio vuot gioi han 24 MB sau khi chia")
-        return _transcribe_piece(piece, start, deadline, failed)
+        return _transcribe_piece(piece, start, length, deadline, failed)
     except Exception:
         failed.set()
         raise
@@ -740,16 +780,21 @@ def read_audio_video(path: str) -> list[DocumentUnit]:
                    for index, (start, length) in enumerate(windows)]
         # All readers must finish before the TemporaryDirectory removes their input.
         wait(futures)
-        units = _merge_audio_segments([
-            (start, length, future.result())
-            for (start, length), future in zip(windows, futures, strict=True)
-        ])
+        pieces = [(start, length, future.result())
+                  for (start, length), future in zip(windows, futures, strict=True)]
+        units = _merge_audio_segments(pieces)
     if not units:
         raise ValueError("Whisper tra ve transcript rong -- audio co the khong co loi noi")
+    for start, length, segments in pieces:
+        if not any(segment["start"] < length for segment in segments):
+            units[0].warnings.append({
+                "code": "audio_no_speech", "page": 0,
+                "start_ms": round(start * 1000), "end_ms": round((start + length) * 1000),
+            })
     return units
 
 
-def _read_document_units(path: str) -> list[DocumentUnit]:
+def _read_document_units(path: str, *, allow_external_transcription: bool) -> list[DocumentUnit]:
     ext = os.path.splitext(path)[1].lower()
 
     if ext == ".pdf":
@@ -760,18 +805,22 @@ def _read_document_units(path: str) -> list[DocumentUnit]:
         units = read_pptx(path)
     elif ext in (".html", ".htm"):
         units = read_html(path)
-    elif ext in _AUDIO_VIDEO_EXTENSIONS:
+    elif ext in AUDIO_VIDEO_EXTENSIONS:
+        if not allow_external_transcription:
+            raise ValueError(TRANSCRIPTION_CONSENT_REQUIRED)
         units = read_audio_video(path)
     else:
         raise ValueError(f"Dinh dang khong ho tro: {ext}")
     return units
 
 
-def read_document(path: str, *, course_id: str, source_id: str | None = None) -> list[DocumentUnit]:
+def read_document(
+    path: str, *, course_id: str, source_id: str | None = None, allow_external_transcription: bool = False,
+) -> list[DocumentUnit]:
     if source_id is None:
         source_id = os.path.basename(path)
     try:
-        units = _read_document_units(path)
+        units = _read_document_units(path, allow_external_transcription=allow_external_transcription)
     except (pymupdf.FileDataError, BadZipFile, DocxPackageNotFoundError,
             PptxPackageNotFoundError, XMLSyntaxError, UnicodeDecodeError) as error:
         # The queue already treats ValueError as terminal; provider/network errors still retry.

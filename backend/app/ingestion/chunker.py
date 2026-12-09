@@ -117,12 +117,18 @@ def chunk_units(units: list[DocumentUnit], title: str | None = None) -> list[Chu
         current_strategy = strategy
         current_group.append(unit)
     flush_group()
+    ready: list[Chunk] = []
     for chunk in chunks:
         line = context_line(title, locator_heading(chunk.locator), chunk.content)
-        if line:
-            chunk.content = f"{line}\n{chunk.content}"
-            chunk.token_count = estimate_tokens(chunk.content)
-    return chunks
+        # A long heading still gives context while leaving most of the chunk for source text.
+        line = _prefix_within_budget(line, MAX_CONTENT_TOKENS // 4).rstrip()
+        budget = MAX_CONTENT_TOKENS - estimate_tokens(line)
+        pieces = ([chunk.content] if chunk.token_count <= budget else
+                  _split_long_text(chunk.content, budget, 0))
+        for piece in pieces:
+            content = f"{line}\n{piece}" if line else piece
+            _make_chunk(ready, content, chunk.locator, chunk.course_id, chunk.extraction_method, chunk.strategy)
+    return ready
 
 
 def _make_chunk(
@@ -178,11 +184,29 @@ def _chunk_recursive(units: list[DocumentUnit], chunks: list[Chunk], first_unit_
         _make_chunk(chunks, piece, locator, course_id, "text_layer", "recursive")
 
 
+def _prefix_within_budget(text: str, max_tokens: int) -> str:
+    if estimate_tokens(text) <= max_tokens:
+        return text
+    # The estimate only increases as more characters are included.
+    end = bisect.bisect_right(range(len(text)), max_tokens, key=lambda n: estimate_tokens(text[:n])) - 1
+    return text[:end]
+
+
 def _split_long_text(text: str, max_tokens: int, overlap_tokens: int) -> list[str]:
     """Cửa sổ trượt theo từ cho một đơn vị quá dài (một trang dày chữ, một caption khổng lồ):
     mỗi mảnh không quá max_tokens, gối lên mảnh trước khoảng overlap_tokens. Cắt ở ranh giới từ
-    để không mảnh nào mở đầu bằng nửa chữ."""
-    segments = _SEGMENT_RE.findall(text.strip())
+    trừ khi một từ tự nó đã vượt trần."""
+    segments = []
+    for match in _SEGMENT_RE.finditer(text.strip()):
+        segment = match[0]
+        word_length = len(segment.rstrip())
+        offset = 0
+        while offset < word_length:
+            # Even a run of letters cannot fit more than seven characters per estimated token.
+            window = segment[offset:min(word_length, offset + max_tokens * 7 + 1)]
+            prefix = _prefix_within_budget(window, max_tokens)
+            offset += len(prefix)
+            segments.append(prefix + segment[word_length:] if offset == word_length else prefix)
     if not segments:
         return []
     costs = [max(1, estimate_tokens(seg)) for seg in segments]
@@ -190,7 +214,7 @@ def _split_long_text(text: str, max_tokens: int, overlap_tokens: int) -> list[st
     start = 0
     while start < len(segments):
         end, total = start, 0
-        while end < len(segments) and (end == start or total + costs[end] <= max_tokens):
+        while end < len(segments) and total + costs[end] <= max_tokens:
             total += costs[end]
             end += 1
         pieces.append("".join(segments[start:end]).strip())

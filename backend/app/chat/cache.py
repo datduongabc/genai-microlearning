@@ -21,7 +21,7 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-_VERSION = "chat-answer:v2"
+_VERSION = "chat-answer:v3"
 _LOCAL_LIMIT = 2000
 _local: OrderedDict[str, tuple[float, str]] = OrderedDict()
 _local_lock = threading.Lock()

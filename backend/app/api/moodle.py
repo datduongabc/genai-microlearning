@@ -12,6 +12,7 @@ from app.db import get_db
 from app.export.lesson import (
     build_book_chapters,
     build_questions,
+    content_review_required,
     explanations,
     failing_questions,
     find_component,
@@ -68,6 +69,9 @@ def publish_to_moodle(
             status_code=422,
             detail="Bản đối chứng chỉ dùng cho nghiên cứu nên không đẩy lên Moodle được.",
         )
+
+    if review := content_review_required(module):
+        raise HTTPException(status_code=422, detail=review)
 
     failing = failing_questions(module)
     if failing:

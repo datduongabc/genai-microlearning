@@ -5,6 +5,7 @@ from litellm.utils import type_to_response_format_param
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.generation.common import (
+    GROUNDEDNESS_EVIDENCE_RULE,
     OutputLanguage,
     _checked,
     custom_instructions_instruction,
@@ -14,10 +15,10 @@ from app.generation.common import (
     system_instruction,
 )
 from app.generation.inline_citations import (
-    MARKER,
     CitationSource,
     InlineCitation,
     derive_citations,
+    has_markers,
     prompt_source_map,
 )
 from app.generation.objective import LearningObjective
@@ -131,7 +132,8 @@ Chấm các tiêu chí sau:
   không, không lan sang chủ đề khác không liên quan?
 """
 
-_CONTENT_VERIFY_SOURCE_RULES = """- groundedness_pass (chỉ khi có SOURCE CHUNK): kiểm tra THEO TỪNG MỤC trong
+_CONTENT_VERIFY_SOURCE_RULES = GROUNDEDNESS_EVIDENCE_RULE + """
+- groundedness_pass (chỉ khi có SOURCE CHUNK): kiểm tra THEO TỪNG MỤC trong
   mã inline [S#] ngay sau câu trong Content (không chỉ đọc lướt content rồi đánh
   giá cảm tính chung chung) -- với MỖI claim, mở ĐÚNG source chunk mà
   mã inline của claim đó trỏ tới, và xác nhận claim THỰC SỰ được nội dung
@@ -255,7 +257,7 @@ def generate_content(
         criteria.insert(0, ("groundedness", "Groundedness"))
     def citation_error(out: LessonText) -> str | None:
         if not sourced:
-            return "No-RAG Content must not contain citations" if MARKER.search(out.content) else None
+            return "No-RAG Content must not contain citations" if has_markers(out.content) else None
         try:
             derive_citations(out.content, prompt_source_map(context_chunks))
         except ValueError as exc:

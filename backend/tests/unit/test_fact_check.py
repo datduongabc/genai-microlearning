@@ -82,8 +82,8 @@ def test_items_are_judged_one_call_per_group_and_flagged_by_name(monkeypatch):
 
     monkeypatch.setattr(claim_evaluation, "complete_structured", counted)
     flags = fact_check.check_items_against_sources([
-        ([("Ý 1", "fine"), ("Ý 2", "a wrong bullet"), ("Câu 1", "fine too")], ["passage a"]),
-        ([("Ý 1", "also fine")], ["passage b"]),
+        ([("Ý 1", "fine", [1]), ("Ý 2", "a wrong bullet", [1]), ("Câu 1", "fine too", [1])], ["passage a"]),
+        ([("Ý 1", "also fine", [1])], ["passage b"]),
     ], "gemini-flash", "vi")
     assert flags == [[None, "Ý 2: the passage says otherwise", None], [None]]
     assert len(seen) == 2
@@ -97,21 +97,21 @@ def test_a_judge_outage_flags_every_item_of_the_group_instead_of_raising(monkeyp
         raise RuntimeError("gateway timed out")
 
     monkeypatch.setattr(claim_evaluation, "complete_structured", down)
-    flags = fact_check.check_items_against_sources([([("Ý 1", "a"), ("Câu 1", "b")], ["p"])], "gemini-flash", "vi")
+    flags = fact_check.check_items_against_sources([([("Ý 1", "a", [1]), ("Câu 1", "b", [1])], ["p"])], "gemini-flash", "vi")
     assert [f.split(":")[0] for f in flags[0]] == ["Ý 1", "Câu 1"]
     assert all("Chưa kiểm được" in f and "gateway timed out" in f for f in flags[0])
 
 
 def test_items_without_passages_are_flagged_without_asking_the_judge(monkeypatch):
     monkeypatch.setattr(claim_evaluation, "complete_structured", lambda *a, **k: pytest.fail("nothing to ask"))
-    assert fact_check.check_items_against_sources([([("Ý 1", "a")], [])], "gemini-flash", "vi") == [
+    assert fact_check.check_items_against_sources([([("Ý 1", "a", [])], [])], "gemini-flash", "vi") == [
         ["Ý 1: Chưa có đoạn nguồn để kiểm"]]
 
 
 def test_items_of_an_unknown_generator_are_refused_before_any_call(monkeypatch):
     monkeypatch.setattr(claim_evaluation, "complete_structured", lambda *a, **k: pytest.fail("no call"))
     with pytest.raises(ValueError, match="mystery-1"):
-        fact_check.check_items_against_sources([([("Ý 1", "a")], ["p"])], "mystery-1", "vi")
+        fact_check.check_items_against_sources([([("Ý 1", "a", [1])], ["p"])], "mystery-1", "vi")
 
 
 @pytest.mark.parametrize("numbers", [[1, 1], [0, 1], [1], [1, 2, 3]])
@@ -119,7 +119,7 @@ def test_a_reply_numbered_wrongly_is_not_trusted_for_any_item(monkeypatch, numbe
     # Duplicates, 0-based, missing or extra numbers: which verdict belongs to which item is unknown.
     monkeypatch.setattr(claim_evaluation, "complete_structured", lambda prompt, response_model, **kw: response_model(
         verdicts=[{"number": n, "supported": True, "reason": ""} for n in numbers]))
-    flags = fact_check.check_items_against_sources([([("Ý 1", "a"), ("Câu 1", "b")], ["p"])], "gemini-flash", "vi")
+    flags = fact_check.check_items_against_sources([([("Ý 1", "a", [1]), ("Câu 1", "b", [1])], ["p"])], "gemini-flash", "vi")
     assert [f.split(":")[0] for f in flags[0]] == ["Ý 1", "Câu 1"]
     assert all("Chưa kiểm được" in f for f in flags[0])
 
@@ -136,7 +136,7 @@ def test_the_judge_writes_its_reason_in_the_lessons_language(monkeypatch, langua
 
     monkeypatch.setattr(claim_evaluation, "complete_structured", fake)
     fact_check.check_against_sources([("claim", ["passage"])], "gemini-flash", language)
-    fact_check.check_items_against_sources([([("Ý 1", "a")], ["p"])], "gemini-flash", language)
+    fact_check.check_items_against_sources([([("Ý 1", "a", [1])], ["p"])], "gemini-flash", language)
     assert len(seen) == 2
     for instruction in seen:
         assert instruction.startswith(claim_evaluation._SUPPORT_INSTRUCTION)
@@ -148,7 +148,7 @@ def test_the_judge_is_told_a_claim_may_translate_its_evidence(monkeypatch):
     seen = []
     monkeypatch.setattr(claim_evaluation, "complete_structured", lambda prompt, response_model, **kw: (
         seen.append(kw["system_instruction"]), _item_verdicts()(prompt, response_model, **kw))[1])
-    fact_check.check_items_against_sources([([("Câu 1", "a")], ["p"])], "gemini-flash", "vi")
+    fact_check.check_items_against_sources([([("Câu 1", "a", [1])], ["p"])], "gemini-flash", "vi")
     assert "translation" in seen[0] and "meaning, not the wording" in seen[0]
     assert '"số không" is 0' in seen[0]
 
@@ -159,7 +159,7 @@ def test_the_item_judge_passes_greeting_and_framing_sentences(monkeypatch):
     seen = []
     monkeypatch.setattr(claim_evaluation, "complete_structured", lambda prompt, response_model, **kw: (
         seen.append(kw["system_instruction"]), _item_verdicts()(prompt, response_model, **kw))[1])
-    fact_check.check_items_against_sources([([("Câu 1", "a")], ["p"])], "gemini-flash", "vi")
+    fact_check.check_items_against_sources([([("Câu 1", "a", [1])], ["p"])], "gemini-flash", "vi")
     assert "only greets" in seen[0] and '"Chào các bạn, hôm nay' in seen[0]
     # A framing sentence that also states something is still judged on what it states.
     assert "judged on that" in seen[0]
@@ -210,7 +210,7 @@ def test_the_judge_is_pinned_so_an_outage_cannot_fall_back_to_the_generators_fam
 
     monkeypatch.setattr(gateway, "_completion", fake_completion)
     single = fact_check.check_against_sources([("claim", ["passage"])], "gemini-flash", "vi")
-    items = fact_check.check_items_against_sources([([("Slide", "bullet")], ["passage"])], "gemini-flash", "vi")
+    items = fact_check.check_items_against_sources([([("Slide", "bullet", [1])], ["passage"])], "gemini-flash", "vi")
     assert single[0].startswith("Chưa kiểm được: ")
     assert items[0][0].startswith("Slide: Chưa kiểm được: ")
     assert len(seen) == 2 and all(body == {"disable_fallbacks": True} for body in seen)
@@ -250,5 +250,34 @@ def test_items_are_counted_per_item_for_the_quality_metrics(monkeypatch, caplog)
         fact_check.ItemVerdict(number=2, supported=False, reason="no")])
     caplog.set_level("INFO", logger=fact_check.__name__)
     fact_check.check_items_against_sources(
-        [([("Ý 1", "a"), ("Ý 2", "b")], ["p"]), ([("Câu 1", "c")], [])], "gemini-flash", "vi")
+        [([("Ý 1", "a", [1]), ("Ý 2", "b", [1])], ["p"]), ([("Câu 1", "c", [])], [])], "gemini-flash", "vi")
     assert _quality(caplog) == {"kind": "items", "checked": 2, "unsupported": 1, "no_passage": 1, "judge_failed": 0}
+
+
+def test_a_video_sentence_cannot_borrow_another_items_passage(monkeypatch):
+    import json
+    import uuid
+
+    from app.generation import video_script
+    from app.models import Chunk
+
+    wrong = Chunk(id=uuid.uuid4(), content="The retry uses a backoff.")
+    right = Chunk(id=uuid.uuid4(), content="The timeout is 30 seconds.")
+    scene = video_script._Draft(kind="content", title="Retries",
+                                bullets=[(right.content, [right])], narration=[(right.content, [wrong])])
+
+    def judge(prompt, schema, **kwargs):
+        data = json.loads(prompt)
+        evidence = data["evidence"]
+        return schema(verdicts=[
+            {"number": item["number"], "supported": any(
+                item["claim"] == evidence[index - 1] for index in item["source_numbers"]
+            ), "reason": "The cited passage does not support it."}
+            for item in data["claims"]
+        ])
+
+    monkeypatch.setattr(claim_evaluation, "complete_structured", judge)
+    flags = fact_check.check_items_against_sources(
+        [(video_script._items(scene, "en"), [c.content for c in scene.chunks()])], "gemini-flash", "en",
+    )
+    assert flags == [[None, "Câu 1: The cited passage does not support it."]]

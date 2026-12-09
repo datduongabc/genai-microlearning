@@ -705,6 +705,8 @@ h1[tabindex="-1"]:focus-visible { outline:none; }
 .video-step .course-hint, .video-step .doc-warning { margin-top:0; }
 .video-step .video-flag { width:100%; }
 .video-flag-actions { display:inline-flex; align-items:baseline; gap:12px; flex:none; }
+/* Sits between the module's cards, so it keeps their spacing rather than the flag's. */
+.module-review { margin-top:24px; padding:12px 16px; align-items:center; }
 .video-problems { display:flex; flex-direction:column; gap:4px; }
 .video-player { width:100%; aspect-ratio:16 / 9; background:var(--bg-navy); border-radius:var(--radius-sm); }
 @media (max-width: 640px) {

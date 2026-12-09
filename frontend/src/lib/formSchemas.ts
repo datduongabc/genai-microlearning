@@ -35,6 +35,11 @@ export const generateModuleSchema = z.object({
 
 export type GenerateModuleFormValues = z.infer<typeof generateModuleSchema>;
 
+export function isMediaUpload(filename: string): boolean {
+  const suffix = filename.slice(filename.lastIndexOf(".")).toLowerCase();
+  return AUDIO_EXTENSIONS.includes(suffix) || VIDEO_EXTENSIONS.includes(suffix);
+}
+
 // The size limit depends on the kind of file, as on the server (app/api/documents.py).
 export function uploadSizeLimit(filename: string): { bytes: number; message: string } {
   const dot = filename.lastIndexOf(".");

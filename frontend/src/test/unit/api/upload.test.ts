@@ -55,9 +55,9 @@ describe('upload and download helpers', () => {
     })
     const progress = vi.fn()
 
-    const result = await uploadDocument('course-1', file, progress)
+    const result = await uploadDocument('course-1', file, progress, true)
 
-    expect(apiPostSpy).toHaveBeenNthCalledWith(1, '/documents/uploads', { filename: 'lecture.mp4', size: 3 }, { params: { course_id: 'course-1' } })
+    expect(apiPostSpy).toHaveBeenNthCalledWith(1, '/documents/uploads', { filename: 'lecture.mp4', size: 3, allow_external_transcription: true }, { params: { course_id: 'course-1' } })
     const [url, form] = axiosPostSpy.mock.calls[0]
     expect(url).toBe('https://b.s3.ap-southeast-1.amazonaws.com/')
     // S3 reads the policy fields first and ignores anything after the file.

@@ -141,12 +141,19 @@ class Course(Base):
     chat_sessions: Mapped[list["ChatSession"]] = relationship(back_populates="course", passive_deletes=True)
 
 
+DOCUMENT_HASH_INDEX = "uq_documents_active_course_hash"
+
+
 class Document(Base):
     __tablename__ = "documents"
     # Target of the composite FKs on chunks/modules, which is what lets the DB
     # guarantee their denormalised course_id matches this document's course.
-    __table_args__ = (UniqueConstraint("id", "course_id", name="uq_documents_id_course_id"),
-                      Index("ix_documents_course_id_content_sha256", "course_id", "content_sha256"))
+    __table_args__ = (
+        UniqueConstraint("id", "course_id", name="uq_documents_id_course_id"),
+        Index("ix_documents_course_id_content_sha256", "course_id", "content_sha256"),
+        Index(DOCUMENT_HASH_INDEX, "course_id", "content_sha256", unique=True,
+              postgresql_where=text("status <> 'failed' AND NOT legacy_hash_duplicate")),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     course_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), index=True)
@@ -162,6 +169,9 @@ class Document(Base):
     learner_access: Mapped[bool] = mapped_column(default=False, server_default="false")
     # The uploaded file's SHA-256, for refusing a second copy of a file already in the course.
     content_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Existing duplicate documents keep their content, references and hashes on upgrade.
+    legacy_hash_duplicate: Mapped[bool] = mapped_column(default=False, server_default="false")
+    allow_external_transcription: Mapped[bool] = mapped_column(default=False, server_default="false")
     # Cache cua run_planner() -- kien truc da ghi ro "1 lenh goi/tai lieu"
     # nhung implementation truoc day goi lai MOI LAN /modules/generate duoc
     # goi cho cung document, du khong can thiet. Ngoai ton lenh goi LLM thua,
