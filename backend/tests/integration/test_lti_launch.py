@@ -560,3 +560,15 @@ def test_register_rejects_plain_http_outside_local_moodle():
     with SessionLocal() as db, pytest.raises(SystemExit, match="must be https"):
         register(db, issuer=ISSUER, client_id=CLIENT_ID, auth_login_url="http://moodle.example.edu/auth",
                  jwks_url=f"{ISSUER}/certs", deployments=[DEPLOYMENT], links_moodle=False)
+
+
+def test_the_key_set_of_a_local_moodle_is_fetched_inside_docker(lms, monkeypatch):
+    # Compose: the LMS's own address is localhost, which inside the container is the container.
+    monkeypatch.setattr(settings, "moodle_wwwroot", ISSUER)
+    monkeypatch.setattr(settings, "moodle_base_url", "http://moodle:80")
+    fetched = []
+    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", lambda self: fetched.append((self.uri, self.headers)) or lms.jwks)
+
+    assert trade(launch(lms)).status_code == 200
+
+    assert fetched == [("http://moodle/certs", {"Host": ISSUER.removeprefix("https://")})]

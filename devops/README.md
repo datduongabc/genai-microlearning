@@ -24,7 +24,7 @@ Copy `devops/.env.example` to `devops/.env`, then run `python3 devops/scripts/ro
 Fill in `OPENROUTER_API_KEY` (and optionally `GEMINI_API_KEY`, `TYPESAFE_API_KEY`) in `devops/.env`, then start the stack from the repository root with `./devops/scripts/compose.sh up -d` (or `./devops/scripts/compose.sh up -d db migrate redis gateway backend worker frontend proxy` without Moodle).
 The frontend is served as a static production build behind Caddy; pass `-f devops/docker-compose.dev.yml` when you want Vite hot reload instead.
 The site is then at `https://localhost:8443`.
-Caddy signs the local certificate with its own CA, so trust it once with `docker exec do-an-proxy caddy trust`.
+Caddy signs the local certificate with its own CA. Copy its root with `docker cp do-an-proxy:/data/caddy/pki/authorities/local/root.crt caddy-root.crt` and import it into the operating system or browser trust store; `caddy trust` inside the container only trusts it there.
 
 ### Moodle bridge upgrades
 

@@ -98,22 +98,37 @@ Chính sách định tuyến, fallback và ghim model khi đo xem ở [docs/gate
    Nếu bỏ qua bước 2 (chưa có `moodle/`), chạy `./devops/scripts/compose.sh up -d db migrate redis gateway backend worker frontend proxy`.
    Khi phát triển giao diện và cần hot reload của Vite, chạy kèm `./devops/scripts/compose.sh -f devops/docker-compose.dev.yml up -d`.
 
-4. Tin chứng chỉ cục bộ của Caddy một lần, rồi tạo admin đầu tiên:
+4. Tạo admin đầu tiên (lệnh hỏi mật khẩu, nên chạy trong terminal):
 
    ```bash
-   docker exec do-an-proxy caddy trust
    docker exec -it -e PYTHONPATH=. do-an-backend uv run python scripts/create_admin.py admin@example.com --name "Admin"
    ```
+
+   Caddy ký chứng chỉ HTTPS cục bộ bằng CA riêng, nên trình duyệt sẽ cảnh báo cho đến khi tin CA đó.
+   Lấy chứng chỉ gốc bằng `docker cp do-an-proxy:/data/caddy/pki/authorities/local/root.crt caddy-root.crt` rồi nhập vào kho chứng chỉ gốc của hệ điều hành hoặc trình duyệt (trên Windows: mở tệp, chọn Install Certificate, Trusted Root Certification Authorities).
+   Lệnh `caddy trust` chạy trong container chỉ tin CA bên trong container, không giúp trình duyệt trên máy.
 
 5. Truy cập:
    - Ứng dụng: https://localhost:8443
    - Moodle: http://localhost:8081
    - API (chỉ trên máy): http://localhost:8000
 
-6. Muốn mở công cụ từ Moodle thì:
-   - Đăng ký nền tảng bằng `backend/scripts/register_lti_platform.py`, với các giá trị Moodle hiển thị cho công cụ.
-   - Thêm một hoạt động External tool vào khóa học.
-   - Giảng viên phải mở công cụ một lần trước, sinh viên mới vào được.
+6. Muốn mở công cụ từ Moodle cục bộ (LTI 1.3) thì cấu hình Moodle như một quản trị viên rồi đăng ký Moodle với công cụ.
+   Script dưới tạo khóa học `HDH-E2E`, giảng viên `e2eteacher`, sinh viên `e2estudent` (mật khẩu lấy từ `E2E_USER_PASSWORD`, mặc định `E2e-user-pass-1!`), công cụ External tool và một hoạt động dùng nó, rồi in các giá trị cần đăng ký:
+
+   ```bash
+   docker cp devops/lti-e2e/setup.php do-an-moodle:/tmp/setup.php
+   docker exec -u www-data -e TOOL_URL=https://localhost:8443 do-an-moodle php /tmp/setup.php | grep '^{' > moodle.json
+   j() { jq -r ".$1" moodle.json; }
+   ./devops/scripts/compose.sh run --rm -e PYTHONPATH=. migrate uv run python scripts/register_lti_platform.py \
+     --issuer "$(j issuer)" --client-id "$(j client_id)" --auth-login-url "$(j auth_login_url)" \
+     --jwks-url "$(j jwks_url)" --token-url "$(j token_url)" --deployment "$(j deployment_id)" --links-moodle
+   ```
+
+   Moodle ghi địa chỉ của mình là `http://localhost:8081`, mà trong container `localhost` là chính container.
+   Vì vậy backend và worker gửi mọi request tới địa chỉ đó (bộ khóa, token, danh sách lớp) sang `MOODLE_BASE_URL` (`http://moodle`) kèm Host của `MOODLE_WWWROOT`, xem `backend/app/moodle/address.py`.
+   Đồng bộ danh sách lớp cần thêm `LTI_PRIVATE_KEY` trong `devops/.env`; khi đó truyền khóa công khai cho Moodle bằng cách thêm `-e TOOL_PUBLIC_KEY="$(grep '^LTI_PRIVATE_KEY=' devops/.env | cut -d= -f2- | xargs -0 printf '%b' | openssl pkey -pubout)"` vào lệnh `docker exec` ở trên, vì Moodle trong container không tới được bộ khóa của công cụ ở `https://localhost:8443`.
+   Giảng viên phải mở công cụ một lần trước, sinh viên mới vào được.
 
 Muốn chạy nhiều API và worker trên một máy:
 

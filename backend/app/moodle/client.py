@@ -16,6 +16,7 @@ from typing import Any
 import httpx
 
 from app.config import settings
+from app.moodle import address
 
 
 class MoodleNotConfigured(Exception):
@@ -65,13 +66,8 @@ def call(wsfunction: str, **params: Any) -> Any:
         form.update(_flatten(key, value))
 
     url = f"{settings.moodle_base_url}/webservice/rest/server.php"
-    # A Host header that doesn't match Moodle's configured $CFG->wwwroot
-    # makes it 303-redirect every request there instead of answering it --
-    # send the Host header Moodle expects while still connecting via
-    # moodle_base_url (which, inside Docker, is host.docker.internal, not
-    # wwwroot's localhost).
-    wwwroot_host = httpx.URL(settings.moodle_wwwroot).netloc.decode()
-    response = httpx.post(url, data=form, headers={"Host": wwwroot_host}, timeout=30.0)
+    # Moodle redirects a request whose Host is not its wwwroot; see app.moodle.address.
+    response = httpx.post(url, data=form, headers={"Host": address.wwwroot_host()}, timeout=30.0)
     response.raise_for_status()
     try:
         result = response.json()

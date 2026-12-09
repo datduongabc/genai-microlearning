@@ -47,6 +47,7 @@ from app.models import (
     LtiPlatform,
     User,
 )
+from app.moodle import address
 
 logger = logging.getLogger(__name__)
 
@@ -171,7 +172,9 @@ def _signing_key(jwks_url: str, token: str):
     with _jwks_lock:
         client = _jwks_clients.get(jwks_url)
         if client is None:
-            client = jwt.PyJWKClient(jwks_url, cache_keys=False, lifespan=JWKS_CACHE_SECONDS, timeout=5)
+            # A local Moodle's own address points back at this container; see app.moodle.address.
+            url, headers = address.route(jwks_url)
+            client = jwt.PyJWKClient(url, cache_keys=False, lifespan=JWKS_CACHE_SECONDS, timeout=5, headers=headers)
             _jwks_clients[jwks_url] = client
     try:
         return client.get_signing_key_from_jwt(token).key
