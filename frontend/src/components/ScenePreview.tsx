@@ -27,7 +27,7 @@ function useNearScreen(element: HTMLElement | null): boolean {
   return near
 }
 
-export function ScenePreview({ videoId, index, version, number, limiter, note }: {
+export function ScenePreview({ videoId, index, version, number, limiter }: {
   videoId: string
   // The scene's index in the saved draft, which is what the server renders.
   index: number
@@ -35,7 +35,6 @@ export function ScenePreview({ videoId, index, version, number, limiter, note }:
   version: string
   number: number
   limiter: Limiter
-  note?: string
 }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null)
   const near = useNearScreen(box)
@@ -95,7 +94,6 @@ export function ScenePreview({ videoId, index, version, number, limiter, note }:
           <span className="video-slide-empty">Đang dựng slide…</span>
         )}
       </div>
-      {note && <figcaption className="course-hint">{note}</figcaption>}
     </figure>
   )
 }

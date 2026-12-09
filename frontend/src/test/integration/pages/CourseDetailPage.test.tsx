@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { createMemoryRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CourseDetailPage } from '../../../pages/CourseDetailPage'
 import { AuthProvider } from '../../../auth/AuthContext'
@@ -61,17 +61,21 @@ const sampleDocument: DocumentInfo = {
   learner_access: false,
 }
 
-function renderPage() {
-  return render(
-    <AuthProvider>
-      <MemoryRouter initialEntries={['/courses/course-1']}>
-        <Routes>
-          <Route path="/courses" element={<p>Danh sách môn học</p>} />
-          <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-        </Routes>
-      </MemoryRouter>
-    </AuthProvider>,
-  )
+function renderPage(initialEntries = ['/courses/course-1']) {
+  const router = createMemoryRouter(createRoutesFromElements(
+    <>
+      <Route path="/courses" element={<p>Danh sách môn học</p>} />
+      <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+    </>,
+  ), { initialEntries })
+  return {
+    router,
+    ...render(
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>,
+    ),
+  }
 }
 
 beforeEach(() => {
@@ -281,12 +285,11 @@ describe('CourseDetailPage - delete document', () => {
 
   it('asks for confirmation, shows error when delete fails, and deletes and refreshes when confirmed', async () => {
     vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
-    vi.mocked(api.listDocuments)
-      .mockResolvedValueOnce([sampleDocument])
-      .mockResolvedValueOnce([])
+    let docs = [sampleDocument]
+    vi.mocked(api.listDocuments).mockImplementation(async () => docs)
     vi.mocked(api.deleteDocument)
       .mockRejectedValueOnce(new Error('boom'))
-      .mockResolvedValueOnce(undefined)
+      .mockImplementationOnce(async () => { docs = [] })
     vi.spyOn(window, 'confirm')
       .mockReturnValueOnce(false)
       .mockReturnValueOnce(true)
@@ -366,10 +369,12 @@ describe('CourseDetailPage - delete document', () => {
 
   it('says the document is deleted, and only the reload failed, when the list cannot be reloaded afterwards', async () => {
     vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
-    vi.mocked(api.listDocuments)
-      .mockResolvedValueOnce([sampleDocument])
-      .mockRejectedValueOnce(new Error('network down'))
-    vi.mocked(api.deleteDocument).mockResolvedValue(undefined)
+    let deleted = false
+    vi.mocked(api.listDocuments).mockImplementation(async () => {
+      if (deleted) throw new Error('network down')
+      return [sampleDocument]
+    })
+    vi.mocked(api.deleteDocument).mockImplementation(async () => { deleted = true })
     vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     renderPage()
@@ -401,11 +406,13 @@ describe('CourseDetailPage - upload availability', () => {
   it('disables while loading, enables for ready/failed, validates size, shows 409 and upload progress, and stays disabled as uploaded', async () => {
     let resolveDocuments!: (docs: DocumentInfo[]) => void
     let resolveUpload!: (res: { id: string; status: string; job_id: string }) => void
+    let uploaded = false
+    const initialDocs = [sampleDocument, { ...sampleDocument, id: 'doc-3', status: 'failed' }]
     vi.mocked(api.listDocuments)
       .mockReturnValueOnce(new Promise<DocumentInfo[]>((resolve) => {
         resolveDocuments = resolve
       }))
-      .mockResolvedValue([{ ...processingDocument, status: 'uploaded' }])
+      .mockImplementation(async () => (uploaded ? [{ ...processingDocument, status: 'uploaded' }] : initialDocs))
     vi.mocked(api.uploadDocument)
       .mockRejectedValueOnce(
         Object.assign(new Error('Request failed with status code 409'), {
@@ -416,7 +423,7 @@ describe('CourseDetailPage - upload availability', () => {
       .mockImplementationOnce(async (_course, _file, onProgress) => {
         onProgress?.(0.42)
         return new Promise((resolve) => {
-          resolveUpload = resolve
+          resolveUpload = (res) => { uploaded = true; resolve(res) }
         })
       })
 
@@ -492,7 +499,8 @@ describe('CourseDetailPage - module generation availability', () => {
   })
 
   it('offers creation, returns focus on Escape, cancels cleanly, shows 422 model error, and starts busy generation', async () => {
-    vi.mocked(api.listDocuments).mockResolvedValueOnce([sampleDocument]).mockResolvedValue([generatingDocument])
+    let generating = false
+    vi.mocked(api.listDocuments).mockImplementation(async () => [generating ? generatingDocument : sampleDocument])
     const config = { headers: {} } as InternalAxiosRequestConfig
     const response = {
       status: 422,
@@ -500,7 +508,10 @@ describe('CourseDetailPage - module generation availability', () => {
     }
     vi.mocked(api.generateModule)
       .mockRejectedValueOnce(new AxiosError('failed', 'ERR_BAD_REQUEST', config, null, response as AxiosResponse))
-      .mockResolvedValueOnce({ job_id: 'job-1', status: 'queued' })
+      .mockImplementationOnce(async () => {
+        generating = true
+        return { job_id: 'job-1', status: 'queued' }
+      })
 
     renderPage()
 
@@ -535,7 +546,7 @@ describe('CourseDetailPage - module generation availability', () => {
     vi.mocked(api.listDocuments)
       .mockResolvedValueOnce([generatingDocument])
       .mockResolvedValue([{ ...sampleDocument, module_count: 1 }])
-    vi.mocked(api.listModules).mockResolvedValueOnce([]).mockResolvedValue([newModule])
+    vi.mocked(api.listModules).mockResolvedValue([newModule])
 
     renderPage()
     expect(await createItem(/^mô-đun$/i)).toHaveAttribute('aria-disabled', 'true')
@@ -868,7 +879,7 @@ describe('CourseDetailPage - delete module', () => {
 
   beforeEach(() => {
     vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
-    vi.mocked(api.listDocuments).mockResolvedValue([sampleDocument])
+    vi.mocked(api.listDocuments).mockResolvedValue([{ ...sampleDocument, module_count: 1 }])
   })
 
   afterEach(() => {
@@ -906,9 +917,10 @@ describe('CourseDetailPage - delete module', () => {
   })
 
   it('says the module is deleted, and only the reload failed, when the list cannot be reloaded afterwards', async () => {
-    vi.mocked(api.listModules)
-      .mockResolvedValueOnce([module])
+    vi.mocked(api.listDocuments)
+      .mockResolvedValueOnce([{ ...sampleDocument, module_count: 1 }])
       .mockRejectedValueOnce(new Error('network down'))
+    vi.mocked(api.listModules).mockResolvedValueOnce([module])
     vi.mocked(api.deleteModule).mockResolvedValue({ status: 'deleted', deleted_module_ids: ['module-1'] })
     vi.spyOn(window, 'confirm').mockReturnValue(true)
 
@@ -926,7 +938,7 @@ describe('CourseDetailPage - delete module', () => {
 describe('CourseDetailPage - delete a flashcard set or a video from its row', () => {
   beforeEach(() => {
     vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
-    vi.mocked(api.listDocuments).mockResolvedValue([sampleDocument])
+    vi.mocked(api.listDocuments).mockResolvedValue([{ ...sampleDocument, module_count: 1 }])
   })
 
   afterEach(() => {
@@ -1092,12 +1104,15 @@ describe('CourseDetailPage - failed work and retry', () => {
 
   it('handles retry error, disables while retrying, and reloads the list on success', async () => {
     let resolveRetry!: (value: { id: string; status: string }) => void
-    vi.mocked(api.listDocuments)
-      .mockResolvedValueOnce([{ ...sampleDocument, failures: [generationFailure] }])
-      .mockResolvedValue([{ ...sampleDocument, generating: true, failures: [] }])
+    let retried = false
+    vi.mocked(api.listDocuments).mockImplementation(async () => [
+      retried ? { ...sampleDocument, generating: true, failures: [] } : { ...sampleDocument, failures: [generationFailure] },
+    ])
     vi.mocked(api.retryJob)
       .mockRejectedValueOnce(new Error('boom'))
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveRetry = resolve }))
+      .mockImplementationOnce(() => new Promise((resolve) => {
+        resolveRetry = (value) => { retried = true; resolve(value) }
+      }))
 
     renderPage()
 
@@ -1117,10 +1132,15 @@ describe('CourseDetailPage - failed work and retry', () => {
   })
 
   it('says the retry was sent, and only the reload failed, when the list cannot be reloaded afterwards', async () => {
-    vi.mocked(api.listDocuments)
-      .mockResolvedValueOnce([{ ...sampleDocument, failures: [generationFailure] }])
-      .mockRejectedValueOnce(new Error('network down'))
-    vi.mocked(api.retryJob).mockResolvedValue({ id: 'job-s', status: 'queued' })
+    let retried = false
+    vi.mocked(api.listDocuments).mockImplementation(async () => {
+      if (retried) throw new Error('network down')
+      return [{ ...sampleDocument, failures: [generationFailure] }]
+    })
+    vi.mocked(api.retryJob).mockImplementation(async () => {
+      retried = true
+      return { id: 'job-s', status: 'queued' }
+    })
 
     renderPage()
     await userEvent.click(await screen.findByRole('button', { name: /thử lại/i }))
@@ -1131,10 +1151,14 @@ describe('CourseDetailPage - failed work and retry', () => {
   })
 
   it('does not raise a transient banner for a failed generation: the failure lives on the document', async () => {
-    vi.mocked(api.listDocuments)
-      .mockResolvedValueOnce([sampleDocument])
-      .mockResolvedValue([{ ...sampleDocument, failures: [generationFailure] }])
-    vi.mocked(api.generateModule).mockResolvedValue({ job_id: 'job-1', status: 'queued' })
+    let failed = false
+    vi.mocked(api.listDocuments).mockImplementation(async () => [
+      failed ? { ...sampleDocument, failures: [generationFailure] } : sampleDocument,
+    ])
+    vi.mocked(api.generateModule).mockImplementation(async () => {
+      failed = true
+      return { job_id: 'job-1', status: 'queued' }
+    })
 
     renderPage()
     await chooseCreate(/^mô-đun$/i)
@@ -1195,5 +1219,188 @@ describe('CourseDetailPage - load failure', () => {
 
     expect(await screen.findByText('syllabus.pdf')).toBeInTheDocument()
     expect(screen.queryByText('Không tải được tài liệu của môn học.')).not.toBeInTheDocument()
+  })
+
+  it('resets load failure state when navigating to a different course route param', async () => {
+    const course2: Course = { id: 'course-2', name: 'OS 201', created_at: '2026-01-02T00:00:00Z', moodle_course_id: null }
+    vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse, course2])
+    vi.mocked(api.listDocuments).mockImplementation(async (cid) => {
+      if (cid === 'course-1') throw axiosFailure(500, 'boom')
+      return [{ ...sampleDocument, id: 'doc-2', filename: 'os.pdf' }]
+    })
+
+    const { router } = renderPage(['/courses/course-1'])
+    expect(await screen.findByText('Không tải được tài liệu của môn học.')).toBeInTheDocument()
+
+    await act(async () => { await router.navigate('/courses/course-2') })
+    expect(await screen.findByText('os.pdf')).toBeInTheDocument()
+    expect(screen.queryByText('Không tải được tài liệu của môn học.')).not.toBeInTheDocument()
+  })
+})
+
+describe('CourseDetailPage - audit regressions (C2, C5, C12)', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('keeps polling and keeps upload busy while a document is in chunked status (C2)', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const chunkedDoc: DocumentInfo = { ...sampleDocument, status: 'chunked' }
+    vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
+    vi.mocked(api.listDocuments)
+      .mockResolvedValueOnce([chunkedDoc])
+      .mockResolvedValue([{ ...sampleDocument, status: 'embedded' }])
+
+    renderPage()
+    expect(await screen.findByText('syllabus.pdf')).toBeInTheDocument()
+    expect(screen.getByText('Đang xử lý tài liệu…')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /tạo nội dung từ/i })).not.toBeInTheDocument()
+
+    await act(async () => { vi.advanceTimersByTime(3000) })
+
+    expect(await screen.findByRole('button', { name: /tạo nội dung từ/i })).toBeInTheDocument()
+    expect(screen.getByText('Tải tài liệu lên')).toBeInTheDocument()
+  })
+
+  it('releases the document list before module batches finish, bounds concurrency to 4, skips module_count 0, and tolerates a failed doc (C5)', async () => {
+    const docs: DocumentInfo[] = [
+      { ...sampleDocument, id: 'd0', filename: 'empty.pdf', module_count: 0 },
+      ...Array.from({ length: 6 }, (_, i) => ({
+        ...sampleDocument, id: `d${i + 1}`, filename: `doc-${i + 1}.pdf`, module_count: 1,
+      })),
+    ]
+    const makeMod = (id: string): ModuleSummary => ({
+      id: `m-${id}`, title: `Mô-đun ${id}`, learning_objective: null, bloom_level: null, component_count: 6, is_control: false,
+    })
+    const pending = new Map<string, { resolve: (v: ModuleSummary[]) => void; reject: (e: Error) => void }>()
+    let inFlight = 0
+    let maxInFlight = 0
+    vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
+    vi.mocked(api.listDocuments).mockResolvedValue(docs)
+    vi.mocked(api.listModules).mockImplementation((docId) => new Promise((resolve, reject) => {
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      pending.set(docId, {
+        resolve: (v) => { inFlight -= 1; resolve(v) },
+        reject: (e) => { inFlight -= 1; reject(e) },
+      })
+    }))
+
+    renderPage()
+
+    // Document list renders immediately while module batches are still pending.
+    expect(await screen.findByText('doc-1.pdf')).toBeInTheDocument()
+    expect(screen.getByText('empty.pdf')).toBeInTheDocument()
+    expect(screen.queryByText('Đang tải tài liệu…')).not.toBeInTheDocument()
+
+    await waitFor(() => expect(pending.size).toBe(4))
+    expect(maxInFlight).toBe(4)
+    expect(api.listModules).not.toHaveBeenCalledWith('d0')
+
+    await act(async () => {
+      pending.get('d1')!.resolve([makeMod('d1')])
+      pending.get('d2')!.reject(new Error('upstream 500'))
+    })
+    await waitFor(() => expect(pending.size).toBe(6))
+    expect(maxInFlight).toBe(4)
+
+    await act(async () => {
+      for (const id of ['d3', 'd4', 'd5', 'd6']) pending.get(id)!.resolve([makeMod(id)])
+    })
+
+    expect(await screen.findByText('Mô-đun d1')).toBeInTheDocument()
+    expect(await screen.findByText('Mô-đun d6')).toBeInTheDocument()
+    expect(screen.queryByText('Không tải được tài liệu của môn học.')).not.toBeInTheDocument()
+    expect(api.listModules).not.toHaveBeenCalledWith('d0')
+  })
+
+  it('confirms an idle zero-count snapshot so a newly completed module is not hidden', async () => {
+    const newMod: ModuleSummary = {
+      id: 'm-new', title: 'Mô-đun vừa xong', learning_objective: null, bloom_level: null, component_count: 6, is_control: false,
+    }
+    vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
+    vi.mocked(api.listDocuments)
+      .mockResolvedValueOnce([{ ...sampleDocument, id: 'd1', module_count: 0, generating: false }])
+      .mockResolvedValue([{ ...sampleDocument, id: 'd1', module_count: 1, generating: false }])
+    vi.mocked(api.listModules).mockResolvedValue([newMod])
+
+    renderPage()
+    expect(await screen.findByText('Mô-đun vừa xong')).toBeInTheDocument()
+    expect(api.listModules).toHaveBeenCalledWith('d1')
+  })
+
+  it('drops stale module batch results from an earlier refresh after a module is deleted', async () => {
+    const mod1: ModuleSummary = {
+      id: 'm1', title: 'Mô-đun bị xóa', learning_objective: null, bloom_level: null, component_count: 6, is_control: false,
+    }
+    const mod2: ModuleSummary = {
+      id: 'm2', title: 'Mô-đun còn lại', learning_objective: null, bloom_level: null, component_count: 6, is_control: false,
+    }
+    const d1: DocumentInfo = { ...sampleDocument, id: 'd1', filename: 'a.pdf', module_count: 1 }
+    const d2: DocumentInfo = { ...sampleDocument, id: 'd2', filename: 'b.pdf', module_count: 1 }
+    let deleted = false
+    let resolveSlowPollD2!: (v: ModuleSummary[]) => void
+    let d2Calls = 0
+    vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
+    vi.mocked(api.listDocuments).mockImplementation(async () =>
+      deleted ? [{ ...d1, module_count: 0 }, d2] : [d1, d2],
+    )
+    vi.mocked(api.listModules).mockImplementation((docId) => {
+      if (docId === 'd1') return Promise.resolve(deleted ? [] : [mod1])
+      d2Calls += 1
+      if (d2Calls === 1) return Promise.resolve([mod2])
+      if (d2Calls === 2) return new Promise((r) => { resolveSlowPollD2 = r })
+      return Promise.resolve([mod2])
+    })
+    vi.mocked(api.deleteModule).mockImplementation(async () => {
+      deleted = true
+      return { status: 'deleted', deleted_module_ids: ['m1'] }
+    })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    // Initial load renders mod1 and mod2; trigger a slow refresh (e.g. learner access doesn't, upload/rename does)
+    // Simpler: trigger rename refresh (slow d2Calls === 2), then immediately delete mod1 before slow refresh settles.
+    let resolveRename!: (c: Course) => void
+    vi.mocked(api.renameCourse).mockImplementation(() => new Promise((r) => { resolveRename = r }))
+
+    renderPage()
+    expect(await screen.findByText('Mô-đun bị xóa')).toBeInTheDocument()
+    expect(screen.getByText('Mô-đun còn lại')).toBeInTheDocument()
+
+    // Start rename to trigger refresh #2 (whose d2 listModules will hang at d2Calls === 2)
+    await openMenu(/thao tác khác với AI 101/i)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Đổi tên' }))
+    const nameInput = screen.getByLabelText('Tên môn học')
+    await userEvent.clear(nameInput)
+    await userEvent.type(nameInput, 'AI 102')
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    await act(async () => { resolveRename({ ...unlinkedCourse, name: 'AI 102' }) })
+    await waitFor(() => expect(resolveSlowPollD2).toBeDefined())
+
+    // Delete mod1 while refresh #2 is still waiting on d2
+    await userEvent.click(screen.getByRole('button', { name: /xóa mô-đun mô-đun bị xóa/i }))
+    await waitFor(() => expect(screen.queryByText('Mô-đun bị xóa')).not.toBeInTheDocument())
+
+    // Now refresh #2's slow d2 settles — it must NOT resurrect the deleted mod1!
+    await act(async () => { resolveSlowPollD2([mod2]) })
+    expect(screen.queryByText('Mô-đun bị xóa')).not.toBeInTheDocument()
+    expect(screen.getByText('Mô-đun còn lại')).toBeInTheDocument()
+  })
+
+  it('reaches the file upload input via keyboard Tab focus and places empty states outside ul (C12)', async () => {
+    vi.mocked(api.listCourses).mockResolvedValue([unlinkedCourse])
+    vi.mocked(api.listDocuments).mockResolvedValue([])
+
+    renderPage()
+    const empty = await screen.findByText(/Chưa có tài liệu/i)
+    expect(empty.closest('ul')).toBeNull()
+
+    const fileInput = screen.getByLabelText('Tải tài liệu lên')
+    expect(fileInput).toHaveClass('sr-only')
+    expect(fileInput).not.toHaveClass('hidden')
+    const linkButton = await screen.findByRole('button', { name: 'Liên kết trong menu Tài khoản' })
+    linkButton.focus()
+    await userEvent.tab()
+    expect(fileInput).toHaveFocus()
   })
 })

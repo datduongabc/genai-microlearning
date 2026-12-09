@@ -187,6 +187,7 @@ export function AdminUsersPanel({ counts, onChange }: { counts: AdminCounts | nu
               {transferring === u.id && (
                 <TransferCourseForm
                   user={u}
+                  onClose={() => setTransferring(null)}
                   onDone={(message) => {
                     setTransferring(null);
                     notifyDone(message);
@@ -306,29 +307,37 @@ function ResetPasswordForm({ user, onDone }: { user: AdminUser; onDone: (message
   );
 }
 
-function TransferCourseForm({ user, onDone }: { user: AdminUser; onDone: (message: string) => void }) {
+function TransferCourseForm({ user, onClose, onDone }: { user: AdminUser; onClose: () => void; onDone: (message: string) => void }) {
   const [courses, setCourses] = useState<OwnedCourse[] | null>(null);
   const [lecturers, setLecturers] = useState<AdminUser[]>([]);
   const [courseId, setCourseId] = useState("");
   const [ownerId, setOwnerId] = useState("");
   const [keep, setKeep] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     Promise.all([listUserCourses(user.id), listUsers(true)]).then(
       ([owned, active]) => {
         if (cancelled) return;
+        setLoadError(null);
         setCourses(owned);
         setCourseId(owned[0]?.id ?? "");
         setLecturers(active.filter((u) => !u.is_admin && u.id !== user.id));
       },
-      (err) => notifyFailed(apiErrorMessage(err, "Không tải được danh sách môn học.")),
+      (err) => {
+        if (cancelled) return;
+        const message = apiErrorMessage(err, "Không tải được danh sách môn học.");
+        setLoadError(message);
+        notifyFailed(message);
+      },
     );
     return () => {
       cancelled = true;
     };
-  }, [user.id]);
+  }, [user.id, attempt]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -346,6 +355,24 @@ function TransferCourseForm({ user, onDone }: { user: AdminUser; onDone: (messag
     }
   }
 
+  if (loadError) {
+    return (
+      <div className="account-inline-form flex flex-wrap items-center gap-2">
+        <p role="alert" className="small danger-text">{loadError}</p>
+        <button
+          type="button"
+          className="ui-button"
+          onClick={() => {
+            setLoadError(null);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          Thử lại
+        </button>
+        <button type="button" className="ui-button" onClick={onClose}>Đóng</button>
+      </div>
+    );
+  }
   if (courses === null) return <p className="account-inline-form small muted">Đang tải môn học…</p>;
   return (
     <form onSubmit={(e) => void submit(e)} className="account-inline-form flex flex-col gap-2">

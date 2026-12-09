@@ -31,8 +31,13 @@ interface Editing {
   back: string
 }
 
+// Keyed by the set, so moving to another flashcard set drops old state, errors and edits.
 export function FlashcardEditorPage() {
   const { id } = useParams<{ id: string }>()
+  return <FlashcardEditor key={id} id={id} />
+}
+
+function FlashcardEditor({ id }: { id?: string }) {
   const navigate = useNavigate()
   const [saved, setSaved] = useState<FlashcardSetDetail | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)

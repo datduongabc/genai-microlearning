@@ -8,7 +8,7 @@ import { RatingForm } from "../components/RatingForm";
 import { RUBRIC_VERSION } from "../lib/ratingSchema";
 import { modelMarkdownProps } from "../lib/markdownMath";
 import { notifyFailed } from "../lib/notify";
-import { apiErrorMessage } from "../api/client";
+import { blobErrorMessage } from "../api/client";
 import { formatSize } from "../lib/fileSize";
 import { useRenderedSource } from "../lib/useRenderedSource";
 import {
@@ -227,7 +227,7 @@ function PacketReference({ studyId, item }: { studyId: string; item: BlindItem }
       <button type="button" className="link-action" disabled={busy} onClick={async () => {
         setBusy(true);
         try { await downloadPacketReference(studyId, item.id); }
-        catch (e) { notifyFailed(apiErrorMessage(e, "Không tải được tài liệu gốc.")); }
+        catch (e) { notifyFailed(await blobErrorMessage(e, "Không tải được tài liệu gốc.")); }
         finally { setBusy(false); }
       }}>{busy ? "Đang tải…" : "Tải xuống"}</button>
     </div>

@@ -34,17 +34,27 @@ export interface DownloadTarget {
   filename: string
 }
 
-export async function followDownload(target: DownloadTarget) {
+// Triggers a browser download for a Blob and defers revoking the object URL so Firefox/Safari
+// finish reading it before cleanup.
+export function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
-  link.download = target.filename
+  link.href = url
+  link.download = filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export async function followDownload(target: DownloadTarget) {
   if (!target.via_api) {
+    const link = document.createElement('a')
+    link.download = target.filename
     link.href = target.url
     link.click()
     return
   }
   const { data } = await api.get<Blob>(target.url, { responseType: 'blob' })
-  const url = URL.createObjectURL(data)
-  link.href = url
-  link.click()
-  URL.revokeObjectURL(url)
+  saveBlob(data, target.filename)
 }

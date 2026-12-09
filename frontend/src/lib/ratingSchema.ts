@@ -105,24 +105,6 @@ export const ratingSchema = z.object({
   overall_notes: z.string(),
 });
 export type Rating = z.infer<typeof ratingSchema>;
-export function emptyRating(code: string): Rating {
-  const blank = { score: NaN, justification: "" };
-  return {
-    anon_id: code,
-    accuracy: { ...blank },
-    completeness: { ...blank },
-    consistency: { ...blank },
-    hallucination_score: { ...blank },
-    slide_quality: { ...blank },
-    quiz_quality: { ...blank },
-    bloom_fidelity: { ...blank },
-    query_alignment: { ...blank },
-    examples_feedback: { ...blank },
-    quiz_flaws: [],
-    hallucination_findings: [],
-    overall_notes: "",
-  };
-}
 export type RubricCriterion = { key: string; label: string; question: string };
 export type PacketKind = "module" | "flashcards" | "video";
 // Flashcard sets and videos are rated on their own, not compared, on criteria of their own.
@@ -201,6 +183,3 @@ export function fromRatingForm(kind: PacketKind, values: RatingForm): Rating | M
     quiz_flaws: quiz_flaws.map(({ question, flaws }) => ({ question, flaws })),
     hallucination_findings: values.hallucination_findings, overall_notes: values.overall_notes } as Rating : media;
 }
-export const raterEmailsSchema = z.object({
-  emails: z.array(z.email("Email không hợp lệ")).max(100),
-});
