@@ -41,3 +41,13 @@ Hai mô-đun còn chặn đều vì đáp án: CNXH khoa học Chapter2 (một �
 ## Giới hạn
 
 - 8 mô-đun, một lượt mỗi tài liệu; bước kiểm do chính Luna chấm, chưa đối chiếu với người.
+
+## Dữ liệu từng câu (bổ sung 2026-12-10)
+
+`modules.jsonl` chỉ lưu kết quả gộp đạt/trượt của từng câu, không đủ để đếm theo tiêu chí.
+Hai tệp sau được xuất từ database của bản Docker sau khi chạy migration `0063_question_blocking` (trường `blocking` được tính lại từ `fail_reason` theo quy tắc mới):
+
+- `luna-grounding/questions.jsonl`: 32 câu Quiz/Practice, mỗi câu có `passed`, `blocking`, `fail_reason` gốc và `failed_criteria` tách từ `fail_reason`.
+- `luna-grounding/export-decisions.jsonl`: mỗi mô-đun có kết quả kiểm Nội dung, số câu chặn xuất, và có xuất được mà không sửa hay không theo quy tắc mới (6/8).
+
+Đếm theo tiêu chí trên 22 câu trượt: Wording 9, Bloom's level 8, Explanation groundedness 7, Distractors 4, Syntax/IWF 1, Groundedness 1, Answerability 1; 14 câu trượt một tiêu chí, 7 câu hai, 1 câu ba.
