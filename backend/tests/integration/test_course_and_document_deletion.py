@@ -167,6 +167,32 @@ def test_a_document_with_a_running_job_is_not_deleted():
     assert _row_exists(Course, course_id)
 
 
+def test_a_job_a_worker_is_claiming_right_now_blocks_deletion_without_waiting():
+    # A worker holds the job row lock while it claims. Deleting must answer 409 at once instead of
+    # waiting on that lock while holding the document, which the worker may need to finish.
+    from sqlalchemy import select
+
+    from app.models import Job
+
+    token, _ = _make_authed_user()
+    course_id = _make_course(token)
+    auth = {"Authorization": f"Bearer {token}"}
+    document_id, _, _ = _make_document_with_children(course_id)
+    _add_job(document_id, "queued")
+
+    worker = SessionLocal()
+    try:
+        worker.scalars(select(Job).where(Job.document_id == uuid.UUID(document_id)).with_for_update()).all()
+
+        assert client.delete(f"/documents/{document_id}", headers=auth).status_code == 409
+        assert client.delete(f"/courses/{course_id}", headers=auth).status_code == 409
+    finally:
+        worker.rollback()
+        worker.close()
+    assert _row_exists(Document, document_id)
+    assert _row_exists(Course, course_id)
+
+
 def test_a_queued_finished_or_failed_job_does_not_block_deletion():
     token, _ = _make_authed_user()
     course_id = _make_course(token)
