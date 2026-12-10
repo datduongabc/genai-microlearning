@@ -12,6 +12,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
 
 from app.auth.security import NO_PASSWORD
 from app.config import settings
@@ -564,6 +565,14 @@ def test_a_previous_instructor_launching_as_learner_loses_author_access(lms, sub
     (lti.CLAIM + "roles", {"Instructor": True}),
     (lti.NRPS_CLAIM, ["unexpected"]),
     ("given_name", ["unexpected"]),
+    (lti.CLAIM + "deployment_id", ""),
+    (lti.CLAIM + "deployment_id", 7),
+    (lti.CLAIM + "context", {"id": "course-42", "title": ["unexpected"]}),
+    (lti.CLAIM + "context", {"id": "course-42", "label": 42}),
+    (lti.CLAIM + "resource_link", {"id": ""}),
+    (lti.CLAIM + "resource_link", "link-1"),
+    (lti.NRPS_CLAIM, {"context_memberships_url": ["https://lms.example.edu/members"]}),
+    ("sub", ""),
 ])
 def test_a_malformed_claim_is_refused(lms, claim, value):
     overrides = {claim: value}
@@ -598,3 +607,67 @@ def test_the_key_set_of_a_local_moodle_is_fetched_inside_docker(lms, monkeypatch
     assert trade(launch(lms)).status_code == 200
 
     assert fetched == [("http://moodle/certs", {"Host": ISSUER.removeprefix("https://")})]
+
+
+def test_a_bound_browser_with_a_state_already_spent_is_refused(lms):
+    # The cookie still matches, but the state row is gone (a second post of the same login).
+    auth = start_login()
+    with SessionLocal() as db:
+        db.execute(text("DELETE FROM lti_login_states WHERE platform_id = :p"), {"p": lms.platform_id})
+        db.commit()
+
+    assert post_launch(lms.id_token(auth["nonce"]), auth["state"]).status_code == 400
+    with SessionLocal() as db:
+        assert db.scalar(select(LtiIdentity).where(LtiIdentity.platform_id == lms.platform_id)) is None
+
+
+def _set_active(lms, active):
+    with SessionLocal() as db:
+        user_id = db.scalar(select(LtiIdentity.user_id).where(LtiIdentity.platform_id == lms.platform_id))
+        db.get(User, user_id).is_active = active
+        db.commit()
+
+
+def test_a_disabled_account_cannot_launch_again(lms):
+    assert launch(lms).status_code == 303
+    _set_active(lms, False)
+
+    response = launch(lms)
+
+    assert response.status_code == 400
+    assert "vô hiệu hóa" in response.text
+
+
+def test_an_account_disabled_after_its_launch_cannot_trade_the_code(lms):
+    response = launch(lms)
+    assert response.status_code == 303
+    _set_active(lms, False)
+
+    refused = trade(response)
+
+    assert refused.status_code == 401
+    assert "access_token" not in refused.json()
+
+
+def test_an_unusable_lms_email_or_name_still_gives_a_working_account(lms):
+    response = launch(lms, email="not an email", name="   ", given_name=None, family_name=None)
+
+    assert trade(response).status_code == 200
+    with SessionLocal() as db:
+        user_id = db.scalar(select(LtiIdentity.user_id).where(LtiIdentity.platform_id == lms.platform_id))
+        user = db.get(User, user_id)
+        assert user.email.endswith("@lti.invalid")
+        assert user.name == "Giảng viên"
+
+
+def test_a_concurrent_first_launch_is_refused_and_leaves_nothing(lms, monkeypatch):
+    def collide(*args, **kwargs):
+        raise IntegrityError("INSERT INTO courses", {}, Exception("duplicate key"))
+    monkeypatch.setattr(lti, "_course_for", collide)
+
+    response = launch(lms)
+
+    assert response.status_code == 400
+    assert "mở lại hoạt động" in response.text
+    with SessionLocal() as db:
+        assert db.scalar(select(LtiIdentity).where(LtiIdentity.platform_id == lms.platform_id)) is None
