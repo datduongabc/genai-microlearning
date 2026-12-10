@@ -1,6 +1,7 @@
 # Thiết kế kiến trúc cloud-native trên AWS
 
 Trạng thái: bản thiết kế, chưa triển khai. Cập nhật 2026-11-05.
+Bản đã triển khai khác thiết kế này (không có `reranker`, `embedder` hay `chat` riêng; có `renderer`): xem [HLD và LLD](hld-lld.md).
 
 Tài liệu trả lời phản hồi của giảng viên hướng dẫn: triển khai cloud-native trên AWS với $200 credit, scale được, bảo trì
 được, giải trình được ngân sách và lock-in. Không nhắm tới một số người dùng cụ thể; quy mô BK LMS chỉ là bối cảnh. Mục 13 đối
