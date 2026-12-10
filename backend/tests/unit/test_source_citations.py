@@ -408,3 +408,13 @@ def test_a_failed_content_review_keeps_the_draft_and_reason_after_retry(monkeypa
     assert calls == [ContentOutput, content.ContentVerification] * 2
     assert draft.content == chosen.content
     assert not verdict.groundedness_pass and verdict.groundedness_reason == reason
+
+
+def test_initials_of_a_name_are_no_sentence_end():
+    from app.generation.inline_citations import sentence_breaks
+
+    def cut(text):
+        return [m.start() for m in sentence_breaks(text)]
+
+    assert cut("Theo V.I. Lênin và C. Mác, giai cấp công nhân có sứ mệnh lịch sử. Ph. Ăngghen cũng viết vậy.") == [65]
+    assert cut("It is a heap. A heap is a tree.") == [13]

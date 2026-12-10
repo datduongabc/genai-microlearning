@@ -26,6 +26,16 @@ _VIETNAMESE = re.compile(
 )
 
 
+_OPENER = re.compile(r"\\\[|\\\(|\$\$|^ {0,3}~~~|`", re.MULTILINE)
+
+
+def open_span_start(value: str) -> int | None:
+    """Where a code or math span opens that has not closed yet, as in a reply still arriving; None if all closed."""
+    protected = [m.span() for m in _CODE_OR_MATH.finditer(value)]
+    return next((m.start() for m in _OPENER.finditer(value)
+                 if not any(start <= m.start() < end for start, end in protected)), None)
+
+
 def prose_matches(pattern: re.Pattern, value: str):
     protected = [m.span() for m in _CODE_OR_MATH.finditer(value)]
     return (m for m in pattern.finditer(value) if not any(m.start() < end and m.end() > start for start, end in protected))
