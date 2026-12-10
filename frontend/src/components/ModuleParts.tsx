@@ -583,16 +583,20 @@ function QuizDisplay({
       )}
       {questions.map((question) => {
         const check = checks[question.position]
-        // Only a question the check flagged is marked; one that passed needs nothing said.
+        // Only a question the check flagged is marked; one that passed needs nothing said. A flag whose answer
+        // is still right (`blocking: false`) is advice: the module exports with it. One saved before the field
+        // existed is treated as a must, as the export does.
         const flagged = check?.passed === false
+        const advice = flagged && check.blocking === false
+        const verdict = advice ? 'Nên xem lại' : 'Cần xem lại'
         return (
           <div key={question.id} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="part-subtitle">Câu {question.position + 1}</h3>
-              {flagged && <span className="check-badge bg-red-100 text-red-800">Cần xem lại</span>}
+              {flagged && <span className="check-badge" data-level={advice ? 'advice' : 'must'}>{verdict}</span>}
             </div>
             {flagged && check.fail_reason && (
-              <ul className="check-reasons" aria-label={`Lý do câu ${question.position + 1} cần xem lại`}>
+              <ul className="check-reasons" aria-label={`Lý do câu ${question.position + 1} ${verdict.toLowerCase()}`}>
                 {checkReasons(check.fail_reason).map((reason, i) => <li key={i}>{reason}</li>)}
               </ul>
             )}

@@ -320,11 +320,13 @@ describe('ModulePreviewPage - reading the module', () => {
             questions: [
               { passed: true },
               { passed: false, fail_reason: "Bloom's level fail: chỉ là nhận diện; Wording fail: Phương án 0 dài hơn; dễ đoán" },
+              { passed: false, blocking: false, fail_reason: 'Distractors fail: hai phương án nhiễu cùng một ý' },
             ],
           },
           questions: [
             { id: 'q1', position: 0, stem: 'CÂU-MỘT', choices: { options: ['A', 'B', 'C', 'D'] }, answer_key: '0', explanation: 'BẢN-LÚC-SINH' },
             { id: 'q2', position: 1, stem: 'CÂU-HAI', choices: { options: ['A', 'B', 'C', 'D'] }, answer_key: '0', explanation: 'e' },
+            { id: 'q3', position: 2, stem: 'CÂU-BA', choices: { options: ['A', 'B', 'C', 'D'] }, answer_key: '0', explanation: 'e' },
           ],
         },
         {
@@ -373,6 +375,10 @@ describe('ModulePreviewPage - reading the module', () => {
       'Chưa đúng mức Bloom: chỉ là nhận diện',
       'Cách diễn đạt: Phương án 0 dài hơn; dễ đoán',
     ])
+    // A question whose answer is right but reads weakly still exports, so it is flagged as advice, not a must.
+    expect(within(quizCard).getAllByText('Nên xem lại')).toHaveLength(1)
+    const advice = within(quizCard).getByRole('list', { name: 'Lý do câu 3 nên xem lại' })
+    expect(within(advice).getByRole('listitem')).toHaveTextContent('hai phương án nhiễu cùng một ý')
 
     const practiceCard = screen.getByText('CÂU-LUYỆN-TẬP').closest('section') as HTMLElement
     expect(within(practiceCard).getByText('Các câu hỏi này chưa được kiểm với tài liệu nguồn.')).toBeInTheDocument()

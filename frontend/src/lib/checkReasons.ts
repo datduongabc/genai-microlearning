@@ -3,13 +3,14 @@
 // so the parts are found by their labels.
 const CHECK_LABEL: Record<string, string> = {
   Groundedness: 'Không có trong nguồn',
+  'Explanation groundedness': 'Lời giải thích có ý ngoài nguồn',
   Answerability: 'Không có đúng một đáp án',
   "Bloom's level": 'Chưa đúng mức Bloom',
   Distractors: 'Phương án nhiễu',
   Wording: 'Cách diễn đạt',
   'Syntax/IWF': 'Lỗi hình thức',
 }
-const CHECK_PART = /(?:^|; )(Groundedness|Answerability|Bloom's level|Distractors|Wording|Syntax\/IWF) fail: /
+const CHECK_PART = /(?:^|; )(Groundedness|Explanation groundedness|Answerability|Bloom's level|Distractors|Wording|Syntax\/IWF) fail: /
 
 export function checkReasons(failReason: string): string[] {
   const parts = failReason.split(CHECK_PART)

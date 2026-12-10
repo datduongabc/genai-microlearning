@@ -34,6 +34,8 @@ export interface ExplanationItem {
 export interface QuestionCheck {
   target?: string
   passed?: boolean
+  // false when only the wording failed: the module still exports, so the flag is advice.
+  blocking?: boolean
   fail_reason?: string | null
 }
 

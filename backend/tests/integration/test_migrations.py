@@ -1,5 +1,6 @@
 """Database migration tests: round-trips, schema constraints, data preservation, and vector clearing."""
 
+import json
 import os
 import subprocess
 import sys
@@ -426,3 +427,48 @@ def test_0060_keeps_access_whose_lti_or_admin_origin_history_cannot_tell():
         _alembic(url, "downgrade", "0059_learner_source_places")
         with engine.connect() as conn:
             assert set(conn.scalars(text("SELECT source FROM course_members WHERE course_id = :c"), {"c": course})) == {"lti"}
+
+
+def test_0063_lets_questions_saved_before_it_export_when_only_their_wording_failed():
+    """Modules made before the export gate told a wrong answer from a weak one keep that difference.
+
+    Oracle: the reasons the check saved under each question, labelled as in QUESTION_CRITERIA. Only a key
+    the sources do not support, a question without one defensible answer, or missing options blocks.
+    """
+    questions = [
+        {"passed": True, "fail_reason": None},
+        {"passed": False, "fail_reason": "Wording fail: đáp án đúng dễ đoán; Bloom's level fail: chỉ cần nhớ"},
+        {"passed": False, "fail_reason": "Explanation groundedness fail: nguồn nhiễu không có trong S1"},
+        {"passed": False, "fail_reason": "Distractors fail: a; b; Groundedness fail: đáp án 0 ngoài nguồn"},
+        {"passed": False, "fail_reason": "Answerability fail: hai đáp án đúng"},
+        {"passed": False, "fail_reason": "Syntax/IWF fail: Phương án rỗng"},
+        {"passed": False, "fail_reason": None},
+    ]
+    with _temp_database("question_blocking") as (url, engine):
+        _alembic(url, "upgrade", "0062_ingestion_consent_and_hash")
+        user, course, document, module = (uuid.uuid4() for _ in range(4))
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO users (id, email, name, hashed_password) VALUES (:id, 'q@x.invalid', 'x', 'x')"),
+                         {"id": user})
+            conn.execute(text("INSERT INTO courses (id, name, owner_id) VALUES (:id, 'C', :u)"), {"id": course, "u": user})
+            conn.execute(text("INSERT INTO documents (id, course_id, status, filename) VALUES (:id, :c, 'chunked', 'a.pdf')"),
+                         {"id": document, "c": course})
+            conn.execute(text("INSERT INTO modules (id, title, course_id, document_id) VALUES (:id, 'M', :c, :d)"),
+                         {"id": module, "c": course, "d": document})
+            for kind in ("quiz", "practice"):
+                conn.execute(text("INSERT INTO module_components (id, module_id, type, content) "
+                                  "VALUES (:id, :m, :t, CAST(:content AS jsonb))"),
+                             {"id": uuid.uuid4(), "m": module, "t": kind,
+                              "content": json.dumps({"self_checked": True, "questions": questions})})
+
+        _alembic(url, "upgrade", "0063_question_blocking")
+        with engine.connect() as conn:
+            saved = conn.scalars(text("SELECT content FROM module_components WHERE module_id = :m"), {"m": module}).all()
+        for content in saved:
+            assert [q["blocking"] for q in content["questions"]] == [False, False, False, True, True, True, True]
+            assert content["self_checked"] is True
+
+        _alembic(url, "downgrade", "0062_ingestion_consent_and_hash")
+        with engine.connect() as conn:
+            saved = conn.scalars(text("SELECT content FROM module_components WHERE module_id = :m"), {"m": module}).all()
+        assert all("blocking" not in q for content in saved for q in content["questions"])

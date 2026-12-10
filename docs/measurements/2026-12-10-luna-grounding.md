@@ -3,7 +3,7 @@
 ## Vì sao đo
 
 Từ sửa A2 của bản rà soát 04/12, mô-đun có phần Nội dung trượt kiểm nguồn không xuất được sang Moodle hay SCORM cho đến khi giảng viên sửa hoặc bấm xác nhận giữ nguyên.
-Câu Quiz/Practice trượt bước kiểm chất lượng cũng chặn xuất, cho đến khi giảng viên sửa câu đó (`app/export/lesson.py`, `failing_questions`).
+Lúc đo, câu Quiz/Practice trượt bước kiểm chất lượng cũng chặn xuất, cho đến khi giảng viên sửa câu đó (`app/export/lesson.py`, `failing_questions`). Quy tắc này đã đổi sau lần đo, xem mục cuối.
 Chưa biết với GPT-6 Luna, model mặc định, bao nhiêu mô-đun sẽ bị chặn khi demo.
 
 ## Cách đo
@@ -29,7 +29,14 @@ Chưa biết với GPT-6 Luna, model mặc định, bao nhiêu mô-đun sẽ b�
 
 Với Luna, gần như mọi mô-đun cần giảng viên xem lại vài câu hỏi trước khi xuất; phần Nội dung hiếm khi chặn.
 Chỉ 1/22 câu trượt vì đáp án không có trong nguồn; phần lớn là lỗi viết câu hỏi mà giảng viên sửa nhanh, hoặc là đánh giá của chính model kiểm (cùng Luna) mà người có thể không đồng ý.
-Việc có nên để những lỗi viết câu (Bloom, lộ đáp án) chỉ cảnh báo thay vì chặn xuất là quyết định thiết kế, chưa đổi trong lần này.
+
+## Thay đổi sau lần đo
+
+Từ cùng ngày, câu trượt chỉ chặn xuất khi đáp án có thể sai: đáp án không có trong nguồn (Groundedness), câu không có đúng một đáp án bảo vệ được (Answerability), hoặc thiếu/rỗng phương án.
+Các lỗi viết câu còn lại (giải thích, phương án nhiễu, lộ đáp án, mức Bloom, trùng phương án) hiện nhãn vàng "Nên xem lại" kèm lý do, mô-đun vẫn xuất được; câu chặn xuất giữ nhãn đỏ "Cần xem lại".
+Migration `0063_question_blocking` xếp lại các câu đã lưu theo nhãn lý do của chúng.
+Với chính 8 mô-đun trên: 20/22 câu trượt thành cảnh báo, 6/8 mô-đun xuất được ngay.
+Hai mô-đun còn chặn đều vì đáp án: CNXH khoa học Chapter2 (một ý của đáp án không có trong nguồn) và Chapter1 (bước kiểm không chắc đáp án đã chọn là đáp án duy nhất; mô-đun này còn cần xác nhận phần Nội dung).
 
 ## Giới hạn
 

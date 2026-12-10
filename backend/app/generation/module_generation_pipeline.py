@@ -323,6 +323,7 @@ def _save_questions(
                 {
                     "target": a.target,
                     "passed": a.state.get("passed", False),
+                    "blocking": a.state.get("blocking", not a.state.get("passed", False)),
                     "correction_retry_count": a.state.get("correction_retry_count", 0),
                     "fail_reason": a.state.get("fail_reason"),
                     # Written before the answer was chosen: kept so a teacher can read why this is

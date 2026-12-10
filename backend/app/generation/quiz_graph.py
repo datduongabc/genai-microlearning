@@ -139,6 +139,8 @@ class QuizResult(TypedDict, total=False):
 
     question: QuizQuestion
     passed: bool
+    # Failed on a check that makes the answer wrong (`blocks_export`); held out of SCORM and Moodle until edited.
+    blocking: bool
     # Lý do trượt của lần kiểm cuối; None khi đạt.
     fail_reason: str | None
     syntax_issues: list[str]
@@ -316,15 +318,19 @@ _VAGUE = re.compile(r"\b(?:đôi khi|thỉnh thoảng|thường thường|hầu 
 _POSITIONAL = re.compile(r"(?:phương án|đáp án|lựa chọn|câu|option|choice|answer)\s*[\"“(]?\s*[A-D1-4]\b(?!\w)", re.IGNORECASE)
 
 
+INVALID_OPTIONS = "Key/phương án không hợp lệ: cần 4 phương án và correct_index trong 0..3"
+EMPTY_OPTION = "Phương án rỗng"
+
+
 def _syntax_iwf_check(question: QuizQuestion) -> list[str]:
     issues = []
     if len(question.choices) != 4 or not 0 <= question.correct_index < len(question.choices):
-        issues.append("Key/phương án không hợp lệ: cần 4 phương án và correct_index trong 0..3")
+        issues.append(INVALID_OPTIONS)
         return issues
     normalized = [" ".join(re.findall(r"\w+|!=|==|<=|>=|[<>+*/%-]", unicodedata.normalize("NFKC", c).casefold()))
                   for c in question.choices]
     if any(not c for c in normalized):
-        issues.append("Phương án rỗng")
+        issues.append(EMPTY_OPTION)
     for i, j in combinations(range(4), 2):
         a, b = normalized[i], normalized[j]
         # Conservative lexical similarity only; semantic paraphrases belong to the model review.
@@ -408,6 +414,20 @@ QUESTION_CRITERIA = [
     ("wording", "Wording"),
     ("syntax", "Syntax/IWF"),
 ]
+
+
+# Checks whose failure means the learner would be taught or graded wrongly: the key is not in the sources, the
+# question has no single defensible answer, or an option is missing. Every other check is about how well the
+# item is written (distractors, wording, Bloom level, the explanation of the distractors), so its reason is
+# shown to the lecturer as a warning and the module still exports. Measured with GPT-6 Luna
+# (docs/measurements/2026-12-10-luna-grounding.md): 21 of 22 failed questions were of that second kind, and
+# blocking on them held back all 8 modules.
+BLOCKING_SYNTAX_ISSUES = (INVALID_OPTIONS, EMPTY_OPTION)
+
+
+def blocks_export(check: QuestionCheck) -> bool:
+    return (not check.groundedness_pass or not check.answerability_pass
+            or any(issue in BLOCKING_SYNTAX_ISSUES for issue in check.syntax_issues))
 
 
 def _verify_question(
@@ -516,7 +536,8 @@ def _best_attempt(generate, verify) -> tuple[QuizQuestion, QuestionCheck, list[s
         question = _syntax_draft(generate, feedback, budget)
         check = verify(question)
         failed = failed_criteria(check, QUESTION_CRITERIA)
-        score = (len(failed), len(check.syntax_issues))
+        # A right answer that reads weakly beats a wrong one that reads well.
+        score = (blocks_export(check), len(failed), len(check.syntax_issues))
         if best is None or score <= best[0]:
             best = (score, question, check, failed)
         if not failed:
@@ -593,6 +614,7 @@ def generate_quiz_question(
     return {
         "question": question,
         "passed": not failed,
+        "blocking": bool(failed) and blocks_export(check),
         "fail_reason": "; ".join(failed) or None,
         "syntax_issues": check.syntax_issues,
         "correction_retry_count": attempts - 1,
