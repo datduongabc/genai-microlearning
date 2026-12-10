@@ -1,0 +1,8 @@
+{"file": "limit.pdf", "refused": false}
+{"file": "pages-151.pdf", "refused": true, "reason": "Tài liệu có 151 trang, vượt giới hạn 150 trang. Hãy tách thành nhiều tệp nhỏ hơn."}
+{"file": "slides-150.pptx", "refused": false}
+{"file": "slides-151.pptx", "refused": true, "reason": "Tài liệu có 151 slide, vượt giới hạn 150 slide. Hãy tách thành nhiều tệp nhỏ hơn."}
+{"file": "limit.wav", "refused": false}
+{"file": "limit.mp4", "refused": false}
+limit.wav wav,1092.266438
+limit.mp4 "mov,mp4,m4a,3gp,3g2,mj2",10.000000

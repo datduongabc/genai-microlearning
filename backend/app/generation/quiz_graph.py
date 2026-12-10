@@ -52,7 +52,7 @@ QUESTION_CANDIDATE_K = 15
 ABSOLUTE_WORDS = [
     "luôn luôn", "không bao giờ", "tất cả đều", "duy nhất", "chỉ có",
     "mọi trường hợp", "always", "never", "all of the above", "none of the above",
-    # Found by the two rubric judges in the distractors of 2026-11-08 (docs/measurements/2026-11-08-jev-five-subjects.md):
+    # Found by the two rubric judges in the distractors of the 2026-11-08 five-subject run:
     # a distractor saying "entirely", "any", "purely" is eliminated without knowing the lesson.
     "hoàn toàn", "bất kỳ", "tuyệt đối", "thuần túy", "không hề", "entirely", "completely",
 ]
@@ -641,7 +641,7 @@ def question_to_rebalance(questions: list[QuizQuestion]) -> int | None:
     44 câu (55%). Bộ gọi hàm này nhiều lượt (MAX_REBALANCES), mỗi lượt sửa một câu.
 
     Trước 2026-11-08 luật chỉ bắt khi đáp án đúng dài nhất ở MỌI câu, nên bộ 4 câu có 3 câu lộ đáp
-    án vẫn lọt; cả hai judge rubric đều chỉ ra lỗi này (docs/measurements/2026-11-08-jev-five-subjects.md)."""
+    án vẫn lọt; cả hai judge rubric của lần đo năm môn ngày 08/11 đều chỉ ra lỗi này."""
     if len(questions) < 2:
         return None
     margins = {}

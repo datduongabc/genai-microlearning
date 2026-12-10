@@ -2,7 +2,7 @@
 
 ## Vì sao đo lại
 
-Tám kịch bản ngày 06/11 (`2026-11-06-failure-tests.md`) chạy khi embedder Qwen3 và reranker Jina còn nằm trong hệ thống.
+Tám kịch bản ngày 06/11 chạy khi embedder Qwen3 và reranker Jina còn nằm trong hệ thống.
 Nay câu hỏi được nhúng bằng Gemini Embedding và xếp hạng bằng Jev, cả hai qua mạng, và chat có thêm ngưỡng điểm, bộ nhớ đệm câu trả lời và phân luồng.
 
 ## Cách chạy

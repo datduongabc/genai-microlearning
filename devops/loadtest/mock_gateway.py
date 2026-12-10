@@ -1,7 +1,7 @@
 """Stands in for the LLM gateway in load tests, so that no provider is called or paid for.
 
 Each chat call waits a random time around the latency measured on real models
-(docs/measurements/2026-11-04-five-subject-baseline.md), then returns JSON that fits the schema the
+(the five-subject run of 2026-11-04), then returns JSON that fits the schema the
 caller asked for. The content is meaningless: this measures the system, not generation quality.
 It has no rate limit, so results show the capacity of this system, not of a provider account.
 Embedding calls go on to the real embedder."""

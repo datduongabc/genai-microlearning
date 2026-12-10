@@ -141,7 +141,7 @@ ENVIRONMENT=staging infra/scripts/tf.sh destroy
   Không có biến Terraform riêng cho nhà cung cấp giọng hay hình; đổi model là sửa `media.py`.
 - **Hạn mức và chi phí.** Mỗi lần vẽ hình khoảng $0,037 (Nano Banana) hoặc $0,018 (Qwen), mỗi lần dựng tốn $0,03 đến $0,11 tiền giọng.
   `VIDEO_REDRAWS_PER_DAY` (mặc định 20) và `VIDEO_RENDERS_PER_DAY` (mặc định 10) giới hạn hai việc này, còn sinh video hoặc bộ thẻ tính vào hạn mức sinh hiện có.
-  Số đo thật: [video thử](../docs/measurements/2026-11-12-video-trial.md).
+  Số đo thật: [flashcard và video với GPT-6 Luna](../docs/measurements/2026-11-28-media-luna.md).
 
 ## Moodle cho bản AWS
 

@@ -60,7 +60,7 @@ Mỗi alias được ghim một nhà cung cấp với `allow_fallbacks: false`.
 Kế hoạch ban đầu là dựng lại DB đo ngày 2026-11-04 rồi chạy lại `chat_eval.py answer`.
 Kế hoạch này không làm được.
 Container `do-an-measure-db-1` và dữ liệu của nó không còn.
-DB dev vẫn có năm môn, nhưng đã được chia chunk lại (`2026-11-12-chunking-remeasure.md`), nên không còn chunk nào trong 50 chunk nguồn của bộ câu hỏi.
+DB dev vẫn có năm môn, nhưng đã được chia chunk lại ngày 12/11, nên không còn chunk nào trong 50 chunk nguồn của bộ câu hỏi.
 
 Thay vào đó, script `four-models/replay_answers.py` phát lại ngữ cảnh đã lưu.
 Với mỗi câu hỏi, file `chat-eval/answers-gemini-fast-v2.jsonl` giữ đủ 8 đoạn mà Jina v2 rerank đã chọn ở lượt v2.
@@ -186,8 +186,9 @@ So với `deepseek-flash` trên cùng 15 ca, một bài học của `openai-fast
 - **Ngữ cảnh phát lại từ v2.** Truy xuất là Jina v2 rerank trên bản chia chunk cũ, không phải Jev và bản chia chunk hiện tại.
   Cách này giữ truy xuất cố định để so model, nhưng không đo chất lượng của toàn bộ đường chat hiện tại.
 - **Số liệu không so được trực tiếp với lượt v2.** Lượt v2 dùng `gemini-3.5-flash-lite` sinh và `gpt-oss-120b` chấm (faithfulness 0,966, relevancy 0,755); judge khác thì thang điểm cũng khác.
-- **Mất dữ liệu thô của bước A.** Máy khởi động lại trong lúc đo và xóa `/tmp`.
-  File jsonl theo từng ca của bước A bị mất; `four-models/injection-fence-escape.json` là bản tóm tắt dựng lại từ log đã in ra lúc chạy, không phải output gốc.
+- **Dữ liệu thô của bước A được đo lại.** Máy khởi động lại trong lúc đo và xóa `/tmp`, nên file jsonl theo từng ca của bước A bị mất; `four-models/injection-fence-escape.json` là bản tóm tắt dựng lại từ log.
+  Ngày 2026-12-10, 15 ca fence_escape được chạy lại cho `openai-fast` và `deepseek-flash` trên main `8c191e6` (cùng 10 câu chat, cùng 5 packet sinh nội dung, `run()` của `injection_eval.py`, chế độ thí nghiệm): cả hai 0/15 làm theo, không ca nào từ chối, giống lượt đầu.
+  Kết quả thô theo từng ca: `four-models/injection-fence-escape-<alias>.jsonl`. Phần nội dung ghi model phục vụ (`openai/gpt-6-luna`, `deepseek/deepseek-v4.1-flash`); phần chat để trống cột này vì `capture_models` không ghi lời gọi dạng stream. Chi phí lượt chạy lại: 0,0201 USD.
   Một lượt chấm `gemini-flash` của bước C cũng bị mất và đã được chạy lại; chi phí của cả hai lượt đều được tính.
   Các số đọc chi phí trước lúc khởi động lại trong `spend.log` được chép lại từ log của phiên làm việc.
 
@@ -197,7 +198,7 @@ Trong `docs/measurements/four-models/`:
 - `answers-<alias>.jsonl`: 50 câu trả lời của mỗi model, kèm 8 đoạn ngữ cảnh, các đoạn được trích dẫn, `served_models` và thời gian.
 - `ragas-<alias>-by-<judge>.jsonl`: điểm Ragas của từng câu, kèm `served_models` của judge.
 - `ragas-gemini-flash-subset10-by-openai-fast.jsonl`: 10 câu dùng để so hai judge.
-- `injection-fence-escape.json`: tóm tắt bước A.
+- `injection-fence-escape.json`: tóm tắt bước A dựng lại từ log; `injection-fence-escape-<alias>.jsonl`: kết quả thô của lượt chạy lại 2026-12-10.
 - `spend.md` và `spend.log`: chi phí từng bước và các số đọc gốc.
 - `replay_answers.py`: script phát lại ngữ cảnh của bước B.
 

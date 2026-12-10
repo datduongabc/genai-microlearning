@@ -4,6 +4,7 @@ real key set. Every refusal here is a way someone could otherwise be signed in a
 import asyncio
 import time
 import uuid
+from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
 
 import jwt
@@ -331,6 +332,31 @@ def test_a_replayed_launch_is_refused(lms):
 def test_a_state_never_issued_is_refused(lms):
     auth = start_login()
     assert post_launch(lms.id_token(auth["nonce"]), "made-up-state").status_code == 400
+
+
+def test_a_state_past_its_ten_minutes_is_refused_at_launch(lms):
+    auth = start_login()
+    with SessionLocal() as db:
+        mine = {"p": lms.platform_id}
+        lifetime = db.scalar(text("SELECT expires_at - now() FROM lti_login_states WHERE platform_id = :p"), mine)
+        assert timedelta(minutes=9, seconds=50) < lifetime <= timedelta(minutes=10)
+        db.execute(text("UPDATE lti_login_states SET expires_at = now() - interval '1 second' WHERE platform_id = :p"), mine)
+        db.commit()
+
+    # A token that would otherwise pass, so the expiry alone refuses it.
+    response = post_launch(lms.id_token(auth["nonce"]), auth["state"])
+
+    assert response.status_code == 400
+    assert "hết hạn" in response.text
+    with SessionLocal() as db:
+        assert db.scalar(select(LtiIdentity).where(LtiIdentity.platform_id == lms.platform_id)) is None
+
+
+def test_a_launch_code_lives_sixty_seconds(lms):
+    launch(lms)
+    with SessionLocal() as db:
+        lifetime = db.scalar(text("SELECT max(expires_at) - now() FROM lti_launch_codes"))
+    assert timedelta(seconds=50) < lifetime <= timedelta(seconds=60)
 
 
 def test_a_launch_code_works_once(lms):

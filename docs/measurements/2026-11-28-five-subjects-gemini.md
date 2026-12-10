@@ -1,6 +1,6 @@
 # Năm môn trên stack compose với Gemini Embedding, Jev và GPT-6 Luna, 2026-11-28
 
-Lặp lại lần đo `2026-11-08-jev-five-subjects.md` trên code hiện tại (`main` tại `53fd25e` cùng bản sửa U+0000 của nhánh này): tải tài liệu lên, hỏi chat, sinh module, qua HTTP như một giảng viên.
+Lặp lại lần đo năm môn ngày 08/11 trên code hiện tại (`main` tại `53fd25e` cùng bản sửa U+0000 của nhánh này): tải tài liệu lên, hỏi chat, sinh module, qua HTTP như một giảng viên.
 Bảng nạp tài liệu trong báo cáo vẫn là số của Qwen3 chạy trong hệ thống; từ 22/11 việc nhúng do Gemini Embedding làm qua mạng.
 
 ## Cách đo

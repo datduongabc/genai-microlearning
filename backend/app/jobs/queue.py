@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 BASE_BACKOFF_SECONDS = 5.0
 # When one of our own services is down (gateway, embedder, reranker, database), not the request. Five attempts at
 # 30, 60, 120 and 240 s ride out about seven minutes of outage; at 5 s a two-minute outage failed the job for good
-# (docs/measurements/2026-11-06-failure-tests.md).
+# (failure tests of 2026-11-06; rerun in docs/measurements/2026-11-28-failure-tests.md).
 OUTAGE_BASE_BACKOFF_SECONDS = 30.0
 MAX_BACKOFF_SECONDS = 300.0
 # A running job's worker refreshes locked_at every HEARTBEAT_INTERVAL_SECONDS, so only a job whose worker has died
