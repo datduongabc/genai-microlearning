@@ -20,8 +20,31 @@ _SENTENCE_BREAK = re.compile(
 _ABBREVIATION = re.compile(r"\b(?:figs?|eqs?|refs?|nos?|e\.g|i\.e|dr|mr|mrs|prof|vs)\.$", re.IGNORECASE)
 
 
+# The initials of a name ("C. Mác", "V.I. Lênin", "Ph. Ăngghen") end no sentence: one capital letter, or a
+# Vietnamese two-letter initial, with a capitalised word after it. A sentence that does end on a capital letter
+# is joined to the next one, which costs a citation less than cutting a name in two.
+_INITIAL = re.compile(r"(?:^|\W)(?P<initial>[^\W\d_]|Ph|Th|Tr|Ch|Gi|Kh|Ng|Nh)\.$")
+
+
+def _initial(value: str, match: re.Match) -> bool:
+    initial = _INITIAL.search(value[:match.start()])
+    following = value[match.end():match.end() + 1]
+    return bool(initial and initial["initial"][0].isupper() and following.isupper())
+
+
+# The number of a list item ("1. Make ...") is part of the item, not a sentence of its own.
+_LIST_NUMBER = re.compile(r"(?:^|\n)[ \t]*[0-9]{1,3}\.$")
+
+
+def _quoted(before: str) -> bool:
+    """Inside “...”: a question quoted in a sentence ("nêu câu hỏi “Thế nào là ...?” bên cạnh") does not end it."""
+    return before.count("“") > before.count("”")
+
+
 def sentence_breaks(value: str):
-    return (m for m in prose_matches(_SENTENCE_BREAK, value) if not _ABBREVIATION.search(value[:m.start()]))
+    return (m for m in prose_matches(_SENTENCE_BREAK, value)
+            if not _ABBREVIATION.search(value[:m.start()]) and not _initial(value, m)
+            and not _LIST_NUMBER.search(value[:m.start()]) and not _quoted(value[:m.start()]))
 
 
 def has_markers(value: str) -> bool:

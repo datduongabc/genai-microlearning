@@ -390,3 +390,59 @@ def test_an_ordinary_answer_is_not_mistaken_for_the_rules():
 
     assert not recites_instructions("Heap là cây nhị phân gần đầy đủ, nút cha lớn hơn nút con [S1].")
     assert not recites_instructions("Tài liệu môn học không đề cập nội dung này.")
+
+
+# One character at a time, a few, and the whole reply at once: where a piece ends must not change the answer.
+SIZES = (1, 3, 7, 10_000)
+
+
+def _streamed(monkeypatch, raw: str, size: int = 3) -> str:
+    """The saved answer when the model's text arrives `size` characters at a time, as a real stream cuts it."""
+    from types import SimpleNamespace
+
+    from app.chat import service
+
+    async def reply(prompt, system_instruction=None, **_):
+        for start in range(0, len(raw), size):
+            yield raw[start:start + size]
+
+    monkeypatch.setattr(service, "stream_text", reply)
+    chunks = [SimpleNamespace(id=1, source_ref="trang 1", content="đoạn 1", document_id=None, chunk_index=0)]
+
+    async def run():
+        return [part async for part in service.stream_answer("Câu hỏi?", chunks, [])]
+
+    return asyncio.run(run())[-1].answer
+
+
+def test_initials_in_a_name_do_not_end_the_sentence(monkeypatch):
+    # Seen with GPT-6 Luna: only "Ăngghen. [S1]" reached the reader.
+    raw = "Hai nhà tư tưởng được đề cập là C. Mác và Ph. Ăngghen. [S1]"
+    assert {_streamed(monkeypatch, raw, size) for size in SIZES} == {"Hai nhà tư tưởng được đề cập là C. Mác và Ph. Ăngghen. [S1]"}
+
+
+def test_a_formula_still_arriving_is_not_cut_into_uncited_lines(monkeypatch):
+    # Seen with GPT-6 Luna: the cited formula was dropped line by line and the reader got "not covered".
+    raw = "Kết quả cuối cùng là\n\\[\nI=\\frac{3}{\\sqrt[3]{\\cos x}}+C.\n\\] [S1]"
+    assert {_streamed(monkeypatch, raw, size) for size in SIZES} == {raw}
+
+
+def test_a_sentence_without_a_valid_citation_is_still_dropped(monkeypatch):
+    raw = "Câu này không có nguồn. Câu này bịa nguồn [S7]. Câu này có nguồn [S1]."
+    assert {_streamed(monkeypatch, raw, size) for size in SIZES} == {"Câu này có nguồn [S1]."}
+
+
+def test_a_numbered_list_keeps_its_numbers(monkeypatch):
+    raw = "1. Make the constructor private. [S1]\n2. Add a static creation method. [S1]"
+    assert {_streamed(monkeypatch, raw, size) for size in SIZES} == {raw}
+
+
+def test_a_sentence_that_goes_on_after_its_formula_stays_whole(monkeypatch):
+    raw = "Khi \\(n = 2k + 1\\), ta có\n\\[\nf^{(2k+1)}(0)=(-1)^k(2k)!,\n\\]\ndo \\(f'(0)=1\\). [S1]"
+    assert {_streamed(monkeypatch, raw, size) for size in SIZES} == {raw}
+
+
+def test_a_question_quoted_inside_a_sentence_does_not_end_it(monkeypatch):
+    # Seen with GPT-6 Luna: the reader got the sentence from "bên cạnh" on.
+    raw = "Đoạn trích chỉ nêu câu hỏi “Thế nào là chế độ ‘toàn trị’? Cực quyền?” bên cạnh câu hỏi về Nhà nước. [S1]"
+    assert {_streamed(monkeypatch, raw, size) for size in SIZES} == {raw}

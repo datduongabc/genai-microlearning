@@ -25,7 +25,7 @@ from app.generation.common import (
 from app.generation.content import ContentOutput
 from app.generation.example import ExampleOutput
 from app.generation.inline_citations import replace_markers, sentence_breaks
-from app.generation.quiz_references import prose_matches, replace_in_prose
+from app.generation.quiz_references import open_span_start, prose_matches, replace_in_prose
 from app.generation.slides import SlidesOutput
 from app.llm.gateway import REQUEST_TIMEOUT_SECONDS, complete_structured, stream_text
 from app.models import ChatMessage, ChatSession, Chunk, Module
@@ -76,7 +76,11 @@ ngôn ngữ đó.
 # A reply streamed as text cannot carry a JSON list of sources, so it cites inline, as Content does.
 CHAT_STREAM_INSTRUCTION = CHAT_SYSTEM_INSTRUCTION.replace(
     "Khi trích dẫn (source_ids), CHỈ được dùng đúng ID ngắn (vd \"S2\") ghi ở đầu mỗi\nSOURCE CHUNK — không được tự bịa ID.",
-    "Gắn ít nhất một mã nguồn trong ngoặc vuông (vd [S2]) ngay sau mỗi câu khẳng định. "
+    # Measured with GPT-6 Luna (docs/measurements/2026-12-10-chat-sentence-drop.md): told only "after each claim",
+    # it cited once at the end of a paragraph, and the filter then dropped the direct answer that opened it.
+    "Gắn ít nhất một mã nguồn trong ngoặc vuông (vd [S2]) ở cuối MỖI câu, kể cả câu trả lời ngắn đầu tiên "
+    "và câu dẫn vào công thức. Câu nào không có mã nguồn của riêng nó sẽ bị xóa trước khi đến người hỏi; "
+    "một mã ở cuối đoạn không thay cho các câu đứng trước nó. Ví dụ: \"Kết quả là 5. [S1] Vì bước 2 cộng thêm 3. [S2]\" "
     "CHỈ được dùng đúng ID ngắn ghi ở đầu mỗi SOURCE CHUNK, không được tự bịa ID.",
 )
 NOT_COVERED = "Tài liệu môn học không đề cập nội dung này."
@@ -276,17 +280,31 @@ def recites_instructions(answer: str) -> bool:
 
 
 _LINE_BREAK = re.compile(r"\n+(?=\s*\S)")
-_AFTER_MARKERS = re.compile(rf"(?:{CHAT_MARKER.pattern}\s*)+", re.IGNORECASE)
+# Spaces only: a line break after the markers starts the next sentence, which keeps it (a list item stays a line).
+_AFTER_MARKERS = re.compile(rf"(?:{CHAT_MARKER.pattern}[ \t]*)+", re.IGNORECASE)
 
 
 def _completed_sentences(value: str, *, final: bool = False) -> tuple[list[str], str]:
     """Keep the last sentence until its trailing citations have arrived."""
     sentences = []
     start = 0
-    breaks = sorted([*sentence_breaks(value), *prose_matches(_LINE_BREAK, value)], key=lambda m: m.start())
+    # A displayed formula belongs to the line that introduces it ("Kết quả là" then \[ ... \]), and to the line
+    # after it when the sentence goes on there in lower case ("\] do f'(0) = 1.").
+    def inside_sentence(line: re.Match) -> bool:
+        after = value[line.end():].lstrip()
+        # "\\" or "$" alone: the opening of a formula is still arriving.
+        return after.startswith(("\\[", "$$")) or after in ("\\", "$") or (
+            value[:line.start()].rstrip().endswith(("\\]", "$$")) and after[:1].islower())
+
+    lines = (m for m in prose_matches(_LINE_BREAK, value) if not inside_sentence(m))
+    breaks = sorted([*sentence_breaks(value), *lines], key=lambda m: m.start())
+    # Until a formula or code span closes, its lines and points are not yet known to be inside it.
+    still_open = None if final else open_span_start(value)
     for boundary in breaks:
         if boundary.start() <= start:
             continue
+        if still_open is not None and boundary.start() > still_open:
+            break
         after = boundary.end()
         if markers := _AFTER_MARKERS.match(value, after):
             after = markers.end()

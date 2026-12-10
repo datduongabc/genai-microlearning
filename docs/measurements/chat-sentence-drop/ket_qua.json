@@ -1,0 +1,66 @@
+{
+ "luna": {
+  "as_served": {
+   "n": 50,
+   "model_refused": 0,
+   "answers_losing_text": 7,
+   "turned_not_covered": 1,
+   "chars_kept": 0.94
+  },
+  "final_filter": {
+   "n": 50,
+   "model_refused": 0,
+   "answers_losing_text": 4,
+   "turned_not_covered": 0,
+   "chars_kept": 0.962
+  }
+ },
+ "luna-after": {
+  "as_served": {
+   "n": 50,
+   "model_refused": 0,
+   "answers_losing_text": 2,
+   "turned_not_covered": 0,
+   "chars_kept": 0.996
+  },
+  "final_filter": {
+   "n": 50,
+   "model_refused": 0,
+   "answers_losing_text": 0,
+   "turned_not_covered": 0,
+   "chars_kept": 1.0
+  }
+ },
+ "heldout-old-prompt": {
+  "as_served": {
+   "n": 40,
+   "model_refused": 2,
+   "answers_losing_text": 6,
+   "turned_not_covered": 0,
+   "chars_kept": 0.935
+  },
+  "final_filter": {
+   "n": 40,
+   "model_refused": 2,
+   "answers_losing_text": 5,
+   "turned_not_covered": 0,
+   "chars_kept": 0.947
+  }
+ },
+ "heldout-new-prompt": {
+  "as_served": {
+   "n": 40,
+   "model_refused": 4,
+   "answers_losing_text": 0,
+   "turned_not_covered": 0,
+   "chars_kept": 1.0
+  },
+  "final_filter": {
+   "n": 40,
+   "model_refused": 4,
+   "answers_losing_text": 0,
+   "turned_not_covered": 0,
+   "chars_kept": 1.0
+  }
+ }
+}
