@@ -1,11 +1,13 @@
 # HLD và LLD
 
-Cập nhật theo kiến trúc hiện hành ngày 2026-12-05.
+Cập nhật theo kiến trúc hiện hành ngày 2026-12-10.
 Thay bộ ảnh PNG ngày 05-06/11 trong `hld-lld/`, vốn thiếu flashcard, video, SCORM, trang học viên, OpenRouter, đồng giảng viên và hồ sơ production.
 Hình viết bằng Mermaid để GitHub tự vẽ và sửa được bằng tay; script vẽ ảnh cũ đã mất.
 Xem [các báo cáo đo](../measurements/) để biết kết quả ở từng thời điểm.
 
 ## 1. HLD
+
+Hình triển khai trên AWS: [aws-architecture.svg](aws-architecture.svg), nguồn draw.io ở [aws-architecture.drawio](aws-architecture.drawio).
 
 ```mermaid
 flowchart LR
@@ -29,6 +31,7 @@ flowchart LR
   API --> VK[(Valkey<br/>rate limit)]
   API & W & R --> S3[(S3<br/>uploads/, media/, study-files/)]
   API & W & R --> GW --> OR[OpenRouter<br/>chat, embedding, judge, TTS, ảnh, Whisper]
+  GW -. dự phòng khi OpenRouter lỗi .-> GEM[Gemini API]
   API & W -. tùy chọn .-> JEV[Jev rerank API]
   W -- Book, Quiz, NRPS --> M
 ```
@@ -130,8 +133,10 @@ flowchart LR
   U[Trình duyệt] -->|B1: tạo document| API
   U -->|B2: presigned POST| S3[(S3 uploads/)]
   U -->|B3: báo xong| API --> SEAL[Bản gốc đã chốt] --> Q[job document_pipeline]
-  Q --> X[extract<br/>PDF: PyMuPDF + OCR + đọc lại công thức<br/>PPTX: slide, bảng, notes<br/>audio/video: Whisper 600 s]
-  X --> C[chunk theo cấu trúc<br/>340 token, có locator]
+  Q --> LIM{giới hạn đầu vào<br/>số trang, thời lượng,<br/>dung lượng giải nén}
+  LIM -->|vượt| FAIL[thất bại, báo lý do<br/>không thử lại]
+  LIM --> X[extract<br/>PDF: PyMuPDF + OCR + đọc lại công thức<br/>PPTX: slide, bảng, notes<br/>audio/video: Whisper 600 s]
+  X --> C[chunk theo cấu trúc, có locator<br/>trang/slide 250 token, trần 340]
   C --> E[embed qua gateway<br/>embed-default]
   E --> DB[(chunks + vector)]
   SEAL --> REF[Giữ bản gốc để tham chiếu trong nghiên cứu]
@@ -171,7 +176,7 @@ flowchart TB
   CT --> SC{tự kiểm}
   SC -->|trượt| CT
   SC --> SL[Slides, Example]
-  SC --> QZ[Practice, Quiz<br/>5 câu song song]
+  SC --> QZ[1 Practice + tối đa 3 Quiz<br/>mỗi sub-objective một câu, sinh song song]
   QZ --> SV{kiểm trên server<br/>miễn phí}
   SV -->|trượt, ≤ 2 lần| QZ
   SV --> QC{tự kiểm của model}
@@ -223,12 +228,23 @@ sequenceDiagram
   participant DB as Postgres
   participant GW as gateway
   B->>API: POST tin nhắn
-  API->>DB: lưu câu hỏi, commit, đóng session
-  API->>GW: viết lại câu hỏi nối tiếp
-  API->>API: truy hồi (≤ 8 song song), rerank (≤ 2 lần)
-  API->>GW: sinh câu trả lời (stream)
-  API-->>B: SSE session, delta..., done
-  API->>DB: lưu câu trả lời + nguồn từ marker S
+  API->>DB: che dữ liệu nhạy cảm, lưu câu hỏi, commit, đóng session
+  alt chào hỏi
+    API-->>B: câu đáp cố định
+  else câu đầu, đã có câu trả lời cho cùng câu hỏi trên cùng tài liệu
+    API-->>B: câu trả lời đã lưu (Valkey), không gọi model
+  else
+    API->>GW: viết lại câu hỏi nối tiếp
+    API->>API: truy hồi (≤ 8 song song), rerank (≤ 2 lần)
+    alt điểm đoạn tốt nhất dưới ngưỡng
+      API-->>B: "Tài liệu môn học không đề cập nội dung này."
+    else
+      API->>GW: sinh câu trả lời (stream)
+      API-->>B: SSE delta: chỉ câu có marker nguồn trỏ tới đoạn được đưa vào
+      API->>API: lưu vào bộ đệm nếu không câu nào bị bỏ
+    end
+  end
+  API->>DB: lưu câu trả lời, nguồn và route
 ```
 
 Không giữ kết nối DB khi chờ model; `chat_max_streams` trả 503 trước khi task quá tải.
@@ -238,8 +254,10 @@ Sinh viên có trần chat mỗi ngày; giảng viên không đọc chat của s
 
 ```mermaid
 flowchart LR
-  MOD[(module)] --> LES[lesson.py<br/>Markdown → HTML, lọc bằng nh3]
-  LES --> BOOK[Moodle Book + Quiz<br/>qua plugin bridge, cần liên kết Moodle]
+  MOD[(module)] --> GATE{Content đạt hoặc đã xác nhận,<br/>không câu hỏi nào có cờ chặn?}
+  GATE -->|không| STOP[422, nêu phần cần sửa]
+  GATE --> LES[lesson.py<br/>Markdown → HTML, lọc bằng nh3]
+  LES --> BOOK[Moodle Book + Quiz<br/>qua plugin bridge, cần liên kết Moodle<br/>khóa yêu cầu ổn định, thử lại an toàn]
   LES --> SCORM[gói SCORM 1.2<br/>một SCO]
   SCORM --> LMS[LMS hỗ trợ SCORM 1.2]
 ```
