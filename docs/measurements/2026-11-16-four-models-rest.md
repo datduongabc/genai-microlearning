@@ -6,7 +6,7 @@ Tổng chi phí là 1,5322 USD, dưới mức trần 2,2 USD đã đặt cho l�
 Số dư OpenRouter còn 1,0527 USD.
 
 **Chất lượng module (rubric, cặp RAG và không RAG) KHÔNG được đo cho bốn model này.**
-Chỉ model cũ Gemini 3.5 Flash Lite (`gemini-fast`) có các số đó (`2026-11-07-module-study-pairs.md`, `2026-11-08-jev-five-subjects.md`).
+Chỉ model cũ Gemini 3.5 Flash Lite (`gemini-fast`) có các số đó (`2026-11-07-module-study-pairs.md` và lần đo năm môn ngày 08/11).
 Lần này cũng không dùng judge trả tiền nào để chấm chất lượng thẻ hay lời thoại.
 
 ## Bốn model

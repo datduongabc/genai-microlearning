@@ -1,0 +1,119 @@
+[
+ {
+  "case": "pdf at the limit: ask",
+  "status": 200,
+  "detail": null,
+  "bytes": 26214400
+ },
+ {
+  "case": "pdf at the limit: send",
+  "status": 200,
+  "detail": null,
+  "bytes": 26214400,
+  "seconds": 0.2
+ },
+ {
+  "case": "pdf at the limit: complete",
+  "status": 200,
+  "detail": null
+ },
+ {
+  "case": "pdf: delete course",
+  "status": 200
+ },
+ {
+  "case": "pdf one byte over, declared",
+  "status": 413,
+  "detail": "Tài liệu tối đa 25 MB",
+  "bytes": 26214401
+ },
+ {
+  "case": "pdf one byte over, declared at the limit: send",
+  "status": 413,
+  "detail": "Tài liệu tối đa 25 MB",
+  "bytes": 26214401,
+  "seconds": 0.1
+ },
+ {
+  "case": "pdf over: delete course",
+  "status": 200
+ },
+ {
+  "case": "wav at the limit: ask",
+  "status": 200,
+  "detail": null,
+  "bytes": 209715200
+ },
+ {
+  "case": "wav at the limit: send",
+  "status": 200,
+  "detail": null,
+  "bytes": 209715200,
+  "seconds": 0.9
+ },
+ {
+  "case": "wav at the limit: complete",
+  "status": 200,
+  "detail": null
+ },
+ {
+  "case": "wav: delete course",
+  "status": 200
+ },
+ {
+  "case": "wav one byte over, declared",
+  "status": 413,
+  "detail": "Tệp âm thanh tối đa 200 MB",
+  "bytes": 209715201
+ },
+ {
+  "case": "wav one byte over, declared at the limit: send",
+  "status": 413,
+  "detail": "Tệp âm thanh tối đa 200 MB",
+  "bytes": 209715201,
+  "seconds": 0.9
+ },
+ {
+  "case": "wav over: delete course",
+  "status": 200
+ },
+ {
+  "case": "mp4 at the limit: ask",
+  "status": 200,
+  "detail": null,
+  "bytes": 1073741824
+ },
+ {
+  "case": "mp4 at the limit: send",
+  "status": 200,
+  "detail": null,
+  "bytes": 1073741824,
+  "seconds": 4.4
+ },
+ {
+  "case": "mp4 at the limit: complete",
+  "status": 200,
+  "detail": null
+ },
+ {
+  "case": "mp4: delete course",
+  "status": 200
+ },
+ {
+  "case": "mp4 one byte over, declared",
+  "status": 413,
+  "detail": "Tệp video tối đa 1 GB",
+  "bytes": 1073741825
+ },
+ {
+  "case": "mp4 one byte over, declared at the limit: send",
+  "status": 413,
+  "detail": "Tệp video tối đa 1 GB",
+  "bytes": 1073741825,
+  "seconds": 4.6
+ },
+ {
+  "case": "mp4 over: delete course",
+  "status": 200
+ }
+]

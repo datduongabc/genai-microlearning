@@ -198,7 +198,7 @@ Số ca dưới đây tính cả tham số của từng bộ CI và loại trừ
 
 | Bộ test | Số test |
 | --- | ---: |
-| Backend unit / integration / e2e | 1.246 / 1.354 / 2 |
+| Backend unit / integration / e2e | 1.246 / 1.356 / 2 |
 | Frontend unit / integration | 150 / 262 |
 | Plugin Moodle (PHPUnit) | 42 |
 | Terraform (`terraform test`, provider giả lập) | 11 |
@@ -232,7 +232,6 @@ Các kết quả ở từng thời điểm, gồm cả những lần đo sau khi
 ## Giới hạn hiện tại
 
 - Chưa có người chấm thật để xác nhận chất lượng quiz và độ khớp mức Bloom.
-  [Phép đo rubric v1](docs/measurements/2026-11-08-jev-five-subjects.md) với Gemini 3.5 Flash Lite ghi nhận đáp án đúng thường dài nhất và câu hỏi chủ yếu ở mức nhớ.
   Trong [phân tích rubric v3 ban đầu trên 29 cặp](docs/measurements/module-study/analysis-v3-three-sets.json), Claude chấm trung bình RAG 4,34 cho quiz và 3,76 cho Bloom, không khác biệt có ý nghĩa giữa RAG và không RAG ở hai tiêu chí này.
 - Sức chứa 30.000 người dùng là ước tính từ [phép đo AWS](docs/measurements/2026-11-29-aws.md).
 - Xem [giới hạn tích hợp LTI](docs/integration/lti.md#giới-hạn) cho các hoạt động và điểm trên Moodle.

@@ -172,6 +172,6 @@ Worker dùng Names and Role Provisioning Services 2.0 (`backend/app/lti/roster.p
   Khi khóa học bật theo dõi hoàn thành, Book tính là xong khi đã mở, Practice khi có điểm, Quiz khi đạt từ 5/10.
   Nhờ vậy luồng ghi danh, học, kiểm tra, cấp chứng chỉ (badge hoặc certificate của Moodle) chạy được mà giảng viên không phải sửa từng hoạt động.
   Video và flashcard thì chỉ xem được trong công cụ, không đi vào Book, Quiz hay gói SCORM.
-- **Phần video và flashcard chưa được kiểm bằng một launch LTI thật.** Nó được kiểm bằng tài khoản thành viên có `course_members.source = 'lti'` (xem [số đo](../measurements/2026-11-12-video-trial.md)); quyền đọc cùng tầng RLS với chat, nhưng chưa đi qua Moodle.
+- **Phần video và flashcard chưa được kiểm bằng một launch LTI thật.** Nó được kiểm bằng tài khoản thành viên có `course_members.source = 'lti'` (kiểm ngày 13-16/11); quyền đọc cùng tầng RLS với chat, nhưng chưa đi qua Moodle.
 - **Rời lớp không có hiệu lực ngay.** Khi đồng bộ danh sách lớp hoạt động, sinh viên mất quyền trong vòng khoảng `LTI_ROSTER_SYNC_MINUTES` cộng 5 phút sau khi bị rút khỏi khóa LMS.
   Khi thiếu cấu hình đồng bộ, việc rời lớp không tự gỡ thành viên và sinh viên giữ quyền đến khi phiên đăng nhập hết hạn (mặc định 14 ngày).

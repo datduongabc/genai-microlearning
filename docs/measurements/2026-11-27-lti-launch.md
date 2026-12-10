@@ -77,7 +77,7 @@ Worst case taken: every online learner opens the tool within the same minute, fr
 | 6,000 | 1 minute | 100 | 2 | 4 |
 | 6,000 | 5 minutes | 20 | 1 | 1 |
 
-The Fargate column scales the laptop figure by the ratio already measured for API reads: 220 requests a second here against 124 on one Fargate task (`2026-11-18-nfr.md`, `2026-11-19-aws.md`).
+The Fargate column scales the laptop figure by the ratio already measured for API reads: 220 requests a second here against 124 on one Fargate task (`2026-11-18-nfr.md` and the AWS run of 2026-11-19).
 It is an estimate, not a measurement.
 Production allows 2 to 12 api tasks (`infra/environments/production.tfvars`), so the launch itself is not the limit.
 With the shared limit at 1000 a minute, one address can launch about 16 learners a second and keep about 15,000 sessions renewed every 15 minutes.

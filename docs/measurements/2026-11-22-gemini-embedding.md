@@ -5,13 +5,13 @@
 Embedder Qwen3-Embedding-0.6B chạy trên CPU cần một task Fargate 4 vCPU, 8 GB chạy suốt ngày.
 Ở 2 vCPU, một PDF 1,2 MB giữ embedder ở 98% CPU hơn 8 phút và ECS thay task giữa chừng (`infra/README.md`).
 Khi đo sinh nội dung đồng thời trên AWS, embedder lên tới 98,9% CPU lúc nạp tài liệu.
-Lần so trước (`2026-09-25-model-nhung.md`) loại Gemini vì gói miễn phí chỉ nhúng 1.000 chunk mỗi ngày, không vì chất lượng.
+Lần so tháng 9 loại Gemini vì gói miễn phí chỉ nhúng 1.000 chunk mỗi ngày, không vì chất lượng.
 Qua OpenRouter thì không có hạn mức đó, giá khoảng $0,15 cho một triệu token.
 Câu hỏi: Gemini Embedding 001 có truy xuất kém Qwen3 trên bộ câu hỏi hiện tại không.
 
 ## Cách đo
 
-- Cùng database của lần đo `2026-11-12-chunking-remeasure.md` (`benchmark_chunking`), chép sang `benchmark_gemini`, xoá vector và nhúng lại toàn bộ 1.857 chunk qua alias gateway mới, 768 chiều.
+- Cùng database của lần chia chunk lại ngày 12/11 (`benchmark_chunking`), chép sang `benchmark_gemini`, xoá vector và nhúng lại toàn bộ 1.857 chunk qua alias gateway mới, 768 chiều.
 - Cùng 250 câu hỏi (`chunking/truy_van.json`), cùng Jev `jev-1.14.0`, 30 ứng viên hybrid.
 - Script: `backend/scripts/benchmark_chunking.py danh-gia` với `EMBEDDING_MODEL` trỏ alias Gemini.
 - Đáp án Jev được cache theo (câu hỏi, đoạn); 1.481 cặp mới (ứng viên mà Qwen3 không đưa vào top 30) nằm trong `chunking-gemini/jev_cache_added.jsonl`.

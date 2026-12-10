@@ -2,7 +2,7 @@
 
 Jev (TypeSafe's API) answers, for each candidate, the probability that the passage holds what the
 query needs. A self-hosted Jina reranker served this before; Jev ranked better and stayed fast under
-load (docs/measurements/jev-rerank/, 2026-10-14-crosslingual-rerank.md), and Jina was removed once
+load (docs/measurements/jev-rerank/, 2026-11-28-crosslingual-gemini.md), and Jina was removed once
 sending passages out was accepted. When Jev cannot answer, the search order stands in."""
 
 import concurrent.futures

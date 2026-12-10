@@ -9,7 +9,7 @@ Câu hỏi: trên chính tài liệu môn học của dự án, có model nào c
 ## Cách đo
 
 - Không tốn tiền: mọi model chạy trên CPU của máy cá nhân; đọc tài liệu trong image backend với mạng tắt (`--network none`), tắt bước sửa công thức bằng ảnh (`FORMULA_VISION_MODEL=`).
-- Tài liệu: bản có trên máy của 4 môn (Lập trình nâng cao 3/5 tệp, Giải tích 1, Hệ điều hành, CNXH khoa học), cắt bằng code của lần đo `2026-11-12-chunking-remeasure.md` (commit `9c80c3d`) để khớp đúng đoạn đáp án qua mã băm. Được 364 đoạn.
+- Tài liệu: bản có trên máy của 4 môn (Lập trình nâng cao 3/5 tệp, Giải tích 1, Hệ điều hành, CNXH khoa học), cắt bằng code của lần chia chunk lại ngày 12/11 (commit `9c80c3d`) để khớp đúng đoạn đáp án qua mã băm. Được 364 đoạn.
 - Câu hỏi: 137 câu của bộ 250 câu (`chunking/truy_van.json`) có đoạn đáp án khớp. Bỏ môn Học máy (bản ghi âm không có trên máy) và 8 câu có đoạn đổi chữ vì không sửa công thức.
 - Tìm trong phạm vi một môn như chat. Dense: cosine. Hybrid: dense 30 + BM25 30 (cùng cách tách từ `\w+`), gộp RRF k = 60, như `app.retrieval.search`. Không có bước Jev.
 - Model nào có hướng dẫn tiền tố thì dùng đúng tiền tố đó (e5: `query: `/`passage: `; Qwen3 có thêm một dòng dùng prompt `query`). PhoBERT nhận tối đa 256 token, tách từ bằng pyvi theo hướng dẫn của model.

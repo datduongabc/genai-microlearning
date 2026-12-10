@@ -1,0 +1,10 @@
+[
+ {"path": "/login", "role": null},
+ {"path": "/register", "role": null},
+ {"path": "/courses", "role": "lecturer"},
+ {"path": "/courses/e1a62687-5bdd-4874-b068-4762d84a427c", "role": "lecturer"},
+ {"path": "/modules/0c6faf0a-ba2c-48ce-942f-b5fe0e730cf3", "role": "lecturer"},
+ {"path": "/studies", "role": "lecturer"},
+ {"path": "/admin", "role": "admin"},
+ {"path": "/learn/06f15ef6-3d2b-4394-a3d5-fc686b0b83b5", "role": "learner"}
+]

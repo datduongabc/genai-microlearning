@@ -312,7 +312,7 @@ def _trung(thu_hang: int | None, k: int) -> bool:
 
 
 def _kiem_dinh(chi_tiet: list[dict]) -> dict:
-    """Các phép kiểm của quy tắc quyết định trong 2026-09-26-rerank-qwen3.md, trên gộp
+    """Các phép kiểm của quy tắc quyết định đặt ra ở lần đo rerank ngày 26/09, trên gộp
     mọi môn và trên từng môn."""
     nhom = {"chung": chi_tiet}
     for d in chi_tiet:

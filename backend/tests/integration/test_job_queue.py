@@ -498,7 +498,7 @@ def test_a_step_that_raises_is_still_handled_after_beating(seed_document, monkey
 
 def test_an_outage_waits_longer_than_an_ordinary_failure(seed_document, monkeypatch):
     """A 60 s gateway outage took a job to 3 of its 5 attempts at the usual backoff
-    (docs/measurements/2026-11-06-failure-tests.md)."""
+    (failure tests of 2026-11-06; rerun in docs/measurements/2026-11-28-failure-tests.md)."""
     import httpx
 
     from app.jobs import queue

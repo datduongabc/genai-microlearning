@@ -1,0 +1,79 @@
+{
+ "pages": [
+  {
+   "path": "/login",
+   "role": null,
+   "landed": "/login",
+   "title": "Đăng nhập - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/register",
+   "role": null,
+   "landed": "/register",
+   "title": "Tạo tài khoản - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/courses",
+   "role": "lecturer",
+   "landed": "/courses",
+   "title": "Môn học - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/courses/e1a62687-5bdd-4874-b068-4762d84a427c",
+   "role": "lecturer",
+   "landed": "/courses/e1a62687-5bdd-4874-b068-4762d84a427c",
+   "title": "Đo kiểm nguồn scientific-socialism - GENAILMS",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "path": "/modules/0c6faf0a-ba2c-48ce-942f-b5fe0e730cf3",
+   "role": "lecturer",
+   "landed": "/modules/0c6faf0a-ba2c-48ce-942f-b5fe0e730cf3",
+   "title": "Mô-đun: Quan điểm Mác – Lênin về giai cấp công nhân và sứ mệnh lịch sử thế giới - GENAILMS",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "path": "/studies",
+   "role": "lecturer",
+   "landed": "/studies",
+   "title": "Nghiên cứu - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/admin",
+   "role": "admin",
+   "landed": "/admin",
+   "title": "Quản trị - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "path": "/learn/06f15ef6-3d2b-4394-a3d5-fc686b0b83b5",
+   "role": "learner",
+   "landed": "/learn/06f15ef6-3d2b-4394-a3d5-fc686b0b83b5",
+   "title": "Học theo tài liệu môn học - GENAILMS",
+   "violations": [],
+   "incomplete": []
+  }
+ ],
+ "keyboard": {
+  "markers": 11,
+  "focus_after_open": "H2|module-source-title|Nguồn [1]\nChapter2.pptx · slide 10–11",
+  "focus_after_close": "BUTTON|citation-marker|[1]",
+  "focus_after_edit_opens": "TEXTAREA|w-full rounded border border-gray-300 p-3 font-mono text-sm outline-none focus:border-accent|Nội dung",
+  "focus_after_cancel": "BUTTON|ui-button self-start|Sửa"
+ }
+}

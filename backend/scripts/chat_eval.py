@@ -6,7 +6,7 @@
         --alias gemini-flash --out ../docs/measurements/chat-eval/answers-gemini-flash.jsonl
 
 `select` takes every fifth question of each subject from the retrieval set (250 questions, one source
-chunk each, docs/measurements/2026-11-04-five-subject-baseline.md): 10 per subject, 50 in all. It stores
+chunk each, docs/measurements/truy_van_5mon.json): 10 per subject, 50 in all. It stores
 the source chunk's text with each question, so the set does not depend on the database it came from.
 
 `answer` asks each question with the course chat's search (search_for_chat, rerank_for_chat) and
