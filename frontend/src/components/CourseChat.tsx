@@ -79,6 +79,8 @@ export function CourseChat({ courseId }: { courseId: string }) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  // Until the server says otherwise; a failed load leaves the box, since sending still works then.
+  const [canAsk, setCanAsk] = useState(true)
   const sessionId = useRef<string | undefined>(undefined)
   const leaving = useRef<AbortController | null>(null)
   useEffect(() => () => leaving.current?.abort(), [])
@@ -89,6 +91,7 @@ export function CourseChat({ courseId }: { courseId: string }) {
       .then((latest) => {
         sessionId.current = latest.session_id ?? undefined
         setTurns(turnsFrom(latest.messages))
+        setCanAsk(latest.can_ask)
       })
       .catch((err) => {
         // Sending still works: the next question starts a new conversation.
@@ -152,7 +155,7 @@ export function CourseChat({ courseId }: { courseId: string }) {
   return <section className="chat-panel" aria-labelledby="course-chat-title">
     <div className="chat-head">
       <h2 id="course-chat-title" className="course-section-title">Hỏi đáp về tài liệu</h2>
-      {turns.length > 0 && <button type="button" onClick={startOver} disabled={sending}
+      {turns.length > 0 && canAsk && <button type="button" onClick={startOver} disabled={sending}
         className="link-action small-action">Cuộc trò chuyện mới</button>}
     </div>
     {loading && <p className="chat-note">Đang tải cuộc trò chuyện…</p>}
@@ -172,8 +175,10 @@ export function CourseChat({ courseId }: { courseId: string }) {
         </div>
       })}
     </div>
+    {/* A question here could only be answered "not covered", and the student cannot add a document. */}
+    {!canAsk && <p className="chat-note">Giảng viên chưa mở tài liệu nào để hỏi đáp.</p>}
     {/* oxlint-disable-next-line react/refs -- handleSubmit is react-hook-form's submit wrapper, not a ref read during render */}
-    <form onSubmit={handleSubmit(send)} noValidate className="chat-form">
+    {canAsk && <form onSubmit={handleSubmit(send)} noValidate className="chat-form">
       <label htmlFor="course-chat-message" className="chat-label">Câu hỏi của bạn</label>
       <textarea id="course-chat-message" maxLength={4000} rows={3} disabled={sending || loading}
         {...register('message')} className="ui-input w-full" />
@@ -182,6 +187,6 @@ export function CourseChat({ courseId }: { courseId: string }) {
         className="ui-button primary w-fit">
         {sending ? 'Đang trả lời…' : 'Gửi câu hỏi'}
       </button>
-    </form>
+    </form>}
   </section>
 }

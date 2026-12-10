@@ -333,7 +333,7 @@ def test_latest_is_empty_for_a_course_without_chat(world):
     response = client.get(f"/courses/{course_id}/chat/latest", headers=headers)
 
     assert response.status_code == 200
-    assert response.json() == {"session_id": None, "messages": []}
+    assert response.json() == {"session_id": None, "messages": [], "can_ask": True}
 
 
 def test_latest_is_the_session_with_the_newest_message(world):
@@ -390,4 +390,4 @@ def test_a_new_chat_is_what_latest_brings_back_until_another_is_used(world):
     # A second click opens no second empty conversation.
     assert again.json()["session_id"] == first.json()["session_id"]
     assert client.get(f"/courses/{course_id}/chat/latest", headers=headers).json() == {
-        "session_id": first.json()["session_id"], "messages": []}
+        "session_id": first.json()["session_id"], "messages": [], "can_ask": True}

@@ -93,6 +93,8 @@ export async function streamCourseChat(
 interface LatestCourseChat {
   session_id: string | null
   messages: ChatReply[]
+  // False while no document is open to this reader: a learner sees only those the lecturer opened.
+  can_ask: boolean
 }
 
 // An empty conversation on the server, so a reload brings it back instead of the one it replaced.

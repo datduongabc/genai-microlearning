@@ -979,7 +979,7 @@ function CourseDetail({ courseId }: { courseId?: string }) {
           : !loading && (
             <section className="chat-panel" aria-label="Hỏi đáp về tài liệu">
               <h2 className="course-section-title">Hỏi đáp về tài liệu</h2>
-              <p className="course-empty">Cần có ít nhất 1 tài liệu đã xử lý xong để hỏi đáp.</p>
+              <p className="chat-note">Cần có ít nhất 1 tài liệu đã xử lý xong để hỏi đáp.</p>
             </section>
           )}
       </div>

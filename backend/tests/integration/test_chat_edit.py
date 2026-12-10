@@ -679,7 +679,8 @@ def test_latest_module_chat_restores_history_isolated_and_resets_cleanly(lesson,
         ("assistant", "Đã ghi nhận yêu cầu."),
     ]
     # Isolated from course chat and from sibling modules.
-    assert client.get(f"/courses/{ids['course']}/chat/latest", headers=headers).json() == {"session_id": None, "messages": []}
+    course_chat = client.get(f"/courses/{ids['course']}/chat/latest", headers=headers).json()
+    assert (course_chat["session_id"], course_chat["messages"]) == (None, [])
     with SessionLocal() as db:
         module = db.get(Module, ids["module"])
         sibling = Module(course_id=module.course_id, document_id=module.document_id, title="Other module")
