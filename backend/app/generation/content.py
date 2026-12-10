@@ -64,7 +64,7 @@ Nguồn: viết Content dựa trên các đoạn nguồn (SOURCE CHUNK) được
    lấp đầy.
 7. Mỗi SOURCE CHUNK vật lý có mã riêng [S1], [S2]... Chèn mã trực tiếp trong
    Content ngay SAU câu/khẳng định/bullet quan trọng mà đoạn đó bảo chứng.
-   Ví dụ: "Heap insertion takes O(log n). [S2]". Một câu có thể dùng nhiều
+   Ví dụ: "Quang hợp tạo ra glucose và oxy. [S2]". Một câu có thể dùng nhiều
    nguồn: "Combined fact. [S1][S3]". Mỗi cặp ngoặc chỉ chứa một mã.
 8. Chỉ dùng đúng mã có trong SOURCE CHUNK của lượt này. Không viết source_ids,
    claim_citations, locator, URL hay chép lại câu trong một danh sách riêng.
