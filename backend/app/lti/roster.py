@@ -37,6 +37,7 @@ from app.config import settings
 from app.db import WorkerSessionLocal, worker_engine
 from app.lti.launch import INSTRUCTOR_ROLES, LEARNER_ROLES, same_origin
 from app.models import Course, CourseMember, LtiContext, LtiIdentity, LtiPlatform
+from app.moodle import address
 
 logger = logging.getLogger(__name__)
 
@@ -223,7 +224,9 @@ def _sync_due(now: datetime, counts: dict[str, int]) -> None:
         ).all()
         if not due:
             return
-        with httpx.Client(timeout=HTTP_TIMEOUT_SECONDS, transport=_transport) as client:
+        # A local Moodle's own address points back at this container; see app.moodle.address.
+        with httpx.Client(timeout=HTTP_TIMEOUT_SECONDS, transport=_transport,
+                          event_hooks={"request": [address.reroute_request]}) as client:
             for course_id in due:
                 try:
                     removed = _sync_course(db, client, course_id, now)

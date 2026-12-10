@@ -326,3 +326,22 @@ def test_an_lti_created_owner_who_leaves_is_restored_by_a_later_launch(nrps):
     assert client.get(f"/courses/{course_id}/chat/latest", headers=_bearer(owner)).status_code == 404
     assert client.get(f"/courses/{course_id}/chat/latest", headers=_bearer(student)).status_code == 200
     assert trade(launch(nrps.lms, **NRPS)).json()["course_role"] == "owner"
+
+
+def test_a_local_moodle_is_reached_inside_docker_for_the_token_and_the_list(nrps, monkeypatch):
+    # Compose: the LMS's own address is localhost, which inside the container is the container.
+    monkeypatch.setattr(settings, "moodle_wwwroot", ISSUER)
+    monkeypatch.setattr(settings, "moodle_base_url", "http://moodle:80")
+    seen = []
+
+    def inside_docker(request: httpx.Request) -> httpx.Response:
+        seen.append((request.url.host, request.headers["host"]))
+        request.url = httpx.URL(str(request.url).replace("http://moodle", ISSUER, 1))
+        return nrps.handler(request)
+
+    monkeypatch.setattr(roster, "_transport", httpx.MockTransport(inside_docker))
+    _class(nrps.lms)
+    nrps.pages = [[TEACHER_ROW, member(OTHER["sub"])]]
+
+    assert _sync()["removed"] == 1
+    assert seen and set(seen) == {("moodle", ISSUER.removeprefix("https://"))}
