@@ -170,15 +170,17 @@ def build_questions(
 
 
 def failing_questions(module: Module) -> list[str]:
-    """Quiz/practice questions that failed the quality gate and have not been edited since, as
-    "quiz 1". Each one's reason is shown under it on the module page, so a refusal names them only."""
+    """Quiz/practice questions whose answer failed the quality gate and that have not been edited since, as
+    "quiz 1". Each one's reason is shown under it on the module page, so a refusal names them only. A
+    question that failed only on how it is written carries `blocking: False` and exports with a warning;
+    one saved before that flag existed is still held back."""
     failing = []
     for component in module.components:
         if component.type not in (ComponentType.quiz, ComponentType.practice):
             continue
         positions = {q.position for q in component.questions}
         for position, q in enumerate(component.content.get("questions", [])):
-            if position in positions and q.get("passed") is False:
+            if position in positions and q.get("passed") is False and q.get("blocking", True):
                 failing.append(f"{component.type.value} {position + 1}")
     return failing
 

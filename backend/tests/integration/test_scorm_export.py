@@ -188,6 +188,16 @@ def test_a_question_that_failed_the_quality_gate_blocks_the_export(owner):
     )
 
 
+def test_a_question_that_only_reads_weakly_exports_with_its_warning_left_on_the_page(owner):
+    module_id = owner.module(
+        learning_objective="LO",
+        components=[(ComponentType.quiz, {"questions": [
+            {"passed": False, "blocking": False, "fail_reason": "Wording fail: đáp án đúng dễ đoán"},
+        ]}, [("stem", "explanation")])],
+    )
+    assert export(owner, module_id).status_code == 200
+
+
 def test_a_control_module_is_not_exported(owner):
     rag = full_module(owner)
     control = full_module(owner)

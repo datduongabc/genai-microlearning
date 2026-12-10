@@ -679,7 +679,7 @@ def _apply_question_update(explanation: ModuleComponent | None, component: Modul
     items = explanation.content.get("items", []) if explanation is not None else []
     # Keep the whole untouched component once; the publisher reads only the live question rows.
     component.content = {**component.content, "ai_original": _ai_original(component), "questions": [
-        {**q, "passed": True, "fail_reason": None} if i == question.position else q
+        {**q, "passed": True, "blocking": False, "fail_reason": None} if i == question.position else q
         for i, q in enumerate(component.content.get("questions", []))
     ]}
     question.stem = payload.stem

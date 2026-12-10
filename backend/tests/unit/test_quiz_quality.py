@@ -609,3 +609,44 @@ def test_explanation_without_source_support_blocks_the_question(monkeypatch):
     assert "Explanation groundedness" in result["fail_reason"]
     assert "The source gives no timing." in result["fail_reason"]
     assert calls.count(quiz.QuizQuestion) == 2
+
+
+WEAK_EXPLANATION = GRAPH_PASS.model_copy(update={
+    "explanation_groundedness_pass": False, "explanation_groundedness_reason": "giải thích nhiễu ngoài nguồn"})
+UNANSWERABLE = GRAPH_PASS.model_copy(update={"answerability_pass": False, "answerability_reason": "hai đáp án đúng"})
+
+
+@pytest.mark.parametrize("check,blocking", [
+    (WEAK_EXPLANATION, False),
+    (UNGROUNDED, True),
+    (UNANSWERABLE, True),
+])
+def test_only_a_question_whose_answer_is_wrong_blocks_the_export(monkeypatch, searches, check, blocking):
+    # Measured with GPT-6 Luna (docs/measurements/2026-12-10-luna-grounding.md): 21 of 22 failed questions were
+    # weak, not wrong, and every module was held back until the lecturer edited them.
+    _use_quiz_model(monkeypatch, FakeQuizModel(checks=[check]))
+
+    result = quiz.generate_quiz_question(None, uuid.uuid4(), "Nêu định nghĩa", GRAPH_LO)
+
+    assert result["passed"] is False and result["blocking"] is blocking
+
+
+def test_a_question_that_passes_blocks_nothing(monkeypatch, searches):
+    _use_quiz_model(monkeypatch, FakeQuizModel())
+    assert quiz.generate_quiz_question(None, uuid.uuid4(), "Nêu định nghĩa", GRAPH_LO)["blocking"] is False
+
+
+@pytest.mark.parametrize("choices,correct_index", [(["A", "B", "C"], 0), (["A", "B", " ", "D"], 0)])
+def test_a_question_without_four_usable_options_blocks_the_export(choices, correct_index):
+    check = quiz._verify_question(question(choices=choices, correct_index=correct_index), LO, "S1", "quiz", False)
+    assert quiz.blocks_export(check)
+
+
+def test_a_retry_that_is_weak_but_right_is_kept_over_an_earlier_wrong_answer(monkeypatch, searches):
+    weaker = WEAK_EXPLANATION.model_copy(update={"bloom_level_pass": False, "bloom_level_reason": "sai cấp"})
+    second = BALANCED.model_copy(update={"stem": "Hỏi lại"})
+    _use_quiz_model(monkeypatch, FakeQuizModel(questions=[BALANCED, second], checks=[UNGROUNDED, weaker]))
+
+    result = quiz.generate_quiz_question(None, uuid.uuid4(), "Nêu định nghĩa", GRAPH_LO)
+
+    assert result["question"] == second and result["blocking"] is False

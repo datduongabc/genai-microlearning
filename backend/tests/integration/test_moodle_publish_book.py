@@ -617,6 +617,18 @@ def test_a_module_with_a_question_that_failed_the_gate_is_refused_naming_it(publ
     assert moodle == []
 
 
+def test_a_question_that_only_reads_weakly_is_published(published, moodle):
+    module_id = published.module(components=[
+        (ComponentType.content, {"markdown": "Nội dung"}, []),
+        (ComponentType.quiz, {"questions": [
+            {"passed": True}, {"passed": False, "blocking": False, "fail_reason": "Bloom's level fail: chỉ cần nhớ"},
+        ]}, [(QUIZ_STEM, "e1"), (QUIZ_STEM_2, "e2")]),
+    ])
+
+    assert published.publish(module_id).status_code == 200
+    assert [q["stem"] for q in _quizzes(moodle)[0]["questions"]] == [QUIZ_STEM, QUIZ_STEM_2]
+
+
 def test_a_failing_question_once_edited_no_longer_blocks_publishing(published, moodle):
     module_id = _failing_module(published)
     detail = client.get(f"/modules/{module_id}", headers=published.headers).json()
