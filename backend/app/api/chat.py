@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
-from sqlalchemy import func, select, text
+from sqlalchemy import exists, func, select, text
 from sqlalchemy.orm import Session
 
 from app import timing
@@ -323,6 +323,11 @@ class LatestChatResponse(BaseModel):
     messages: list[ChatMessageResponse]
 
 
+class LatestCourseChatResponse(LatestChatResponse):
+    # Whether this reader can see any passage to answer from: a learner sees only documents opened to learners.
+    can_ask: bool
+
+
 def _latest_session(
     db: Session, course_id: uuid.UUID, user_id: uuid.UUID, module_id: uuid.UUID | None = None,
 ) -> ChatSession | None:
@@ -355,17 +360,21 @@ def start_new_chat(
     return {"session_id": session.id}
 
 
-@router.get("/latest", response_model=LatestChatResponse)
+@router.get("/latest", response_model=LatestCourseChatResponse)
 def get_latest_chat(
     course_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
 ):
     """The course chat this person used last, so that reloading the page or opening it on another
     machine continues it. Last used, not last created: by its newest message."""
     require_course_reader(db, db.get(Course, course_id), current_user)
+    # Through row level security, as the search is: it decides which passages this reader may see.
+    with _user_session(current_user.id) as reads:
+        can_ask = bool(reads.scalar(select(exists().where(Chunk.course_id == course_id))))
     session = _latest_session(db, course_id, current_user.id)
     if session is None:
-        return LatestChatResponse(session_id=None, messages=[])
-    return LatestChatResponse(session_id=session.id, messages=[_response(m) for m in session.messages])
+        return LatestCourseChatResponse(session_id=None, messages=[], can_ask=can_ask)
+    return LatestCourseChatResponse(session_id=session.id, messages=[_response(m) for m in session.messages],
+                                    can_ask=can_ask)
 
 
 @router.get("/{session_id}/history", response_model=list[ChatMessageResponse])

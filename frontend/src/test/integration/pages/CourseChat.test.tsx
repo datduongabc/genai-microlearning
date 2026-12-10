@@ -38,7 +38,7 @@ describe('CourseChat', () => {
     latestMock.mockReset()
     newChatMock.mockReset()
     newChatMock.mockImplementation(async () => Response.json({ session_id: 's-new' }, { status: 201 }))
-    latestMock.mockImplementation(async () => Response.json({ session_id: null, messages: [] }))
+    latestMock.mockImplementation(async () => Response.json({ session_id: null, messages: [], can_ask: true }))
     // Loading the last conversation goes to its own mock, so fetchMock sees only the questions.
     vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
       url.endsWith('/chat/latest') ? latestMock(url, init)
@@ -276,7 +276,7 @@ describe('CourseChat', () => {
   })
 
   it('opens on the last conversation and carries on with its session', async () => {
-    latestMock.mockImplementation(async () => Response.json({ session_id: 's9', messages: [
+    latestMock.mockImplementation(async () => Response.json({ session_id: 's9', can_ask: true, messages: [
       { id: 'u1', role: 'user', content: 'Heap là gì?', citations: [] },
       saved('Heap là cây nhị phân.'),
       { id: 'u2', role: 'user', content: 'Câu hỏi bị lỗi', citations: [] },
@@ -299,7 +299,7 @@ describe('CourseChat', () => {
 
     expect(screen.getByText('Đang tải cuộc trò chuyện…')).toBeInTheDocument()
     expect(screen.getByLabelText('Câu hỏi của bạn')).toBeDisabled()
-    finish(Response.json({ session_id: null, messages: [] }))
+    finish(Response.json({ session_id: null, messages: [], can_ask: true }))
     await waitFor(() => expect(screen.getByLabelText('Câu hỏi của bạn')).toBeEnabled())
   })
 
@@ -315,7 +315,7 @@ describe('CourseChat', () => {
   })
 
   it('opens the new conversation on the server, so a reload brings it back', async () => {
-    latestMock.mockImplementation(async () => Response.json({ session_id: 's9', messages: [saved('Heap là cây nhị phân.')] }))
+    latestMock.mockImplementation(async () => Response.json({ session_id: 's9', can_ask: true, messages: [saved('Heap là cây nhị phân.')] }))
     fetchMock.mockResolvedValueOnce(stream(event('done', saved('Stack là LIFO.'))))
     render(<CourseChat courseId="course-1" />)
 
@@ -329,7 +329,7 @@ describe('CourseChat', () => {
 
   it('starts a new conversation without the old session even when the server cannot open one', async () => {
     newChatMock.mockImplementation(async () => new Response(null, { status: 500 }))
-    latestMock.mockImplementation(async () => Response.json({ session_id: 's9', messages: [
+    latestMock.mockImplementation(async () => Response.json({ session_id: 's9', can_ask: true, messages: [
       { id: 'u1', role: 'user', content: 'Heap là gì?', citations: [] }, saved('Heap là cây nhị phân.'),
     ] }))
     fetchMock.mockResolvedValueOnce(stream(event('session', { session_id: 's10' }), event('done', saved('Stack là LIFO.'))))
@@ -341,6 +341,26 @@ describe('CourseChat', () => {
     await ask('Stack là gì?')
     await screen.findByText('Stack là LIFO.')
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).session_id).toBeUndefined()
+  })
+
+  it('says there is nothing to ask about yet instead of a question box when no document is open to the reader', async () => {
+    latestMock.mockImplementation(async () => Response.json({ session_id: null, messages: [], can_ask: false }))
+    render(<CourseChat courseId="course-1" />)
+
+    expect(await screen.findByText('Giảng viên chưa mở tài liệu nào để hỏi đáp.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Câu hỏi của bạn')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Gửi câu hỏi' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the earlier conversation readable when its documents were closed since', async () => {
+    latestMock.mockImplementation(async () => Response.json({ session_id: 's9', can_ask: false, messages: [
+      { id: 'u1', role: 'user', content: 'Heap là gì?', citations: [] }, saved('Heap là cây nhị phân.'),
+    ] }))
+    render(<CourseChat courseId="course-1" />)
+
+    expect(await screen.findByText('Heap là cây nhị phân.')).toBeInTheDocument()
+    expect(screen.getByText('Giảng viên chưa mở tài liệu nào để hỏi đáp.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cuộc trò chuyện mới' })).not.toBeInTheDocument()
   })
 })
 

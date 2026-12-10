@@ -241,3 +241,22 @@ def test_unsupported_sentences_never_reach_sse_history_or_cache(world, monkeypat
         )
         assert history.json()[-1]["content"] == expected
     assert len(calls) == 2
+
+
+def _can_ask(world, who):
+    ids, _ = world
+    response = client.get(f"/courses/{ids['course']}/chat/latest", headers=_as(ids[who]))
+    assert response.status_code == 200
+    return response.json()["can_ask"]
+
+
+def test_the_chat_says_whether_its_reader_has_a_document_to_ask_about(world):
+    """A learner sees only the documents opened to learners, so the page can tell them there is nothing to ask
+    about yet instead of offering a question box that can only answer "not covered"."""
+    ids, _ = world
+    assert _can_ask(world, "learner") is True
+    with SessionLocal() as db:
+        db.get(Document, ids["document"]).learner_access = False
+        db.commit()
+    assert _can_ask(world, "learner") is False
+    assert _can_ask(world, "owner") is True

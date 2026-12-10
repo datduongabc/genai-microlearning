@@ -95,7 +95,7 @@ beforeEach(() => {
   vi.mocked(api.listModels).mockResolvedValue({ models: [], default: null })
   vi.mocked(api.listModuleConcepts).mockResolvedValue([{ name: 'Tìm kiếm', summary: 'Tìm trong không gian trạng thái.' }])
   // The course chat loads its last conversation on open.
-  vi.mocked(api.getLatestCourseChat).mockResolvedValue({ session_id: null, messages: [] })
+  vi.mocked(api.getLatestCourseChat).mockResolvedValue({ session_id: null, messages: [], can_ask: true })
   vi.mocked(api.listChatFeedback).mockResolvedValue([])
   // The Moodle account line asks too; without an answer it threw after the test ended.
   vi.mocked(api.getMoodleAccount).mockResolvedValue({ email: '', status: 'not_linked' })
