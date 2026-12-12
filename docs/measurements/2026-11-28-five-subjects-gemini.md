@@ -44,7 +44,7 @@ Bảng nạp tài liệu trong báo cáo vẫn là số của Qwen3 chạy trong
 
 50 câu, mỗi môn 10, lần lượt, câu đầu của một cuộc trò chuyện mới mỗi lần.
 
-- 50/50 trả về 200. Chữ đầu tiên: trung bình 3,27 s, trung vị 3,33 s, p95 4,54 s; cả câu trả lời: trung bình 3,39 s, p95 5,06 s (từ Việt Nam; 08/11: 2,05 s trung bình với Gemini 3.5 Flash Lite).
+- 50/50 trả về 200. Chữ đầu tiên: trung bình 3,27 s, trung vị 3,33 s, p95 4,82 s; cả câu trả lời: trung bình 3,39 s, p95 5,06 s (từ Việt Nam; 08/11: 2,05 s trung bình với Gemini 3.5 Flash Lite).
 - Chỉ 14/50 câu có tài liệu nguồn trong số tệp còn lại ở `docs/documents`; cả 14 câu đều trích đúng đoạn nguồn. 36 câu còn lại hỏi về tệp không được tải lên lần này, nên lần này chỉ đo độ trễ chat, không đo chất lượng (chất lượng ở `2026-11-28-chat-luna.md`).
 
 ## Module
