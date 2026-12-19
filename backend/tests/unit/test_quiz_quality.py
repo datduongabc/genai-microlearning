@@ -759,7 +759,10 @@ def test_review_rewrites_a_truth_fault_and_blocks_if_it_stays(monkeypatch, stays
 
     _use_quiz_model(monkeypatch, model)
     result = quiz.generate_quiz_question(
-        None, uuid.uuid4(), "Luồng", GRAPH_LO, review=quiz.ReviewQuestionSpec("ý về luồng", material=passage),
+        None, uuid.uuid4(), "Luồng", GRAPH_LO, review=quiz.ReviewQuestionSpec(
+            link="Vai trò của luồng", facts=("Các luồng của một tiến trình chia sẻ vùng nhớ.",),
+            conclusion="Luồng mới dùng chung vùng nhớ.", bloom_level=GRAPH_LO.bloom_level, material=passage,
+        ),
     )
 
     assert len(checked) == 2
@@ -806,7 +809,12 @@ def test_review_keeps_advice_and_only_retries_syntax_once(monkeypatch, draft, wr
         return fake(prompt, schema, **kwargs)
 
     _use_quiz_model(monkeypatch, model)
-    result = quiz.generate_quiz_question(None, uuid.uuid4(), "Luồng", GRAPH_LO, review=quiz.ReviewQuestionSpec("ý", "Đoạn nguồn."))
+    result = quiz.generate_quiz_question(
+        None, uuid.uuid4(), "Luồng", GRAPH_LO, review=quiz.ReviewQuestionSpec(
+            link="Vai trò của luồng", facts=("Các luồng của một tiến trình chia sẻ vùng nhớ.",),
+            conclusion="Luồng mới dùng chung vùng nhớ.", bloom_level=GRAPH_LO.bloom_level, material="Đoạn nguồn.",
+        ),
+    )
 
     assert "Explanation groundedness" in result["fail_reason"]
     assert result["blocking"] is blocking

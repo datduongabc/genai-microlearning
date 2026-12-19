@@ -29,6 +29,7 @@ from app.generation.common import (
     BLOOM_LEVEL_ANCHORS,
     GROUNDEDNESS_EVIDENCE_RULE,
     MAX_CORRECTION_RETRY,
+    BloomLevel,
     OutputLanguage,
     custom_instructions_instruction,
     failed_criteria,
@@ -150,7 +151,10 @@ class OptionTruthReview(BaseModel):
 
 @dataclass(frozen=True)
 class ReviewQuestionSpec:
-    point: str
+    link: str
+    facts: tuple[str, ...]
+    conclusion: str
+    bloom_level: BloomLevel
     material: str
     citations: tuple[str, ...] = ()
     application_only: bool = False
@@ -175,7 +179,7 @@ class QuizResult(TypedDict, total=False):
 # Prompts
 # ---------------------------------------------------------------------------
 
-_QUESTION_BODY = """Bạn là chuyên gia thiết kế câu hỏi trắc nghiệm (MCQ) cho giáo dục đại học,
+_QUESTION_BODY_TEMPLATE = """Bạn là chuyên gia thiết kế câu hỏi trắc nghiệm (MCQ) cho giáo dục đại học,
 áp dụng kỹ thuật Misconception-based Distractor Design.
 
 Nhiệm vụ: từ Learning Objective, điều cần kiểm, tài liệu được cung cấp bên
@@ -195,7 +199,7 @@ Quy trình BẮT BUỘC (đúng thứ tự):
    bằng "Khi phân tích…", "Đánh giá…" nếu câu hỏi thực chất chỉ đòi nhận lại một
    câu trong tài liệu. Từ mức understand trở lên, đáp án đúng KHÔNG được chép
    nguyên văn một câu của tài liệu: diễn đạt lại, hoặc đặt người học vào một
-   tình huống, ví dụ hay đoạn mã cụ thể (khác ví dụ trong tài liệu nhưng chỉ cần
+   {case_example} (khác ví dụ trong tài liệu nhưng chỉ cần
    kiến thức trong tài liệu để giải) mà họ phải nhận ra, áp dụng hay suy ra.
 3. Viết `reasoning` TRƯỚC khi viết các phương án: nêu đáp án đúng sẽ là gì và
    vì sao (dẫn chiếu trực tiếp tài liệu được cung cấp), rồi với MỖI
@@ -222,16 +226,24 @@ Quy trình BẮT BUỘC (đúng thứ tự):
 6. Nếu mode="practice", đây là câu tổng hợp của cả bài: kiểm ĐÚNG mức Bloom của
    Learning Objective tổng thể (không phải của từng target), thường bằng một
    tình huống cần kết hợp nhiều ý của bài; vẫn qua cùng gate chất lượng như quiz.
-7. `explanation` chỉ dùng điều có trong tài liệu: giải thích vì sao phương án
-   nhiễu sai bằng chính nội dung tài liệu, KHÔNG thêm ứng dụng, số liệu, bối
-   cảnh lịch sử hay hệ quả mà tài liệu không nêu.
+{explanation_rule}
 """
 
-_QUESTION_SOURCE_RULES = """8. Tài liệu là các đoạn nguồn (SOURCE CHUNK): CHỈ được dùng thông tin THỰC SỰ
-   có trong nguồn, không thêm dữ kiện ngoài nguồn. Chỉ ghi mã đoạn nguồn như S1 hoặc [S1] trong
+_QUESTION_BODY = _QUESTION_BODY_TEMPLATE.format(
+    case_example="tình huống, ví dụ hay đoạn mã cụ thể",
+    explanation_rule="""7. `explanation` chỉ dùng điều có trong tài liệu: giải thích vì sao phương án
+   nhiễu sai bằng chính nội dung tài liệu, KHÔNG thêm ứng dụng, số liệu, bối
+   cảnh lịch sử hay hệ quả mà tài liệu không nêu.""",
+)
+
+_QUESTION_SOURCE_RULES_TEMPLATE = """8. Tài liệu là các đoạn nguồn (SOURCE CHUNK): {evidence_rule} Chỉ ghi mã đoạn nguồn như S1 hoặc [S1] trong
    reasoning. Trong stem, choices và explanation, diễn đạt trực tiếp nội dung cần dùng để
    câu hỏi và lời giải đọc được độc lập; không nhắc đến mã nguồn hay thứ tự các đoạn truy hồi.
 """
+
+_QUESTION_SOURCE_RULES = _QUESTION_SOURCE_RULES_TEMPLATE.format(evidence_rule=(
+    "CHỈ được dùng thông tin THỰC SỰ\n   có trong nguồn, không thêm dữ kiện ngoài nguồn."
+))
 
 # Nhánh không RAG: câu hỏi đọc bài học (Content) thay cho đoạn truy hồi.
 _QUESTION_NO_SOURCE_RULES = """8. Tài liệu là NỘI DUNG BÀI HỌC đã viết (không có tài liệu nguồn nào): câu hỏi
@@ -243,6 +255,20 @@ QUESTION_SYSTEM_INSTRUCTION = system_instruction(
 )
 NO_SOURCE_QUESTION_SYSTEM_INSTRUCTION = system_instruction(
     _QUESTION_BODY, _QUESTION_SOURCE_RULES, _QUESTION_NO_SOURCE_RULES, sourced=False
+)
+
+_REVIEW_QUESTION_SYSTEM_INSTRUCTION = system_instruction(
+    _QUESTION_BODY_TEMPLATE.format(
+        case_example="tình huống cụ thể",
+        explanation_rule="""7. `explanation` dùng dữ kiện của câu hỏi và kiến thức được tài liệu xác nhận
+   để giải thích vì sao đáp án đúng và từng phương án nhiễu sai.""",
+    ),
+    _QUESTION_SOURCE_RULES_TEMPLATE.format(evidence_rule=(
+        "Kiến thức dùng để giải phải đến từ nguồn.\n"
+        "   Dữ kiện riêng của tình huống được nêu trong câu hỏi dưới dạng giả định."
+    )),
+    _QUESTION_NO_SOURCE_RULES,
+    sourced=True,
 )
 
 CORRECTION_SUFFIX_TEMPLATE = """
@@ -268,6 +294,10 @@ như một người học giỏi đã đọc kỹ tài liệu. Bạn KHÔNG đư
 
 _OPTION_REVIEW_SOURCE_RULES = """- Tài liệu là các đoạn nguồn (SOURCE CHUNK): một phương án đúng hay sai theo chính các
   đoạn đó, không theo hiểu biết riêng của bạn.
+"""
+
+_REVIEW_OPTION_REVIEW_SOURCE_RULES = """- Xét phương án theo dữ kiện của câu hỏi và kiến thức được
+  các đoạn nguồn xác nhận. Không dùng kiến thức ngoài các đoạn đó để giải.
 """
 
 _OPTION_REVIEW_NO_SOURCE_RULES = """- Tài liệu là NỘI DUNG BÀI HỌC đã viết: một phương án đúng hay sai theo điều bài học
@@ -315,6 +345,20 @@ dùng làm feedback sinh lại).
 
 GROUNDEDNESS_SYSTEM_INSTRUCTION = system_instruction(
     _QUESTION_CHECK_BODY, _QUESTION_CHECK_SOURCE_RULES, _QUESTION_CHECK_NO_SOURCE_RULES, sourced=True
+)
+
+_REVIEW_GROUNDEDNESS_SYSTEM_INSTRUCTION = system_instruction(
+    _QUESTION_CHECK_BODY,
+    """- groundedness_pass: đối chiếu kiến thức trong câu hỏi và đáp án với các SOURCE CHUNK đã trích.
+  Nếu không có mã trích dẫn, dùng toàn bộ các đoạn nguồn. Thừa nhận dữ kiện giả định đã cho trong stem.
+  Đáp án phải được nguồn xác nhận hoặc suy ra trực tiếp từ dữ kiện đã cho và kiến thức trong nguồn.
+- explanation_groundedness_pass: áp dụng cùng quy tắc cho từng khẳng định trong reasoning và
+  explanation, kể cả lý do bác bỏ mỗi phương án nhiễu.
+Nêu nguyên văn khẳng định bị lỗi và mã nguồn liên quan để dùng làm phản hồi sinh lại.
+Nếu vi phạm bất kỳ tiêu chí nào, đặt pass=false và nêu rõ lý do cụ thể.
+""",
+    _QUESTION_CHECK_NO_SOURCE_RULES,
+    sourced=True,
 )
 NO_SOURCE_QUESTION_CHECK_SYSTEM_INSTRUCTION = system_instruction(
     _QUESTION_CHECK_BODY, _QUESTION_CHECK_SOURCE_RULES, _QUESTION_CHECK_NO_SOURCE_RULES, sourced=False
@@ -467,6 +511,7 @@ def _verify_question(
     q: QuizQuestion, lo: LearningObjective, material: str, mode: Literal["quiz", "practice"], self_check: bool,
     sourced: bool = True,
     target: str = "",
+    review_bloom_level: BloomLevel | None = None,
 ) -> QuestionCheck:
     syntax_issues = _syntax_iwf_check(q)
     result = QuestionCheck(
@@ -480,9 +525,11 @@ def _verify_question(
         + "".join(f"phương án {i}: {choice}\n" for i, choice in enumerate(q.choices))
         + "\nXét từng phương án.",
         OptionReview, system_instruction=system_instruction(
-            _OPTION_REVIEW_BODY, _OPTION_REVIEW_SOURCE_RULES, _OPTION_REVIEW_NO_SOURCE_RULES, sourced=sourced),
+            _OPTION_REVIEW_BODY,
+            _REVIEW_OPTION_REVIEW_SOURCE_RULES if review_bloom_level else _OPTION_REVIEW_SOURCE_RULES,
+            _OPTION_REVIEW_NO_SOURCE_RULES, sourced=sourced),
     )
-    bloom_level = lo.bloom_level
+    bloom_level = review_bloom_level or lo.bloom_level
     prompt = (
         f"{material}"
         f"CÂU HỎI ĐÃ SINH:\n"
@@ -500,7 +547,9 @@ def _verify_question(
     )
     if sourced:
         check = complete_structured(
-            prompt, GroundednessAnswerabilityCheck, system_instruction=GROUNDEDNESS_SYSTEM_INSTRUCTION
+            prompt, GroundednessAnswerabilityCheck, system_instruction=(
+                _REVIEW_GROUNDEDNESS_SYSTEM_INSTRUCTION if review_bloom_level else GROUNDEDNESS_SYSTEM_INSTRUCTION
+            ),
         )
         result.groundedness_pass, result.groundedness_reason = check.groundedness_pass, check.groundedness_reason
         result.explanation_groundedness_pass = check.explanation_groundedness_pass
@@ -639,7 +688,7 @@ def generate_quiz_question(
     sourced = lesson is None
     if review is not None:
         material, citations = review.material, list(review.citations)
-        instruction = QUESTION_SYSTEM_INSTRUCTION
+        instruction = _REVIEW_QUESTION_SYSTEM_INSTRUCTION
     elif sourced:
         chunks = retrieve(
             db, course_id, query, top_k=QUESTION_TOP_K, candidate_k=QUESTION_CANDIDATE_K, scope=scope,
@@ -652,6 +701,13 @@ def generate_quiz_question(
         citations = []
         instruction = NO_SOURCE_QUESTION_SYSTEM_INSTRUCTION
     bloom_level = lo.bloom_level
+    target_level = (
+        f"Mức Bloom của khái niệm cần ôn: {review.bloom_level}. {BLOOM_LEVEL_ANCHORS[review.bloom_level]}\n"
+        if review is not None else
+        f"MÔ TẢ HÀNH VI CẤP ĐỘ {bloom_level} (dùng để quyết định dạng câu hỏi, không tự suy luận khác): "
+        f"{BLOOM_LEVEL_ANCHORS[bloom_level]}\n"
+        "Target ở đúng cấp của LO, trừ tối đa một target nền thấp hơn một bậc; bám động từ của target. "
+    )
     attempts = 0
 
     def generate(retry_feedback: str | None) -> QuizQuestion:
@@ -659,9 +715,7 @@ def generate_quiz_question(
         attempts += 1
         prompt = (
             f"LEARNING OBJECTIVE: {lo.objective_text} (bloom_level={bloom_level})\n"
-            f"MÔ TẢ HÀNH VI CẤP ĐỘ {bloom_level} (dùng để quyết định dạng câu hỏi, không tự suy luận khác): "
-            f"{BLOOM_LEVEL_ANCHORS[bloom_level]}\n"
-            f"Target ở đúng cấp của LO, trừ tối đa một target nền thấp hơn một bậc; bám động từ của target. "
+            f"{target_level}"
             f"NEO HÀNH VI BLOOM: {BLOOM_LEVEL_ANCHORS}\n"
             f"ĐIỀU CẦN KIỂM: {query}\n"
             f"MODE: {mode}\n\n"
@@ -669,23 +723,53 @@ def generate_quiz_question(
             f"Sinh 1 câu hỏi trắc nghiệm cho Learning Objective trên."
         )
         if earlier_questions is not None:
+            prompt += "\nCác câu đã hỏi về mục tiêu này và đáp án đúng: " + json.dumps(earlier_questions, ensure_ascii=False)
+            if review is None or not review.application_only:
+                prompt += (
+                    "\nĐáp án đúng của câu mới phải dựa trên một ý khác trong tài liệu nguồn so với các đáp án trên. "
+                    "Chỉ đổi tình huống hoặc cách diễn đạt là chưa đủ."
+                )
+        if review is not None:
             prompt += (
-                "\nCác câu đã hỏi về mục tiêu này và đáp án đúng: " + json.dumps(earlier_questions, ensure_ascii=False)
-                + "\nĐáp án đúng của câu mới phải dựa trên một ý khác trong tài liệu nguồn so với các đáp án trên. "
-                "Chỉ đổi tình huống hoặc cách diễn đạt là chưa đủ."
-                "\nKhông hỏi điều tài liệu không nói hoặc điều không thể kết luận. "
-                "Đáp án đúng phải nêu một sự thật được tài liệu xác nhận. "
+                f"\nPhần khái niệm cần kiểm: {review.link}"
+                f"\nDữ kiện từ tài liệu: {json.dumps(review.facts, ensure_ascii=False)}"
+                f"\nKết luận người học cần rút ra: {review.conclusion}"
+            )
+        if review is not None or earlier_questions is not None:
+            if review is not None:
+                answer_rule = (
+                    "Không hỏi điều không thể kết luận từ dữ kiện của câu hỏi và kiến thức trong tài liệu. "
+                    "Đáp án đúng phải được tài liệu xác nhận hoặc suy ra trực tiếp từ kiến thức được "
+                    "tài liệu xác nhận và dữ kiện đã cho trong câu hỏi. "
+                )
+                distractor_rule = "Phương án sai phải sai theo dữ kiện của câu hỏi và kiến thức đã được tài liệu xác nhận. "
+            else:
+                answer_rule = (
+                    "Không hỏi điều tài liệu không nói hoặc điều không thể kết luận. "
+                    "Đáp án đúng phải nêu một sự thật được tài liệu xác nhận. "
+                )
+                distractor_rule = "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập. "
+            prompt += (
+                f"\n{answer_rule}"
                 'Câu hỏi, các phương án và lời giải thích không được nhắc đến "tài liệu" hay "nguồn". '
-                "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập. "
+                f"{distractor_rule}"
                 "Mỗi phương án sai phải chứa ít nhất một chi tiết sai rõ ràng. Không viết phương án sai gồm "
                 "các vế đều đúng mà chỉ bị coi là sai ở quan hệ nguyên nhân giữa các vế."
             )
         if review is not None:
-            prompt += f"\nÝ đã chọn cho câu ôn tập này: {review.point}"
+            if review.bloom_level not in {"remember", "understand"}:
+                prompt += (
+                    "\nNêu ngắn gọn các dữ kiện của một tình huống cụ thể trong câu hỏi, "
+                    "không nêu quy tắc cần vận dụng hoặc kết luận. Đáp án đúng phải là kết luận "
+                    "người học tự rút ra, không chép một câu từ tài liệu hay nhắc lại lời dẫn. "
+                    "Viết phương án sai dưới dạng các kết luận sai từ cùng tình huống."
+                )
+            else:
+                prompt += "\nViết câu hỏi ngắn gọn."
             if review.application_only:
                 prompt += (
-                    "\nRiêng câu này, đáp án được phép dựa trên ý đã hỏi. Hãy kiểm tra cách áp dụng ý đã chọn "
-                    "vào một tình huống khác các câu đã hỏi bằng một câu cần suy luận."
+                    "\nHãy kiểm tra ý đã chọn trong một tình huống khác các câu đã hỏi, "
+                    "theo mức Bloom của khái niệm."
                 )
         reasons = "; ".join(r for r in (feedback, retry_feedback) if r)
         if reasons:
@@ -696,7 +780,9 @@ def generate_quiz_question(
         )
 
     def verify(q: QuizQuestion) -> QuestionCheck:
-        check = _verify_question(q, lo, material, mode, self_check, sourced, query)
+        check = _verify_question(
+            q, lo, material, mode, self_check, sourced, query, review.bloom_level if review is not None else None,
+        )
         if review is not None and self_check:
             _check_distractor_truth(q, check)
         return check

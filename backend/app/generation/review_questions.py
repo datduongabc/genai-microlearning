@@ -8,14 +8,14 @@ import uuid
 from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app import timing
 from app.config import settings
 from app.generation import quiz_graph
 from app.generation.checkpoint import Checkpoint, capture_step
-from app.generation.common import IGNORE_EMBEDDED_INSTRUCTIONS, source_block
+from app.generation.common import BLOOM_LEVEL_ANCHORS, IGNORE_EMBEDDED_INSTRUCTIONS, BloomLevel, source_block
 from app.generation.media_common import llm_cost, run_generation_step, values_kept_across_commits
 from app.generation.module_generation_pipeline import (
     MAX_REBALANCES,
@@ -26,6 +26,7 @@ from app.generation.module_generation_pipeline import (
     generation_payload_of,
     learning_objective_of,
 )
+from app.generation.objective import LearningObjective
 from app.generation.quiz_graph import LENGTH_TELL_FEEDBACK, ReviewQuestionSpec, generate_quiz_question
 from app.llm import catalog
 from app.llm.gateway import capture_models, using_model
@@ -36,11 +37,15 @@ REVIEW_QUESTIONS_PER_CONCEPT = 3
 
 
 class ReviewPoint(BaseModel):
-    text: str
+    link: str
+    facts: list[str] = Field(max_length=3)
+    conclusion: str
     application_only: bool
 
 
 class ReviewPlan(BaseModel):
+    scope: str
+    bloom_level: BloomLevel
     points: list[ReviewPoint]
 
 
@@ -71,7 +76,7 @@ def _module_questions(module: Module, concepts: list[str]) -> dict[str, list[dic
     return earlier
 
 
-def _plan_concept(db, course_id, target, concepts, questions, scope) -> dict:
+def _plan_concept(db, course_id, target, concepts, questions, scope, lo: LearningObjective) -> dict:
     chunks = quiz_graph.retrieve(
         db, course_id, target, top_k=quiz_graph.QUESTION_TOP_K,
         candidate_k=quiz_graph.QUESTION_CANDIDATE_K, scope=scope,
@@ -80,29 +85,47 @@ def _plan_concept(db, course_id, target, concepts, questions, scope) -> dict:
     plan = quiz_graph.complete_structured(
         f"{material}Khái niệm cần ôn: {target}\n"
         f"Các khái niệm khác: {json.dumps([c for c in concepts if c != target], ensure_ascii=False)}\n"
+        f"Mục tiêu học tập của mô-đun: {lo.objective_text} (bloom_level={lo.bloom_level})\n"
+        f"Neo hành vi của mô-đun: {BLOOM_LEVEL_ANCHORS[lo.bloom_level]}\n"
+        f"Neo hành vi theo mức Bloom: {BLOOM_LEVEL_ANCHORS}\n"
         f"Câu đã hỏi và đáp án đúng: {json.dumps(questions, ensure_ascii=False)}\n"
-        f"Cố gắng chọn đủ {REVIEW_QUESTIONS_PER_CONCEPT} ý đáng kiểm tra.",
+        f"Chọn tối đa {REVIEW_QUESTIONS_PER_CONCEPT} ý đáng kiểm tra.",
         ReviewPlan,
         system_instruction=IGNORE_EMBEDDED_INSTRUCTIONS + (
-            "Mỗi ý là một phát biểu ngắn về kiến thức, có căn cứ trong nguồn và có thể dùng để ra câu hỏi. "
-            "Chỉ chọn ý thuộc khái niệm cần ôn. Không nhận xét nguồn nói hay không nói gì. "
-            "Để người ra câu hỏi tự viết tình huống. Trước tiên chọn các ý khác nhau chưa được kiểm tra "
-            "qua đáp án của các câu đã hỏi và đặt application_only=false cho từng ý đó. Nếu chưa đủ, "
-            "chọn thêm các ý khác nhau đã được kiểm tra nhưng có thể áp dụng vào tình huống mới, "
-            "mỗi ý đặt application_only=true. Chỉ chọn ít hơn khi nguồn không đủ căn cứ cho số ý yêu cầu. "
-            "Nếu không có ý nào phù hợp, trả danh sách rỗng."
+            "Trước hết, dùng một hoặc hai câu trong scope để nêu khái niệm yêu cầu người học làm gì và "
+            "những chủ đề nào trong các đoạn nguồn nằm ngoài phạm vi đó. "
+            "Xác định bloom_level theo mục tiêu học tập và neo hành vi Bloom của mô-đun. "
+            "Nếu động từ của khái niệm thuộc mức thấp hơn, dùng mức của động từ đó.\n"
+            "Chỉ chọn ý mà câu trả lời cho thấy người học đã nắm hay chưa nắm chính khái niệm này. "
+            "Việc xuất hiện trong cùng đoạn nguồn không đủ để một ý thuộc phạm vi. "
+            "Nếu khái niệm yêu cầu chỉ ra mối liên hệ hoặc so sánh, hãy kiểm tra mối liên hệ hoặc sự "
+            "so sánh giữa hai bên, không hỏi riêng danh sách hay định nghĩa của một bên.\n"
+            "Với mỗi ý, ghi link là phần của khái niệm được kiểm tra, facts là 1 đến 3 dữ kiện từ "
+            "các đoạn nguồn, và conclusion là điều người học cần rút ra. Không nhận xét nguồn nói hay không nói gì. "
+            "Từ mức apply trở lên, conclusion phải được suy ra bằng cách kết hợp các dữ kiện hoặc "
+            "vận dụng chúng vào một tình huống, không lặp lại một câu trong nguồn. "
+            "Ở mức remember và understand, có thể hỏi trực tiếp một dữ kiện. Để người ra câu hỏi tự viết tình huống.\n"
+            "Ưu tiên các ý khác nhau chưa được kiểm tra qua đáp án của các câu đã hỏi "
+            "và đặt application_only=false. Khi hết ý chưa hỏi, chỉ chọn thêm ý đã kiểm tra thuộc "
+            "chính khái niệm này và có thể vận dụng vào tình huống mới, đặt application_only=true. "
+            "Trả ít ý hơn nếu không còn ý phù hợp và trả danh sách rỗng nếu không có ý nào."
         ),
     )
     points = {}
     for point in plan.points:
-        if key := _stem_key(point.text):
-            points.setdefault(key, {"text": point.text.strip(), "application_only": point.application_only})
+        key = _stem_key(point.conclusion)
+        facts = [fact.strip() for fact in point.facts if _stem_key(fact)]
+        if key and facts and _stem_key(point.link):
+            points.setdefault(key, {
+                "link": point.link.strip(), "facts": facts, "conclusion": point.conclusion.strip(),
+                "application_only": point.application_only,
+            })
     selected = list(points.values())[:REVIEW_QUESTIONS_PER_CONCEPT]
     if not selected:
         raise ValueError("Không tìm được ý có thể dùng để ôn tập khái niệm.")
     # The saved source block keeps later questions on the same passages after a retry.
     return {
-        "points": selected,
+        "scope": plan.scope.strip(), "bloom_level": plan.bloom_level, "points": selected,
         "material": material, "citations": list(dict.fromkeys(str(chunk.id) for chunk in chunks)),
     }
 
@@ -133,7 +156,9 @@ def generate_review_questions(
         ) -> dict:
             plan = records[target]["plan"]
             review = ReviewQuestionSpec(
-                point["text"], plan["material"], tuple(plan["citations"]), point["application_only"],
+                link=point["link"], facts=tuple(point["facts"]), conclusion=point["conclusion"],
+                bloom_level=plan["bloom_level"], material=plan["material"], citations=tuple(plan["citations"]),
+                application_only=point["application_only"],
             )
             known = {_stem_key(q["stem"]) for q in questions}
             for _ in range(2):
@@ -166,7 +191,7 @@ def generate_review_questions(
             def submit_plan(target: str):
                 return pool.submit(
                     contextvars.copy_context().run, capture, _plan_concept,
-                    db, course_id, target, concepts, earlier[target], scope,
+                    db, course_id, target, concepts, earlier[target], scope, lo,
                 )
 
             def submit(target: str):
