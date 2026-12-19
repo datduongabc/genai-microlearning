@@ -10,6 +10,7 @@ import {
   getVideo,
   MAX_SCENES,
   publishVideo,
+  publishVideoToMoodle,
   renderVideo,
   reviseVideo,
   saveVideoScenes,
@@ -17,6 +18,7 @@ import {
   type VideoJob,
 } from '../api'
 import { AppShell } from '../components/AppShell'
+import { MediaMoodleSection } from '../components/MediaMoodleSection'
 import { RenderedVideo } from '../components/RenderedVideo'
 import { VideoSceneEditor } from '../components/VideoSceneEditor'
 import { formatMinutes } from '../lib/duration'
@@ -77,7 +79,7 @@ function VideoEditor({ id }: { id?: string }) {
   const [loadFailed, setLoadFailed] = useState(false)
   const [missing, setMissing] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [busy, setBusy] = useState<'save' | 'revise' | 'draw' | 'render' | 'publish' | 'delete' | 'reload' | null>(null)
+  const [busy, setBusy] = useState<'save' | 'revise' | 'draw' | 'render' | 'publish' | 'moodle' | 'delete' | 'reload' | null>(null)
   const [request, setRequest] = useState('')
   const [stale, setStale] = useState(false)
   // The one scene open for editing, by its draft key; the others are read as the learner sees them.
@@ -211,6 +213,7 @@ function VideoEditor({ id }: { id?: string }) {
   const titleProps = editorTitle('Video', saved.focus)
   const published = saved.published_at !== null
   const rendered = saved.rendered_version
+  const canGive = rendered !== null
   const jobRunning = runningJob !== null
   const seconds = estimatedSeconds(scenes)
   const overLong = seconds > saved.max_seconds
@@ -224,6 +227,16 @@ function VideoEditor({ id }: { id?: string }) {
       Về trang môn học
     </Link>
   )
+
+  async function putOnMoodle(sectionId: number | null) {
+    setBusy('moodle')
+    try {
+      follow(await publishVideoToMoodle(videoId, sectionId))
+      notifyDone('Đã có trên Moodle.')
+    } finally {
+      setBusy(null)
+    }
+  }
 
   async function remove() {
     if (!await confirmAction({ title: 'Xóa video này?', description: 'Slide, hình và giọng đã tạo bị xóa theo. Không thể khôi phục.', action: 'Xóa video', destructive: true })) return
@@ -526,13 +539,14 @@ function VideoEditor({ id }: { id?: string }) {
             <button
               type="button"
               onClick={() => void act('publish', () => publishVideo(videoId, !published), published ? 'Ngừng giao thất bại' : 'Giao video thất bại')}
-              disabled={busy !== null || (!published && rendered === null)}
+              disabled={busy !== null || (!published && !canGive)}
               className="ui-button"
             >
               {busy === 'publish' ? 'Đang xử lý…' : published ? 'Ngừng giao' : 'Giao cho sinh viên'}
             </button>
             {deleteButton}
           </div>
+          <MediaMoodleSection key={videoId} item={saved} disabled={busy !== null || !canGive} onPublish={putOnMoodle} />
           {rendered !== null && (
             <>
               {(saved.draft_version > rendered || dirty) && (

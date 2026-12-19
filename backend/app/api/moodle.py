@@ -4,7 +4,6 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -25,18 +24,14 @@ from app.export.lesson import (
 from app.generation.module_generation_pipeline import is_control
 from app.models import ComponentType, Course, Module, PublishedQuestion, User
 from app.moodle import client as moodle_client
-from app.moodle.accounts import require_course_author, require_moodle_user_id
+from app.moodle.accounts import require_moodle_user_id
 from app.moodle.errors import MOODLE_FAILURES, moodle_failure
+from app.moodle.publishing import SectionRequest, publish_section
 
 router = APIRouter(prefix="/modules", tags=["moodle"], dependencies=[Depends(get_current_user)])
 
 
-class PublishRequest(BaseModel):
-    """Use a stable Moodle section ID, 0 to append a section, or null for the general section."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    section_id: int | None = Field(default=None, ge=0, le=2**53 - 1)
+class PublishRequest(SectionRequest):
     # The lecturer confirmed that a module already on Moodle goes there a second time.
     republish: bool = False
 
@@ -116,16 +111,7 @@ def publish_to_moodle(
                 f"Lần xuất bản trước chưa hoàn tất. Hãy liên kết lại khóa học Moodle {checkpoint['course_id']} để tiếp tục."
             ))
 
-    section_id = payload.section_id
-    try:
-        require_course_author(db, current_user, course_id)
-        if section_id is None:
-            sections = moodle_client.get_course_sections(course_id)
-            section_id = next((section["id"] for section in sections if section["sectionnum"] == 0), None)
-            if section_id is None:
-                raise HTTPException(status_code=409, detail="Không tìm thấy chủ đề đã chọn trong khóa học Moodle.")
-    except MOODLE_FAILURES as e:
-        raise moodle_failure(e, db, course) from e
+    section_id = publish_section(db, current_user, course, course_id, payload.section_id)
 
     if checkpoint is not None and section_id != checkpoint["section_id"]:
         target = "Tạo chủ đề mới" if checkpoint["section_id"] == 0 else f"chủ đề Moodle #{checkpoint['section_id']}"

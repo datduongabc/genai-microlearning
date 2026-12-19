@@ -1,5 +1,6 @@
 import type { CaptionCue } from '../lib/captions'
 import { api } from './client'
+import { noticingRelink, type MediaMoodlePublication } from './moodle'
 import type { FlashcardSource } from './flashcards'
 import type { DownloadTarget } from './upload'
 
@@ -62,7 +63,7 @@ export interface VideoJob {
   status: 'queued' | 'running'
 }
 
-export interface VideoDetail extends VideoSummary {
+export interface VideoDetail extends VideoSummary, MediaMoodlePublication {
   scenes: VideoScene[]
   estimated_seconds: number
   max_seconds: number
@@ -185,6 +186,13 @@ export async function renderVideo(id: string) {
 
 export async function publishVideo(id: string, published: boolean) {
   const { data } = await api.post<VideoDetail>(`/videos/${id}/${published ? 'publish' : 'unpublish'}`)
+  return data
+}
+
+export async function publishVideoToMoodle(id: string, sectionId: number | null) {
+  const { data } = await noticingRelink(
+    api.post<VideoDetail>(`/videos/${id}/publish-to-moodle`, { section_id: sectionId }),
+  )
   return data
 }
 

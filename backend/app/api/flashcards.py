@@ -16,6 +16,7 @@ from app.generation.flashcards import MAX_CARDS, revise_flashcards
 from app.generation.limits import has_full_access, reserve_edit, reserve_generations
 from app.jobs.queue import enqueue_job
 from app.models import Course, Document, FlashcardSet, Job, JobType, MediaStatus, User
+from app.moodle.publishing import SectionRequest, media_moodle_detail, publish_media
 
 router = APIRouter(tags=["flashcards"], dependencies=[Depends(get_current_user)])
 
@@ -58,7 +59,7 @@ def card_sources(db: Session, card_set: FlashcardSet) -> list[list[dict]]:
 
 def _detail(db: Session, card_set: FlashcardSet) -> dict:
     cards = [card | {"sources": sources} for card, sources in zip(card_set.cards, card_sources(db, card_set), strict=True)]
-    return _summary(card_set) | {"cards": cards}
+    return _summary(card_set) | media_moodle_detail(db, card_set) | {"cards": cards}
 
 
 @router.post("/flashcard-sets")
@@ -194,13 +195,29 @@ def revise_cards(
     return _detail(db, card_set) | {"reply": reply, "changed": changed}
 
 
+def _require_publishable(card_set: FlashcardSet) -> None:
+    if card_set.status != MediaStatus.draft or not card_set.cards:
+        raise HTTPException(status_code=409, detail="Chỉ giao được bộ flashcard đã tạo xong và có ít nhất một thẻ.")
+
+
+@router.post("/flashcard-sets/{set_id}/publish-to-moodle")
+@limiter.limit("20/minute", key_func=user_or_address)
+def publish_flashcard_set_to_moodle(
+    request: Request, set_id: uuid.UUID, payload: SectionRequest = SectionRequest(),
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+):
+    card_set = owned_media(db, FlashcardSet, set_id, current_user, not_found="Không tìm thấy nội dung này.", lock=True)
+    _require_publishable(card_set)
+    publish_media(db, current_user, card_set, payload.section_id)
+    return _detail(db, card_set)
+
+
 @router.post("/flashcard-sets/{set_id}/publish")
 def publish_flashcard_set(
     set_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
 ):
     card_set = _owned_set(db, set_id, current_user, lock=True)
-    if card_set.status != MediaStatus.draft or not card_set.cards:
-        raise HTTPException(status_code=409, detail="Chỉ giao được bộ flashcard đã tạo xong và có ít nhất một thẻ.")
+    _require_publishable(card_set)
     if card_set.published_at is None:
         card_set.published_at = func.now()
     db.commit()

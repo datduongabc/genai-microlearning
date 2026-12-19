@@ -17,9 +17,11 @@ DB_PW=e2e-only-password
 MOODLE_TOKEN=e2etoken0000000000000000000000ab
 NET=lti-e2e
 API_PID=
+FRONTEND_PID=
 
 cleanup() {
   [[ -n "$API_PID" ]] && kill "$API_PID" 2>/dev/null || true
+  [[ -n "$FRONTEND_PID" ]] && kill "$FRONTEND_PID" 2>/dev/null || true
   docker rm -f lti-e2e-moodle lti-e2e-db >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
   rm -rf "$WORK"
@@ -53,6 +55,12 @@ docker exec lti-e2e-db psql -U postgres -qc "CREATE DATABASE moodle" -c "CREATE 
 docker exec lti-e2e-db psql -U postgres -d microlearning -qc "CREATE EXTENSION vector"
 
 echo "== Moodle (installing, a few minutes)"
+(
+  cd "$ROOT/frontend"
+  if [[ ! -d node_modules ]]; then npm ci; fi
+  exec npm run build
+) >"$WORK/frontend.log" 2>&1 &
+FRONTEND_PID=$!
 docker build -q -t do-an-moodle -f "$ROOT/devops/moodle/Dockerfile" "$ROOT" >/dev/null
 docker run -d --name lti-e2e-moodle --network "$NET" -p 58081:80 \
   -v "$ROOT/moodle:/var/www/html:ro" -v "$WORK/config.php:/var/www/html/config.php:ro" \
@@ -72,6 +80,14 @@ done
 docker exec -u www-data -e TOOL_URL=http://localhost:58000 -e TOOL_PUBLIC_KEY="$(cat "$WORK/tool.pub")" lti-e2e-moodle php /e2e/setup.php 2>/dev/null | grep '^{' > "$WORK/moodle.json"
 cat "$WORK/moodle.json"
 
+if ! wait "$FRONTEND_PID"; then
+  FRONTEND_PID=
+  cat "$WORK/frontend.log" >&2
+  echo "Không dựng được frontend cho kiểm thử LTI." >&2
+  exit 1
+fi
+FRONTEND_PID=
+
 echo "== Backend"
 export DATABASE_URL=postgresql+psycopg://postgres:$DB_PW@localhost:55434/microlearning
 export APP_RUNTIME_DATABASE_URL=postgresql+psycopg://app_runtime:e2e-runtime-pw@localhost:55434/microlearning
@@ -80,6 +96,7 @@ export SECRET_KEY=e2e-secret-key-not-for-production-000000 PUBLIC_URL=http://loc
 LTI_PRIVATE_KEY="$(cat "$WORK/tool.pem")"
 export LTI_PRIVATE_KEY
 export MOODLE_BASE_URL=http://localhost:58081 MOODLE_WWWROOT=http://localhost:58081 MOODLE_TOKEN
+export UPLOAD_STORE=local UPLOAD_STORAGE_DIR="$WORK/uploads"
 # Blank, so that devops/.env's real keys are never used by this run.
 export OPENROUTER_API_KEY='' GEMINI_API_KEY='' TYPESAFE_API_KEY='' LLM_GATEWAY_KEY=''
 cd "$ROOT/backend"
@@ -151,6 +168,8 @@ uv run playwright install chromium --only-shell
 PYTHONPATH=. uv run python "$HERE/quiz_results.py" "$COURSE_ID" \
   "$(jq -r .user.id <<<"$COTEACHER")" "$(jq -r .user.id <<<"$STUDENT")" \
   || { echo "quiz results check failed" >&2; exit 1; }
+
+PYTHONPATH=. uv run python "$HERE/media.py" "$COURSE_ID" "$(jq -r .user.id <<<"$COTEACHER")" "$(j course_id)"
 
 echo "== Student taken out of the Moodle course: out of the course here at the next roster check"
 docker exec -u www-data lti-e2e-moodle php /e2e/unenrol.php e2estudent

@@ -3,36 +3,31 @@ import { useCourseCrumbs } from '../lib/useCourseCrumbs'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { Ellipsis, Pencil } from 'lucide-react'
 import { AppShell } from '../components/AppShell'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu'
-import { MoodleAccountSection, type MoodleAccountState } from '../components/MoodleAccountSection'
+import { PublishToMoodleSection } from '../components/PublishToMoodleSection'
 import { confirmAction } from '../lib/confirm'
 import { notifyDone, notifyFailed } from '../lib/notify'
 import { useLeaveGuard } from '../lib/useLeaveGuard'
 import {
   chatEditSchema,
   moduleTitleSchema,
-  publishToMoodleSchema,
   type ChatEditFormValues,
   type ModuleTitleFormValues,
-  type PublishToMoodleFormValues,
 } from '../lib/formSchemas'
 import {
   apiErrorMessage,
   chatEditModule,
   confirmContentReview,
   getLatestModuleChat,
-  getMoodleSections,
   getModule,
   publishToMoodle,
   startNewModuleChat,
   updateModuleTitle,
   type ModuleChatMessage,
   type ModuleDetail,
-  type MoodleSection,
-  type PublishToMoodleResult,
 } from '../api'
 import { ComponentCard, ScormDownload } from '../components/ModuleParts'
 import { COMPONENT_LABEL, explanationsByQuestion, SAVE_FAILED, SourceContext, type OpenedSource } from '../lib/moduleParts'
@@ -231,7 +226,7 @@ function ModulePreview({ moduleId }: { moduleId?: string }) {
             {!module.is_control && module.content_review && (
               <ContentReviewNotice module={module} reason={module.content_review} onConfirmed={refresh} />
             )}
-            {!module.is_control && <div id="part-publish"><PublishToMoodleSection
+            {!module.is_control && <div id="part-publish"><ModuleMoodleSection
               moduleId={module.id}
               courseId={module.course_id}
               moodleCourseId={module.moodle_course_id}
@@ -394,7 +389,7 @@ function ModuleChatPanel({ module, onSaved }: { module: ModuleDetail; onSaved: (
   </section>
 }
 
-function PublishToMoodleSection({
+function ModuleMoodleSection({
   moduleId,
   courseId,
   moodleCourseId,
@@ -410,151 +405,35 @@ function PublishToMoodleSection({
   // The other way out, for an LMS the system is not linked to: on the right of the publish action.
   scorm: React.ReactNode
 }) {
-  const [result, setResult] = useState<PublishToMoodleResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [sections, setSections] = useState<MoodleSection[]>([])
-  const [authorizedCourse, setAuthorizedCourse] = useState<string | null>(null)
-  // Goes up after a failed publish, so Moodle access is checked again: the form comes back when
-  // the refusal was the module's (a question to review) and stays away when access was lost.
-  const [accessCheck, setAccessCheck] = useState(0)
-  const courseScope = `${courseId}:${moodleCourseId}`
-  const canPublish = authorizedCourse === courseScope
-  const {
-    register,
-    handleSubmit,
-    control,
-    getValues,
-    setValue,
-    formState: { isSubmitting: publishing },
-  } = useForm<PublishToMoodleFormValues>({
-    resolver: zodResolver(publishToMoodleSchema),
-    defaultValues: { sectionId: 0, addNewSection: false },
-  })
-  const addNewSection = useWatch({ control, name: 'addNewSection' })
-  // When Moodle itself cannot be reached, the account section above already says so; the failed
-  // section list is the same failure and would repeat the message under it.
-  const [account, setAccount] = useState<MoodleAccountState>('unknown')
-  const accountFailed = account === 'unknown' || account === 'unavailable'
+  const [complete, setComplete] = useState(false)
 
-  useEffect(() => {
-    // Sections come from Moodle through the lecturer's linked account: until the account answers,
-    // or when this environment has no Moodle at all (AWS, LTI only), asking would only fail, and
-    // every page view would count a server error against the API's 5xx alarm.
-    if (moodleCourseId === null || accountFailed) return
-    let cancelled = false
-    getMoodleSections(courseId).then(
-      (list) => {
-        if (cancelled) return
-        setSections(list)
-        if (!list.some((section) => section.id === getValues('sectionId'))) {
-          setValue('sectionId', list[0]?.id ?? 0)
-        }
-        setAuthorizedCourse(courseScope)
-      },
-      (err) => {
-        if (cancelled) return
-        setAuthorizedCourse(null)
-        setSections([])
-        setError(apiErrorMessage(err, 'Không tải được danh sách phần học Moodle'))
-        void onRefresh().catch(() => {})
-      },
-    )
-    return () => { cancelled = true }
-  }, [courseId, moodleCourseId, courseScope, onRefresh, accountFailed, accessCheck, getValues, setValue])
-
-  // Asked before the form submits, so the button does not read "Đang xuất bản…" while the question is open.
-  async function confirmThenPublish(event: React.FormEvent) {
-    event.preventDefault()
-    if (publishedAt && !(await confirmAction({
-      title: 'Xuất bản lại lên Moodle?',
-      description: 'Khóa học Moodle sẽ có thêm một sách nội dung và các bài kiểm tra mới, bản cũ vẫn giữ nguyên.',
-      action: 'Xuất bản lại',
-    }))) return
-    await handleSubmit(handlePublish)()
-  }
-
-  async function handlePublish({ sectionId, addNewSection }: PublishToMoodleFormValues) {
-    setResult(null)
-    try {
-      const target = addNewSection ? 0 : sectionId || null
-      const published = await publishToMoodle(moduleId, target, publishedAt !== null)
-      setResult(published)
-      notifyDone(`Đã tạo trên khóa học Moodle #${published.moodle_course_id}: sách nội dung${published.practice_cmid ? ', bài luyện tập' : ''}${published.quiz_cmid ? ', quiz' : ''}.`)
-    } catch (err) {
-      setAuthorizedCourse(null)
-      setAccessCheck((n) => n + 1)
-      notifyFailed(apiErrorMessage(err, 'Xuất bản lên Moodle thất bại'))
-      await onRefresh().catch(() => {})
-    }
-  }
-
-  if (moodleCourseId === null) {
-    return (
-      <section className="module-publish" aria-labelledby="publish-title">
-        <h2 id="publish-title" className="module-part-title">Xuất bản</h2>
-        <div className="publish-actions">
-          <p className="text-sm muted">
-            Môn học này chưa liên kết với Moodle.{' '}
-            <Link to={`/courses/${courseId}`} className="link-action">
-              Liên kết ở trang môn học
-            </Link>
-          </p>
-          {scorm}
-        </div>
-        {error && <p role="alert" className="mt-3 text-sm danger-text">{error}</p>}
-      </section>
-    )
+  async function publish(sectionId: number | null) {
+    setComplete(false)
+    const published = await publishToMoodle(moduleId, sectionId, publishedAt !== null)
+    setComplete(true)
+    notifyDone(`Đã tạo trên khóa học Moodle #${published.moodle_course_id}: sách nội dung${published.practice_cmid ? ', bài luyện tập' : ''}${published.quiz_cmid ? ', quiz' : ''}.`)
   }
 
   return (
-    <section className="module-publish" aria-labelledby="publish-title">
-      <h2 id="publish-title" className="module-part-title">Xuất bản</h2>
-      <MoodleAccountSection onStatus={setAccount} />
-      {canPublish ? <form onSubmit={confirmThenPublish} noValidate>
-      {!addNewSection && sections.length > 0 && (
-        <div className="mt-4 mb-3 flex items-center gap-2 text-sm muted">
-          <label htmlFor="publish-section">Chủ đề trên Moodle:</label>
-          <select
-            id="publish-section"
-            {...register('sectionId', { valueAsNumber: true })}
-            disabled={result !== null}
-            className="ui-select"
-          >
-            {sections.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name || `Chủ đề ${s.sectionnum}`}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-      <label className="mb-4 flex items-center gap-2 text-sm muted">
-        <input
-          type="checkbox"
-          {...register('addNewSection')}
-          disabled={result !== null}
-        />
-        Tạo chủ đề mới
-      </label>
-
-      <div className="publish-actions">
-        <button
-          type="submit"
-          disabled={publishing || result !== null}
-          className="ui-button primary"
-        >
-          {publishing ? 'Đang xuất bản…' : result !== null ? 'Đã xuất bản lên Moodle' : publishedAt ? 'Xuất bản lại' : 'Xuất bản lên Moodle'}
-        </button>
-        {scorm}
-      </div>
-      </form> : <div className="publish-actions mt-4"><span />{scorm}</div>}
-
-      {publishedAt && !result && (
+    <PublishToMoodleSection
+      title="Xuất bản"
+      courseId={courseId}
+      moodleCourseId={moodleCourseId}
+      onRefresh={onRefresh}
+      onPublish={publish}
+      beforePublish={publishedAt ? () => confirmAction({
+        title: 'Xuất bản lại lên Moodle?',
+        description: 'Khóa học Moodle sẽ có thêm một sách nội dung và các bài kiểm tra mới, bản cũ vẫn giữ nguyên.',
+        action: 'Xuất bản lại',
+      }) : undefined}
+      completed={complete}
+      action={complete ? 'Đã xuất bản lên Moodle' : publishedAt ? 'Xuất bản lại' : 'Xuất bản lên Moodle'}
+      pendingAction="Đang xuất bản…"
+      alternative={scorm}
+      footer={publishedAt && !complete && (
         <p className="mt-3 text-sm muted">Đã xuất bản lên Moodle lúc {new Date(publishedAt).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}.</p>
       )}
-
-      {error && !(accountFailed && !canPublish) && <p className="mt-3 text-sm danger-text">{error}</p>}
-    </section>
+    />
   )
 }
 

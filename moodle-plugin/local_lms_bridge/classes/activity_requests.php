@@ -35,6 +35,7 @@ final class activity_requests {
                 self::require_live_activities($book);
                 $sectionid = (int) $book->sectionid;
             }
+            $saved = null;
             if ($requestid !== '') {
                 $acknowledged = $params['acknowledgedcmids'] ?? [];
                 $saved = $DB->get_record('local_lms_bridge_exports', ['requestid' => $requestid]);
@@ -42,11 +43,20 @@ final class activity_requests {
                     if ((int) $saved->courseid !== $courseid || $saved->kind !== $kind) {
                         throw new \invalid_parameter_exception('requestid is already used for another activity');
                     }
-                    self::require_live_activities($saved, $acknowledged);
-                    if ($sectionid !== 0 && (int) $saved->sectionid !== $sectionid) {
-                        throw new \invalid_parameter_exception('requestid is already used for another section');
+                    if ($kind === 'lti') {
+                        // The activity belongs to the item and course even after the teacher moves it.
+                        if ($DB->record_exists('course_modules', [
+                            'id' => $saved->cmid, 'course' => $courseid, 'deletioninprogress' => 0,
+                        ])) {
+                            return (int) $saved->cmid;
+                        }
+                    } else {
+                        self::require_live_activities($saved, $acknowledged);
+                        if ($sectionid !== 0 && (int) $saved->sectionid !== $sectionid) {
+                            throw new \invalid_parameter_exception('requestid is already used for another section');
+                        }
+                        return (int) $saved->cmid;
                     }
-                    return (int) $saved->cmid;
                 }
                 if ($acknowledged) {
                     throw new \moodle_exception('publishactivitymissing', 'local_lms_bridge');
@@ -74,13 +84,19 @@ final class activity_requests {
                     if ($sectionid > 0 && $actualsection !== $sectionid) {
                         throw new \invalid_parameter_exception('Moodle section changed during activity creation');
                     }
-                    $DB->insert_record('local_lms_bridge_exports', (object) [
+                    $receipt = (object) [
                         'requestid' => $requestid,
                         'courseid' => $courseid,
                         'sectionid' => $actualsection,
                         'kind' => $kind,
                         'cmid' => $cmid,
-                    ]);
+                    ];
+                    if ($saved) {
+                        $receipt->id = $saved->id;
+                        $DB->update_record('local_lms_bridge_exports', $receipt);
+                    } else {
+                        $DB->insert_record('local_lms_bridge_exports', $receipt);
+                    }
                 }
                 $transaction->allow_commit();
             } catch (\Throwable $e) {

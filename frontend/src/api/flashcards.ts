@@ -1,4 +1,5 @@
 import { api } from './client'
+import { noticingRelink, type MediaMoodlePublication } from './moodle'
 
 // A passage a card cites, as the server resolved it from the card's chunk id.
 export interface FlashcardSource {
@@ -35,7 +36,7 @@ export interface FlashcardSetSummary {
   draft_version: number
 }
 
-export interface FlashcardSetDetail extends FlashcardSetSummary {
+export interface FlashcardSetDetail extends FlashcardSetSummary, MediaMoodlePublication {
   cards: FlashcardCard[]
 }
 
@@ -83,6 +84,13 @@ export async function reviseFlashcardSet(id: string, draftVersion: number, messa
 
 export async function publishFlashcardSet(id: string, published: boolean) {
   const { data } = await api.post<FlashcardSetDetail>(`/flashcard-sets/${id}/${published ? 'publish' : 'unpublish'}`)
+  return data
+}
+
+export async function publishFlashcardSetToMoodle(id: string, sectionId: number | null) {
+  const { data } = await noticingRelink(
+    api.post<FlashcardSetDetail>(`/flashcard-sets/${id}/publish-to-moodle`, { section_id: sectionId }),
+  )
   return data
 }
 

@@ -11,11 +11,13 @@ import {
   getFlashcardSet,
   MAX_FLASHCARDS,
   publishFlashcardSet,
+  publishFlashcardSetToMoodle,
   reviseFlashcardSet,
   saveFlashcards,
   type FlashcardSetDetail,
 } from '../api'
 import { AppShell } from '../components/AppShell'
+import { MediaMoodleSection } from '../components/MediaMoodleSection'
 import { AutoGrowTextarea } from '../components/AutoGrowTextarea'
 import { CitationMarkers } from '../components/CitationMarkers'
 import { editorTitle } from '../lib/editorTitle'
@@ -45,7 +47,7 @@ function FlashcardEditor({ id }: { id?: string }) {
   const [loadFailed, setLoadFailed] = useState(false)
   const [missing, setMissing] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [busy, setBusy] = useState<'save' | 'publish' | 'delete' | 'revise' | null>(null)
+  const [busy, setBusy] = useState<'save' | 'publish' | 'moodle' | 'delete' | 'revise' | null>(null)
   const [request, setRequest] = useState('')
 
   // The first load, and the retry after a failed one. A result that arrives after the page has
@@ -118,6 +120,7 @@ function FlashcardEditor({ id }: { id?: string }) {
   const titleProps = editorTitle('Flashcard', saved.focus)
   const published = saved.published_at !== null
   const cards = saved.cards
+  const canGive = editing === null && cards.length > 0
   const full = cards.length >= MAX_FLASHCARDS
   const kept = (list: FlashcardSetDetail['cards']) => list.map(({ front, back, citations }) => ({ front, back, citations }))
 
@@ -171,6 +174,16 @@ function FlashcardEditor({ id }: { id?: string }) {
       notifyDone(published ? 'Đã ngừng giao bộ flashcard.' : 'Đã giao bộ flashcard cho sinh viên.')
     } catch (err) {
       notifyFailed(apiErrorMessage(err, published ? 'Ngừng giao thất bại' : 'Giao bộ flashcard thất bại'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function putOnMoodle(sectionId: number | null) {
+    setBusy('moodle')
+    try {
+      setSaved(await publishFlashcardSetToMoodle(setId, sectionId))
+      notifyDone('Đã có trên Moodle.')
     } finally {
       setBusy(null)
     }
@@ -310,13 +323,14 @@ function FlashcardEditor({ id }: { id?: string }) {
             type="button"
             onClick={togglePublished}
             // A card open for editing would not reach the learners, and an empty set has nothing to learn.
-            disabled={busy !== null || (!published && (editing !== null || cards.length === 0))}
+            disabled={busy !== null || (!published && !canGive)}
             className="ui-button primary"
           >
             {busy === 'publish' ? 'Đang xử lý…' : published ? 'Ngừng giao' : 'Giao cho sinh viên'}
           </button>
           {deleteButton}
         </div>
+        <MediaMoodleSection key={setId} item={saved} disabled={busy !== null || !canGive} onPublish={putOnMoodle} />
       </div>
     </AppShell>
   )

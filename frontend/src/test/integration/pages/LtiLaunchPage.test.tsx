@@ -27,6 +27,8 @@ function renderAt(hash: string) {
         <Route path="/lti/launch" element={<LtiLaunchPage />} />
         <Route path="/courses/:courseId" element={<p>course page</p>} />
         <Route path="/learn/:courseId" element={<p>learner chat</p>} />
+        <Route path="/learn/course-1/flashcards/:id" element={<p>learner flashcards</p>} />
+        <Route path="/learn/course-1/videos/:id" element={<p>learner video</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -50,6 +52,28 @@ describe('LtiLaunchPage', () => {
     renderAt('#code=abc123')
 
     await waitFor(() => expect(screen.getByText('learner chat')).toBeInTheDocument())
+  })
+
+  it.each([
+    { owner: true, kind: 'flashcards', page: 'learner flashcards' },
+    { owner: false, kind: 'videos', page: 'learner video' },
+  ])('opens the item for owner=$owner', async ({ owner, kind, page }) => {
+    loginWithLaunchCode.mockResolvedValue({ courseId: 'course-1', owner })
+    renderAt(`#code=abc123&item=${kind}/682ecb3b-7746-43a7-ae14-8f3322e064df`)
+    expect(await screen.findByText(page)).toBeInTheDocument()
+    expect(window.location.hash).toBe('')
+  })
+
+  it.each([
+    'videos/no-uuid',
+    'modules/682ecb3b-7746-43a7-ae14-8f3322e064df',
+    'Flashcards/682ecb3b-7746-43a7-ae14-8f3322e064df',
+    'videos/682ecb3b-7746-43a7-ae14-8f3322e064df%0A',
+    'videos/682ecb3b-7746-43a7-ae14-8f3322e064df/extra',
+  ])('opens the course when the item is malformed (%s)', async (item) => {
+    loginWithLaunchCode.mockResolvedValue({ courseId: 'course-1', owner: false })
+    renderAt(`#code=abc123&item=${item}`)
+    expect(await screen.findByText('learner chat')).toBeInTheDocument()
   })
 
   it('shows what the server said when the code is refused', async () => {

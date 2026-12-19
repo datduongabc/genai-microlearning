@@ -28,6 +28,13 @@ $functions = [
         'capabilities' => 'local/lms_bridge:use',
     ],
 
+    'local_lms_bridge_create_lti' => [
+        'classname' => 'local_lms_bridge\external\create_lti',
+        'methodname' => 'execute',
+        'description' => 'Create an LTI activity for a flashcard set or video',
+        'type' => 'write',
+        'capabilities' => 'local/lms_bridge:use',
+    ],
     'local_lms_bridge_create_book' => [
         'classname'    => 'local_lms_bridge\external\create_book',
         'methodname'   => 'execute',
@@ -58,6 +65,7 @@ $services = [
             'local_lms_bridge_request_link',
             'local_lms_bridge_link_status',
             'local_lms_bridge_create_book',
+            'local_lms_bridge_create_lti',
             'local_lms_bridge_create_quiz',
             'local_lms_bridge_quiz_results',
             'core_course_get_courses',

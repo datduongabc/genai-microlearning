@@ -671,3 +671,21 @@ def test_a_concurrent_first_launch_is_refused_and_leaves_nothing(lms, monkeypatc
     assert "mở lại hoạt động" in response.text
     with SessionLocal() as db:
         assert db.scalar(select(LtiIdentity).where(LtiIdentity.platform_id == lms.platform_id)) is None
+
+
+@pytest.mark.parametrize(("custom", "expected"), [
+    ({"item": "flashcards/00000000-0000-0000-0000-000000000001"}, "flashcards/00000000-0000-0000-0000-000000000001"),
+    ({"item": "videos/00000000-0000-0000-0000-000000000002"}, "videos/00000000-0000-0000-0000-000000000002"),
+    ({"item": "videos/00000000-0000-0000-0000-000000000002\n"}, None),
+    ({"item": "videos/../not-an-item"}, None),
+    ({"item": ["videos/00000000-0000-0000-0000-000000000002"]}, None),
+    ("item=videos/00000000-0000-0000-0000-000000000002", None),
+    (None, None),
+])
+def test_custom_media_item_only_changes_the_launch_destination(lms, custom, expected):
+    response = launch(lms, **{lti.CLAIM + "custom": custom})
+
+    assert response.status_code == 303, response.text
+    fragment = parse_qs(urlparse(response.headers["location"]).fragment)
+    assert fragment.get("item") == ([expected] if expected else None)
+    assert trade(response).json()["course_id"] == fragment["course"][0]

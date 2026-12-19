@@ -484,6 +484,9 @@ label.ui-button:focus-within { outline:2px solid var(--border-focus); outline-of
 .module-publish { margin-top:24px; padding:24px 40px 28px; background:var(--bg-surface); border:1px solid var(--border-default); border-radius:var(--radius-sm); }
 .module-publish .module-part-title { margin-bottom:12px; }
 .publish-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+:is(.flashcard-editor, .video-editor) .module-publish { width:100%; margin-top:0; }
+:is(.flashcard-editor, .video-editor) .moodle-publish-topic { flex-wrap:wrap; }
+:is(.flashcard-editor, .video-editor) .moodle-publish-topic select { max-width:100%; min-width:0; }
 @media(max-width:960px) { .module-publish { padding:20px; } }
 .account-empty { padding:16px 24px; font-size:14px; line-height:20px; color:var(--text-secondary); }
 

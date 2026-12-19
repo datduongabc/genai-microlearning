@@ -48,6 +48,7 @@ from app.jobs.file_deletions import schedule_file_deletions
 from app.jobs.queue import enqueue_job
 from app.llm.media import DEFAULT_IMAGE_MODEL, DEFAULT_VOICE, IMAGE_MODELS, VOICES
 from app.models import Course, Document, Job, JobStatus, JobType, MediaStatus, User, Video
+from app.moodle.publishing import SectionRequest, media_moodle_detail, publish_media
 from app.storage import media_keys_for_video, media_store
 from app.video.illustrations import scenes_to_draw
 from app.video.render import lost_pictures, rendered_captions
@@ -177,7 +178,7 @@ def _detail(db: Session, video: Video) -> dict:
     scenes = [Scene.model_validate(s) for s in video.scenes]
     passages = chunk_passages(db, video.document_id, (c for s in scenes for c in _cited(s)))
     job = _job_in_flight(db, video)
-    return _summary(video) | {
+    return _summary(video) | media_moodle_detail(db, video) | {
         "scenes": [_scene_out(s, passages) for s in scenes],
         "estimated_seconds": round(estimated_seconds(scenes), 1),
         "max_seconds": MAX_SECONDS,
@@ -565,11 +566,27 @@ def get_video(video_id: uuid.UUID, db: Session = Depends(get_db), current_user: 
     return _detail(db, _owned_video(db, video_id, current_user))
 
 
+def _require_publishable(video: Video) -> None:
+    if video.rendered_version is None or video.video_key is None:
+        raise HTTPException(status_code=409, detail="Chỉ giao được video đã dựng xong.")
+
+
+@router.post("/videos/{video_id}/publish-to-moodle")
+@limiter.limit("20/minute", key_func=user_or_address)
+def publish_video_to_moodle(
+    request: Request, video_id: uuid.UUID, payload: SectionRequest = SectionRequest(),
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+):
+    video = owned_media(db, Video, video_id, current_user, not_found="Không tìm thấy nội dung này.", lock=True)
+    _require_publishable(video)
+    publish_media(db, current_user, video, payload.section_id)
+    return _detail(db, video)
+
+
 @router.post("/videos/{video_id}/publish")
 def publish_video(video_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     video = _owned_video(db, video_id, current_user, lock=True)
-    if video.rendered_version is None or video.video_key is None:
-        raise HTTPException(status_code=409, detail="Chỉ giao được video đã dựng xong.")
+    _require_publishable(video)
     if video.published_at is None:
         video.published_at = func.now()
     db.commit()

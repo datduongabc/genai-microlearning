@@ -6,12 +6,9 @@ import sys
 from uuid import UUID
 
 import httpx
-from app.auth.security import create_access_token
 from app.db import SessionLocal
 from app.models import (
     ComponentType,
-    Document,
-    DocumentStatus,
     Module,
     ModuleComponent,
     PublishedQuestion,
@@ -20,6 +17,7 @@ from app.models import (
     QuizResultCursor,
 )
 from app.moodle.results import sync_quiz_results
+from helpers import TOOL, login, owner_headers, seed_document
 from playwright.sync_api import expect, sync_playwright
 from sqlalchemy import select
 
@@ -33,9 +31,7 @@ PRACTICE = (("Đơn vị nào thực thi lệnh?", ["Bộ xử lý", "Ổ đĩa"
 
 def seed_module(course_id: UUID) -> UUID:
     with SessionLocal.begin() as db:
-        document = Document(course_id=course_id, filename="he-dieu-hanh-e2e.txt", status=DocumentStatus.embedded)
-        db.add(document)
-        db.flush()
+        document = seed_document(db, course_id, "he-dieu-hanh-e2e.txt")
         module = Module(course_id=course_id, document_id=document.id, title="Hệ điều hành thực hành")
         module.components.append(ModuleComponent(
             type=ComponentType.content,
@@ -58,12 +54,7 @@ def submit_quiz(cmid: int) -> int:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page()
-        page.goto(f"{moodle}/login/index.php")
-        page.locator("#username").fill("e2estudent")
-        page.locator("#password").fill(os.environ.get("E2E_USER_PASSWORD", "E2e-user-pass-1!"))
-        page.locator("#loginbtn").click()
-        # Polls the address, and names the page it is stuck on, where waiting for one navigation event does not.
-        expect(page).not_to_have_url(re.compile("/login/"), timeout=30_000)
+        login(page)
 
         page.goto(f"{moodle}/mod/quiz/view.php?id={cmid}")
         page.locator(".quizstartbuttondiv [type=submit]").click()
@@ -80,11 +71,11 @@ def submit_quiz(cmid: int) -> int:
                 print(f"Question {position}: {choices[chosen]} (creation index {chosen})")
             form.locator('input[name="next"]').click()
 
-        page.wait_for_url(re.compile(r"/mod/quiz/summary\.php\?"))
+        expect(page, "Mở trang tóm tắt bài làm").to_have_url(re.compile(r"/mod/quiz/summary\.php\?"))
         page.locator("#frm-finishattempt button[type=submit]").click()
         confirmation = page.get_by_role("dialog").locator('button[data-action="save"]')
         confirmation.click()
-        page.wait_for_url(re.compile(r"/mod/quiz/(review|view)\.php\?"))
+        expect(page, "Mở trang kết quả bài làm").to_have_url(re.compile(r"/mod/quiz/(review|view)\.php\?"))
         return attempt_id
 
 
@@ -104,8 +95,8 @@ def answers_for(student_id: UUID) -> list[tuple]:
 def main(course_id: UUID, owner_id: UUID, student_id: UUID) -> None:
     module_id = seed_module(course_id)
     response = httpx.post(
-        f"http://localhost:58000/api/modules/{module_id}/publish-to-moodle",
-        headers={"Authorization": f"Bearer {create_access_token(owner_id)}"},
+        f"{TOOL}/api/modules/{module_id}/publish-to-moodle",
+        headers=owner_headers(owner_id),
         json={},
         timeout=120,
     )
