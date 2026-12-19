@@ -56,7 +56,7 @@ export function ModuleReviewSection({ moduleId }: { moduleId: string }) {
       ) : (
         <>
           {saved ? <p role="alert" className="text-sm danger-text">{saved.error || REVIEW_GENERATION_FAILED}</p> :
-            <p className="text-sm">Tạo 3 câu cho mỗi khái niệm để sinh viên luyện lại phần còn yếu, không tính điểm.</p>}
+            <p className="text-sm">Tạo tối đa 3 câu cho mỗi khái niệm để sinh viên luyện lại phần còn yếu, không tính điểm.</p>}
           <button type="button" className="ui-button primary mt-3" onClick={generate} disabled={busy}>
             {busy ? 'Đang xử lý…' : saved ? 'Xóa và tạo lại' : 'Tạo câu hỏi ôn tập'}
           </button>

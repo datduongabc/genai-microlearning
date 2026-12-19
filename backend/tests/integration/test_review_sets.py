@@ -9,13 +9,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
+from app import timing
 from app.auth.security import create_access_token
 from app.config import settings
 from app.db import RequestSessionLocal, SessionLocal, WorkerSessionLocal
 from app.generation import quiz_graph, review_questions
 from app.jobs.queue import LostJob, execute_job_step, handle_job_error
 from app.llm import catalog
-from app.llm.gateway import requested_model
+from app.llm.gateway import replay_models, requested_model
 from app.main import app
 from app.models import (
     Chunk,
@@ -147,6 +148,15 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
         chunks = [db.get(Chunk, chunk_id) for chunk_id in reversed(world.chunks)]
         db.expunge_all()
     queries, prompts = [], defaultdict(list)
+    planned = {
+        CONCEPTS[0]: ["Ý thứ nhất"],
+        CONCEPTS[1]: ["Ý thứ nhất", "Ý thứ hai"],
+        CONCEPTS[2]: [" ", " Ý thứ nhất ", "ý THỨ nhất!", "Ý thứ hai", "Ý thứ ba", "Ý thứ tư"],
+        CONCEPTS[3]: ["Áp dụng vào tình huống mới"],
+    }
+    selected = [["Ý thứ nhất"], ["Ý thứ nhất", "Ý thứ hai"],
+                ["Ý thứ nhất", "Ý thứ hai", "Ý thứ ba"], ["Áp dụng vào tình huống mới"]]
+    calls = Counter()
 
     def retrieve(db, course_id, query, *, scope, **kwargs):
         assert course_id == world.course and scope.document_id == world.document
@@ -154,6 +164,18 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
         return chunks
 
     def model(prompt, schema, system_instruction, **kwargs):
+        calls[schema] += 1
+        timing.record("llm", 0, cost_usd=0.001, prompt_tokens=2, completion_tokens=1)
+        replay_models([{"requested_alias": requested_model(), "served_model": schema.__name__}])
+        if schema is review_questions.ReviewPlan:
+            target = prompt.split("Khái niệm cần ôn: ", 1)[1].splitlines()[0]
+            assert all(chunk.content in prompt for chunk in chunks)
+            assert json.dumps([c for c in CONCEPTS if c != target], ensure_ascii=False) in prompt
+            assert "Câu hỏi quiz?" in prompt and BALANCED.choices[1] in prompt
+            assert "Câu hỏi thực hành?" in prompt and BALANCED.choices[2] in prompt
+            return schema(points=planned[target], application_only=target == CONCEPTS[3])
+        if schema is quiz_graph.DistractorTruthReview:
+            return schema(distractors=[{"is_correct": False, "reason": "Sai"}] * 3)
         if schema is not quiz_graph.QuizQuestion:
             return answer(schema, _graph_review())
         assert requested_model() == "gemini-flash"
@@ -163,7 +185,8 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
         assert "Đáp án đúng phải nêu một sự thật được tài liệu xác nhận." in prompt
         assert 'Câu hỏi, các phương án và lời giải thích không được nhắc đến "tài liệu" hay "nguồn".' in prompt
         assert "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập." in prompt
-        target = queries[-1]
+        assert all(chunk.content in prompt for chunk in chunks)
+        target = prompt.split("ĐIỀU CẦN KIỂM: ", 1)[1].splitlines()[0]
         prompts[target].append(prompt)
         return BALANCED.model_copy(update={"stem": f"{target} tình huống {len(prompts[target])}?"})
 
@@ -171,13 +194,21 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
     monkeypatch.setattr(quiz_graph, "complete_structured", model)
     run(job_id)
     assert set(prompts) == set(CONCEPTS)
+    assert Counter(queries) == Counter(CONCEPTS)
+    assert calls == {
+        review_questions.ReviewPlan: 4, quiz_graph.QuizQuestion: 7, quiz_graph.OptionReview: 7,
+        quiz_graph.GroundednessAnswerabilityCheck: 7, quiz_graph.DistractorTruthReview: 7,
+    }
+    points_by_target = dict(zip(CONCEPTS, selected, strict=True))
     for target, calls in prompts.items():
-        assert len(calls) == 3
+        assert len(calls) == len(points_by_target[target])
         module_questions = {"Câu hỏi thực hành?": BALANCED.choices[2]}
         if target == CONCEPTS[0]:
             module_questions["Câu hỏi quiz?"] = BALANCED.choices[1]
         review_history = []
         for i, prompt in enumerate(calls, 1):
+            assert f"Ý đã chọn cho câu ôn tập này: {points_by_target[target][i - 1]}" in prompt
+            assert ("Riêng câu này" in prompt) == (target == CONCEPTS[3])
             history = json.loads(prompt.split("\nCác câu đã hỏi về mục tiêu này và đáp án đúng: ", 1)[1].splitlines()[0])
             assert {q["stem"]: q["answer"] for q in history[:len(module_questions)]} == module_questions
             assert history[len(module_questions):] == review_history
@@ -187,22 +218,49 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
     detail = client.get(f"/review-sets/{set_id}", headers=headers(world.owner)).json()
     assert detail["status"] == "draft" and detail["blocking_count"] == 0
     for group in detail["concepts"]:
-        assert len(group["questions"]) == 3
+        assert len(group["questions"]) == len(points_by_target[group["target"]])
         for q in group["questions"]:
             assert q["choices"][q["correct_index"]] == BALANCED.choices[BALANCED.correct_index]
             assert [source["chunk_id"] for source in q["sources"]] == [str(c.id) for c in chunks]
     with SessionLocal() as db:
         assert db.get(Job, job_id).status == JobStatus.done
+        saved = db.get(ReviewSet, set_id)
+        assert saved.cost == {
+            "calls": 32, "priced_calls": 32, "usd": 0.032, "seconds": saved.cost["seconds"],
+            "prompt_tokens": 64, "completion_tokens": 32,
+        }
+        assert Counter(entry["served_model"] for entry in saved.served_models) == {
+            "ReviewPlan": 4, "QuizQuestion": 7, "OptionReview": 7,
+            "GroundednessAnswerabilityCheck": 7, "DistractorTruthReview": 7,
+        }
 
 
-def test_duplicate_is_retried_once_then_dropped_and_length_tells_are_rebalanced(world, monkeypatch):
+@pytest.fixture
+def fixed_plans(monkeypatch):
+    plans = Counter()
+
+    def model(prompt, schema, **kwargs):
+        assert schema is review_questions.ReviewPlan
+        target = prompt.split("Khái niệm cần ôn: ", 1)[1].splitlines()[0]
+        plans[target] += 1
+        timing.record("llm", 0, cost_usd=0.002)
+        replay_models([{"requested_alias": requested_model(), "served_model": "ReviewPlan"}])
+        return schema(points=[f"Ý {i}" for i in (1, 2, 3)], application_only=False)
+
+    monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
+    monkeypatch.setattr(quiz_graph, "complete_structured", model)
+    return plans
+
+
+def test_duplicate_is_retried_once_then_dropped_and_length_tells_are_rebalanced(world, monkeypatch, fixed_plans):
     set_id, job_id = create(world)
     calls, rewrites = Counter(), []
     long_answer = "đáp án dài hơn các phương án khác"
 
-    def model(db, course_id, target, *args, feedback, earlier_questions, **kwargs):
+    def model(db, course_id, target, *args, feedback, earlier_questions, review, **kwargs):
         if feedback:
             stem = f"{target} {3 + len(rewrites)}?"
+            assert review.point == f"Ý {2 + len(rewrites)}"
             sibling = f"{target} {4 - len(rewrites)}?"
             assert {q["stem"]: q["answer"] for q in earlier_questions} == {
                 "Câu hỏi quiz?": BALANCED.choices[1],
@@ -233,13 +291,15 @@ def test_duplicate_is_retried_once_then_dropped_and_length_tells_are_rebalanced(
     assert calls[CONCEPTS[0]] == 4
 
 
-def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, monkeypatch):
+def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, monkeypatch, fixed_plans):
     set_id, job_id = create(world)
     calls = Counter()
+    seen_points = defaultdict(list)
     monkeypatch.setattr(settings, "question_concurrency", 2)
 
-    def model(db, course_id, target, *args, **kwargs):
+    def model(db, course_id, target, *args, review, **kwargs):
         calls[target] += 1
+        seen_points[target].append(review.point)
         if target == CONCEPTS[1] and calls[target] == 2:
             raise RuntimeError("Tạm mất kết nối")
         return {"question": BALANCED.model_copy(update={"stem": f"{target} {calls[target]}?"})}
@@ -250,6 +310,7 @@ def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, m
     with SessionLocal() as db:
         job = db.get(Job, job_id)
         assert [job.checkpoint[f"review:{target}"]["slots"] for target in CONCEPTS] == [3, 1, 3, 3]
+        assert job.checkpoint[f"review:{CONCEPTS[1]}"]["plan"]["points"] == ["Ý 1", "Ý 2", "Ý 3"]
         assert db.get(ReviewSet, set_id).questions == []
         old_claim = claimed(db, job_id, "old")
         db.refresh(old_claim)
@@ -262,6 +323,30 @@ def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, m
         assert db.get(ReviewSet, set_id).questions == []
     run(job_id)
     assert calls == Counter(dict(zip(CONCEPTS, [3, 5, 3, 3], strict=True)))
+    assert fixed_plans == Counter(CONCEPTS)
+    assert seen_points[CONCEPTS[1]] == ["Ý 1", "Ý 2", "Ý 2", "Ý 2", "Ý 3"]
+    with SessionLocal() as db:
+        saved = db.get(ReviewSet, set_id)
+        assert saved.status == MediaStatus.draft
+        assert saved.cost["calls"] == 4 and saved.cost["usd"] == 0.008
+        assert [entry["served_model"] for entry in saved.served_models] == ["ReviewPlan"] * 4
+        assert saved.questions[3]["stem"] == f"{CONCEPTS[1]} 1?"
+
+
+def test_empty_plan_fails_before_writing_a_question(world, monkeypatch):
+    set_id, job_id = create(world)
+
+    def model(prompt, schema, **kwargs):
+        assert schema is review_questions.ReviewPlan
+        return schema(points=["", "  ", "..."], application_only=False)
+
+    monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
+    monkeypatch.setattr(quiz_graph, "complete_structured", model)
+    with pytest.raises(ValueError, match="Không tìm được ý"):
+        run(job_id)
+    with SessionLocal() as db:
+        assert db.get(ReviewSet, set_id).questions == []
+        assert not db.get(Job, job_id).checkpoint
 
 
 def test_failure_is_on_the_set_and_document_and_retry_resets_it(world):
@@ -414,7 +499,7 @@ def test_review_set_rls_including_published_sets_and_worker_access(world):
                 assert caught.value.orig.sqlstate == "42501"
 
 
-def test_fallback_model_and_final_write_require_a_held_job(world, monkeypatch):
+def test_fallback_model_and_final_write_require_a_held_job(world, monkeypatch, fixed_plans):
     from app.generation.checkpoint import Checkpoint
 
     set_id, job_id = create(world)

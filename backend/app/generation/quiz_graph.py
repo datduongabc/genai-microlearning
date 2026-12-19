@@ -135,6 +135,27 @@ class GroundednessAnswerabilityCheck(AnswerabilityCheck):
     explanation_groundedness_reason: str
 
 
+class DistractorTruth(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    is_correct: bool
+    reason: str = Field(min_length=1)
+
+
+class DistractorTruthReview(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    distractors: list[DistractorTruth] = Field(min_length=3, max_length=3)
+
+
+@dataclass(frozen=True)
+class ReviewQuestionSpec:
+    point: str
+    material: str
+    citations: tuple[str, ...] = ()
+    application_only: bool = False
+
+
 class QuizResult(TypedDict, total=False):
     """Kết quả sinh một câu. Thiếu `question` khi không sinh được câu nào (chỉ gặp ở hàm giả trong test)."""
 
@@ -403,6 +424,8 @@ class QuestionCheck:
     wording_reason: str = ""
     syntax_pass: bool = True
     syntax_reason: str = ""
+    distractor_truth_pass: bool = True
+    distractor_truth_reason: str = ""
     # Mọi lỗi cú pháp tìm thấy, ở cả quiz và practice.
     syntax_issues: list[str] = field(default_factory=list)
 
@@ -415,6 +438,7 @@ QUESTION_CRITERIA = [
     ("distractors", "Distractors"),
     ("wording", "Wording"),
     ("syntax", "Syntax/IWF"),
+    ("distractor_truth", "Distractor truth"),
 ]
 
 
@@ -427,9 +451,12 @@ QUESTION_CRITERIA = [
 BLOCKING_SYNTAX_ISSUES = (INVALID_OPTIONS, EMPTY_OPTION)
 
 
+def _model_blocks_export(check: QuestionCheck) -> bool:
+    return not (check.groundedness_pass and check.answerability_pass and check.distractor_truth_pass)
+
+
 def blocks_export(check: QuestionCheck) -> bool:
-    return (not check.groundedness_pass or not check.answerability_pass
-            or any(issue in BLOCKING_SYNTAX_ISSUES for issue in check.syntax_issues))
+    return _model_blocks_export(check) or any(issue in BLOCKING_SYNTAX_ISSUES for issue in check.syntax_issues)
 
 
 def _verify_question(
@@ -501,6 +528,29 @@ def _verify_question(
     return result
 
 
+def _check_distractor_truth(q: QuizQuestion, check: QuestionCheck) -> None:
+    if len(q.choices) != 4 or not 0 <= q.correct_index < len(q.choices):
+        return
+    stem, choices, _ = quiz_text_for_readers(q.stem, q.choices, q.explanation)
+    review = complete_structured(
+        json.dumps({"câu hỏi": stem, "phương án": choices, "vị trí đáp án đã chọn (từ 0)": q.correct_index},
+                   ensure_ascii=False),
+        DistractorTruthReview,
+        system_instruction=(
+            "Dựa trên kiến thức được thừa nhận rộng rãi trong giáo trình chuẩn của môn học, xét từng "
+            "phương án ngoài đáp án đã chọn theo thứ tự xuất hiện. Ghi is_correct=true chỉ khi phương án "
+            "hoàn toàn đúng khi dùng để trả lời câu hỏi này. Nếu chỉ đúng một phần, phụ thuộc vào định nghĩa "
+            "của riêng một giáo trình, đúng nhưng không trả lời câu hỏi, hoặc chưa chắc chắn, ghi false. "
+            "Viết một lý do ngắn bằng tiếng Việt cho mỗi phương án. Không gọi tên phương án theo vị trí."
+        ),
+    )
+    distractors = [text.strip() for i, text in enumerate(choices) if i != q.correct_index]
+    reasons = [f"«{text}»: {judgment.reason}" for text, judgment in zip(distractors, review.distractors, strict=True)
+               if judgment.is_correct]
+    check.distractor_truth_pass = not reasons
+    check.distractor_truth_reason = "; ".join(reasons)
+
+
 # ---------------------------------------------------------------------------
 # Sinh một câu
 # ---------------------------------------------------------------------------
@@ -526,13 +576,13 @@ def _syntax_draft(generate, feedback: str | None, budget: list[int]) -> QuizQues
     return best
 
 
-def _best_attempt(generate, verify) -> tuple[QuizQuestion, QuestionCheck, list[str]]:
+def _best_attempt(generate, verify, *, review: bool = False) -> tuple[QuizQuestion, QuestionCheck, list[str]]:
     """Như `_checked` (sinh, kiểm, trượt thì sinh lại với lý do trượt), với hai khác biệt chỉ ở
     quiz: bản nháp trượt bẫy cú pháp được sinh lại trước khi model kiểm (`_syntax_draft`), và hết
     lượt thì giữ bản ít tiêu chí trượt nhất, rồi ít lỗi cú pháp nhất, thay cho bản cuối. Bản sinh lại
     có khi sửa được lỗi cũ nhưng sinh lỗi mới nặng hơn; giữ bản cuối thì bỏ mất bản tốt hơn."""
     feedback: str | None = None
-    budget = [SYNTAX_RETRY]
+    budget = [1 if review else SYNTAX_RETRY]
     best = None
     for _ in range(MAX_CORRECTION_RETRY + 1):
         question = _syntax_draft(generate, feedback, budget)
@@ -542,7 +592,7 @@ def _best_attempt(generate, verify) -> tuple[QuizQuestion, QuestionCheck, list[s
         score = (blocks_export(check), len(failed), len(check.syntax_issues))
         if best is None or score <= best[0]:
             best = (score, question, check, failed)
-        if not failed:
+        if not (_model_blocks_export(check) if review else failed):
             break
         feedback = "; ".join(failed)
     _, question, check, failed = best
@@ -561,6 +611,7 @@ def generate_quiz_question(
     lesson: str | None = None,
     output_language: OutputLanguage = "vi", custom_instructions: str = "",
     earlier_questions: list[dict[str, str]] | None = None,
+    review: ReviewQuestionSpec | None = None,
 ) -> QuizResult:
     """`query`: điều câu hỏi kiểm (một sub-objective, hoặc khái niệm chính với practice); truy hồi
     top-5 đoạn theo nó, không chấm độ liên quan riêng.
@@ -575,15 +626,19 @@ def generate_quiz_question(
     `self_check=False` bỏ lượt model tự kiểm groundedness/answerability/Bloom của câu hỏi; bẫy cú
     pháp (không tốn lượt gọi nào) vẫn chặn câu quiz như khi bật."""
     sourced = lesson is None
-    chunks = []
-    if sourced:
+    if review is not None:
+        material, citations = review.material, list(review.citations)
+        instruction = QUESTION_SYSTEM_INSTRUCTION
+    elif sourced:
         chunks = retrieve(
             db, course_id, query, top_k=QUESTION_TOP_K, candidate_k=QUESTION_CANDIDATE_K, scope=scope,
         )
         material = source_block(chunks)
+        citations = list(dict.fromkeys(str(chunk.id) for chunk in chunks))
         instruction = QUESTION_SYSTEM_INSTRUCTION
     else:
         material = f"NỘI DUNG BÀI HỌC:\n{lesson}\n\n"
+        citations = []
         instruction = NO_SOURCE_QUESTION_SYSTEM_INSTRUCTION
     bloom_level = lo.bloom_level
     attempts = 0
@@ -612,6 +667,13 @@ def generate_quiz_question(
                 'Câu hỏi, các phương án và lời giải thích không được nhắc đến "tài liệu" hay "nguồn". '
                 "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập."
             )
+        if review is not None:
+            prompt += f"\nÝ đã chọn cho câu ôn tập này: {review.point}"
+            if review.application_only:
+                prompt += (
+                    "\nRiêng câu này, đáp án được phép dựa trên ý đã hỏi vì nguồn không còn ý mới. "
+                    "Hãy kiểm tra cách áp dụng ý đã chọn vào tình huống mới bằng một câu cần suy luận."
+                )
         reasons = "; ".join(r for r in (feedback, retry_feedback) if r)
         if reasons:
             prompt += CORRECTION_SUFFIX_TEMPLATE.format(feedback=reasons)
@@ -620,15 +682,19 @@ def generate_quiz_question(
             system_instruction=instruction + output_language_instruction(output_language) + custom_instructions_instruction(custom_instructions, sourced),
         )
 
-    question, check, failed = _best_attempt(
-        generate, lambda q: _verify_question(q, lo, material, mode, self_check, sourced, query)
-    )
+    def verify(q: QuizQuestion) -> QuestionCheck:
+        check = _verify_question(q, lo, material, mode, self_check, sourced, query)
+        if review is not None and self_check:
+            _check_distractor_truth(q, check)
+        return check
+
+    question, check, failed = _best_attempt(generate, verify, review=review is not None)
     # A draft can exhaust its retries. Keep it marked failed but hide the local labels from learners.
     stem, choices, explanation = quiz_text_for_readers(question.stem, question.choices, question.explanation)
     question = question.model_copy(update={"stem": stem, "choices": choices, "explanation": explanation})
     return {
         "question": question,
-        "citations": list(dict.fromkeys(str(chunk.id) for chunk in chunks)),
+        "citations": citations,
         "passed": not failed,
         "blocking": bool(failed) and blocks_export(check),
         "fail_reason": "; ".join(failed) or None,
