@@ -43,6 +43,39 @@ function useTrackEditing(editing: boolean, onEditingChange: (delta: number) => v
   }, [editing, onEditingChange])
 }
 
+interface EditorProps {
+  moduleId: string
+  component: ModuleComponentInfo
+  onSaved: () => Promise<void>
+  onEditingChange: (delta: number) => void
+}
+
+// What every component editor does around its own form: `resetForm` puts the saved values back in it.
+function useComponentEditing({ moduleId, component, onSaved, onEditingChange }: EditorProps, resetForm: () => void) {
+  const [editing, setEditing] = useState(false)
+  useTrackEditing(editing, onEditingChange)
+  // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
+  const [openedVersion, setOpenedVersion] = useState(component.version)
+  return {
+    editing,
+    open: () => {
+      resetForm()
+      setOpenedVersion(component.version)
+      setEditing(true)
+    },
+    cancel: () => {
+      resetForm()
+      setEditing(false)
+    },
+    save: async (changed: Record<string, unknown>) => {
+      await updateComponentContent(moduleId, component.id, { ...component.content, ...changed }, openedVersion)
+      await onSaved()
+      setEditing(false)
+      notifyDone('Đã lưu.')
+    },
+  }
+}
+
 export function ComponentCard({
   moduleId,
   moduleTitle,
@@ -214,21 +247,10 @@ const MARKDOWN: Components = {
   code: ({ children }) => <code className="rounded bg-gray-100 px-1 font-mono text-sm">{children}</code>,
 }
 
-function MarkdownFieldEditor({
-  moduleId,
-  component,
-  citations,
-  onSaved,
-  onEditingChange,
-}: {
-  moduleId: string
-  component: ModuleComponentInfo
-  citations: ModuleDetail['claim_citations']
-  onSaved: () => Promise<void>
-  onEditingChange: (delta: number) => void
-}) {
+function MarkdownFieldEditor({ citations, ...props }: EditorProps & { citations: ModuleDetail['claim_citations'] }) {
+  const { component } = props
   const original = (component.content.markdown as string) ?? ''
-  const { opened, open } = useContext(SourceContext)
+  const { opened, open: openSource } = useContext(SourceContext)
   const sources = new Map<string, { number: number; citation: Citation }>()
   for (const citation of citations ?? []) {
     if (citation.source_id && !sources.has(citation.source_id)) {
@@ -255,28 +277,22 @@ function MarkdownFieldEditor({
       return source && href?.startsWith('#citation-') ? (
         <button type="button" aria-label={`Nguồn ${source.number}`} aria-pressed={opened?.citation === source.citation}
           className="citation-marker"
-          onClick={(event) => open({ citation: source.citation, number: source.number }, event.currentTarget)}>
+          onClick={(event) => openSource({ citation: source.citation, number: source.number }, event.currentTarget)}>
           [{source.number}]
         </button>
       ) : <span>{children}</span>
     },
   }
-  const [editing, setEditing] = useState(false)
-  useTrackEditing(editing, onEditingChange)
-  // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
-  const [openedVersion, setOpenedVersion] = useState(component.version)
   const {
     register,
     handleSubmit,
     reset,
     formState: { isSubmitting: saving },
   } = useForm<MarkdownContentFormValues>({ resolver: zodResolver(markdownContentSchema), defaultValues: { markdown: original } })
+  const { editing, open, cancel, save } = useComponentEditing(props, () => reset({ markdown: original }))
 
   async function handleSave({ markdown }: MarkdownContentFormValues) {
-    await updateComponentContent(moduleId, component.id, { ...component.content, markdown }, openedVersion)
-    await onSaved()
-    setEditing(false)
-    notifyDone('Đã lưu.')
+    await save({ markdown })
   }
 
   return (
@@ -296,16 +312,9 @@ function MarkdownFieldEditor({
       <SaveCancelRow
         editing={editing}
         saving={saving}
-        onEdit={() => {
-          reset({ markdown: original })
-          setOpenedVersion(component.version)
-          setEditing(true)
-        }}
+        onEdit={open}
         onSave={handleSubmit(handleSave)}
-        onCancel={() => {
-          reset({ markdown: original })
-          setEditing(false)
-        }}
+        onCancel={cancel}
       />
     </div>
   )
@@ -316,25 +325,12 @@ interface Slide {
   bullets: string[]
 }
 
-function SlidesEditor({
-  moduleId,
-  component,
-  onSaved,
-  onEditingChange,
-}: {
-  moduleId: string
-  component: ModuleComponentInfo
-  onSaved: () => Promise<void>
-  onEditingChange: (delta: number) => void
-}) {
+function SlidesEditor(props: EditorProps) {
+  const { component } = props
   const originalSlides = ((component.content.slides as Slide[]) ?? []).map((s) => ({ ...s }))
   const formValues = (): SlidesContentFormValues => ({
     slides: originalSlides.map((s) => ({ title: s.title, bulletsText: s.bullets.join('\n') })),
   })
-  const [editing, setEditing] = useState(false)
-  useTrackEditing(editing, onEditingChange)
-  // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
-  const [openedVersion, setOpenedVersion] = useState(component.version)
   const {
     register,
     handleSubmit,
@@ -342,6 +338,7 @@ function SlidesEditor({
     control,
     formState: { isSubmitting: saving },
   } = useForm<SlidesContentFormValues>({ resolver: zodResolver(slidesContentSchema), defaultValues: formValues() })
+  const { editing, open, cancel, save } = useComponentEditing(props, () => reset(formValues()))
   const editedSlides = useWatch({ control, name: 'slides' })
 
   async function handleSave(values: SlidesContentFormValues) {
@@ -350,10 +347,7 @@ function SlidesEditor({
       title: s.title,
       bullets: s.bulletsText.split('\n'),
     }))
-    await updateComponentContent(moduleId, component.id, { ...component.content, slides }, openedVersion)
-    await onSaved()
-    setEditing(false)
-    notifyDone('Đã lưu.')
+    await save({ slides })
   }
 
   return (
@@ -389,53 +383,31 @@ function SlidesEditor({
       <SaveCancelRow
         editing={editing}
         saving={saving}
-        onEdit={() => {
-          reset(formValues())
-          setOpenedVersion(component.version)
-          setEditing(true)
-        }}
+        onEdit={open}
         onSave={handleSubmit(handleSave)}
-        onCancel={() => {
-          reset(formValues())
-          setEditing(false)
-        }}
+        onCancel={cancel}
       />
     </div>
   )
 }
 
-function ExamplesEditor({
-  moduleId,
-  component,
-  onSaved,
-  onEditingChange,
-}: {
-  moduleId: string
-  component: ModuleComponentInfo
-  onSaved: () => Promise<void>
-  onEditingChange: (delta: number) => void
-}) {
+function ExamplesEditor(props: EditorProps) {
+  const { component } = props
   const original = (component.content.examples as ExampleItem[] | undefined) ?? []
   const formValues = (): ExamplesContentFormValues => ({
     examples: original.map((e) => ({ context: e.context, analysis: e.analysis })),
   })
-  const [editing, setEditing] = useState(false)
-  useTrackEditing(editing, onEditingChange)
-  // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
-  const [openedVersion, setOpenedVersion] = useState(component.version)
   const {
     register,
     handleSubmit,
     reset,
     formState: { isSubmitting: saving },
   } = useForm<ExamplesContentFormValues>({ resolver: zodResolver(examplesContentSchema), defaultValues: formValues() })
+  const { editing, open, cancel, save } = useComponentEditing(props, () => reset(formValues()))
 
   async function handleSave(values: ExamplesContentFormValues) {
     const examples = original.map((e, i) => ({ ...e, ...values.examples[i] }))
-    await updateComponentContent(moduleId, component.id, { ...component.content, examples }, openedVersion)
-    await onSaved()
-    setEditing(false)
-    notifyDone('Đã lưu.')
+    await save({ examples })
   }
 
   return (
@@ -465,16 +437,9 @@ function ExamplesEditor({
       <SaveCancelRow
         editing={editing}
         saving={saving}
-        onEdit={() => {
-          reset(formValues())
-          setOpenedVersion(component.version)
-          setEditing(true)
-        }}
+        onEdit={open}
         onSave={handleSubmit(handleSave)}
-        onCancel={() => {
-          reset(formValues())
-          setEditing(false)
-        }}
+        onCancel={cancel}
       />
     </div>
   )
@@ -484,38 +449,23 @@ function explanationLabel(item: ExplanationItem): string {
   return item.component === 'quiz' ? `Câu kiểm tra ${item.position + 1}` : `Câu luyện tập ${item.position + 1}`
 }
 
-function ExplanationEditor({
-  moduleId,
-  component,
-  onSaved,
-  onEditingChange,
-}: {
-  moduleId: string
-  component: ModuleComponentInfo
-  onSaved: () => Promise<void>
-  onEditingChange: (delta: number) => void
-}) {
+function ExplanationEditor(props: EditorProps) {
+  const { component } = props
   const original = (component.content.items as ExplanationItem[] | undefined) ?? []
   const formValues = (): ExplanationsContentFormValues => ({
     items: original.map((item) => ({ reasoning: item.reasoning, explanation_text: item.explanation_text })),
   })
-  const [editing, setEditing] = useState(false)
-  useTrackEditing(editing, onEditingChange)
-  // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
-  const [openedVersion, setOpenedVersion] = useState(component.version)
   const {
     register,
     handleSubmit,
     reset,
     formState: { isSubmitting: saving },
   } = useForm<ExplanationsContentFormValues>({ resolver: zodResolver(explanationsContentSchema), defaultValues: formValues() })
+  const { editing, open, cancel, save } = useComponentEditing(props, () => reset(formValues()))
 
   async function handleSave(values: ExplanationsContentFormValues) {
     const items = original.map((item, i) => ({ ...item, ...values.items[i] }))
-    await updateComponentContent(moduleId, component.id, { ...component.content, items }, openedVersion)
-    await onSaved()
-    setEditing(false)
-    notifyDone('Đã lưu.')
+    await save({ items })
   }
 
   return (
@@ -543,16 +493,9 @@ function ExplanationEditor({
       <SaveCancelRow
         editing={editing}
         saving={saving}
-        onEdit={() => {
-          reset(formValues())
-          setOpenedVersion(component.version)
-          setEditing(true)
-        }}
+        onEdit={open}
         onSave={handleSubmit(handleSave)}
-        onCancel={() => {
-          reset(formValues())
-          setEditing(false)
-        }}
+        onCancel={cancel}
       />
     </div>
   )

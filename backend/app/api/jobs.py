@@ -4,12 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, is_course_author
+from app.api.deps import authored_document_job, get_current_user
 from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
 from app.jobs.failures import EDITOR_RETRIED_JOBS
 from app.jobs.queue import EDITOR_RETRY_MESSAGE, retry_failed_job
-from app.models import Course, Document, Job, JobStatus, User
+from app.models import Course, JobStatus, User
 
 router = APIRouter(prefix="/jobs", tags=["jobs"], dependencies=[Depends(get_current_user)])
 
@@ -22,10 +22,7 @@ def retry_job(request: Request, job_id: uuid.UUID, db: Session = Depends(get_db)
     same job runs again from where it stopped, with nothing re-uploaded and no extra module.
     What is not theirs answers 404 like what does not exist, by the ownership check here and by
     RLS (via get_db()): each layer has to hold on its own."""
-    job = db.get(Job, job_id)
-    doc = db.get(Document, job.document_id) if job is not None and job.document_id is not None else None
-    if doc is None or not is_course_author(db, doc.course, current_user):
-        raise HTTPException(status_code=404, detail="Job not found")
+    job, doc = authored_document_job(db, job_id, current_user)
     if job.job_type in EDITOR_RETRIED_JOBS:
         raise HTTPException(status_code=409, detail=EDITOR_RETRY_MESSAGE)
     if not retry_failed_job(db, job_id):
