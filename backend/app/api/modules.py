@@ -20,7 +20,7 @@ from app.api.chat import (
     _response,
 )
 from app.api.deletion import check_study_references, commit_deletion
-from app.api.deps import get_current_user, is_course_author
+from app.api.deps import authored_document_job, get_current_user, is_course_author
 from app.api.model_alias import usable_alias as _usable_alias
 from app.auth.rate_limit import limiter, user_or_address
 from app.chat.service import HISTORY_TURNS, QuizQuestionEdit, module_edit_count, propose_module_edit
@@ -276,12 +276,7 @@ def generate_module(
 def get_module_job_status(
     job_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
-    job = db.get(Job, job_id)
-    if job is None or job.document_id is None:
-        raise HTTPException(status_code=404, detail="Job not found")
-    doc = db.get(Document, job.document_id)
-    if doc is None or not is_course_author(db, doc.course, current_user):
-        raise HTTPException(status_code=404, detail="Job not found")
+    job, _ = authored_document_job(db, job_id, current_user)
     return {
         "id": job.id, "step": job.step, "status": job.status,
         "attempts": job.attempts, "last_error": status_error(job),

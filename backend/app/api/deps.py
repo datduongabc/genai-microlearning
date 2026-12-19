@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select, text, update
@@ -7,7 +9,7 @@ from app.auth.security import decode_token, token_user_id
 from app.config import settings
 from app.db import get_db
 from app.generation.limits import today
-from app.models import Course, CourseMember, User
+from app.models import Course, CourseMember, Document, Job, User
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -70,9 +72,18 @@ def require_authored_course(db: Session, course: Course | None, user: User) -> C
     return course
 
 
+def authored_document_job(db: Session, job_id: uuid.UUID, user: User) -> tuple[Job, Document]:
+    """A job on a document of a course the user writes, with that document. 404 for anything else, as above."""
+    job = db.get(Job, job_id)
+    doc = db.get(Document, job.document_id) if job is not None and job.document_id is not None else None
+    if doc is None or not is_course_author(db, doc.course, user):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+    return job, doc
+
+
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
     """Admin endpoints answer 404 to anyone else, the same as for something that does not exist
-    (see require_course_owner), so a lecturer learns nothing about what is there."""
+    (see require_authored_course), so a lecturer learns nothing about what is there."""
     if not current_user.is_admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
     return current_user

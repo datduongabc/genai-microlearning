@@ -5,7 +5,7 @@ const stamp = (seconds: number) => new Date(Math.round(seconds * 1000)).toISOStr
 // The text is the model's narration: a < or & in it would be read as WebVTT markup.
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-export function webVtt(cues: CaptionCue[]): string {
+function webVtt(cues: CaptionCue[]): string {
   return `WEBVTT\n\n${cues.map(([start, end, text]) => `${stamp(start)} --> ${stamp(end)}\n${escape(text)}`).join('\n\n')}\n`
 }
 
