@@ -9,6 +9,7 @@ import concurrent.futures
 import contextlib
 import contextvars
 import json
+import logging
 import math
 import random
 import re
@@ -24,6 +25,8 @@ from pydantic import BaseModel, ValidationError
 
 from app import timing
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 # A 429 that says the account has no money or the wrong plan: waiting will not help.
 _NOT_A_RATE_LIMIT = re.compile(r"insufficient_quota|billing|credit balance|no credits", re.IGNORECASE)
@@ -407,6 +410,9 @@ def transcribe_audio(path: str) -> list[dict]:
 # Extra calls for a reply that is not valid JSON or breaks the schema (cut off, missing field). It is
 # sampled again, so a one-off slip passes; a model that keeps failing still fails, after this bound.
 MALFORMED_REPLY_RETRIES = 2
+# What the job queue shows the lecturer, in place of a parser's English text. The cause goes to the log.
+UNUSABLE_REPLY_MESSAGE = ("Mô hình AI không trả về kết quả dùng được. "
+                          "Hãy bấm Thử lại, nếu vẫn lỗi thì tạo lại với mô hình khác.")
 _REPLY_BROKE_SCHEMA = re.compile(r"does not match the expected schema|failed_generation|json_validate_failed")
 
 
@@ -441,22 +447,30 @@ def complete_structured[T: BaseModel](
                 raise
             continue
         choice = response.choices[0]
-        if choice.message.content is None:
+        finish_reason = getattr(choice, "finish_reason", None)
+        if choice.message.content is None and finish_reason == "length":
             # A thinking model that spends its whole output budget thinking answers with nothing; asking
-            # again under the same cap would pay for the same. Said plainly instead of json.loads(None).
-            raise ValueError(f"The model returned no answer (finish_reason={choice.finish_reason}): "
-                             "its output limit ran out before it wrote one")
+            # again under the same cap would pay for the same.
+            raise ValueError("Mô hình AI dùng hết giới hạn đầu ra trước khi viết câu trả lời (finish_reason=length). "
+                             "Hãy tạo lại với mô hình khác.")
         try:
             # strict=False: model hay để lọt tab, xuống dòng trần vào giữa chuỗi JSON khi viết công
             # thức, và trình đọc nghiêm từ chối cả câu trả lời dù nó vẫn đọc được. Schema vẫn được
             # kiểm đầy đủ ngay sau đó.
-            parsed = json.loads(_keep_tex_backslashes(choice.message.content), strict=False)
+            parsed = json.loads(_keep_tex_backslashes(choice.message.content or ""), strict=False)
             result = response_model.model_validate(_restore_tex(_no_nul(parsed)), context=validation_context)
             _remaining_time(deadline, active_model())
             return result
-        except (json.JSONDecodeError, ValidationError):
+        except (json.JSONDecodeError, ValidationError) as error:
             # Both are ValueError, which the job queue treats as permanent: without asking again here,
-            # one bad reply late in a module would throw away every paid call made before it.
+            # one bad reply late in a module would throw away every paid call made before it. An empty
+            # reply the model ended by itself lands here too: it is a slip, not a limit.
+            # Only where it broke, never the reply itself: that can quote the lecturer's document.
+            broken = ([(e["loc"], e["type"]) for e in error.errors()] if isinstance(error, ValidationError)
+                      else str(error))
+            logger.warning("[llm] unusable reply %d/%d from %s (finish_reason=%s, empty=%s): %.300s",
+                           attempt + 1, MALFORMED_REPLY_RETRIES + 1, active_model(), finish_reason,
+                           not choice.message.content, str(broken))
             if attempt == MALFORMED_REPLY_RETRIES:
-                raise
+                raise ValueError(UNUSABLE_REPLY_MESSAGE) from error
     raise AssertionError("unreachable")

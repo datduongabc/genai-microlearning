@@ -198,7 +198,7 @@ Số ca dưới đây tính cả tham số của từng bộ CI và loại trừ
 
 | Bộ test | Số test |
 | --- | ---: |
-| Backend unit / integration / e2e | 1.256 / 1.370 / 2 |
+| Backend unit / integration / e2e | 1.261 / 1.370 / 2 |
 | Frontend unit / integration | 150 / 262 |
 | Plugin Moodle (PHPUnit) | 42 |
 | Terraform (`terraform test`, provider giả lập) | 11 |
