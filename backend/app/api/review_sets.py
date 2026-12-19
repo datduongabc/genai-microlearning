@@ -101,7 +101,7 @@ def create_review_set(
 
     reserve_generations(db, user, full_access=full_access, noun="bộ câu hỏi ôn tập")
     review_set = ReviewSet(
-        course_id=module.course_id, module_id=module.id, concepts=module.sub_objectives,
+        course_id=module.course_id, module_id=module.id, concepts=list(dict.fromkeys(module.sub_objectives)),
         model_alias=payload.get("model_alias") or settings.llm_model, output_language=payload["output_language"],
     )
     db.add(review_set)

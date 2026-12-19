@@ -719,7 +719,7 @@ label.ui-button:focus-within { outline:2px solid var(--border-focus); outline-of
   .video-scene-fields { grid-template-columns:minmax(0, 1fr); }
 }
 
-/* --- What a student studies: published sets and videos, and the flashcard. */
+/* --- What a student studies: published review sets, flashcards and videos. */
 .learn-items { margin-bottom:32px; display:flex; flex-direction:column; gap:16px; }
 .learn-group { padding:16px; }
 .learn-group-title { font:600 17px/24px var(--font-sans); margin-bottom:8px; overflow-wrap:anywhere; }
@@ -853,3 +853,24 @@ a.learn-link:hover { background:var(--bg-subtle); color:var(--accent-default); }
 .review-editor { width:100%; }
 .review-editor .module-part-title { margin-bottom:0; }
 .review-editor .flashcard-head { flex-wrap:wrap; }
+
+.learn-review { display:grid; gap:12px; grid-template-columns:minmax(0, 1fr); overflow-wrap:anywhere; }
+.learn-review .page-title { margin-bottom:0; }
+.learn-review-concept { min-width:0; padding:0 16px; }
+.learn-review summary { cursor:pointer; padding:10px 0; min-height:44px; font-weight:600; }
+.learn-review summary .check-badge { margin-inline-start:8px; vertical-align:middle; }
+.learn-review-mastered { background:var(--bg-subtle); color:var(--status-success); }
+.learn-review-content, .learn-review-help, .learn-review-cards { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; }
+.learn-review-content { padding-bottom:16px; }
+.learn-review-help h2 { font-weight:600; }
+.learn-review-cards { margin-top:8px; gap:0; }
+.learn-review-cards li { border-top:1px solid var(--border-default); }
+.learn-review-cards details[open] { padding-bottom:12px; }
+.learn-review-question { min-width:0; border-top:1px solid var(--border-default); padding-top:12px; }
+.learn-review-question fieldset { min-width:0; }
+.learn-review-question legend { display:block; width:100%; margin-bottom:8px; font-weight:600; }
+.learn-review-option { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px; cursor:pointer; }
+.learn-review-option input { flex:none; }
+.learn-review-option strong { display:block; font-size:14px; }
+.learn-review-question .ui-button, .learn-review-result { margin-top:8px; }
+.learn-review .question-text .katex { display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle; }

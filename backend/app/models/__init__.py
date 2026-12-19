@@ -1,4 +1,4 @@
-from app.models.learning import PublishedQuestion, QuizAnswer, QuizResultCursor
+from app.models.learning import PublishedQuestion, QuizAnswer, QuizResultCursor, ReviewAnswer
 from app.models.lti import (
     CourseMember,
     LtiContext,
@@ -60,6 +60,7 @@ __all__ = [
     "QuizResultCursor",
     "Rating",
     "RefreshToken",
+    "ReviewAnswer",
     "ReviewSet",
     "Study",
     "StudyFile",

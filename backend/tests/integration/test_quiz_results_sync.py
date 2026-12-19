@@ -172,7 +172,7 @@ def test_result_row_security_and_erasure(world, monkeypatch):
     with RequestSessionLocal() as db:
         db.info["rls_user_id"] = ids[STUDENT]
         assert db.scalars(select(QuizAnswer.user_id)).all() == [ids[STUDENT]]
-        assert db.scalars(select(PublishedQuestion.key)).all() == []
+        assert db.scalars(select(PublishedQuestion.key)).all() == [key]
     with RequestSessionLocal() as db:
         db.info["rls_user_id"] = ids[TEACHER]
         assert db.scalars(select(QuizAnswer.user_id)).all() == []
@@ -258,4 +258,6 @@ def test_failed_second_batch_preserves_first_batch_answers_and_cursor(world, mon
     with SessionLocal() as db:
         assert db.get(QuizResultCursor, ids[first]).after_id == 123
         assert db.get(QuizResultCursor, ids[other]) is None
-        assert db.scalars(select(QuizAnswer.user_id)).all() == [ids[first]]
+        assert db.scalars(select(QuizAnswer.user_id).where(
+            QuizAnswer.user_id.in_([ids[STUDENT], ids[PEER]]),
+        )).all() == [ids[first]]

@@ -22,6 +22,7 @@ const loadCourse = () => import("./pages/CourseDetailPage");
 const loadLearnerChat = () => import("./pages/LearnerChatPage");
 const loadLearnFlashcards = () => import("./pages/LearnFlashcardsPage");
 const loadLearnVideo = () => import("./pages/LearnVideoPage");
+const loadLearnReview = () => import("./pages/LearnReviewPage");
 
 // Route-level lazy: the router fetches a page's code before it leaves the current page, so the
 // old page stays on screen meanwhile. A <Suspense> per route blanked the window instead.
@@ -35,6 +36,7 @@ const course = async () => ({ Component: (await loadCourse()).CourseDetailPage }
 const learnerChat = async () => ({ Component: (await loadLearnerChat()).LearnerChatPage });
 const learnFlashcards = async () => ({ Component: (await loadLearnFlashcards()).LearnFlashcardsPage });
 const learnVideo = async () => ({ Component: (await loadLearnVideo()).LearnVideoPage });
+const learnReview = async () => ({ Component: (await loadLearnReview()).LearnReviewPage });
 const modulePage = async () => ({ Component: (await loadModule()).ModulePreviewPage });
 const reviewEditor = async () => ({ Component: (await loadReview()).ReviewSetEditorPage });
 const flashcardEditor = async () => ({ Component: (await loadFlashcards()).FlashcardEditorPage });
@@ -55,7 +57,7 @@ function RoutePrefetch() {
   useEffect(() => {
     if (!token || !user || PUBLIC_ROUTES.has(pathname)) return;
     const loaders = user.can_author === false
-      ? [loadLearnerChat, loadLearnFlashcards, loadLearnVideo]
+      ? [loadLearnerChat, loadLearnFlashcards, loadLearnVideo, loadLearnReview]
       : [
           loadCourses, loadCourse, loadStudies, loadModule, loadReview, loadFlashcards, loadVideo,
           ...(user.is_admin ? [loadAdmin] : []),
@@ -90,6 +92,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="/learn/:courseId" lazy={learnerChat} />
       <Route path="/learn/:courseId/flashcards/:setId" lazy={learnFlashcards} />
       <Route path="/learn/:courseId/videos/:videoId" lazy={learnVideo} />
+      <Route path="/learn/:courseId/review/:setId" lazy={learnReview} />
     </Route>
     <Route element={<ProtectedRoute authorOnly />}>
       <Route path="/studies" lazy={studies} />

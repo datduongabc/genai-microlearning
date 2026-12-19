@@ -353,7 +353,7 @@ def test_study_migration_round_trip():
             "lti_platforms", "lti_deployments", "lti_identities", "lti_contexts",
             "lti_login_states", "lti_launch_codes", "course_members", "study_files",
             "videos", "flashcard_sets", "file_deletions", "published_questions", "quiz_answers", "quiz_result_cursors",
-            "review_sets",
+            "review_sets", "review_answers",
         }
         assert set(inspect(engine).get_table_names()) - previous - later_tables == {"studies", "study_items", "ratings"}
         assert previous - set(inspect(engine).get_table_names()) == {"document_sections"}
@@ -473,3 +473,29 @@ def test_0063_lets_questions_saved_before_it_export_when_only_their_wording_fail
         with engine.connect() as conn:
             saved = conn.scalars(text("SELECT content FROM module_components WHERE module_id = :m"), {"m": module}).all()
         assert all("blocking" not in q for content in saved for q in content["questions"])
+
+
+def test_review_answers_migration_round_trip():
+    with _temp_database("review_answers_migration") as (url, engine):
+        def definitions():
+            with engine.connect() as conn:
+                return conn.execute(text("""
+                    SELECT pg_get_functiondef('erase_user(uuid)'::regprocedure),
+                           pg_get_functiondef('learner_chunk_places(uuid, uuid[])'::regprocedure),
+                           to_regclass('review_answers')
+                """)).one()
+
+        _alembic(url, "upgrade", "0066_review_sets")
+        before = definitions()
+        _alembic(url, "upgrade", "0067_review_answers")
+        erase, places, table = definitions()
+        assert table == "review_answers"
+        assert "DELETE FROM review_answers" in erase and "DELETE FROM quiz_answers" in erase
+        assert "published_review_modules" in places
+        _alembic(url, "downgrade", "0066_review_sets")
+        restored = definitions()
+        assert " ".join(restored[0].split()) == " ".join(before[0].split())
+        assert " ".join(restored[1].split()) == " ".join(before[1].split())
+        assert restored[2] is None
+        _alembic(url, "upgrade", "head")
+        assert definitions() == (erase, places, table)

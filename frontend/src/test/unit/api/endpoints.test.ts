@@ -115,6 +115,11 @@ describe('API wrappers and endpoints', () => {
     await learnApi.listLearnItems('c1')
     await learnApi.getLearnFlashcardSet('fs1')
     await learnApi.getLearnVideo('v1')
+    await learnApi.getLearnReviewSet('rs1')
+    await learnApi.answerLearnReviewQuestion('rs1', 'q1', 0)
+
+    expect(getSpy).toHaveBeenCalledWith('/learn/review-sets/rs1')
+    expect(postSpy).toHaveBeenCalledWith('/learn/review-sets/rs1/answers', { question_id: 'q1', choice: 0 })
 
     expect(getSpy).toHaveBeenCalledWith('/admin/jobs/failed', { params: expect.any(URLSearchParams) })
     expect(postSpy).toHaveBeenCalledWith('/flashcard-sets', { output_language: 'vi', focus: 'Heap', model_alias: 'fast' }, { params: { document_id: 'd1' } })

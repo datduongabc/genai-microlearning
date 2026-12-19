@@ -3,6 +3,7 @@ import { AxiosError, type AxiosResponse } from 'axios'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import * as api from '../../../api'
+import { ModuleReviewSection } from '../../../components/ModuleReviewSection'
 import { AuthProvider } from '../../../auth/AuthContext'
 import { ReviewSetEditorPage } from '../../../pages/ReviewSetEditorPage'
 
@@ -137,6 +138,7 @@ it('adds to an empty concept, rejects duplicate choices, and deletes a question 
   expect(await screen.findByText('Trang mô-đun')).toBeVisible()
   expect(api.deleteReviewSet).toHaveBeenCalledWith('rs1')
   expect(confirm).toHaveBeenCalledTimes(2)
+  expect(confirm).toHaveBeenLastCalledWith(expect.stringContaining('Kết quả ôn tập của sinh viên (nếu có) cũng sẽ bị xóa.'))
 })
 
 it('gives and stops giving, and prevents deleting the last published question', async () => {
@@ -172,4 +174,13 @@ it('allows retrying a failed load and shows the empty state', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được bộ câu hỏi ôn tập.')
   fireEvent.click(button('Thử lại'))
   expect(await screen.findByText('Mô-đun chưa có bộ câu hỏi ôn tập.')).toBeVisible()
+})
+
+it('warns about learner results before replacing a failed set from the module', async () => {
+  vi.mocked(api.getModuleReviewSet).mockResolvedValue(draft([], { status: 'failed' }))
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  render(<ModuleReviewSection moduleId="m1" />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Xóa và tạo lại' }))
+  expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Kết quả ôn tập của sinh viên (nếu có) cũng sẽ bị xóa.'))
+  expect(api.deleteReviewSet).not.toHaveBeenCalled()
 })

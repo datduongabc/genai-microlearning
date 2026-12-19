@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import HTTPException
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.api.deps import is_course_author, require_author
@@ -49,6 +49,23 @@ def require_own_chunks(db: Session, document_id: uuid.UUID, cited: set[uuid.UUID
     known = set(db.scalars(select(Chunk.id).where(Chunk.document_id == document_id, Chunk.id.in_(cited)))) if cited else set()
     if cited - known:
         raise HTTPException(status_code=422, detail="Trích nguồn phải là đoạn của chính tài liệu này.")
+
+
+def learner_chunk_places(db: Session, document_id: uuid.UUID, chunk_ids: set[str], filename: str = "") -> dict[str, str]:
+    """{chunk id: where it is in the document ("trang 9 · FCFS")}, for the cited chunks that still exist. Read
+    through learner_chunk_places: published material keeps its labels when its document
+    is closed to the chat, whose chunks this reader cannot otherwise see."""
+    wanted = set()
+    for chunk_id in chunk_ids:
+        try:
+            wanted.add(uuid.UUID(chunk_id))
+        except ValueError:
+            continue
+    if not wanted:
+        return {}
+    rows = db.execute(text("SELECT id, source_ref FROM learner_chunk_places(:document, :ids)"),
+                      {"document": document_id, "ids": list(wanted)})
+    return {str(chunk_id): citation_label(filename, source_ref or "") for chunk_id, source_ref in rows}
 
 
 def chunk_passages(db: Session, document_id: uuid.UUID, chunk_ids: Iterable[str]) -> dict[str, dict]:

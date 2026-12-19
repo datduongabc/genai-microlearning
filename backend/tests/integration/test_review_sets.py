@@ -393,6 +393,9 @@ def test_review_set_rls_including_published_sets_and_worker_access(world):
         review = db.get(ReviewSet, set_id)
         review.status = MediaStatus.draft
         db.commit()
+    with RequestSessionLocal() as db:
+        db.info["rls_user_id"] = world.learner
+        assert db.get(ReviewSet, set_id) is None
     for user in (world.owner, world.teacher, world.learner, world.other):
         with RequestSessionLocal() as db:
             db.info["rls_user_id"] = user
@@ -403,7 +406,7 @@ def test_review_set_rls_including_published_sets_and_worker_access(world):
                     review.published_at = datetime.now(UTC)
                     db.commit()
             else:
-                assert review is None
+                assert (review is not None) == (user == world.learner)
                 db.add(ReviewSet(id=uuid.uuid4(), course_id=world.course, module_id=world.module,
                                  model_alias="gemini-flash", output_language="vi", concepts=CONCEPTS))
                 with pytest.raises(DBAPIError) as caught:

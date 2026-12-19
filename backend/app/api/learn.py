@@ -1,14 +1,16 @@
-"""What a learner reads of a course: the flashcard sets and videos the lecturer published."""
+"""Published course material for learners."""
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_course_reader
+from app.api.learn_reviews import review_items
+from app.api.learn_reviews import router as review_router
+from app.api.media_common import learner_chunk_places
 from app.api.stored_files import send_stored
 from app.api.videos import rendered_filename, rendered_link
-from app.citations import citation_label
 from app.db import get_db
 from app.models import Course, Document, FlashcardSet, User
 from app.models.media import Video
@@ -16,11 +18,12 @@ from app.storage import media_store
 from app.video.render import rendered_captions
 
 router = APIRouter(prefix="/learn", tags=["learn"], dependencies=[Depends(get_current_user)])
+router.include_router(review_router)
 
 
 @router.get("/courses/{course_id}/items")
 def list_items(course_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    require_course_reader(db, db.get(Course, course_id), current_user)
+    course = require_course_reader(db, db.get(Course, course_id), current_user)
     # Filtered here as well as by row level security: the owner previewing the page passes the policy for
     # every row, drafts included, and must see what a learner sees.
     sets = db.execute(
@@ -39,6 +42,7 @@ def list_items(course_id: uuid.UUID, db: Session = Depends(get_db), current_user
         .order_by(Document.filename, Video.created_at)
     ).all()
     return {
+        "review_sets": review_items(db, course, current_user),
         "flashcard_sets": [
             {"id": s.id, "focus": s.focus, "card_count": s.card_count, "published_at": s.published_at,
              "document": {"id": s.document_id, "filename": s.filename}} for s in sets
@@ -64,7 +68,7 @@ def get_set(set_id: uuid.UUID, db: Session = Depends(get_db), current_user: User
     # Only the label of a source, once even if several cited passages share it: the passage text and the lecturer's
     # review flags are not the learner's. Labelled as the lecturer's editor labels them, with the file name.
     filename = db.scalar(select(Document.filename).where(Document.id == card_set.document_id)) or ""
-    places = _chunk_places(db, card_set.document_id, {c for card in card_set.cards for c in card["citations"]}, filename)
+    places = learner_chunk_places(db, card_set.document_id, {c for card in card_set.cards for c in card["citations"]}, filename)
     cards = [
         {"front": card["front"], "back": card["back"],
          "sources": list(dict.fromkeys(places[c] for c in card["citations"] if places.get(c)))}
@@ -87,29 +91,12 @@ def _watchable_video(db: Session, video_id: uuid.UUID, user: User) -> Video:
     return video
 
 
-def _chunk_places(db: Session, document_id: uuid.UUID, chunk_ids: set[str], filename: str = "") -> dict[str, str]:
-    """{chunk id: where it is in the document ("trang 9 · FCFS")}, for the cited chunks that still exist. Read
-    through learner_chunk_places (migration 0059): a published set or video keeps its labels when its document
-    is closed to the chat, whose chunks this reader cannot otherwise see."""
-    wanted = set()
-    for chunk_id in chunk_ids:
-        try:
-            wanted.add(uuid.UUID(chunk_id))
-        except ValueError:
-            continue
-    if not wanted:
-        return {}
-    rows = db.execute(text("SELECT id, source_ref FROM learner_chunk_places(:document, :ids)"),
-                      {"document": document_id, "ids": list(wanted)})
-    return {str(chunk_id): citation_label(filename, source_ref or "") for chunk_id, source_ref in rows}
-
-
 @router.get("/videos/{video_id}")
 def get_video(video_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     video = _watchable_video(db, video_id, current_user)
     # The scenes of the render, not the draft: the draft can be newer than the file being watched.
     rendered = video.rendered_scenes or []
-    places = _chunk_places(db, video.document_id, {c for scene in rendered for c in scene["citations"]})
+    places = learner_chunk_places(db, video.document_id, {c for scene in rendered for c in scene["citations"]})
     scenes = [
         {
             "title": scene["title"], "start_seconds": scene["start_seconds"],

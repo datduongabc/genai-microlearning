@@ -79,11 +79,13 @@ describe('App', () => {
     const adminLoaded = vi.fn()
     const coursesLoaded = vi.fn()
     const learnFlashcardsLoaded = vi.fn()
+    const learnReviewLoaded = vi.fn()
     const installMocks = () => {
       vi.resetModules()
       vi.doMock('../../pages/AdminPage', () => { adminLoaded(); return { AdminPage: () => <p>Admin</p> } })
       vi.doMock('../../pages/CoursesPage', () => { coursesLoaded(); return { CoursesPage: () => <p>Courses</p> } })
       vi.doMock('../../pages/LearnFlashcardsPage', () => { learnFlashcardsLoaded(); return { LearnFlashcardsPage: () => <p>LearnFC</p> } })
+      vi.doMock('../../pages/LearnReviewPage', () => { learnReviewLoaded(); return { LearnReviewPage: () => <p>LearnReview</p> } })
       vi.doMock('../../pages/StudiesPage', () => ({ StudiesPage: () => <p>Studies</p>, BlindRatingPage: () => <p>Blind</p> }))
       vi.doMock('../../pages/LearnerChatPage', () => ({ LearnerChatPage: () => <p>Learn</p> }))
     }
@@ -100,6 +102,7 @@ describe('App', () => {
       expect(adminLoaded).not.toHaveBeenCalled()
       expect(coursesLoaded).not.toHaveBeenCalled()
       expect(learnFlashcardsLoaded).not.toHaveBeenCalled()
+      expect(learnReviewLoaded).not.toHaveBeenCalled()
       unauthView.unmount()
 
       // Signed-in lecturer on /login (e.g., pressed Back right after login): still no prefetch.
@@ -115,6 +118,7 @@ describe('App', () => {
       expect(adminLoaded).not.toHaveBeenCalled()
       expect(coursesLoaded).not.toHaveBeenCalled()
       expect(learnFlashcardsLoaded).not.toHaveBeenCalled()
+      expect(learnReviewLoaded).not.toHaveBeenCalled()
       signedInLoginView.unmount()
 
       // Learner (can_author: false) on /learn: prefetches off-route learner chunk, never courses or admin.
@@ -129,6 +133,7 @@ describe('App', () => {
       expect(screen.getByText('Learn')).toBeInTheDocument()
       await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
       expect(learnFlashcardsLoaded).toHaveBeenCalledTimes(1)
+      expect(learnReviewLoaded).toHaveBeenCalledTimes(1)
       expect(coursesLoaded).not.toHaveBeenCalled()
       expect(adminLoaded).not.toHaveBeenCalled()
       learnerView.unmount()
@@ -170,6 +175,7 @@ describe('App', () => {
       vi.doUnmock('../../pages/AdminPage')
       vi.doUnmock('../../pages/CoursesPage')
       vi.doUnmock('../../pages/LearnFlashcardsPage')
+      vi.doUnmock('../../pages/LearnReviewPage')
       vi.doUnmock('../../pages/StudiesPage')
       vi.doUnmock('../../pages/LearnerChatPage')
       vi.useRealTimers()

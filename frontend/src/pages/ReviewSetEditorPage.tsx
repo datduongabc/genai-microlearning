@@ -115,7 +115,12 @@ function ReviewSetEditor({ moduleId }: { moduleId: string }) {
   }
 
   async function removeSet() {
-    if (!await confirmAction({ title: 'Xóa bộ câu hỏi ôn tập?', description: 'Không thể khôi phục.', action: 'Xóa bộ câu hỏi', destructive: true })) return
+    if (!await confirmAction({
+      title: 'Xóa bộ câu hỏi ôn tập?',
+      description: 'Kết quả ôn tập của sinh viên (nếu có) cũng sẽ bị xóa. Không thể khôi phục.',
+      action: 'Xóa bộ câu hỏi',
+      destructive: true,
+    })) return
     setBusy('delete')
     try {
       await deleteReviewSet(id)
