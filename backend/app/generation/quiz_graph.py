@@ -135,17 +135,17 @@ class GroundednessAnswerabilityCheck(AnswerabilityCheck):
     explanation_groundedness_reason: str
 
 
-class DistractorTruth(BaseModel):
+class OptionTruth(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    is_correct: bool
     reason: str = Field(min_length=1)
+    verdict: Literal["correct", "incorrect", "unsure"]
 
 
-class DistractorTruthReview(BaseModel):
+class OptionTruthReview(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    distractors: list[DistractorTruth] = Field(min_length=3, max_length=3)
+    options: list[OptionTruth] = Field(min_length=4, max_length=4)
 
 
 @dataclass(frozen=True)
@@ -426,6 +426,8 @@ class QuestionCheck:
     syntax_reason: str = ""
     distractor_truth_pass: bool = True
     distractor_truth_reason: str = ""
+    key_truth_pass: bool = True
+    key_truth_reason: str = ""
     # Mọi lỗi cú pháp tìm thấy, ở cả quiz và practice.
     syntax_issues: list[str] = field(default_factory=list)
 
@@ -439,6 +441,7 @@ QUESTION_CRITERIA = [
     ("wording", "Wording"),
     ("syntax", "Syntax/IWF"),
     ("distractor_truth", "Distractor truth"),
+    ("key_truth", "Key truth"),
 ]
 
 
@@ -452,7 +455,8 @@ BLOCKING_SYNTAX_ISSUES = (INVALID_OPTIONS, EMPTY_OPTION)
 
 
 def _model_blocks_export(check: QuestionCheck) -> bool:
-    return not (check.groundedness_pass and check.answerability_pass and check.distractor_truth_pass)
+    return not (check.groundedness_pass and check.answerability_pass and check.distractor_truth_pass
+                and check.key_truth_pass)
 
 
 def blocks_export(check: QuestionCheck) -> bool:
@@ -529,26 +533,33 @@ def _verify_question(
 
 
 def _check_distractor_truth(q: QuizQuestion, check: QuestionCheck) -> None:
-    if len(q.choices) != 4 or not 0 <= q.correct_index < len(q.choices):
+    if len(q.choices) != 4 or not 0 <= q.correct_index < len(q.choices) or EMPTY_OPTION in check.syntax_issues:
         return
-    stem, choices, _ = quiz_text_for_readers(q.stem, q.choices, q.explanation)
+    stem, choices, _ = quiz_text_for_readers(q.stem, q.choices, "")
+    # Keep the draft indices so identical texts still map to separate options.
+    ordered = sorted(enumerate(choices), key=lambda item: item[1])
     review = complete_structured(
-        json.dumps({"câu hỏi": stem, "phương án": choices, "vị trí đáp án đã chọn (từ 0)": q.correct_index},
-                   ensure_ascii=False),
-        DistractorTruthReview,
+        json.dumps({"câu hỏi": stem, "phương án": [text for _, text in ordered]}, ensure_ascii=False),
+        OptionTruthReview,
         system_instruction=(
-            "Dựa trên kiến thức được thừa nhận rộng rãi trong giáo trình chuẩn của môn học, xét từng "
-            "phương án ngoài đáp án đã chọn theo thứ tự xuất hiện. Ghi is_correct=true chỉ khi phương án "
-            "hoàn toàn đúng khi dùng để trả lời câu hỏi này. Nếu chỉ đúng một phần, phụ thuộc vào định nghĩa "
-            "của riêng một giáo trình, đúng nhưng không trả lời câu hỏi, hoặc chưa chắc chắn, ghi false. "
-            "Viết một lý do ngắn bằng tiếng Việt cho mỗi phương án. Không gọi tên phương án theo vị trí."
+            "Dựa trên kiến thức được thừa nhận rộng rãi trong giáo trình chuẩn của môn học, xét độc lập "
+            "cả bốn phương án theo thứ tự xuất hiện. Với mỗi phương án, viết lý do ngắn bằng tiếng Việt "
+            "trước, rồi đưa ra kết luận. Chọn correct khi phương án trả lời đúng câu hỏi và mọi mệnh đề "
+            "đều đúng, kể cả quan hệ nhân quả như «vì» hoặc «do đó». Chọn incorrect nếu có mệnh đề sai "
+            "hoặc nếu phương án nêu điều đúng nhưng không trả lời câu hỏi. Chọn unsure nếu kết luận "
+            "phụ thuộc vào định nghĩa riêng của một giáo trình hoặc thiếu dữ kiện. Số phương án đúng có thể "
+            "là 0, 1 hoặc nhiều hơn. Trong lý do, không gọi tên phương án theo vị trí."
         ),
     )
-    distractors = [text.strip() for i, text in enumerate(choices) if i != q.correct_index]
-    reasons = [f"«{text}»: {judgment.reason}" for text, judgment in zip(distractors, review.distractors, strict=True)
-               if judgment.is_correct]
-    check.distractor_truth_pass = not reasons
-    check.distractor_truth_reason = "; ".join(reasons)
+    distractor_reasons = []
+    for (index, text), judgment in zip(ordered, review.options, strict=True):
+        if index == q.correct_index and judgment.verdict == "incorrect":
+            check.key_truth_pass = False
+            check.key_truth_reason = f"«{text.strip()}»: {judgment.reason}"
+        elif index != q.correct_index and judgment.verdict == "correct":
+            distractor_reasons.append(f"«{text.strip()}»: {judgment.reason}")
+    check.distractor_truth_pass = not distractor_reasons
+    check.distractor_truth_reason = "; ".join(distractor_reasons)
 
 
 # ---------------------------------------------------------------------------
@@ -665,14 +676,16 @@ def generate_quiz_question(
                 "\nKhông hỏi điều tài liệu không nói hoặc điều không thể kết luận. "
                 "Đáp án đúng phải nêu một sự thật được tài liệu xác nhận. "
                 'Câu hỏi, các phương án và lời giải thích không được nhắc đến "tài liệu" hay "nguồn". '
-                "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập."
+                "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập. "
+                "Mỗi phương án sai phải chứa ít nhất một chi tiết sai rõ ràng. Không viết phương án sai gồm "
+                "các vế đều đúng mà chỉ bị coi là sai ở quan hệ nguyên nhân giữa các vế."
             )
         if review is not None:
             prompt += f"\nÝ đã chọn cho câu ôn tập này: {review.point}"
             if review.application_only:
                 prompt += (
-                    "\nRiêng câu này, đáp án được phép dựa trên ý đã hỏi vì nguồn không còn ý mới. "
-                    "Hãy kiểm tra cách áp dụng ý đã chọn vào tình huống mới bằng một câu cần suy luận."
+                    "\nRiêng câu này, đáp án được phép dựa trên ý đã hỏi. Hãy kiểm tra cách áp dụng ý đã chọn "
+                    "vào một tình huống khác các câu đã hỏi bằng một câu cần suy luận."
                 )
         reasons = "; ".join(r for r in (feedback, retry_feedback) if r)
         if reasons:

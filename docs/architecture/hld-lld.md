@@ -197,10 +197,10 @@ Lần chạy tiếp tục dùng lại đầu ra và gộp số liệu của từ
 Với mô-đun có nguồn và có mục tiêu thành phần, giảng viên có thể tạo một bộ câu hỏi ôn tập.
 Job `review_generation` tính một lượt vào hạn mức ngày và lưu kế hoạch, từng câu đã sinh, mô hình và chi phí vào checkpoint của mục tiêu.
 Nếu job lỗi, giảng viên xem lý do, thử lại từ phần đã lưu hoặc xóa bộ để tạo mới.
-Job dùng mô hình, ngôn ngữ và chỉ dẫn của mô-đun để sinh tối đa 3 câu cho mỗi mục tiêu. Kế hoạch chọn các ý riêng của mục tiêu, có căn cứ trong nguồn và khác các ý đã kiểm tra qua quiz và thực hành. Khi hết ý mới, kế hoạch chọn một tình huống áp dụng mới.
+Job dùng mô hình, ngôn ngữ và chỉ dẫn của mô-đun để sinh tối đa 3 câu cho mỗi mục tiêu. Kế hoạch đọc câu quiz của mục tiêu và các câu thực hành. Mỗi ý là một phát biểu kiến thức có căn cứ trong nguồn. Kế hoạch ưu tiên ý chưa hỏi, rồi bổ sung các ý đã hỏi có thể áp dụng vào tình huống mới cho đủ 3 ý nếu nguồn cho phép.
 Các câu của cùng một mục tiêu được sinh lần lượt theo kế hoạch, dùng cùng đoạn nguồn và đọc các câu đã hỏi cùng đáp án để tránh lặp.
 Khi sinh lại một câu để cân bằng độ dài phương án, chỉ dẫn yêu cầu giữ ý của câu đó và dùng các câu khác để tránh lặp.
-Ngoài tự kiểm của quiz, mỗi câu ôn tập có một lượt kiểm phương án nhiễu theo kiến thức giáo trình chuẩn, chỉ dựa vào câu hỏi, các phương án và đáp án đã chọn. Phương án nhiễu thực tế đúng là lỗi chặn giao bộ. Sau tự kiểm, chỉ lỗi chặn mới khiến mô hình sinh lại. Lỗi hình thức có tối đa một lượt sửa riêng.
+Ngoài tự kiểm của quiz, mô hình xét độc lập cả bốn phương án theo kiến thức giáo trình chuẩn. Mô hình chỉ thấy câu hỏi và các phương án được sắp theo văn bản, rồi nêu lý do trước khi kết luận đúng, sai hoặc chưa chắc. Hệ thống đối chiếu kết luận với đáp án đã chọn và chặn giao bộ nếu phương án nhiễu thực tế đúng hoặc đáp án đã chọn thực tế sai. Sau tự kiểm, chỉ lỗi chặn mới khiến mô hình sinh lại. Lỗi hình thức có tối đa một lượt sửa riêng.
 
 Giảng viên xem nguồn, sửa câu hỏi và giao bộ đã có câu hỏi và đã xử lý hết lỗi chặn.
 Sửa câu hỏi, phương án hoặc đáp án đúng sẽ đổi mã câu. Sửa riêng lời giải giữ nguyên mã.

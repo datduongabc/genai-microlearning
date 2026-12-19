@@ -35,9 +35,13 @@ from app.retrieval.search import ChunkScope
 REVIEW_QUESTIONS_PER_CONCEPT = 3
 
 
-class ReviewPlan(BaseModel):
-    points: list[str]
+class ReviewPoint(BaseModel):
+    text: str
     application_only: bool
+
+
+class ReviewPlan(BaseModel):
+    points: list[ReviewPoint]
 
 
 def _stem_key(stem: str) -> str:
@@ -49,28 +53,22 @@ def _question_and_answer(stem: str, choices: list[str], correct_index: int) -> d
     return {"stem": stem, "answer": choices[correct_index]}
 
 
-def _module_questions(
-    module: Module, concepts: list[str],
-) -> tuple[dict[str, list[dict[str, str]]], list[dict[str, str]]]:
+def _module_questions(module: Module, concepts: list[str]) -> dict[str, list[dict[str, str]]]:
     earlier = {target: [] for target in concepts}
-    all_questions = []
     for component in module.components:
         if component.type == ComponentType.practice:
             practice = [_question_and_answer(q.stem, q.choices["options"], int(q.answer_key))
                         for q in component.questions]
-            all_questions.extend(practice)
             for questions in earlier.values():
                 questions.extend(practice)
         elif component.type == ComponentType.quiz:
             metadata = component.content.get("questions", [])
             for q in component.questions:
-                question = _question_and_answer(q.stem, q.choices["options"], int(q.answer_key))
-                all_questions.append(question)
                 if 0 <= q.position < len(metadata):
                     target = metadata[q.position].get("target")
                     if target in earlier:
-                        earlier[target].append(question)
-    return earlier, all_questions
+                        earlier[target].append(_question_and_answer(q.stem, q.choices["options"], int(q.answer_key)))
+    return earlier
 
 
 def _plan_concept(db, course_id, target, concepts, questions, scope) -> dict:
@@ -83,27 +81,28 @@ def _plan_concept(db, course_id, target, concepts, questions, scope) -> dict:
         f"{material}Khái niệm cần ôn: {target}\n"
         f"Các khái niệm khác: {json.dumps([c for c in concepts if c != target], ensure_ascii=False)}\n"
         f"Câu đã hỏi và đáp án đúng: {json.dumps(questions, ensure_ascii=False)}\n"
-        f"Chọn từ 1 đến {REVIEW_QUESTIONS_PER_CONCEPT} ý đáng kiểm tra.",
+        f"Cố gắng chọn đủ {REVIEW_QUESTIONS_PER_CONCEPT} ý đáng kiểm tra.",
         ReviewPlan,
         system_instruction=IGNORE_EMBEDDED_INSTRUCTIONS + (
-            "Liệt kê các ý để ra câu hỏi ôn tập. Mỗi ý phải là một sự thật có căn cứ trong các đoạn nguồn "
-            "và thuộc khái niệm cần ôn, không thuộc các khái niệm khác. Các ý phải khác nhau và khác với "
-            "ý làm căn cứ cho đáp án của các câu đã hỏi. Chọn ít ý hơn nếu nguồn có ít ý phù hợp. "
-            "Chỉ khi không còn ý mới, chọn đúng một ý có căn cứ trong nguồn để áp dụng vào tình huống mới, "
-            "nêu rõ tình huống đó và đặt application_only=true. Các trường hợp còn lại đặt false. "
-            "Nếu nguồn không có căn cứ cho ý nào, trả danh sách rỗng."
+            "Mỗi ý là một phát biểu ngắn về kiến thức, có căn cứ trong nguồn và có thể dùng để ra câu hỏi. "
+            "Chỉ chọn ý thuộc khái niệm cần ôn. Không nhận xét nguồn nói hay không nói gì. "
+            "Để người ra câu hỏi tự viết tình huống. Trước tiên chọn các ý khác nhau chưa được kiểm tra "
+            "qua đáp án của các câu đã hỏi và đặt application_only=false cho từng ý đó. Nếu chưa đủ, "
+            "chọn thêm các ý khác nhau đã được kiểm tra nhưng có thể áp dụng vào tình huống mới, "
+            "mỗi ý đặt application_only=true. Chỉ chọn ít hơn khi nguồn không đủ căn cứ cho số ý yêu cầu. "
+            "Nếu không có ý nào phù hợp, trả danh sách rỗng."
         ),
     )
     points = {}
     for point in plan.points:
-        if key := _stem_key(point):
-            points.setdefault(key, point.strip())
-    selected = list(points.values())[:1 if plan.application_only else REVIEW_QUESTIONS_PER_CONCEPT]
+        if key := _stem_key(point.text):
+            points.setdefault(key, {"text": point.text.strip(), "application_only": point.application_only})
+    selected = list(points.values())[:REVIEW_QUESTIONS_PER_CONCEPT]
     if not selected:
         raise ValueError("Không tìm được ý có thể dùng để ôn tập khái niệm.")
     # The saved source block keeps later questions on the same passages after a retry.
     return {
-        "points": selected, "application_only": plan.application_only,
+        "points": selected,
         "material": material, "citations": list(dict.fromkeys(str(chunk.id) for chunk in chunks)),
     }
 
@@ -122,7 +121,7 @@ def generate_review_questions(
         course_id = module.course_id
         scope = ChunkScope(module.document_id)
         concepts = review_set.concepts
-        earlier, module_questions = _module_questions(module, concepts)
+        earlier = _module_questions(module, concepts)
         instructions = generation_payload_of(db, module.id)["custom_instructions"]
         language = review_set.output_language
         alias = review_set.model_alias
@@ -130,10 +129,12 @@ def generate_review_questions(
         alias = catalog.served_or_default(alias)
 
         def ask(
-            target: str, questions: list[dict[str, str]], point: str, feedback: str | None = None,
+            target: str, questions: list[dict[str, str]], point: dict, feedback: str | None = None,
         ) -> dict:
             plan = records[target]["plan"]
-            review = ReviewQuestionSpec(point, plan["material"], tuple(plan["citations"]), plan["application_only"])
+            review = ReviewQuestionSpec(
+                point["text"], plan["material"], tuple(plan["citations"]), point["application_only"],
+            )
             known = {_stem_key(q["stem"]) for q in questions}
             for _ in range(2):
                 state = generate_quiz_question(
@@ -165,7 +166,7 @@ def generate_review_questions(
             def submit_plan(target: str):
                 return pool.submit(
                     contextvars.copy_context().run, capture, _plan_concept,
-                    db, course_id, target, concepts, module_questions, scope,
+                    db, course_id, target, concepts, earlier[target], scope,
                 )
 
             def submit(target: str):
