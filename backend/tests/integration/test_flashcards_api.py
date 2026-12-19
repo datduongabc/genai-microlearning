@@ -456,3 +456,37 @@ def test_changes_asked_in_words_are_counted_a_day(world, monkeypatch):
     assert client.post(f"/flashcard-sets/{set_id}/revise", headers=h, json={"draft_version": 1, "message": "x"}).status_code == 200
     refused = client.post(f"/flashcard-sets/{set_id}/revise", headers=h, json={"draft_version": 1, "message": "x"})
     assert refused.status_code == 429 and "tối đa 1 lần" in refused.json()["detail"]
+
+
+def test_a_nul_in_a_card_is_refused_without_saving_the_draft(world):
+    set_id = make_set(world)
+    h = headers(world["owner"])
+    url = f"/flashcard-sets/{set_id}"
+    before = client.get(url, headers=h).json()
+
+    response = TestClient(app, raise_server_exceptions=False).put(
+        f"{url}/cards", headers=h, json={"draft_version": 1, "cards": [card("a\0b")]},
+    )
+
+    assert response.status_code == 422, response.text
+    assert client.get(url, headers=h).json() == before
+
+
+def test_a_provider_refusal_keeps_the_flashcards_and_charges_the_attempt(world, monkeypatch):
+    from litellm.exceptions import APIError
+
+    def refused(**kwargs):
+        raise APIError(402, "no credits", llm_provider="openai", model="test")
+
+    monkeypatch.setattr("app.llm.gateway.litellm.completion", refused)
+    monkeypatch.setattr(settings, "edits_per_day", 1)
+    url = f"/flashcard-sets/{make_set(world, cards=[card(author='lecturer', flag=None)])}"
+    h = headers(world["owner"])
+    before = client.get(url, headers=h).json()
+    body = {"draft_version": 1, "message": "Rút gọn câu trả lời"}
+
+    response = client.post(f"{url}/revise", headers=h, json=body)
+
+    assert response.status_code == 503, response.text
+    assert client.get(url, headers=h).json() == before
+    assert client.post(f"{url}/revise", headers=h, json=body).status_code == 429

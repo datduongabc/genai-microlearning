@@ -10,14 +10,16 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select, text
+from sqlalchemy.exc import OperationalError
 
 from app.auth.security import create_access_token
 from app.config import settings
-from app.db import SessionLocal
+from app.db import RequestSessionLocal, SessionLocal
 from app.jobs.file_deletions import drain_file_deletions
 from app.jobs.maintenance import purge_old_records
 from app.main import app
-from app.models import Course, Document, DocumentStatus, Job, User
+from app.models import Course, Document, DocumentStatus, FlashcardSet, Job, User
 from app.storage import upload_key, upload_store
 from tests.upload_helpers import upload_document
 
@@ -289,3 +291,36 @@ def test_two_callbacks_return_the_same_ingestion_job(world):
     with SessionLocal() as db:
         jobs = db.query(Job).filter(Job.document_id == started["document_id"]).all()
         assert len(jobs) == 1 and str(jobs[0].id) in job_ids
+
+
+def test_completion_lock_allows_a_flashcard_insert_but_blocks_completion_and_deletion(world):
+    document_id = _start(world)["document_id"]
+    lock_course = text("SELECT lock_upload_course(:course)")
+    params = {"course": world["course"]}
+
+    with RequestSessionLocal(info={"rls_user_id": world["owner"]}) as completion, \
+            RequestSessionLocal(info={"rls_user_id": world["owner"]}) as concurrent:
+        assert completion.scalar(lock_course, params) is True
+        concurrent.execute(text("SET LOCAL lock_timeout = '200ms'"))
+        assert concurrent.get(Document, document_id, with_for_update=True) is not None
+        concurrent.add(FlashcardSet(
+            course_id=world["course"], document_id=document_id,
+            output_language="vi", model_alias="gemini-flash",
+        ))
+        concurrent.flush()
+        concurrent.commit()
+        assert completion.get(Document, document_id, with_for_update=True) is not None
+
+        concurrent.execute(text("SET LOCAL lock_timeout = '200ms'"))
+        with pytest.raises(OperationalError) as blocked_completion:
+            concurrent.scalar(lock_course, params)
+        assert blocked_completion.value.orig.sqlstate == "55P03"
+        concurrent.rollback()
+
+        # Course deletion reserves the course row before inspecting its documents and jobs.
+        with pytest.raises(OperationalError) as blocked_deletion:
+            concurrent.scalar(select(Course.id).where(Course.id == world["course"]).with_for_update(nowait=True))
+        assert blocked_deletion.value.orig.sqlstate == "55P03"
+        concurrent.rollback()
+        completion.commit()
+        assert concurrent.scalar(lock_course, params) is True

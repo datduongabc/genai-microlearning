@@ -1104,3 +1104,23 @@ def test_a_revision_on_an_older_version_emptying_or_lengthening_the_video_is_ref
     with SessionLocal() as db:
         video = db.get(Video, video_id)
         assert (video.draft_version, [s["title"] for s in video.scenes]) == (1, ["FCFS"])
+
+
+def test_a_provider_refusal_keeps_the_video_script_and_charges_the_attempt(world, monkeypatch):
+    from litellm.exceptions import APIError
+
+    def refused(**kwargs):
+        raise APIError(502, "bad gateway", llm_provider="openai", model="test")
+
+    monkeypatch.setattr("app.llm.gateway.litellm.completion", refused)
+    monkeypatch.setattr(settings, "edits_per_day", 1)
+    url = f"/videos/{make_video(world)}"
+    h = headers(world["owner"])
+    before = client.get(url, headers=h).json()
+    body = {"draft_version": 1, "message": "Rút gọn lời thoại"}
+
+    response = client.post(f"{url}/revise", headers=h, json=body)
+
+    assert response.status_code == 503, response.text
+    assert client.get(url, headers=h).json() == before
+    assert client.post(f"{url}/revise", headers=h, json=body).status_code == 429

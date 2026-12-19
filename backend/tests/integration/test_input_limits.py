@@ -151,3 +151,22 @@ def test_a_body_under_the_limit_is_untouched(world):
 def test_a_refresh_token_field_has_a_maximum_length():
     assert client.post("/auth/refresh", json={"refresh_token": "t" * 201}).status_code == 422
     assert client.post("/auth/logout", json={"refresh_token": "t" * 201}).status_code == 422
+
+
+def test_a_nul_in_a_course_name_is_refused_without_logging_the_name(world, caplog):
+    response = TestClient(app, raise_server_exceptions=False).post(
+        "/courses", json={"name": "private-course-name\0suffix"}, headers=world["headers"],
+    )
+
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"] == "Dữ liệu có ký tự hoặc số mà hệ thống không thể lưu."
+    assert "private-course-name" not in caplog.text
+    assert "path='/courses'" in caplog.text and "error=DataError" in caplog.text
+
+
+def test_an_offset_larger_than_a_bigint_is_refused(world):
+    response = TestClient(app, raise_server_exceptions=False).get(
+        f"/documents/{world['document']}/chunks", params={"offset": 2**63}, headers=world["headers"],
+    )
+
+    assert response.status_code == 422, response.text
