@@ -101,6 +101,7 @@ function matchesFilter(doc: DocumentInfo, filter: StatusFilter): boolean {
 
 function failureTitle(failure: DocumentFailure): string {
   if (failure.job_type === "document_pipeline") return "Xử lý tài liệu thất bại";
+  if (failure.job_type === "review_generation") return "Tạo câu hỏi ôn tập thất bại";
   if (failure.job_type === "flashcard_generation") return "Tạo flashcard thất bại";
   if (failure.job_type === "video_script") return "Viết lời thoại video thất bại";
   return "Tạo mô-đun thất bại";

@@ -13,6 +13,7 @@ import { PageChange } from "./lib/pageChange";
 
 const loadStudies = () => import("./pages/StudiesPage");
 const loadModule = () => import("./pages/ModulePreviewPage");
+const loadReview = () => import("./pages/ReviewSetEditorPage");
 const loadFlashcards = () => import("./pages/FlashcardEditorPage");
 const loadVideo = () => import("./pages/VideoEditorPage");
 const loadAdmin = () => import("./pages/AdminPage");
@@ -35,6 +36,7 @@ const learnerChat = async () => ({ Component: (await loadLearnerChat()).LearnerC
 const learnFlashcards = async () => ({ Component: (await loadLearnFlashcards()).LearnFlashcardsPage });
 const learnVideo = async () => ({ Component: (await loadLearnVideo()).LearnVideoPage });
 const modulePage = async () => ({ Component: (await loadModule()).ModulePreviewPage });
+const reviewEditor = async () => ({ Component: (await loadReview()).ReviewSetEditorPage });
 const flashcardEditor = async () => ({ Component: (await loadFlashcards()).FlashcardEditorPage });
 const videoEditor = async () => ({ Component: (await loadVideo()).VideoEditorPage });
 
@@ -55,7 +57,7 @@ function RoutePrefetch() {
     const loaders = user.can_author === false
       ? [loadLearnerChat, loadLearnFlashcards, loadLearnVideo]
       : [
-          loadCourses, loadCourse, loadStudies, loadModule, loadFlashcards, loadVideo,
+          loadCourses, loadCourse, loadStudies, loadModule, loadReview, loadFlashcards, loadVideo,
           ...(user.is_admin ? [loadAdmin] : []),
         ];
     const prefetch = () => { for (const load of loaders) void load().catch(() => {}); };
@@ -96,6 +98,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="/courses" lazy={courses} />
       <Route path="/courses/:courseId" lazy={course} />
       <Route path="/modules/:moduleId" lazy={modulePage} />
+      <Route path="/modules/:moduleId/review" lazy={reviewEditor} />
       <Route path="/flashcard-sets/:id" lazy={flashcardEditor} />
       <Route path="/videos/:id" lazy={videoEditor} />
     </Route>

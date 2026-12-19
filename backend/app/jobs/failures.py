@@ -46,6 +46,7 @@ def newer_job_matches(newer):
         # Per set and per video: one document has many, and set B made again does not fix set A.
         newer.payload["flashcard_set_id"].astext.is_not_distinct_from(Job.payload["flashcard_set_id"].astext),
         newer.payload["video_id"].astext.is_not_distinct_from(Job.payload["video_id"].astext),
+        newer.payload["review_set_id"].astext.is_not_distinct_from(Job.payload["review_set_id"].astext),
         newer.created_at > Job.created_at,
     )
 

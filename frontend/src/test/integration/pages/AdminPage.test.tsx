@@ -330,6 +330,17 @@ describe('AdminPage - failed jobs', () => {
     expect(api.listFailedJobs).toHaveBeenLastCalledWith(['video_script', 'video_images', 'video_render'])
   })
 
+  it('labels and filters review generation failures', async () => {
+    vi.mocked(api.getAdminCounts).mockResolvedValue({ users: 3, inactive_users: 0,
+      failed_jobs: { review_generation: 1 } })
+    vi.mocked(api.listFailedJobs).mockResolvedValue([failedJob('j1', { job_type: 'review_generation' })])
+    await openFailures()
+
+    expect(await screen.findByRole('cell', { name: 'Tạo câu hỏi ôn tập' })).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Tạo câu hỏi ôn tập 1' }))
+    await waitFor(() => expect(api.listFailedJobs).toHaveBeenLastCalledWith(['review_generation']))
+  })
+
   it('expands row details, retries one job, and reloads the list to empty', async () => {
     vi.mocked(api.listFailedJobs)
       .mockResolvedValueOnce([

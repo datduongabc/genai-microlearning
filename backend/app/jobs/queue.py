@@ -295,7 +295,7 @@ def mark_target_failed(db: Session, job: Job) -> None:
     """What a job was making is failed along with it, so the lecturer sees an error and not a spinner
     that never ends. The one place both a job that fails (handle_job_error) and one the sweeper gives
     up on come through; a new job type that makes something adds its branch here. The caller commits."""
-    from app.models import Document, DocumentStatus, FlashcardSet, MediaStatus, Video
+    from app.models import Document, DocumentStatus, FlashcardSet, MediaStatus, ReviewSet, Video
     if job.job_type == JobType.document_pipeline and job.document_id is not None:
         doc = db.get(Document, job.document_id)
         if doc is not None:
@@ -305,6 +305,12 @@ def mark_target_failed(db: Session, job: Job) -> None:
         card_set = db.get(FlashcardSet, set_id) if set_id is not None else None
         if card_set is not None:
             card_set.status = MediaStatus.failed
+    elif job.job_type == JobType.review_generation:
+        set_id = _payload_id(job, "review_set_id")
+        review_set = db.get(ReviewSet, set_id) if set_id is not None else None
+        if review_set is not None:
+            review_set.status = MediaStatus.failed
+            review_set.error = lecturer_message(job)
     elif job.job_type == JobType.video_script:
         video_id = _payload_id(job, "video_id")
         video = db.get(Video, video_id) if video_id is not None else None
@@ -418,6 +424,9 @@ def execute_job_step(job: Job) -> None:
     elif job.job_type == JobType.flashcard_generation:
         from app.generation.flashcards import run_flashcard_step
         run_flashcard_step(job)
+    elif job.job_type == JobType.review_generation:
+        from app.generation.review_questions import run_review_step
+        run_review_step(job)
     elif job.job_type == JobType.video_script:
         from app.generation.video_script import run_video_script_step
         run_video_script_step(job)

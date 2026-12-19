@@ -74,7 +74,7 @@ flowchart TB
 ```
 
 Mỗi request chạy bằng role `app_runtime`, đặt `app.current_user_id` cho phiên; RLS lọc lại ở tầng DB nên một lỗi kiểm tra trong code không lộ dữ liệu tenant khác.
-`app_authored_course_ids()` (migration 0049) trả các môn mình sở hữu cộng các môn mình là `teacher`; mọi policy của documents, chunks, modules, jobs, flashcard_sets, videos dùng nó.
+`app_authored_course_ids()` (migration 0049) trả các môn mình sở hữu cộng các môn mình là `teacher`; mọi policy của documents, chunks, modules, jobs, flashcard_sets, review_sets, videos dùng nó.
 Không có quyền thì trả 404, không phải 403, để một id không tự xác nhận là có tồn tại; riêng đồng giảng viên chạm vào việc chỉ owner được làm thì nhận 403 có lý do.
 Thao tác admin xuyên tenant đi qua hàm `SECURITY DEFINER` có kiểm tra `current_user_is_admin()`.
 `erase_user` (0048) xóa email, tên, mật khẩu, liên kết Moodle, chat, membership, phiên đăng nhập và tên trong danh sách người chấm; giữ dòng user để lượt chấm còn khóa ngoại; từ chối khi người đó còn sở hữu môn học.
@@ -119,7 +119,7 @@ stateDiagram-v2
   failed --> queued: Thử lại (giảng viên, hoặc admin nếu lỗi do hệ thống)
 ```
 
-Bảy loại job: `document_pipeline`, `module_generation`, `flashcard_generation`, `video_script`, `video_images`, `video_render`, `study_judge`.
+Tám loại job: `document_pipeline`, `module_generation`, `flashcard_generation`, `review_generation`, `video_script`, `video_images`, `video_render`, `study_judge`.
 `handle_job_error` đánh dấu job và đối tượng của nó (document, set, video) thất bại trong một transaction.
 Worker và renderer xin ECS scale-in protection khi đang có job; khi bị dừng, nó trả job về hàng đợi sau 100 s mà không tính một lần thử.
 Luồng quét lease chạy riêng với các job, dọn dữ liệu và đồng bộ danh sách Moodle.
@@ -193,6 +193,18 @@ Sau khi sinh bộ câu hỏi, pipeline có thể sinh lại tối đa hai lần 
 Worker kiểm tra lease trước khi ghi mỗi bước đã xong (Learning Objective, Content, Slides, Example, từng câu hỏi) vào `jobs.checkpoint`.
 Checkpoint lưu đầu ra, model thực tế và số liệu thời gian, token, chi phí đã nhận.
 Lần chạy tiếp tục dùng lại đầu ra và gộp số liệu của từng bước đã lưu vào mô-đun.
+
+Với mô-đun có nguồn và có mục tiêu thành phần, giảng viên có thể tạo một bộ câu hỏi ôn tập.
+Job `review_generation` tính một lượt vào hạn mức ngày và lưu tiến độ từng câu trong checkpoint của mục tiêu.
+Nếu job lỗi, giảng viên xem lý do, thử lại từ phần đã lưu hoặc xóa bộ để tạo mới.
+Job dùng mô hình, ngôn ngữ và chỉ dẫn của mô-đun để sinh ba câu cho mỗi mục tiêu, kể cả mục tiêu không có câu quiz.
+Các câu của cùng một mục tiêu được sinh lần lượt để tránh lặp câu quiz, câu thực hành và câu ôn tập đã có.
+Mỗi câu qua bước tự kiểm của quiz và lưu các đoạn nguồn theo thứ tự truy hồi.
+
+Giảng viên xem nguồn, sửa câu hỏi và giao bộ đã có câu hỏi và đã xử lý hết lỗi chặn.
+Sửa câu hỏi, phương án hoặc đáp án đúng sẽ đổi mã câu. Sửa riêng lời giải giữ nguyên mã.
+Sau khi giao, giảng viên vẫn sửa được bộ. Muốn xóa hết câu hỏi thì phải ngừng giao trước.
+Bản này cung cấp API cho giảng viên. Trang ôn tập của sinh viên sẽ được bổ sung sau.
 
 ### 2.7 Flashcard và video
 

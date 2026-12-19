@@ -50,6 +50,7 @@ function renderPage(initialEntries = ['/modules/module-1']) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(api.getModuleReviewSet).mockResolvedValue(null)
   vi.mocked(api.getMoodleAccount).mockResolvedValue({ email: 'teacher@example.com', status: 'linked' })
   vi.mocked(api.getLatestModuleChat).mockResolvedValue({ session_id: null, messages: [] })
   vi.mocked(api.startNewModuleChat).mockResolvedValue('session-fresh')
@@ -1095,5 +1096,86 @@ describe('ModulePreviewPage - content that failed the source check', () => {
     renderPage()
     expect(await screen.findByText('Lesson text')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Nội dung cần đối chiếu nguồn' })).not.toBeInTheDocument()
+  })
+})
+
+describe('review set section', () => {
+  const draft: api.ReviewSetDetail = {
+    id: 'r1', course_id: 'course-1', module_id: 'module-1', module_title: 'Test Module',
+    status: 'draft', error: null, model_alias: 'fast', draft_version: 1, published_at: '2026-01-01',
+    created_at: '2026-01-01', blocking_count: 0,
+    concepts: [{ target: 'Khái niệm', questions: [{
+      id: 'q1', stem: 'Câu hỏi mẫu', choices: ['A', 'B', 'C', 'D'], correct_index: 0,
+      explanation: '', author: 'model', flag: 'Nên xem', blocking: false, sources: [],
+    }] }],
+  }
+  const generating = { ...draft, status: 'generating' as const }
+
+  it('offers generation, polls, and links to the ready editor', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.mocked(api.getModule).mockResolvedValue(baseModule)
+      vi.mocked(api.generateReviewSet).mockResolvedValue(generating)
+      vi.mocked(api.getReviewSet).mockResolvedValue(draft)
+      await act(async () => { renderPage() })
+      const toc = within(screen.getByRole('navigation', { name: 'Các phần của mô-đun' }))
+      expect(toc.getByRole('link', { name: 'Câu hỏi ôn tập' })).toHaveAttribute('href', '#part-review')
+      const section = within(screen.getByRole('region', { name: 'Câu hỏi ôn tập' }))
+      expect(section.getByText(/Tạo 3 câu cho mỗi khái niệm/)).toBeVisible()
+      await act(async () => { fireEvent.click(section.getByRole('button', { name: 'Tạo câu hỏi ôn tập' })) })
+      expect(api.generateReviewSet).toHaveBeenCalledWith('module-1')
+      expect(section.getByRole('status')).toHaveTextContent('Đang tạo câu hỏi ôn tập')
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+      expect(api.getReviewSet).toHaveBeenCalledWith('r1')
+      expect(section.getByText('1 câu hỏi · 1 câu cần xem lại · Đã giao')).toBeVisible()
+      expect(section.getByRole('link')).toHaveAttribute('href', '/modules/module-1/review')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('resumes polling a review set requeued from the course page', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.mocked(api.getModule).mockResolvedValue(baseModule)
+      vi.mocked(api.getModuleReviewSet).mockResolvedValue(generating)
+      vi.mocked(api.getReviewSet).mockResolvedValue(draft)
+
+      await act(async () => { renderPage() })
+      const section = within(screen.getByRole('region', { name: 'Câu hỏi ôn tập' }))
+      expect(section.getByRole('status')).toHaveTextContent('Đang tạo câu hỏi ôn tập')
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+      expect(api.getReviewSet).toHaveBeenCalledWith('r1')
+      expect(section.getByRole('link', { name: 'Xem và sửa câu hỏi ôn tập' })).toBeVisible()
+      expect(api.generateReviewSet).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('shows the failure reason and deletes the old set before generating again', async () => {
+    vi.mocked(api.getModule).mockResolvedValue(baseModule)
+    vi.mocked(api.getModuleReviewSet).mockResolvedValue({ ...draft, status: 'failed', error: 'Thiếu tài liệu.' })
+    vi.mocked(api.deleteReviewSet).mockResolvedValue({ deleted: true })
+    vi.mocked(api.generateReviewSet).mockResolvedValue(generating)
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    try {
+      renderPage()
+      expect(await screen.findByText('Thiếu tài liệu.')).toBeVisible()
+      fireEvent.click(screen.getByRole('button', { name: 'Xóa và tạo lại' }))
+      expect(await screen.findByText('Đang tạo câu hỏi ôn tập…')).toBeVisible()
+      expect(api.deleteReviewSet).toHaveBeenCalledWith('r1')
+      expect(api.generateReviewSet).toHaveBeenCalledAfter(vi.mocked(api.deleteReviewSet))
+    } finally {
+      confirm.mockRestore()
+    }
+  })
+
+  it('hides the section and skips the lookup for a control module', async () => {
+    vi.mocked(api.getModule).mockResolvedValue({ ...baseModule, is_control: true })
+    renderPage()
+    await screen.findByRole('heading', { name: 'Mô-đun: Test Module' })
+    expect(screen.queryByText('Câu hỏi ôn tập')).not.toBeInTheDocument()
+    expect(api.getModuleReviewSet).not.toHaveBeenCalled()
   })
 })

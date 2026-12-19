@@ -353,6 +353,7 @@ def test_study_migration_round_trip():
             "lti_platforms", "lti_deployments", "lti_identities", "lti_contexts",
             "lti_login_states", "lti_launch_codes", "course_members", "study_files",
             "videos", "flashcard_sets", "file_deletions", "published_questions", "quiz_answers", "quiz_result_cursors",
+            "review_sets",
         }
         assert set(inspect(engine).get_table_names()) - previous - later_tables == {"studies", "study_items", "ratings"}
         assert previous - set(inspect(engine).get_table_names()) == {"document_sections"}

@@ -8,6 +8,7 @@ import * as learnApi from '../../../api/learn'
 import { listModels, setDefaultModel } from '../../../api/models'
 import { chatEditModule, deleteModule, generateModule, getLatestModuleChat, startNewModuleChat } from '../../../api/modules'
 import { linkMoodleCourse, MOODLE_ACCOUNT_CHANGED_EVENT, publishToMoodle } from '../../../api/moodle'
+import * as reviewApi from '../../../api/reviewSets'
 import * as studiesApi from '../../../api/studies'
 import * as videosApi from '../../../api/videos'
 
@@ -31,6 +32,26 @@ describe('API wrappers and endpoints', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+  })
+
+  it('dispatches review set reads, generation, versioned edits, publishing and deletion', async () => {
+    const get = vi.spyOn(api, 'get').mockResolvedValueOnce({ data: null }).mockResolvedValueOnce({ data: { id: 'r1' } })
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { id: 'r1' } })
+    const put = vi.spyOn(api, 'put').mockResolvedValue({ data: { draft_version: 5 } })
+    const remove = vi.spyOn(api, 'delete').mockResolvedValue({ data: { deleted: true } })
+
+    expect(await reviewApi.getModuleReviewSet('m1')).toBeNull()
+    expect(await reviewApi.getReviewSet('r1')).toEqual({ id: 'r1' })
+    await reviewApi.generateReviewSet('m1')
+    expect(await reviewApi.saveReviewQuestions('r1', 4, [])).toEqual({ draft_version: 5 })
+    await reviewApi.publishReviewSet('r1', true)
+    await reviewApi.publishReviewSet('r1', false)
+    expect(await reviewApi.deleteReviewSet('r1')).toEqual({ deleted: true })
+
+    expect(get.mock.calls).toEqual([['/modules/m1/review-set'], ['/review-sets/r1']])
+    expect(post.mock.calls).toEqual([['/modules/m1/review-set'], ['/review-sets/r1/publish'], ['/review-sets/r1/unpublish']])
+    expect(put).toHaveBeenCalledWith('/review-sets/r1/questions', { draft_version: 4, questions: [] })
+    expect(remove).toHaveBeenCalledWith('/review-sets/r1')
   })
 
   it('dispatches admin, studies, flashcards, videos, models, jobs, and learn requests', async () => {

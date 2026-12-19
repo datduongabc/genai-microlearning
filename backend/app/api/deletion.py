@@ -32,11 +32,15 @@ def refuse_while_working(db: Session, document_ids) -> None:
     jobs = select(Job.status).where(
         Job.document_id.in_(document_ids)
         | Job.module_id.in_(select(Module.id).where(Module.document_id.in_(document_ids)))
-    ).order_by(Job.id)
+    )
+    refuse_running_jobs(db, jobs, message)
+
+
+def refuse_running_jobs(db: Session, jobs, message: str) -> None:
     try:
         # Claim and retry take the same row lock. If one already holds it, do not wait while
         # holding a document lock, since a worker finishing a step may need the document.
-        statuses = db.scalars(jobs.with_for_update(nowait=True)).all()
+        statuses = db.scalars(jobs.order_by(Job.id).with_for_update(nowait=True)).all()
     except OperationalError as error:
         if getattr(error.orig, "sqlstate", None) != "55P03":
             raise

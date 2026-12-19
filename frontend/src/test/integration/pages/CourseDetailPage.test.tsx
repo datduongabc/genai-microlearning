@@ -1101,6 +1101,26 @@ describe('CourseDetailPage - failed work and retry', () => {
     expect(screen.queryByText('Tạo mô-đun thất bại')).not.toBeInTheDocument()
   })
 
+  it('retries review generation without showing a pending module', async () => {
+    const failure = { job_id: 'job-r', job_type: 'review_generation' as const, error: 'Thiếu đoạn nguồn' }
+    let retried = false
+    vi.mocked(api.listDocuments).mockImplementation(async () => [
+      { ...sampleDocument, module_count: 1, failures: retried ? [] : [failure] },
+    ])
+    vi.mocked(api.retryJob).mockImplementation(async () => {
+      retried = true
+      return { id: failure.job_id, status: 'queued' }
+    })
+
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: /Thử lại: Tạo câu hỏi ôn tập thất bại/ }))
+
+    expect(api.retryJob).toHaveBeenCalledWith(failure.job_id)
+    await waitFor(() => expect(screen.queryByText(failure.error)).not.toBeInTheDocument())
+    expect(screen.queryByText('Mô-đun mới')).not.toBeInTheDocument()
+    expect(api.generateModule).not.toHaveBeenCalled()
+  })
+
   it('keeps a failed generation visible on its document after a reload', async () => {
     vi.mocked(api.listDocuments).mockResolvedValue([{ ...sampleDocument, failures: [generationFailure] }])
 

@@ -22,6 +22,7 @@ from app.api import (
     modules,
     moodle,
     moodle_account,
+    review_sets,
     studies,
     study_files,
     videos,
@@ -120,6 +121,7 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     api.include_router(documents.router)
     api.include_router(modules.router)
     api.include_router(flashcards.router)
+    api.include_router(review_sets.router)
     api.include_router(videos.router)
     api.include_router(learn.router)
     api.include_router(moodle.router)

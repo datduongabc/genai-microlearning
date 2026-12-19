@@ -11,6 +11,7 @@ Không chấm độ liên quan riêng cho từng câu: Corrective RAG chỉ ch�
 Practice tái dùng NGUYÊN hàm và gate này (mode="practice"), không tốn hạ tầng riêng.
 """
 
+import json
 import random
 import re
 import statistics
@@ -146,6 +147,7 @@ class QuizResult(TypedDict, total=False):
     syntax_issues: list[str]
     # Số lần sinh lại sau lần đầu: 0 hoặc 1.
     correction_retry_count: int
+    citations: list[str]
 
 
 # ---------------------------------------------------------------------------
@@ -558,6 +560,7 @@ def generate_quiz_question(
     self_check: bool = True,
     lesson: str | None = None,
     output_language: OutputLanguage = "vi", custom_instructions: str = "",
+    earlier_stems: list[str] | None = None,
 ) -> QuizResult:
     """`query`: điều câu hỏi kiểm (một sub-objective, hoặc khái niệm chính với practice); truy hồi
     top-5 đoạn theo nó, không chấm độ liên quan riêng.
@@ -572,10 +575,12 @@ def generate_quiz_question(
     `self_check=False` bỏ lượt model tự kiểm groundedness/answerability/Bloom của câu hỏi; bẫy cú
     pháp (không tốn lượt gọi nào) vẫn chặn câu quiz như khi bật."""
     sourced = lesson is None
+    chunks = []
     if sourced:
-        material = source_block(retrieve(
+        chunks = retrieve(
             db, course_id, query, top_k=QUESTION_TOP_K, candidate_k=QUESTION_CANDIDATE_K, scope=scope,
-        ))
+        )
+        material = source_block(chunks)
         instruction = QUESTION_SYSTEM_INSTRUCTION
     else:
         material = f"NỘI DUNG BÀI HỌC:\n{lesson}\n\n"
@@ -597,6 +602,11 @@ def generate_quiz_question(
             f"{material}"
             f"Sinh 1 câu hỏi trắc nghiệm cho Learning Objective trên."
         )
+        if earlier_stems is not None:
+            prompt += (
+                "\nCác câu đã hỏi về mục tiêu này: " + json.dumps(earlier_stems, ensure_ascii=False)
+                + "\nHãy kiểm tra một ý hoặc tình huống khác với các câu trên."
+            )
         reasons = "; ".join(r for r in (feedback, retry_feedback) if r)
         if reasons:
             prompt += CORRECTION_SUFFIX_TEMPLATE.format(feedback=reasons)
@@ -613,6 +623,7 @@ def generate_quiz_question(
     question = question.model_copy(update={"stem": stem, "choices": choices, "explanation": explanation})
     return {
         "question": question,
+        "citations": list(dict.fromkeys(str(chunk.id) for chunk in chunks)),
         "passed": not failed,
         "blocking": bool(failed) and blocks_export(check),
         "fail_reason": "; ".join(failed) or None,

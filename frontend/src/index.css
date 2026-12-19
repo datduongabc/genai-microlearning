@@ -844,3 +844,12 @@ a.learn-link:hover { background:var(--bg-subtle); color:var(--accent-default); }
 .feedback-question { font-weight:600; padding-left:10px; border-left:2px solid var(--accent-default); overflow-wrap:anywhere; }
 .feedback-answer { color:var(--text-secondary); white-space:pre-wrap; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; overflow:hidden; }
 .feedback-flagged, .feedback-note { overflow-wrap:anywhere; }
+
+.question-option { display:flex; align-items:baseline; gap:6px; }
+.question-text { min-width:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.question-text .katex-display { max-width:100%; overflow-x:auto; }
+.question-textarea { field-sizing:content; min-height:4rem; }
+.review-content { min-width:0; overflow-wrap:anywhere; }
+.review-editor { width:100%; }
+.review-editor .module-part-title { margin-bottom:0; }
+.review-editor .flashcard-head { flex-wrap:wrap; }

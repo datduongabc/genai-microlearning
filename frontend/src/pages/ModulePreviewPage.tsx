@@ -5,11 +5,13 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from 'react-router-dom'
 import { Ellipsis, Pencil } from 'lucide-react'
+import { ModuleReviewSection } from '../components/ModuleReviewSection'
 import { AppShell } from '../components/AppShell'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu'
 import { PublishToMoodleSection } from '../components/PublishToMoodleSection'
 import { confirmAction } from '../lib/confirm'
 import { notifyDone, notifyFailed } from '../lib/notify'
+import { useEditorFocus } from '../lib/useEditorFocus'
 import { useLeaveGuard } from '../lib/useLeaveGuard'
 import {
   chatEditSchema,
@@ -84,25 +86,7 @@ function ModulePreview({ moduleId }: { moduleId?: string }) {
     returning.current = false
     document.querySelectorAll<HTMLElement>('.citation-marker')[openedFrom.current]?.focus()
   }, [opened])
-  // Each editor swaps its "Sửa" button for fields and back, and the browser drops the keyboard focus
-  // on the page body when the focused button goes. Focus is put back in the same editor instead.
-  useEffect(() => {
-    // Taken while the element is still in the page: a removed node no longer has its ancestors.
-    let last: { element: HTMLElement; scope: Element | null } | null = null
-    const remember = (e: FocusEvent) => {
-      const element = e.target as HTMLElement
-      last = { element, scope: element.closest('[data-edit-scope]') }
-    }
-    const observer = new MutationObserver(() => {
-      if (!last?.scope?.isConnected || last.element.isConnected || document.activeElement !== document.body) return
-      const { scope } = last
-      last = null
-      ;(scope.querySelector<HTMLElement>('textarea, input, select') ?? scope.querySelector<HTMLElement>('[data-edit-trigger]'))?.focus()
-    })
-    document.addEventListener('focusin', remember)
-    observer.observe(document.body, { childList: true, subtree: true })
-    return () => { document.removeEventListener('focusin', remember); observer.disconnect() }
-  }, [])
+  useEditorFocus()
   const closeSource = useCallback(() => {
     returning.current = true
     setOpened(null)
@@ -199,6 +183,7 @@ function ModulePreview({ moduleId }: { moduleId?: string }) {
                 <li key={c.id}><a href={`#part-${c.type}`}>{COMPONENT_LABEL[c.type] ?? c.type}</a></li>
               ))}
               {!module.is_control && <li><a href="#part-ai-edit">Yêu cầu chỉnh sửa</a></li>}
+              {!module.is_control && <li><a href="#part-review">Câu hỏi ôn tập</a></li>}
               {!module.is_control && <li><a href="#part-publish">Xuất bản</a></li>}
             </ol>
           </nav>
@@ -226,6 +211,7 @@ function ModulePreview({ moduleId }: { moduleId?: string }) {
             {!module.is_control && module.content_review && (
               <ContentReviewNotice module={module} reason={module.content_review} onConfirmed={refresh} />
             )}
+            {!module.is_control && <ModuleReviewSection moduleId={module.id} />}
             {!module.is_control && <div id="part-publish"><ModuleMoodleSection
               moduleId={module.id}
               courseId={module.course_id}

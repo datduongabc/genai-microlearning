@@ -151,7 +151,7 @@ def values_kept_across_commits(db: Session):
 
 
 def run_generation_step(
-    job: Job, payload_key: str, generate: Callable[..., None],
+    job: Job, payload_key: str, generate: Callable[..., None], *, with_checkpoint: bool = False,
 ) -> None:
     """Runs `generate(db, target_id, before_save=...)` for the item the job's payload names, in a
     session of its own. `before_save` marks the job done in the transaction that writes the result,
@@ -164,6 +164,11 @@ def run_generation_step(
         hold(db, job).status = JobStatus.done
 
     try:
-        generate(db, target_id, before_save=finish)
+        if with_checkpoint:
+            from app.generation.checkpoint import Checkpoint
+
+            generate(db, target_id, before_save=finish, checkpoint=Checkpoint(db, job))
+        else:
+            generate(db, target_id, before_save=finish)
     finally:
         db.close()

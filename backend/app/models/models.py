@@ -56,6 +56,7 @@ class JobType(str, enum.Enum):
     module_generation = "module_generation"
     study_judge = "study_judge"
     flashcard_generation = "flashcard_generation"
+    review_generation = "review_generation"
     video_script = "video_script"
     video_images = "video_images"
     video_render = "video_render"
@@ -246,6 +247,7 @@ class Module(Base):
     __tablename__ = "modules"
     # Same guarantee as Chunk: course_id must match the document's course.
     __table_args__ = (
+        UniqueConstraint("id", "course_id", name="uq_modules_id_course_id"),
         ForeignKeyConstraint(
             ["document_id", "course_id"],
             ["documents.id", "documents.course_id"],
