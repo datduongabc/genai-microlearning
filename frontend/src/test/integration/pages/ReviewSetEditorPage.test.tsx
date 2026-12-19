@@ -80,10 +80,11 @@ it('renders native and display formulas in concept headings', async () => {
   vi.mocked(api.getModuleReviewSet).mockResolvedValue(draft([], { concepts: [{ target: mathTarget, questions: [] }] }))
   renderPage()
 
-  const heading = await screen.findByRole('heading', { name: /Độ phức tạp/ })
-  const formulas = Array.from(heading.querySelectorAll('annotation'), (node) => node.textContent)
-  expect(formulas).toEqual(['n', 'n^2', 'n^3 +1'])
-  expect(heading.querySelectorAll('.katex-display')).toHaveLength(2)
+  // Not by role and name: jsdom throws once for each MathML element while computing a name, so the
+  // lookup needs a retry per element and runs out of time on a busy machine.
+  const formulas = () => Array.from(document.querySelectorAll('h2 annotation'), (node) => node.textContent)
+  await waitFor(() => expect(formulas()).toEqual(['n', 'n^2', 'n^3 +1']))
+  expect(document.querySelectorAll('h2 .katex-display')).toHaveLength(2)
 })
 
 it('retains edits on a 409, guards navigation, and saves with the original version and id', async () => {
