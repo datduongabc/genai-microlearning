@@ -198,7 +198,8 @@ Với mô-đun có nguồn và có mục tiêu thành phần, giảng viên có 
 Job `review_generation` tính một lượt vào hạn mức ngày và lưu tiến độ từng câu trong checkpoint của mục tiêu.
 Nếu job lỗi, giảng viên xem lý do, thử lại từ phần đã lưu hoặc xóa bộ để tạo mới.
 Job dùng mô hình, ngôn ngữ và chỉ dẫn của mô-đun để sinh ba câu cho mỗi mục tiêu, kể cả mục tiêu không có câu quiz.
-Các câu của cùng một mục tiêu được sinh lần lượt để tránh lặp câu quiz, câu thực hành và câu ôn tập đã có.
+Các câu của cùng một mục tiêu được sinh lần lượt. Mô hình đọc câu hỏi và đáp án đúng của các câu quiz cùng mục tiêu, câu thực hành và các câu ôn tập đã có để kiểm tra thêm ý khác trong tài liệu.
+Khi sinh lại một câu để cân bằng độ dài phương án, chỉ dẫn yêu cầu giữ ý của câu đó và dùng các câu khác để tránh lặp.
 Mỗi câu qua bước tự kiểm của quiz và lưu các đoạn nguồn theo thứ tự truy hồi.
 
 Giảng viên xem nguồn, sửa câu hỏi và giao bộ đã có câu hỏi và đã xử lý hết lỗi chặn.

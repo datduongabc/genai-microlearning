@@ -1,3 +1,4 @@
+import json
 import uuid
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
@@ -71,15 +72,15 @@ def world(monkeypatch):
         )
         db.add_all([module, *chunks])
         db.flush()
-        for kind, data, stem in (
-            (ComponentType.quiz, {"questions": [{"target": CONCEPTS[0]}]}, "Câu hỏi quiz?"),
-            (ComponentType.practice, {}, "Câu hỏi thực hành?"),
+        for kind, data, stem, answer_key in (
+            (ComponentType.quiz, {"questions": [{"target": CONCEPTS[0]}]}, "Câu hỏi quiz?", "1"),
+            (ComponentType.practice, {}, "Câu hỏi thực hành?", "2"),
         ):
             component = ModuleComponent(module_id=module.id, type=kind, content=data)
             db.add(component)
             db.flush()
             db.add(Question(component_id=component.id, position=0, stem=stem,
-                            choices={"options": BALANCED.choices}, answer_key="1"))
+                            choices={"options": BALANCED.choices}, answer_key=answer_key))
         db.commit()
         ids = SimpleNamespace(course=course.id, module=module.id, document=doc.id, owner=owner, teacher=teacher,
                               learner=learner, other=other, chunks=[chunk.id for chunk in chunks])
@@ -140,7 +141,7 @@ def test_creation_rejects_ineligible_modules_and_enforces_quota(world, monkeypat
         assert db.scalar(select(ReviewSet.id).where(ReviewSet.module_id == world.module)) is None
 
 
-def test_generation_covers_all_targets_and_preserves_sources_and_prior_stems(world, monkeypatch):
+def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(world, monkeypatch):
     set_id, job_id = create(world)
     with SessionLocal() as db:
         chunks = [db.get(Chunk, chunk_id) for chunk_id in reversed(world.chunks)]
@@ -158,6 +159,10 @@ def test_generation_covers_all_targets_and_preserves_sources_and_prior_stems(wor
         assert requested_model() == "gemini-flash"
         assert "MODE: quiz" in prompt and "Giải thích khái niệm" in prompt
         assert "Dùng tình huống ngắn." in system_instruction
+        assert "Không hỏi điều tài liệu không nói hoặc điều không thể kết luận." in prompt
+        assert "Đáp án đúng phải nêu một sự thật được tài liệu xác nhận." in prompt
+        assert 'Câu hỏi, các phương án và lời giải thích không được nhắc đến "tài liệu" hay "nguồn".' in prompt
+        assert "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập." in prompt
         target = queries[-1]
         prompts[target].append(prompt)
         return BALANCED.model_copy(update={"stem": f"{target} tình huống {len(prompts[target])}?"})
@@ -168,10 +173,17 @@ def test_generation_covers_all_targets_and_preserves_sources_and_prior_stems(wor
     assert set(prompts) == set(CONCEPTS)
     for target, calls in prompts.items():
         assert len(calls) == 3
-        assert all("Câu hỏi thực hành?" in prompt for prompt in calls)
-        assert all(("Câu hỏi quiz?" in prompt) == (target == CONCEPTS[0]) for prompt in calls)
+        module_questions = {"Câu hỏi thực hành?": BALANCED.choices[2]}
+        if target == CONCEPTS[0]:
+            module_questions["Câu hỏi quiz?"] = BALANCED.choices[1]
+        review_history = []
         for i, prompt in enumerate(calls, 1):
-            assert all(f"{target} tình huống {j}?" in prompt for j in range(1, i))
+            history = json.loads(prompt.split("\nCác câu đã hỏi về mục tiêu này và đáp án đúng: ", 1)[1].splitlines()[0])
+            assert {q["stem"]: q["answer"] for q in history[:len(module_questions)]} == module_questions
+            assert history[len(module_questions):] == review_history
+            review_history.append({
+                "stem": f"{target} tình huống {i}?", "answer": BALANCED.choices[BALANCED.correct_index],
+            })
     detail = client.get(f"/review-sets/{set_id}", headers=headers(world.owner)).json()
     assert detail["status"] == "draft" and detail["blocking_count"] == 0
     for group in detail["concepts"]:
@@ -186,17 +198,25 @@ def test_generation_covers_all_targets_and_preserves_sources_and_prior_stems(wor
 def test_duplicate_is_retried_once_then_dropped_and_length_tells_are_rebalanced(world, monkeypatch):
     set_id, job_id = create(world)
     calls, rewrites = Counter(), []
+    long_answer = "đáp án dài hơn các phương án khác"
 
-    def model(db, course_id, target, *args, feedback, earlier_stems, **kwargs):
+    def model(db, course_id, target, *args, feedback, earlier_questions, **kwargs):
         if feedback:
-            rewrites.append(target)
-            assert any(stem.startswith(target) for stem in earlier_stems)
-            q = BALANCED.model_copy(update={"stem": f"Viết lại {target} {len(rewrites)}?"})
+            stem = f"{target} {3 + len(rewrites)}?"
+            sibling = f"{target} {4 - len(rewrites)}?"
+            assert {q["stem"]: q["answer"] for q in earlier_questions} == {
+                "Câu hỏi quiz?": BALANCED.choices[1],
+                "Câu hỏi thực hành?": BALANCED.choices[2],
+                sibling: BALANCED.choices[BALANCED.correct_index] if rewrites else long_answer,
+            }
+            assert json.dumps({"stem": stem, "answer": long_answer}, ensure_ascii=False) in feedback
+            rewrites.append(stem)
+            q = BALANCED.model_copy(update={"stem": stem})
         else:
             calls[target] += 1
             stem = " CÂU HỎI    QUIZ ! " if target == CONCEPTS[0] and calls[target] <= 2 else f"{target} {calls[target]}?"
             q = BALANCED.model_copy(update={
-                "stem": stem, "choices": ["rất ngắn", "đáp án dài hơn các phương án khác", "gọn", "ngắn"], "correct_index": 1,
+                "stem": stem, "choices": ["rất ngắn", long_answer, "gọn", "ngắn"], "correct_index": 1,
             })
         return {"question": q}
 
@@ -206,6 +226,9 @@ def test_duplicate_is_retried_once_then_dropped_and_length_tells_are_rebalanced(
         questions = db.get(ReviewSet, set_id).questions
         assert Counter(q["target"] for q in questions) == Counter(dict(zip(CONCEPTS, [2, 3, 3, 3], strict=True)))
         assert len(rewrites) == review_questions.MAX_REBALANCES
+        assert {q["stem"]: q["choices"][q["correct_index"]] for q in questions if q["target"] == CONCEPTS[0]} == {
+            stem: BALANCED.choices[BALANCED.correct_index] for stem in rewrites
+        }
         assert any(q["flag"] == quiz_graph.LENGTH_TELL_FEEDBACK for q in questions)
     assert calls[CONCEPTS[0]] == 4
 
@@ -397,9 +420,9 @@ def test_fallback_model_and_final_write_require_a_held_job(world, monkeypatch):
         db.commit()
     aliases = []
 
-    def model(db, course_id, target, *args, earlier_stems, **kwargs):
+    def model(db, course_id, target, *args, earlier_questions, **kwargs):
         aliases.append(requested_model())
-        return {"question": BALANCED.model_copy(update={"stem": f"{target} {len(earlier_stems)}?"})}
+        return {"question": BALANCED.model_copy(update={"stem": f"{target} {len(earlier_questions)}?"})}
 
     put = Checkpoint.put
 

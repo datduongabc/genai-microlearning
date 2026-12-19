@@ -657,8 +657,8 @@ def test_a_retry_that_is_weak_but_right_is_kept_over_an_earlier_wrong_answer(mon
     (None, "ac7f14c4b463b07acf2326c4df2dd44749f96af52669487975da7ddeaab05765"),
     ("Bài học về khái niệm.", "23a3dc681837a8412f223af71b6c21b24cd8953fd4d54dc036653fd317fe7833"),
 ])
-def test_prompts_without_earlier_stems_match_the_original_bytes(monkeypatch, lesson, digest):
-    # Snapshots from the quiz writer and both judges before adding earlier stems.
+def test_prompts_without_earlier_questions_match_the_original_bytes(monkeypatch, lesson, digest):
+    # Snapshots from the quiz writer and both judges before adding review question history.
     calls = []
     chunk = SimpleNamespace(id=uuid.uuid4(), content="Tài liệu về khái niệm.")
 

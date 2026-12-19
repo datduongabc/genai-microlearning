@@ -1,6 +1,7 @@
 """Câu hỏi ôn tập dựa trên tài liệu, kiểm theo cùng quy trình với quiz."""
 
 import contextvars
+import json
 import time
 import unicodedata
 import uuid
@@ -36,19 +37,25 @@ def _stem_key(stem: str) -> str:
     return " ".join("".join(" " if unicodedata.category(c).startswith("P") else c for c in normalized).split())
 
 
-def _module_stems(module: Module, concepts: list[str]) -> dict[str, list[str]]:
+def _question_and_answer(stem: str, choices: list[str], correct_index: int) -> dict[str, str]:
+    return {"stem": stem, "answer": choices[correct_index]}
+
+
+def _module_questions(module: Module, concepts: list[str]) -> dict[str, list[dict[str, str]]]:
     earlier = {target: [] for target in concepts}
     for component in module.components:
         if component.type == ComponentType.practice:
-            for stems in earlier.values():
-                stems.extend(q.stem for q in component.questions)
+            practice = [_question_and_answer(q.stem, q.choices["options"], int(q.answer_key))
+                        for q in component.questions]
+            for questions in earlier.values():
+                questions.extend(practice)
         elif component.type == ComponentType.quiz:
             metadata = component.content.get("questions", [])
             for q in component.questions:
                 if 0 <= q.position < len(metadata):
                     target = metadata[q.position].get("target")
                     if target in earlier:
-                        earlier[target].append(q.stem)
+                        earlier[target].append(_question_and_answer(q.stem, q.choices["options"], int(q.answer_key)))
     return earlier
 
 
@@ -66,19 +73,19 @@ def generate_review_questions(
         course_id = module.course_id
         scope = ChunkScope(module.document_id)
         concepts = review_set.concepts
-        earlier = _module_stems(module, concepts)
+        earlier = _module_questions(module, concepts)
         instructions = generation_payload_of(db, module.id)["custom_instructions"]
         language = review_set.output_language
         alias = review_set.model_alias
         db.commit()
         alias = catalog.served_or_default(alias)
 
-        def ask(target: str, stems: list[str], feedback: str | None = None) -> dict:
-            known = {_stem_key(stem) for stem in stems}
+        def ask(target: str, questions: list[dict[str, str]], feedback: str | None = None) -> dict:
+            known = {_stem_key(q["stem"]) for q in questions}
             for _ in range(2):
                 state = generate_quiz_question(
                     db, course_id, target, lo, "quiz", scope, feedback=feedback, self_check=True,
-                    output_language=language, custom_instructions=instructions, earlier_stems=list(stems),
+                    output_language=language, custom_instructions=instructions, earlier_questions=questions,
                 )
                 q = state.get("question")
                 if q is None or _stem_key(q.stem) not in known:
@@ -93,15 +100,18 @@ def generate_review_questions(
             saved = checkpoint.get(step(target)) if checkpoint is not None else None
             records[target] = saved if saved is not None else {"states": [], "slots": 0, "rebalances": 0}
 
-        def generate_slot(target: str, stems: list[str]) -> tuple[dict, dict]:
+        def generate_slot(target: str, questions: list[dict[str, str]]) -> tuple[dict, dict]:
             with capture_step() as provenance:
-                state = ask(target, stems)
+                state = ask(target, questions)
             return state, provenance
 
         with using_model(alias), ThreadPoolExecutor(max_workers=settings.question_concurrency) as pool:
             def submit(target: str):
-                stems = earlier[target] + [state["question"]["stem"] for state in records[target]["states"]]
-                return pool.submit(contextvars.copy_context().run, generate_slot, target, stems)
+                saved = [state["question"] for state in records[target]["states"]]
+                questions = earlier[target] + [
+                    _question_and_answer(q["stem"], q["choices"], q["correct_index"]) for q in saved
+                ]
+                return pool.submit(contextvars.copy_context().run, generate_slot, target, questions)
 
             pending = {submit(target): target for target, record in records.items()
                        if record["slots"] < REVIEW_QUESTIONS_PER_CONCEPT}
@@ -135,9 +145,15 @@ def generate_review_questions(
             def rewrite(stale: _Asked) -> dict:
                 target = stale.target
                 questions = by_concept[target]
-                stems = earlier[target] + [a.state["question"].stem for a in questions]
+                other_questions = [a.state["question"] for a in questions if a is not stale]
+                previous = earlier[target] + [
+                    _question_and_answer(q.stem, q.choices, q.correct_index) for q in other_questions
+                ]
+                q = stale.state["question"]
+                original = json.dumps(_question_and_answer(q.stem, q.choices, q.correct_index), ensure_ascii=False)
+                feedback = f"{LENGTH_TELL_FEEDBACK}\nGiữ nguyên ý được kiểm tra trong câu cần sửa sau đây: {original}"
                 with capture_step() as provenance:
-                    state = ask(target, stems, LENGTH_TELL_FEEDBACK)
+                    state = ask(target, previous, feedback)
                 # A later rewrite can fail, so keep this paid result in its concept's checkpoint.
                 record = records[target]
                 record["rebalances"] += 1
