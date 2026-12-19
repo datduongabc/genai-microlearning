@@ -44,9 +44,12 @@ class Checkpoint:
             timing.replay_timings(provenance["spans"])
         return record
 
-    def put(self, step: str, value: Any, provenance: dict) -> None:
+    def put(self, step: str, value: Any, provenance: dict, *, extend_provenance: bool = False) -> None:
         job = hold(self._db, self._job)
         steps = job.checkpoint or {}
+        previous = steps.get("_provenance", {}).get(step) if extend_provenance else None
+        if previous is not None:
+            provenance = {key: previous[key] + provenance[key] for key in provenance}
         job.checkpoint = {
             **steps, step: value,
             "_provenance": {**steps.get("_provenance", {}), step: provenance},

@@ -80,3 +80,28 @@ class Video(_Media, Base):
     cost: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
     served_models: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class ReviewSet(Base):
+    __tablename__ = "review_sets"
+    __table_args__ = (ForeignKeyConstraint(
+        ["module_id", "course_id"], ["modules.id", "modules.course_id"],
+        name="review_sets_module_course_fkey", ondelete="CASCADE",
+    ),)
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    course_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), index=True)
+    module_id: Mapped[uuid.UUID] = mapped_column(unique=True)
+    status: Mapped[MediaStatus] = mapped_column(
+        Enum(MediaStatus, name="mediastatus"), default=MediaStatus.generating, server_default="generating")
+    concepts: Mapped[list[str]] = mapped_column(JSONB)
+    questions: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
+    draft_version: Mapped[int] = mapped_column(default=1, server_default="1")
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    model_alias: Mapped[str]
+    output_language: Mapped[str]
+    cost: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
+    served_models: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

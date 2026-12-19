@@ -1,5 +1,6 @@
 """Quiz gate regressions: no provider or database calls."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -650,3 +651,25 @@ def test_a_retry_that_is_weak_but_right_is_kept_over_an_earlier_wrong_answer(mon
     result = quiz.generate_quiz_question(None, uuid.uuid4(), "Nêu định nghĩa", GRAPH_LO)
 
     assert result["question"] == second and result["blocking"] is False
+
+
+@pytest.mark.parametrize("lesson,digest", [
+    (None, "ac7f14c4b463b07acf2326c4df2dd44749f96af52669487975da7ddeaab05765"),
+    ("Bài học về khái niệm.", "23a3dc681837a8412f223af71b6c21b24cd8953fd4d54dc036653fd317fe7833"),
+])
+def test_prompts_without_earlier_questions_match_the_original_bytes(monkeypatch, lesson, digest):
+    # Snapshots from the quiz writer and both judges before adding review question history.
+    calls = []
+    chunk = SimpleNamespace(id=uuid.uuid4(), content="Tài liệu về khái niệm.")
+
+    def model(prompt, schema, system_instruction, **kwargs):
+        calls.append((prompt, system_instruction))
+        return BALANCED if schema is quiz.QuizQuestion else answer(schema, _graph_review())
+
+    monkeypatch.setattr(quiz, "retrieve", lambda *a, **kw: [chunk])
+    monkeypatch.setattr(quiz, "complete_structured", model)
+    result = quiz.generate_quiz_question(None, None, "Nêu định nghĩa", GRAPH_LO, lesson=lesson,
+                                        output_language="en", custom_instructions="Dùng ví dụ ngắn.")
+
+    assert hashlib.sha256(json.dumps(calls, ensure_ascii=False).encode()).hexdigest() == digest
+    assert result["citations"] == ([str(chunk.id)] if lesson is None else [])

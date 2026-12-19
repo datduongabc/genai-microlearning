@@ -1,23 +1,20 @@
-import { Check } from "lucide-react";
+import { QuestionCheckNotice, QuestionDisplay, QuestionForm } from './QuestionFields'
 import { useContext, useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Markdown, { type Components } from 'react-markdown'
 import { modelMarkdownProps } from '../lib/markdownMath'
-import { checkReasons } from '../lib/checkReasons'
 import { notifyDone, notifyFailed } from '../lib/notify'
 import { COMPONENT_LABEL, SAVE_FAILED, SourceContext, type Citation } from '../lib/moduleParts'
 import {
   examplesContentSchema,
   explanationsContentSchema,
   markdownContentSchema,
-  questionEditSchema,
   slidesContentSchema,
   type ExamplesContentFormValues,
   type ExplanationsContentFormValues,
   type MarkdownContentFormValues,
   type QuestionEditFormValues,
-  type QuestionEditInput,
   type SlidesContentFormValues,
 } from '../lib/formSchemas'
 import {
@@ -531,18 +528,10 @@ function QuizDisplay({
         // existed is treated as a must, as the export does.
         const flagged = check?.passed === false
         const advice = flagged && check.blocking === false
-        const verdict = advice ? 'Nên xem lại' : 'Cần xem lại'
         return (
           <div key={question.id} className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="part-subtitle">Câu {question.position + 1}</h3>
-              {flagged && <span className="check-badge" data-level={advice ? 'advice' : 'must'}>{verdict}</span>}
-            </div>
-            {flagged && check.fail_reason && (
-              <ul className="check-reasons" aria-label={`Lý do câu ${question.position + 1} ${verdict.toLowerCase()}`}>
-                {checkReasons(check.fail_reason).map((reason, i) => <li key={i}>{reason}</li>)}
-              </ul>
-            )}
+            <h3 className="part-subtitle">Câu {question.position + 1}</h3>
+            {flagged && <QuestionCheckNotice number={question.position + 1} blocking={!advice} reason={check.fail_reason} />}
             <QuestionEditor moduleId={moduleId} question={question} version={component.version}
               explanation={explanations[question.position] || question.explanation || ''} onSaved={onSaved} onEditingChange={onEditingChange} />
           </div>
@@ -567,58 +556,26 @@ function QuestionEditor({ moduleId, question, version, explanation, onSaved, onE
   onSaved: () => Promise<void>
   onEditingChange: (delta: number) => void
 }) {
-  const formValues = (): QuestionEditInput => ({
-    stem: question.stem,
-    choices: question.choices.options,
-    answer_key: String(question.answer_key),
-    explanation,
-  })
-  const [editing, setEditing] = useState(false)
-  useTrackEditing(editing, onEditingChange)
-  // The version the edit starts from: a save from it is refused once another one was saved meanwhile.
-  const [openedVersion, setOpenedVersion] = useState(version)
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting: saving },
-  } = useForm<QuestionEditInput, unknown, QuestionEditFormValues>({
-    resolver: zodResolver(questionEditSchema),
-    defaultValues: formValues(),
-  })
+  const [openedVersion, setOpenedVersion] = useState<number | null>(null)
+  useTrackEditing(openedVersion !== null, onEditingChange)
   async function save(values: QuestionEditFormValues) {
     try {
+      if (openedVersion === null) return
       await updateQuestion(moduleId, question.id, values, openedVersion)
       await onSaved()
-      setEditing(false)
+      setOpenedVersion(null)
       notifyDone('Đã lưu câu hỏi.')
     } catch (err) {
       notifyFailed(apiErrorMessage(err, 'Lưu câu hỏi thất bại'))
     }
   }
   return <div className="flex flex-col gap-3" data-edit-scope>
-    {editing ? <form onSubmit={handleSubmit(save)} noValidate className="flex flex-col gap-3">
-      <label>Câu hỏi<textarea aria-label="Câu hỏi" {...register('stem')} className="ui-input w-full" /></label>
-      {errors.stem && <p className="text-sm danger-text">{errors.stem.message}</p>}
-      {question.choices.options.map((_, i) => <div key={i} className="flex flex-wrap items-center gap-2">
-        <input type="radio" value={String(i)} aria-label={`Đáp án ${String.fromCharCode(65 + i)}`} {...register('answer_key')} />
-        <input aria-label={`Phương án ${String.fromCharCode(65 + i)}`} {...register(`choices.${i}`)} className="ui-input min-w-0 flex-1" />
-        {errors.choices?.[i] && <p className="basis-full text-sm danger-text">{errors.choices[i].message}</p>}
-      </div>)}
-      <label>Giải thích<textarea aria-label="Giải thích" {...register('explanation')} className="ui-input w-full" /></label>
-      <div className="flex gap-3">
-        <button type="submit" disabled={saving} className="ui-button primary">{saving ? 'Đang lưu…' : 'Lưu'}</button>
-        <button type="button" disabled={saving} onClick={() => setEditing(false)} className="ui-button">Hủy</button>
-      </div>
-    </form> : <>
-      <p className="question-stem">{question.stem}</p>
-      <ul className="choice-list">{question.choices.options.map((choice, i) => <li key={i} className={String(i) === question.answer_key ? 'choice-key' : undefined}>{String.fromCharCode(65 + i)}. {choice}{String(i) === question.answer_key && <> <Check aria-label="Đáp án đúng" className="inline size-4 align-[-2px]" /></>}</li>)}</ul>
-      {explanation && <p className="text-sm muted"><span className="font-semibold">Giải thích: </span>{explanation}</p>}
-      <SaveCancelRow editing={false} saving={saving} onSave={handleSubmit(save)} onCancel={() => setEditing(false)} onEdit={() => {
-        reset(formValues())
-        setOpenedVersion(version)
-        setEditing(true)
-      }} />
+    {openedVersion !== null ? <QuestionForm
+      initial={{ stem: question.stem, choices: question.choices.options, answer_key: String(question.answer_key), explanation }}
+      onSave={save} onCancel={() => setOpenedVersion(null)}
+    /> : <>
+      <QuestionDisplay stem={question.stem} choices={question.choices.options} correctIndex={Number(question.answer_key)} explanation={explanation} />
+      <button type="button" onClick={() => setOpenedVersion(version)} data-edit-trigger className="ui-button self-start">Sửa</button>
     </>}
   </div>
 }

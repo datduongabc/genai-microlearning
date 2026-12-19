@@ -19,7 +19,7 @@ from app.api.chat import (
     _latest_session,
     _response,
 )
-from app.api.deletion import check_study_references, commit_deletion
+from app.api.deletion import check_study_references, commit_deletion, refuse_running_jobs
 from app.api.deps import authored_document_job, get_current_user, is_course_author
 from app.api.model_alias import usable_alias as _usable_alias
 from app.auth.rate_limit import limiter, user_or_address
@@ -476,6 +476,10 @@ def delete_module(
         Module.id.in_([j.module_id for j in paired_jobs if j.module_id is not None]),
     )))
     check_study_references(db, {module.id, *control_ids})
+    refuse_running_jobs(
+        db, select(Job.status).where(Job.module_id == module.id, Job.job_type == JobType.review_generation),
+        "Đang tạo bộ câu hỏi ôn tập. Hãy chờ xong rồi xóa mô-đun.",
+    )
     # Bulk DELETE runs now, before the RAG module goes. Deleting both through the ORM in one flush
     # raced with the paired_module_id cascade, so the control row was sometimes already gone.
     if control_ids:

@@ -277,17 +277,25 @@ def _generate_questions(
     asked = [futures[item].result()[0] if item in futures else _Asked(item[0], item[1], _state_in(saved[item]))
              for item in wanted]
 
-    made = [a for a in asked if a.state.get("question") is not None]
-    for _ in range(MAX_REBALANCES):
-        index = question_to_rebalance([a.state["question"] for a in made])
-        if index is None:
-            break
-        stale = made[index]
-        redone = generate_quiz_question(
+    def rewrite(stale: _Asked) -> dict:
+        return generate_quiz_question(
             db, doc.course_id, stale.target, lo, stale.type.value, scope, feedback=LENGTH_TELL_FEEDBACK,
             self_check=self_check, lesson=lesson,
             output_language=output_language, custom_instructions=custom_instructions,
         )
+
+    _finish_questions(asked, rewrite)
+    return asked
+
+
+def _finish_questions(asked: list[_Asked], rewrite, *, rebalances: int = MAX_REBALANCES) -> None:
+    made = [a for a in asked if a.state.get("question") is not None]
+    for _ in range(rebalances):
+        index = question_to_rebalance([a.state["question"] for a in made])
+        if index is None:
+            break
+        stale = made[index]
+        redone = rewrite(stale)
         # Keep the evidence even if a rebalance cannot produce a replacement.
         if redone.get("question") is not None:
             stale.state = redone
@@ -298,7 +306,6 @@ def _generate_questions(
         )}
     for a in made:
         a.state = {**a.state, "question": shuffled_choices(a.state["question"])}
-    return asked
 
 
 def _save_questions(

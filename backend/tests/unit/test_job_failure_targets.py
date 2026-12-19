@@ -21,7 +21,7 @@ def test_a_failed_job_fails_what_it_was_making(job_type):
     db = SimpleNamespace(get=lambda model, key: target)
     job = Job(
         job_type=job_type, document_id=uuid.uuid4(), last_error="boom", system_failure=False,
-        payload={"flashcard_set_id": str(uuid.uuid4()), "video_id": str(uuid.uuid4())},
+        payload={f"{item}_id": str(uuid.uuid4()) for item in ("flashcard_set", "review_set", "video")},
     )
 
     mark_target_failed(db, job)

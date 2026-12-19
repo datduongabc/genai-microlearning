@@ -38,6 +38,7 @@ from app.models import (
     Module,
     ModuleComponent,
     Question,
+    ReviewSet,
     Study,
     StudyFile,
     StudyItem,
@@ -80,7 +81,9 @@ def world():
         db.flush()
         flashcards = FlashcardSet(course_id=course.id, document_id=document.id, output_language="vi",
                                   model_alias="gemini-flash", cards=[], published_at=datetime.now(UTC))
-        db.add(flashcards)
+        review_set = ReviewSet(course_id=course.id, module_id=module.id, output_language="vi",
+                               model_alias="gemini-flash", concepts=["Giải thích khái niệm"], status=MediaStatus.draft)
+        db.add_all([flashcards, review_set])
         db.flush()
         # Published and rendered, so that each attack on it is refused by the ownership check and not
         # by a missing file or a draft state that would refuse the owner too.
@@ -121,7 +124,7 @@ def world():
             "owner": owner.id, "stranger": stranger.id, "course": course.id, "stranger_course": stranger_course.id,
             "document": document.id, "module": module.id, "component": component.id, "session": session.id,
             "pipeline_job": pipeline_job.id, "failed_job": failed_job.id, "question": question.id,
-            "user": owner.id, "flashcard_set": flashcards.id, "video": video.id, "answer": answer.id,
+            "user": owner.id, "flashcard_set": flashcards.id, "review_set": review_set.id, "video": video.id, "answer": answer.id,
             "study": study.id, "study_item": study_item.id, "study_file": study_file.id,
         }
     finally:
@@ -201,6 +204,13 @@ ATTACKS = [
     ("PATCH", "/modules/{module}/components/{component}", None, {"json": {"content": {"markdown": "pwned"}, "version": 1}}),
     ("PATCH", "/modules/{module}/questions/{question}", None, {"json": {"stem": "pwned", "choices": ["A", "B"], "answer_key": 0, "explanation": "pwned", "version": 1}}),
     ("POST", "/modules/{module}/publish-to-moodle", None, {"json": {"section_id": 0}}),
+    ("GET", "/modules/{module}/review-set", None, {}),
+    ("POST", "/modules/{module}/review-set", None, {}),
+    ("GET", "/review-sets/{review_set}", None, {}),
+    ("PUT", "/review-sets/{review_set}/questions", None, {"json": {"draft_version": 1, "questions": []}}),
+    ("POST", "/review-sets/{review_set}/publish", None, {}),
+    ("POST", "/review-sets/{review_set}/unpublish", None, {}),
+    ("DELETE", "/review-sets/{review_set}", None, {}),
     ("POST", "/flashcard-sets", {"document_id": "{document}"}, {"json": {"output_language": "vi"}}),
     ("GET", "/courses/{course}/flashcard-sets", None, {}),
     ("GET", "/flashcard-sets/{flashcard_set}", None, {}),
@@ -307,7 +317,7 @@ def _send(spec, ids, headers):
 
 OWNER_RESOURCES = (
     "course", "document", "module", "component", "session", "pipeline_job", "failed_job", "question", "user", "study",
-    "study_item", "study_file", "flashcard_set", "video", "answer",
+    "study_item", "study_file", "flashcard_set", "review_set", "video", "answer",
 )
 
 

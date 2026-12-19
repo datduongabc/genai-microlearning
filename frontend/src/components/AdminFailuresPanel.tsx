@@ -6,6 +6,7 @@ import { apiErrorMessage, listFailedJobs, retryFailedJobs, type AdminCounts, typ
 const JOB_TYPE_LABEL: Record<FailedJobInfo["job_type"], string> = {
   document_pipeline: "Xử lý tài liệu",
   module_generation: "Tạo mô-đun",
+  review_generation: "Tạo câu hỏi ôn tập",
   flashcard_generation: "Tạo flashcard",
   video_script: "Viết lời thoại",
   video_images: "Vẽ hình",
@@ -16,6 +17,7 @@ const JOB_TYPE_LABEL: Record<FailedJobInfo["job_type"], string> = {
 const FILTERS = {
   document: { label: "Xử lý tài liệu", types: ["document_pipeline"] },
   module: { label: "Tạo mô-đun", types: ["module_generation"] },
+  review: { label: "Tạo câu hỏi ôn tập", types: ["review_generation"] },
   flashcard: { label: "Tạo flashcard", types: ["flashcard_generation"] },
   video: { label: "Tạo video", types: ["video_script", "video_images", "video_render"] },
 } as const satisfies Record<string, { label: string; types: readonly FailedJobInfo["job_type"][] }>;

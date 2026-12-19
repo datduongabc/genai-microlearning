@@ -8,7 +8,7 @@ from app.models.lti import (
     LtiLoginState,
     LtiPlatform,
 )
-from app.models.media import FlashcardSet, MediaStatus, Video
+from app.models.media import FlashcardSet, MediaStatus, ReviewSet, Video
 from app.models.models import (
     ChatMessage,
     ChatRole,
@@ -60,6 +60,7 @@ __all__ = [
     "QuizResultCursor",
     "Rating",
     "RefreshToken",
+    "ReviewSet",
     "Study",
     "StudyFile",
     "StudyItem",
