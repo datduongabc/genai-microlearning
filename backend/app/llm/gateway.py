@@ -177,6 +177,10 @@ def _completion_before(deadline: float, alias: str, **request):
         raise litellm.Timeout("LLM completion deadline expired", model=alias, llm_provider="openai") from None
 
 
+def is_billing_error(error: Exception) -> bool:
+    return bool(_NOT_A_RATE_LIMIT.search(str(error)))
+
+
 def _call_with_rate_limit_retries(alias: str, deadline: float, **request):
     retries = settings.llm_rate_limit_retries if _waits_on_rate_limit.get() else 0
     attempt = 0
@@ -188,7 +192,7 @@ def _call_with_rate_limit_retries(alias: str, deadline: float, **request):
             except Exception as error:
                 if isinstance(error, litellm.RateLimitError):
                     span["rate_limited"] = True
-                    if attempt == retries or _NOT_A_RATE_LIMIT.search(str(error)):
+                    if attempt == retries or is_billing_error(error):
                         raise
                     wait = _rate_limit_wait(error, attempt)
                     attempt += 1

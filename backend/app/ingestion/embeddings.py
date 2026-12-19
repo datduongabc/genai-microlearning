@@ -16,6 +16,7 @@ import litellm
 from litellm.exceptions import RateLimitError
 
 from app.config import settings
+from app.llm.catalog import GatewayUnavailable
 from app.models.models import EMBEDDING_DIM
 
 # The most texts a provider takes in one request; the optional embedder is set to take as many.
@@ -66,9 +67,10 @@ def _unit(vector: list[float]) -> list[float]:
 
 
 def _embed_batch(texts: list[str], **request) -> list[list[float]]:
-    items = _request(texts, **request)["data"]
+    items = _request(texts, **request)["data"] or []
     if len(items) != len(texts):
-        raise ValueError(f"the provider gave {len(items)} vectors for {len(texts)} texts")
+        # Not a ValueError: a job tries again, and a request answers 503 (app/main.py).
+        raise GatewayUnavailable(f"the provider gave {len(items)} vectors for {len(texts)} texts")
     if any(type(item.get("index")) is not int for item in items):
         raise ValueError("the provider gave a missing or invalid embedding index")
     items = sorted(items, key=lambda item: item["index"])

@@ -4,9 +4,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from litellm.exceptions import APIConnectionError, RateLimitError, Timeout
+from openai import APIConnectionError, APIError, RateLimitError
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy.exc import DataError
 
 from app.api import (
     admin,
@@ -33,6 +34,7 @@ from app.config import Settings, settings
 from app.db import database_ready
 from app.jobs.queue import start_worker, stop_worker
 from app.llm.catalog import GatewayUnavailable
+from app.llm.gateway import is_billing_error
 from app.logging_config import configure_app_logging
 from app.middleware import (
     BodySizeLimitMiddleware,
@@ -43,6 +45,7 @@ from app.middleware import (
 configure_app_logging()
 logger = logging.getLogger("app.rate_limit")
 gateway_logger = logging.getLogger("app.gateway")
+database_logger = logging.getLogger("app.database")
 readiness_logger = logging.getLogger("app.readiness")
 
 
@@ -53,14 +56,25 @@ async def _rate_limited(request: Request, exc: RateLimitExceeded):
     return _rate_limit_exceeded_handler(request, exc)
 
 
-async def _provider_busy(request: Request, exc: Exception):
-    # A model call in a request that the provider refused or did not answer in time: the user can try again,
-    # it is not a bug of ours, so not a 500.
-    gateway_logger.warning("provider_busy path=%r error=%s", request.url.path, type(exc).__name__)
+async def _invalid_data(request: Request, exc: DataError):
+    # The exception can contain submitted values in its SQL parameters.
+    database_logger.warning("invalid_data path=%r error=%s", request.url.path, type(exc.orig).__name__)
     return JSONResponse(
-        status_code=503,
-        content={"detail": "Nhà cung cấp mô hình đang quá tải hoặc chưa trả lời, vui lòng thử lại sau ít phút."},
+        status_code=422,
+        content={"detail": "Dữ liệu có ký tự hoặc số mà hệ thống không thể lưu."},
     )
+
+
+async def _provider_error(request: Request, exc: APIError):
+    gateway_logger.warning(
+        "provider_error path=%r error=%s status=%s", request.url.path, type(exc).__name__,
+        getattr(exc, "status_code", None),
+    )
+    if isinstance(exc, APIConnectionError) or (isinstance(exc, RateLimitError) and not is_billing_error(exc)):
+        detail = "Nhà cung cấp mô hình đang quá tải hoặc chưa trả lời, vui lòng thử lại sau ít phút."
+    else:
+        detail = "Dịch vụ AI hiện không khả dụng. Vui lòng thử lại sau hoặc báo cho quản trị viên."
+    return JSONResponse(status_code=503, content={"detail": detail})
 
 
 async def _gateway_unavailable(request: Request, exc: GatewayUnavailable):
@@ -105,8 +119,8 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     api.state.limiter = limiter
     api.add_exception_handler(RateLimitExceeded, _rate_limited)
     api.add_exception_handler(GatewayUnavailable, _gateway_unavailable)
-    for error in (RateLimitError, Timeout, APIConnectionError):
-        api.add_exception_handler(error, _provider_busy)
+    api.add_exception_handler(DataError, _invalid_data)
+    api.add_exception_handler(APIError, _provider_error)
 
     # The last one added is the outermost, so the headers also reach the 413 that the
     # size limit answers on its own.
