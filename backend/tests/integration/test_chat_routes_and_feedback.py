@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, text
 
+from app.api.chat import SOURCE_CLOSED
 from app.auth.security import create_access_token
 from app.chat import cache as chat_cache
 from app.chat import service
@@ -141,6 +142,82 @@ def test_a_closed_document_with_published_flashcards_never_reaches_a_learner_thr
     assert learner["content"] == service.NOT_COVERED
     assert learner["citations"] == []
     assert len(calls) == 1
+
+
+def _set_access(world, opened):
+    ids, _ = world
+    changed = client.patch(f"/documents/{ids['document']}", json={"learner_access": opened}, headers=_as(ids["owner"]))
+    assert changed.status_code == 200
+
+
+def _saved_replies(world, session_id, who="learner"):
+    """The same conversation by each way back to it: a reload, and its own address."""
+    ids, _ = world
+    url, headers = f"/courses/{ids['course']}/chat", _as(ids[who])
+    latest = client.get(f"{url}/latest", headers=headers).json()["messages"]
+    history = client.get(f"{url}/{session_id}/history", headers=headers).json()
+    assert latest == history
+    return latest
+
+
+def test_closing_a_document_withholds_the_saved_replies_drawn_from_it_until_it_opens_again(world):
+    session_id, done = _ask(world, "Heap là gì?")
+    before = _saved_replies(world, session_id)
+    assert before[1]["citations"][0]["content"]
+    assert before[1]["withheld"] is False
+
+    _set_access(world, False)
+    question, reply = _saved_replies(world, session_id)
+    assert question["content"] == "Heap là gì?"
+    assert (reply["content"], reply["citations"], reply["withheld"]) == (SOURCE_CLOSED, [], True)
+    # Answering with feedback is another way to read the reply.
+    ids, _ = world
+    rated = client.put(f"/courses/{ids['course']}/chat/messages/{done['id']}/feedback",
+                       json={"feedback": "wrong_citation", "citations": [1]}, headers=_as(ids["learner"])).json()
+    assert (rated["content"], rated["citations"], rated["feedback_citations"]) == (SOURCE_CLOSED, [], [])
+    client.put(f"/courses/{ids['course']}/chat/messages/{done['id']}/feedback", json={"feedback": None},
+               headers=_as(ids["learner"]))
+
+    _set_access(world, True)
+    assert _saved_replies(world, session_id) == before
+
+
+def test_a_reply_that_cites_one_closed_document_among_open_ones_is_withheld(world, monkeypatch):
+    ids, _ = world
+    with SessionLocal() as db:
+        other = Document(course_id=ids["course"], filename="open.pdf", status=DocumentStatus.embedded, learner_access=True)
+        db.add(other)
+        db.flush()
+        db.add(Chunk(document_id=other.id, course_id=ids["course"], chunk_index=0, content="A queue is first in first out.",
+                     source_ref="p1", embedding=embed_texts(["A queue is first in first out."])[0]))
+        db.commit()
+
+    async def cites_everything(prompt, system_instruction=None, **_):
+        yield "Ba cấu trúc [S1] [S2] [S3]."
+
+    monkeypatch.setattr(service, "stream_text", cites_everything)
+    session_id, done = _ask(world, "So sánh ba cấu trúc")
+    assert len(done["citations"]) == 3
+    _set_access(world, False)
+    assert _saved_replies(world, session_id)[1]["withheld"] is True
+
+
+def test_a_follow_up_does_not_send_a_withheld_reply_to_the_model(world):
+    _, calls = world
+    session_id, _ = _ask(world, "Heap là gì?")
+    _set_access(world, False)
+    calls.clear()
+    _ask(world, "Nó có mấy tính chất?", session_id=session_id)
+    assert calls
+    assert all("Heap là cây nhị phân" not in prompt for prompt in calls)
+    assert any("Heap là gì?" in prompt for prompt in calls)
+
+
+def test_an_author_still_reads_replies_drawn_from_a_document_closed_to_learners(world):
+    session_id, _ = _ask(world, "Heap là gì?", who="owner")
+    _set_access(world, False)
+    reply = _saved_replies(world, session_id, who="owner")[1]
+    assert (reply["content"], reply["withheld"]) == ("Heap là cây nhị phân [S1].", False)
 
 
 def test_a_follow_up_is_never_answered_from_the_saved_answers(world):
