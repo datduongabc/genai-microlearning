@@ -50,6 +50,11 @@ jobs:
           # The Python of backend/Dockerfile: the tests run on what the image runs.
           python-version: "3.14"
       - run: uv sync
+      # Runtime packages only, the ones the image ships. pip-audit has no severity filter, so any known
+      # hole stops the PR; one without a fix needs an --ignore-vuln with its reason here.
+      - run: |
+          uv export --quiet --frozen --no-dev --no-emit-project --output-file /tmp/requirements.txt
+          uvx pip-audit==2.10.1 --requirement /tmp/requirements.txt --require-hashes --disable-pip
       # The slide tests render with a real headless Chromium (app/video/slides.py).
       - run: uv run playwright install --with-deps --only-shell chromium
       # docker-compose's db service creates the vector extension via
@@ -58,6 +63,12 @@ jobs:
       - run: PGPASSWORD=postgres psql -h localhost -U postgres -d microlearning -c "CREATE EXTENSION IF NOT EXISTS vector;"
       - run: uv run alembic upgrade head
       - run: uv run ruff check .
+      # test_devops_configs.py runs these images. Pulled first and retried, so that one failed download
+      # from Docker Hub does not fail a test.
+      - run: |
+          for image in caddy:2-alpine nginx:alpine; do
+            for attempt in 1 2 3; do docker pull --quiet "$image" && break; sleep 10; done
+          done
       - run: uv run pytest tests/unit tests/integration tests/e2e
 
   frontend:

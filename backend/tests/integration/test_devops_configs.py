@@ -21,7 +21,10 @@ pytestmark = pytest.mark.skipif(shutil.which("docker") is None, reason="needs do
 
 
 def _run(*args: str, timeout: int = 180) -> str:
-    return subprocess.run(args, capture_output=True, text=True, check=True, timeout=timeout).stdout
+    done = subprocess.run(args, capture_output=True, text=True, check=False, timeout=timeout)
+    # CalledProcessError leaves stderr out of its message, so a CI log would not say what went wrong.
+    assert done.returncode == 0, f"{' '.join(args[:3])} exited {done.returncode}: {done.stderr}"
+    return done.stdout
 
 
 def _caddy_json(env: dict[str, str]) -> dict:
