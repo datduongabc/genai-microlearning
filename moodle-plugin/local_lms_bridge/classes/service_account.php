@@ -23,6 +23,7 @@ final class service_account {
         'moodle/question:add',
         'moodle/question:managecategory',
         'mod/quiz:manage',
+        'mod/quiz:viewreports',
     ];
 
     /** Returns the service user. A null token leaves existing tokens untouched. */

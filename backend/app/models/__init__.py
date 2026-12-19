@@ -1,3 +1,4 @@
+from app.models.learning import PublishedQuestion, QuizAnswer, QuizResultCursor
 from app.models.lti import (
     CourseMember,
     LtiContext,
@@ -53,7 +54,10 @@ __all__ = [
     "MediaStatus",
     "Module",
     "ModuleComponent",
+    "PublishedQuestion",
     "Question",
+    "QuizAnswer",
+    "QuizResultCursor",
     "Rating",
     "RefreshToken",
     "Study",

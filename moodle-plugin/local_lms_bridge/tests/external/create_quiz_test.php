@@ -50,6 +50,44 @@ final class create_quiz_test extends \advanced_testcase {
         $this->assertSame(0, $DB->count_records('quiz', ['course' => $course->id]));
     }
 
+    public function test_stores_idnumber_and_rejects_a_collision_in_the_question_bank(): void {
+        global $DB, $USER;
+        $this->resetAfterTest();
+        $this->preventResetByRollback();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $question = ['stem' => 'Q?', 'choices' => ['A', 'B'], 'correct_index' => 0, 'idnumber' => 'published-key'];
+        create_quiz::execute($course->id, 'Quiz', [$question], $USER->id);
+        $this->assertTrue($DB->record_exists('question_bank_entries', ['idnumber' => 'published-key']));
+
+        try {
+            create_quiz::execute($course->id, 'Other quiz', [$question], $USER->id);
+            $this->fail('An existing idnumber was accepted');
+        } catch (\invalid_parameter_exception $error) {
+            $this->assertStringContainsString('idnumber', $error->getMessage());
+        }
+        $this->assertEquals(1, $DB->count_records('quiz', ['course' => $course->id]));
+    }
+
+    public function test_rejects_long_and_duplicate_idnumbers_before_creating_a_quiz(): void {
+        global $DB, $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $question = ['stem' => 'Q?', 'choices' => ['A', 'B'], 'correct_index' => 0];
+        foreach ([str_repeat('ấ', 101), 'duplicate'] as $idnumber) {
+            try {
+                create_quiz::execute($course->id, 'Quiz', [
+                    $question + ['idnumber' => 'duplicate'], $question + ['idnumber' => $idnumber],
+                ], $USER->id);
+                $this->fail('An invalid idnumber was accepted');
+            } catch (\invalid_parameter_exception $error) {
+                $this->assertStringContainsString('idnumber', $error->getMessage());
+            }
+            $this->assertFalse($DB->record_exists('quiz', ['course' => $course->id]));
+        }
+    }
+
     public function test_creation_persists_behaviour_and_during_attempt_feedback(): void {
         global $DB, $USER;
         $this->resetAfterTest();

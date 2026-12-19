@@ -1,9 +1,12 @@
+import hashlib
+import json
 import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, is_course_author
@@ -11,15 +14,16 @@ from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
 from app.export.lesson import (
     build_book_chapters,
-    build_questions,
     content_review_required,
     explanations,
     failing_questions,
     find_component,
     plain,
+    reader_questions,
+    render_question,
 )
 from app.generation.module_generation_pipeline import is_control
-from app.models import ComponentType, Course, Module, User
+from app.models import ComponentType, Course, Module, PublishedQuestion, User
 from app.moodle import client as moodle_client
 from app.moodle.accounts import require_course_author, require_moodle_user_id
 from app.moodle.errors import MOODLE_FAILURES, moodle_failure
@@ -131,38 +135,53 @@ def publish_to_moodle(
         # A request key must survive even a crash before the first Moodle response arrives.
         checkpoint = {"attempt_id": uuid.uuid4().hex, "course_id": course_id, "section_id": section_id, "cmids": {}}
         module.moodle_partial_cmids = checkpoint
-        db.commit()
-        _hold_publish(db, module_id)
-        db.refresh(module)
-        if module.moodle_partial_cmids != checkpoint or course.moodle_course_id != course_id:
-            raise HTTPException(status_code=409, detail="Lần xuất bản hoặc khóa học Moodle đã thay đổi. Hãy tải lại trang.")
 
     attempt_id = checkpoint["attempt_id"]
     book_request_id = f"{attempt_id}-book"
     cmids = dict(checkpoint["cmids"])
+    title = plain(module.title)
+    quizzes = {}
+    snapshots = []
+    for kind in (ComponentType.practice, ComponentType.quiz):
+        if f"{kind.value}_cmid" in cmids or (component := find_component(module, kind)) is None:
+            continue
+        questions = []
+        targets = component.content.get("questions", [])
+        for position, reader in reader_questions(component, explanations(module, kind)):
+            question = render_question(reader, moodle_math=True)
+            digest = hashlib.sha256(json.dumps(question, sort_keys=True).encode()).hexdigest()[:8]
+            key = f"{attempt_id}-{kind.value}-{position}-{digest}"
+            questions.append({**question, "idnumber": key})
+            snapshots.append({
+                "course_id": module.course_id, "module_id": module_id, "key": key, "component": kind.value,
+                "position": position, "target": targets[position].get("target") if position < len(targets) else None,
+                "stem": reader["stem"], "choices": reader["choices"], "correct_index": reader["correct_index"],
+            })
+        if questions:
+            quizzes[kind] = questions
+
+    if snapshots:
+        db.execute(insert(PublishedQuestion).values(snapshots).on_conflict_do_nothing(index_elements=["key"]))
+    db.commit()
+    _hold_publish(db, module_id)
+    db.refresh(module)
+    db.refresh(course)
+    if module.moodle_partial_cmids != checkpoint or course.moodle_course_id != course_id:
+        raise HTTPException(status_code=409, detail="Lần xuất bản hoặc khóa học Moodle đã thay đổi. Hãy tải lại trang.")
+
     try:
         cmids["book_cmid"] = moodle_client.create_book(
-            course_id, plain(module.title) or "Mô-đun", chapters, section_id,
+            course_id, title or "Mô-đun", chapters, section_id,
             actor_user_id=actor_user_id, request_id=book_request_id, acknowledged_cmids=list(cmids.values()),
         )
 
         # Practice comes before the quiz: it is the rehearsal.
-        practice = find_component(module, ComponentType.practice)
-        if practice and practice.questions and "practice_cmid" not in cmids:
-            cmids["practice_cmid"] = moodle_client.create_quiz(
-                course_id, f"{plain(module.title)} - Practice",
-                build_questions(practice, explanations(module, ComponentType.practice), moodle_math=True),
-                actor_user_id=actor_user_id, behaviour="immediatefeedback", request_id=f"{attempt_id}-practice",
-                book_request_id=book_request_id,
-            )
-
-        quiz = find_component(module, ComponentType.quiz)
-        if quiz and quiz.questions and "quiz_cmid" not in cmids:
-            cmids["quiz_cmid"] = moodle_client.create_quiz(
-                course_id, f"{plain(module.title)} - Quiz",
-                build_questions(quiz, explanations(module, ComponentType.quiz), moodle_math=True),
-                actor_user_id=actor_user_id, behaviour="deferredfeedback", request_id=f"{attempt_id}-quiz",
-                book_request_id=book_request_id,
+        for kind, questions in quizzes.items():
+            cmids[f"{kind.value}_cmid"] = moodle_client.create_quiz(
+                course_id, f"{title} - {kind.value.capitalize()}", questions,
+                actor_user_id=actor_user_id,
+                behaviour="immediatefeedback" if kind == ComponentType.practice else "deferredfeedback",
+                request_id=f"{attempt_id}-{kind.value}", book_request_id=book_request_id,
             )
     except MOODLE_FAILURES as e:
         missing = isinstance(e, moodle_client.MoodleError) and e.errorcode == "publishactivitymissing"

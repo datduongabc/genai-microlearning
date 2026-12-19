@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # LTI 1.3 launch against a real Moodle (the repository's ./moodle, 5.2), end to end, and Names and
 # Role Provisioning: a student taken out of the Moodle course is taken out of the course here.
+# Also publishes a module, submits a quiz in Chromium, and verifies the imported answers and replay.
 #   bash devops/lti-e2e/run.sh
 #
 # Throwaway and isolated: its own network, a Postgres on tmpfs for both Moodle and the backend,
@@ -13,6 +14,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 WORK="$(mktemp -d)"
 DB_PW=e2e-only-password
+MOODLE_TOKEN=e2etoken0000000000000000000000ab
 NET=lti-e2e
 API_PID=
 
@@ -59,7 +61,7 @@ docker run -d --name lti-e2e-moodle --network "$NET" -p 58081:80 \
   -e MOODLE_WWWROOT=http://localhost:58081 -e MOODLE_DB_HOST=lti-e2e-db -e MOODLE_DB_PORT=5432 -e MOODLE_DB_NAME=moodle \
   -e MOODLE_DB_USER=postgres -e MOODLE_DB_PASSWORD=$DB_PW -e MOODLE_SITE_NAME="LTI e2e" -e MOODLE_ADMIN_USER=admin \
   -e 'MOODLE_ADMIN_PASSWORD=E2e-admin-pass-1!' -e MOODLE_ADMIN_EMAIL=admin@example.com \
-  -e MOODLE_TOKEN=e2etoken0000000000000000000000ab do-an-moodle >/dev/null
+  -e MOODLE_TOKEN="$MOODLE_TOKEN" do-an-moodle >/dev/null
 for _ in $(seq 1 90); do
   if [[ "$(docker inspect -f '{{.State.Status}}' lti-e2e-moodle)" != running ]]; then
     docker logs lti-e2e-moodle 2>&1 | tail -20; exit 1
@@ -77,8 +79,9 @@ export APP_WORKER_DATABASE_URL=postgresql+psycopg://app_worker:e2e-worker-pw@loc
 export SECRET_KEY=e2e-secret-key-not-for-production-000000 PUBLIC_URL=http://localhost:58000 RUN_JOB_WORKER=false
 LTI_PRIVATE_KEY="$(cat "$WORK/tool.pem")"
 export LTI_PRIVATE_KEY
+export MOODLE_BASE_URL=http://localhost:58081 MOODLE_WWWROOT=http://localhost:58081 MOODLE_TOKEN
 # Blank, so that devops/.env's real keys are never used by this run.
-export OPENROUTER_API_KEY='' GEMINI_API_KEY='' TYPESAFE_API_KEY='' LLM_GATEWAY_KEY='' MOODLE_TOKEN=''
+export OPENROUTER_API_KEY='' GEMINI_API_KEY='' TYPESAFE_API_KEY='' LLM_GATEWAY_KEY=''
 cd "$ROOT/backend"
 uv run alembic upgrade head >/dev/null
 j() { jq -r ".$1" "$WORK/moodle.json"; }
@@ -142,6 +145,12 @@ echo "== Roster check while the student is enrolled: nobody removed"
 SYNC="$(sync 1)"; echo "$SYNC"
 jq -e '.courses == 1 and .removed == 0 and .skipped == 0' <<<"$SYNC" >/dev/null && [[ "$(members)" == 2 ]] \
   || { echo "an enrolled student was removed, or the list was not read" >&2; exit 1; }
+
+echo "== Published quiz: student submits in Moodle, worker imports the three answers once"
+uv run playwright install chromium --only-shell
+PYTHONPATH=. uv run python "$HERE/quiz_results.py" "$COURSE_ID" \
+  "$(jq -r .user.id <<<"$COTEACHER")" "$(jq -r .user.id <<<"$STUDENT")" \
+  || { echo "quiz results check failed" >&2; exit 1; }
 
 echo "== Student taken out of the Moodle course: out of the course here at the next roster check"
 docker exec -u www-data lti-e2e-moodle php /e2e/unenrol.php e2estudent

@@ -31,10 +31,11 @@ import httpx
 import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
-from sqlalchemy import delete, func, or_, select, text, update
+from sqlalchemy import delete, func, or_, select, update
 
 from app.config import settings
-from app.db import WorkerSessionLocal, worker_engine
+from app.db import WorkerSessionLocal
+from app.jobs.locks import worker_lock
 from app.lti.launch import INSTRUCTOR_ROLES, LEARNER_ROLES, same_origin
 from app.models import Course, CourseMember, LtiContext, LtiIdentity, LtiPlatform
 from app.moodle import address
@@ -193,16 +194,10 @@ def sync_rosters(now: datetime | None = None) -> dict[str, int]:
     if tool_key() is None:
         return counts
     now = now or datetime.now(UTC)
-    # Every worker process checks on its own timer. One check at a time, or each process would pick the same
-    # due courses and read every list from the LMS once per process. Released with the connection if it dies.
-    # Autocommit: a session lock needs no transaction, and one left open for the whole check would sit idle in it.
-    with worker_engine.connect().execution_options(isolation_level="AUTOCOMMIT") as lock:
-        if not lock.scalar(text("SELECT pg_try_advisory_lock(hashtextextended(:key, 0))"), {"key": _LOCK_KEY}):
+    with worker_lock(_LOCK_KEY) as acquired:
+        if not acquired:
             return counts
-        try:
-            _sync_due(now, counts)
-        finally:
-            lock.execute(text("SELECT pg_advisory_unlock(hashtextextended(:key, 0))"), {"key": _LOCK_KEY})
+        _sync_due(now, counts)
     if counts["courses"] or counts["skipped"]:
         logger.info("lti_roster checked=%(courses)d removed=%(removed)d skipped=%(skipped)d", counts)
     return counts

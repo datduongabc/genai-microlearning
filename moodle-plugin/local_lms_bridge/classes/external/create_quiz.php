@@ -31,6 +31,7 @@ class create_quiz extends external_api {
                         new external_value(PARAM_RAW, 'Mot phuong an')
                     ),
                     'correct_index' => new external_value(PARAM_INT, 'Vi tri dap an dung, tinh tu 0'),
+                    'idnumber' => new external_value(PARAM_RAW, 'Stable published question key', VALUE_DEFAULT, ''),
                     'explanation'   => new external_value(PARAM_RAW, 'Giai thich', VALUE_DEFAULT, ''),
                 ])
             ),
@@ -88,7 +89,15 @@ class create_quiz extends external_api {
         if (empty($params['questions'])) {
             throw new \invalid_parameter_exception('questions must not be empty');
         }
+        $idnumbers = [];
         foreach ($params['questions'] as $index => $question) {
+            $idnumber = $question['idnumber'];
+            if ($idnumber !== '') {
+                if (\core_text::strlen($idnumber) > 100 || isset($idnumbers[$idnumber])) {
+                    throw new \invalid_parameter_exception("questions[{$index}].idnumber must be unique and at most 100 characters");
+                }
+                $idnumbers[$idnumber] = true;
+            }
             $choices = array_values($question['choices']);
             if (count($choices) < 2) {
                 throw new \invalid_parameter_exception("questions[{$index}].choices must contain at least 2 items");
@@ -132,6 +141,8 @@ class create_quiz extends external_api {
         $data->introformat = FORMAT_HTML;
         $data->grade = 10;
         $data->questionsperpage = 1;
+        // Moodle only shuffles when the quiz and the question both allow it.
+        $data->shuffleanswers = 1;
         $data->preferredbehaviour = $params['behaviour'];
         $data->correctnessduring = $params['behaviour'] === 'immediatefeedback';
         $data->generalfeedbackduring = $params['behaviour'] === 'immediatefeedback';
@@ -175,6 +186,9 @@ class create_quiz extends external_api {
             $form->shuffleanswers = 1;
             $form->answernumbering = 'abc';
             $form->showstandardinstruction = 0;
+            if ($question['idnumber'] !== '') {
+                $form->idnumber = $question['idnumber'];
+            }
             $form->qtype = 'multichoice';
             // Ba truong phan hoi nay bat buoc phai co: cac cot *format tuong ung
             // trong mdl_qtype_multichoice_options khong cho phep null. De rong vi
@@ -194,6 +208,11 @@ class create_quiz extends external_api {
             $created->qtype = 'multichoice';
             $created->createdby = $params['actorid'];
             $created = $qtypeobj->save_question($created, $form);
+            $entryid = $DB->get_field('question_versions', 'questionbankentryid', ['questionid' => $created->id], MUST_EXIST);
+            if (isset($form->idnumber) &&
+                    $DB->get_field('question_bank_entries', 'idnumber', ['id' => $entryid], MUST_EXIST) !== $form->idnumber) {
+                throw new \invalid_parameter_exception('Question idnumber is already used in this category');
+            }
             // save_question() overwrites createdby, modifiedby, and question_bank_entries.ownerid with $USER->id.
             if ((int) $created->createdby !== $params['actorid']) {
                 $DB->update_record('question', (object) [
@@ -201,10 +220,7 @@ class create_quiz extends external_api {
                     'createdby' => $params['actorid'],
                     'modifiedby' => $params['actorid'],
                 ]);
-                $entryid = $DB->get_field('question_versions', 'questionbankentryid', ['questionid' => $created->id]);
-                if ($entryid) {
-                    $DB->set_field('question_bank_entries', 'ownerid', $params['actorid'], ['id' => $entryid]);
-                }
+                $DB->set_field('question_bank_entries', 'ownerid', $params['actorid'], ['id' => $entryid]);
             }
 
             quiz_add_quiz_question($created->id, $quiz);
