@@ -23,8 +23,59 @@ export interface LearnVideoItem {
 }
 
 export interface LearnItems {
+  review_sets: LearnReviewSetItem[]
   flashcard_sets: LearnFlashcardSetItem[]
   videos: LearnVideoItem[]
+}
+
+export interface LearnReviewSetItem {
+  id: string
+  module_title: string
+  question_count: number
+  answered_count: number
+  needs_review_count: number
+  published_at: string
+  document: LearnDocument
+}
+
+export interface LearnReviewQuestion {
+  id: string
+  stem: string
+  choices: string[]
+  answer: {
+    choice: number
+    correct: boolean
+    correct_index: number
+    explanation: string
+  } | null
+}
+
+export interface LearnReviewConcept {
+  target: string
+  state: 'open' | 'needs_review' | 'mastered'
+  quiz: 'right' | 'wrong' | null
+  questions: LearnReviewQuestion[]
+  sources: string[]
+  cards: { set_id: string; front: string; back: string }[]
+}
+
+export interface LearnReviewSet {
+  id: string
+  course_id: string
+  module_title: string
+  concepts: LearnReviewConcept[]
+}
+
+export async function getLearnReviewSet(id: string) {
+  const { data } = await api.get<LearnReviewSet>(`/learn/review-sets/${id}`)
+  return data
+}
+
+export async function answerLearnReviewQuestion(id: string, questionId: string, choice: number) {
+  const { data } = await api.post<{ question: LearnReviewQuestion; concept: LearnReviewConcept }>(
+    `/learn/review-sets/${id}/answers`, { question_id: questionId, choice },
+  )
+  return data
 }
 
 // What a learner sees of a card: no review flag, no author, and a source is only its label.

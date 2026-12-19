@@ -36,12 +36,13 @@ const set = (id: string, focus: string | null, day: string) =>
   ({ id, focus, card_count: 8, published_at: `2026-11-${day}T08:00:00Z`, document: doc('d1', 'Chapter 5.pdf') })
 
 beforeEach(() => {
-  vi.mocked(api.listLearnItems).mockResolvedValue({ flashcard_sets: [], videos: [] })
+  vi.mocked(api.listLearnItems).mockResolvedValue({ review_sets: [], flashcard_sets: [], videos: [] })
 })
 
 describe('LearnerChatPage', () => {
   it('lists the published sets and videos by document, above the chat', async () => {
     vi.mocked(api.listLearnItems).mockResolvedValue({
+      review_sets: [],
       flashcard_sets: [
         { id: 's1', focus: 'Mảng', card_count: 8, published_at: '2026-11-16T03:00:00', document: doc('d1', 'bai-1.pdf') },
         { id: 's2', focus: null, card_count: 1, published_at: '2026-11-15T03:00:00', document: doc('d2', 'bai-2.pdf') },
@@ -64,8 +65,35 @@ describe('LearnerChatPage', () => {
       .toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
+  it('leads a document group with independent review sets and their progress', async () => {
+    const flashcards = set('cards', 'Mảng', '16')
+    const review = { question_count: 4, answered_count: 1, published_at: flashcards.published_at, document: flashcards.document }
+    vi.mocked(api.listLearnItems).mockResolvedValue({
+      flashcard_sets: [flashcards],
+      videos: [],
+      review_sets: [
+        { ...review, id: 'rs1', module_title: 'Mảng', needs_review_count: 2 },
+        { ...review, id: 'rs2', module_title: 'Danh sách', needs_review_count: 0 },
+      ],
+    })
+
+    renderAt('/learn/c1')
+
+    const group = (await screen.findByRole('heading', { name: 'Chapter 5.pdf' })).parentElement!
+    const links = within(group).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/learn/c1/review/rs1', '/learn/c1/review/rs2', '/learn/c1/flashcards/cards',
+    ])
+    expect(within(links[0]).getByText('Ôn tập: Mảng')).toBeVisible()
+    expect(within(links[0]).getByText('2 phần cần ôn lại')).toBeVisible()
+    expect(within(links[1]).getByText('Ôn tập: Danh sách')).toBeVisible()
+    expect(within(links[1]).getByText('đã làm 1/4 câu')).toBeVisible()
+    expect(within(group).queryByText(/bản giao trước/)).not.toBeInTheDocument()
+  })
+
   it('leads with the newest delivery of each focus and folds the earlier ones under it', async () => {
     vi.mocked(api.listLearnItems).mockResolvedValue({
+      review_sets: [],
       flashcard_sets: [
         set('a', 'FCFS và Round Robin', '13'),
         set('b', 'FCFS và Round Robin ', '16'),
@@ -73,11 +101,11 @@ describe('LearnerChatPage', () => {
         set('d', 'Deadlock', '12'),
       ],
       videos: [],
-    } as never)
+    })
 
     renderAt('/learn/c1')
 
-    const section = await screen.findByRole('region', { name: 'Bộ thẻ và video' })
+    const section = await screen.findByRole('region', { name: 'Ôn tập, bộ thẻ và video' })
     const list = within(section).getAllByRole('list')[0]
     const rows = within(list).getAllByRole('listitem').filter((li) => li.parentElement === list)
     expect(rows).toHaveLength(2)
@@ -91,7 +119,7 @@ describe('LearnerChatPage', () => {
   it('says nothing is published yet, and still shows the chat and learner name', async () => {
     renderAt('/learn/course-1')
 
-    expect(await screen.findByText('Giảng viên chưa giao bộ thẻ hay video nào.')).toBeInTheDocument()
+    expect(await screen.findByText('Giảng viên chưa giao câu hỏi ôn tập, bộ thẻ hay video nào.')).toBeInTheDocument()
     expect(screen.getByText('chat of course-1')).toBeInTheDocument()
     expect(screen.getByText('Sinh Viên A')).toBeInTheDocument()
   })

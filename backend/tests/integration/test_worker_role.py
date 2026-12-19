@@ -74,14 +74,15 @@ def test_the_worker_is_neither_a_superuser_nor_the_owner_and_has_no_bypassrls():
     assert row.rolbypassrls is False
 
 
-def test_every_table_under_row_security_lets_the_worker_through():
+def test_every_table_granted_to_the_worker_under_row_security_lets_it_through():
     """A table that gets row level security without the worker's policy would look empty to every
     job, with no error: generation would find no chunks."""
     db = _worker()
     try:
         missing = db.execute(text(
             "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace "
-            "where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity and not exists ("
+            "where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity "
+            "and has_table_privilege(c.oid, 'SELECT, INSERT, UPDATE, DELETE') and not exists ("
             "  select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname"
             "  and p.policyname = 'worker_processes_every_tenant' and 'app_worker' = any(p.roles))"
         )).scalars().all()

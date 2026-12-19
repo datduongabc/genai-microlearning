@@ -166,7 +166,7 @@ jq -e '.courses == 1 and .removed == 0 and .skipped == 0' <<<"$SYNC" >/dev/null 
 echo "== Published quiz: student submits in Moodle, worker imports the three answers once"
 uv run playwright install chromium --only-shell
 PYTHONPATH=. uv run python "$HERE/quiz_results.py" "$COURSE_ID" \
-  "$(jq -r .user.id <<<"$COTEACHER")" "$(jq -r .user.id <<<"$STUDENT")" \
+  "$(jq -r .user.id <<<"$COTEACHER")" "$(jq -r .user.id <<<"$STUDENT")" "$(j cmid)" \
   || { echo "quiz results check failed" >&2; exit 1; }
 
 PYTHONPATH=. uv run python "$HERE/media.py" "$COURSE_ID" "$(jq -r .user.id <<<"$COTEACHER")" "$(j course_id)"

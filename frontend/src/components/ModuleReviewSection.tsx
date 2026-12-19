@@ -13,7 +13,7 @@ export function ModuleReviewSection({ moduleId }: { moduleId: string }) {
   async function generate() {
     if (saved && !await confirmAction({
       title: 'Xóa bộ câu hỏi ôn tập và tạo lại?',
-      description: 'Không thể khôi phục bộ câu hỏi đã xóa.',
+      description: 'Kết quả ôn tập của sinh viên (nếu có) cũng sẽ bị xóa. Không thể khôi phục bộ câu hỏi đã xóa.',
       action: 'Xóa và tạo lại',
       destructive: true,
     })) return

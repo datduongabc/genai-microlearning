@@ -1,4 +1,4 @@
-import { Copy, Play } from "lucide-react";
+import { ClipboardList, Copy, Play } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { formatClock } from "../lib/duration";
@@ -59,6 +59,16 @@ function VideoLink({ courseId, video }: { courseId: string; video: Items["videos
   </Link>;
 }
 
+function ReviewLink({ courseId, set }: { courseId: string; set: Items["review_sets"][number] }) {
+  return <Link to={`/learn/${courseId}/review/${set.id}`} className="learn-link">
+    <span className="learn-icon" aria-hidden="true"><ClipboardList /></span>
+    <span className="learn-title">Ôn tập: {set.module_title}</span>
+    <span className="learn-meta"><span>{set.needs_review_count > 0
+      ? `${set.needs_review_count} phần cần ôn lại`
+      : `đã làm ${set.answered_count}/${set.question_count} câu`}</span></span>
+  </Link>;
+}
+
 // What the lecturer published for the course, grouped by the document it was made from.
 export function LearnItems({ courseId }: { courseId: string }) {
   const [items, setItems] = useState<Items | null>(null);
@@ -76,25 +86,32 @@ export function LearnItems({ courseId }: { courseId: string }) {
   }, [courseId]);
 
   // The chat below does not depend on this list, so a failure here is a line, not a blocked page.
-  if (failed) return <p role="alert" className="ui-alert learn-items">Không tải được danh sách bộ thẻ và video.</p>;
+  if (failed) return <p role="alert" className="ui-alert learn-items">Không tải được danh sách ôn tập, bộ thẻ và video.</p>;
   if (!items) return <p role="status" className="muted learn-items">Đang tải…</p>;
 
-  const groups = new Map<string, { filename: string; sets: Items["flashcard_sets"]; videos: Items["videos"] }>();
+  const groups = new Map<string, {
+    filename: string;
+    reviews: Items["review_sets"];
+    sets: Items["flashcard_sets"];
+    videos: Items["videos"];
+  }>();
   const group = (document: { id: string; filename: string }) => {
-    if (!groups.has(document.id)) groups.set(document.id, { filename: document.filename, sets: [], videos: [] });
+    if (!groups.has(document.id)) groups.set(document.id, { filename: document.filename, reviews: [], sets: [], videos: [] });
     return groups.get(document.id)!;
   };
   items.flashcard_sets.forEach((set) => group(set.document).sets.push(set));
   items.videos.forEach((video) => group(video.document).videos.push(video));
+  items.review_sets?.forEach((set) => group(set.document).reviews.push(set));
 
-  if (groups.size === 0) return <p className="muted learn-items">Giảng viên chưa giao bộ thẻ hay video nào.</p>;
+  if (groups.size === 0) return <p className="muted learn-items">Giảng viên chưa giao câu hỏi ôn tập, bộ thẻ hay video nào.</p>;
 
   return (
-    <section className="learn-items" aria-label="Bộ thẻ và video">
-      {[...groups].map(([id, { filename, sets, videos }]) => (
+    <section className="learn-items" aria-label="Ôn tập, bộ thẻ và video">
+      {[...groups].map(([id, { filename, reviews, sets, videos }]) => (
         <div key={id} className="learn-group ui-card">
           <h2 className="learn-group-title">{filename}</h2>
           <ul className="learn-list">
+            {reviews.map((set) => <li key={set.id}><ReviewLink courseId={courseId} set={set} /></li>)}
             {byFocus(sets).map(({ latest, older }) => (
               <li key={latest.id}>
                 <SetLink courseId={courseId} set={latest} />

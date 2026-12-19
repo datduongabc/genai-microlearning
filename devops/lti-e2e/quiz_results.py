@@ -1,20 +1,23 @@
-"""Publish a seeded module, submit a Moodle quiz in Chromium, and verify worker sync."""
+"""Verify Moodle quiz sync and the learner review it informs in Chromium."""
 
 import os
 import re
 import sys
-from uuid import UUID
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
 
 import httpx
 from app.db import SessionLocal
 from app.models import (
     ComponentType,
+    MediaStatus,
     Module,
     ModuleComponent,
     PublishedQuestion,
     Question,
     QuizAnswer,
     QuizResultCursor,
+    ReviewSet,
 )
 from app.moodle.results import sync_quiz_results
 from helpers import TOOL, login, owner_headers, seed_document
@@ -92,7 +95,53 @@ def answers_for(student_id: UUID) -> list[tuple]:
         ]
 
 
-def main(course_id: UUID, owner_id: UUID, student_id: UUID) -> None:
+def check_learner_review(course_id: UUID, module_id: UUID, lti_cmid: int) -> None:
+    explanation = "Khóa loại trừ bảo vệ vùng tới hạn."
+    questions = (
+        ("Đồng bộ", "Cơ chế nào bảo vệ vùng tới hạn?", ["Khóa loại trừ", "Bảng trang", "Bộ đệm", "Hàng đợi"], explanation),
+        ("Đồng bộ", "Khóa loại trừ cho phép bao nhiêu tiến trình vào cùng lúc?", ["Một", "Hai", "Ba", "Bốn"],
+         "Mỗi lúc chỉ một tiến trình giữ khóa."),
+        ("Lập lịch", "Bộ lập lịch chọn đối tượng nào?", ["Tiến trình", "Tệp", "Thư mục", "Thiết bị"],
+         "Bộ lập lịch chọn một tiến trình để cấp thời gian xử lý."),
+        ("Lập lịch", "Tiến trình được cấp tài nguyên nào khi chạy?",
+         ["Thời gian xử lý", "Tên tệp", "Mật khẩu", "Địa chỉ mạng"], "Tiến trình chạy trong thời gian CPU được cấp."),
+    )
+    with SessionLocal.begin() as db:
+        review = ReviewSet(
+            course_id=course_id, module_id=module_id, status=MediaStatus.draft,
+            published_at=datetime.now(UTC), model_alias="test", output_language="vi",
+            concepts=["Lập lịch", "Đồng bộ"],
+            questions=[
+                {"id": str(uuid4()), "target": target, "stem": stem, "choices": choices,
+                 "correct_index": 0, "explanation": feedback, "citations": [],
+                 "flag": None, "blocking": False, "author": "lecturer"}
+                for target, stem, choices, feedback in questions
+            ],
+        )
+        db.add(review)
+        db.flush()
+        review_id = review.id
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        login(page)
+        page.goto(f"{os.environ['MOODLE_BASE_URL']}/mod/lti/launch.php?id={lti_cmid}")
+        expect(page).to_have_url(f"{TOOL}/learn/{course_id}", timeout=30_000)
+        page.get_by_role("link", name=re.compile("Ôn tập: Hệ điều hành thực hành")).click()
+        expect(page).to_have_url(f"{TOOL}/learn/{course_id}/review/{review_id}")
+        first = page.locator(".learn-review-concept").first
+        expect(first.locator("summary").first).to_contain_text("Đồng bộ")
+        expect(first.get_by_text("Cần ôn lại", exact=True)).to_be_visible()
+        question = first.locator("form").first
+        expect(question.get_by_text(explanation, exact=True)).to_have_count(0)
+        question.get_by_role("radio", name="Khóa loại trừ").check()
+        question.get_by_role("button", name="Trả lời").click()
+        expect(question.get_by_text(explanation, exact=True)).to_be_visible()
+        print("Mục tiêu làm sai trên Moodle đứng đầu và lời giải hiện sau khi trả lời.")
+
+
+def main(course_id: UUID, owner_id: UUID, student_id: UUID, lti_cmid: int) -> None:
     module_id = seed_module(course_id)
     response = httpx.post(
         f"{TOOL}/api/modules/{module_id}/publish-to-moodle",
@@ -119,7 +168,8 @@ def main(course_id: UUID, owner_id: UUID, student_id: UUID) -> None:
     assert second["answers"] == 0, f"Second sync stored answers again: {second}"
     assert answers_for(student_id) == expected, "Second sync changed the stored answers"
     print(f"Second sync: {second}")
+    check_learner_review(course_id, module_id, lti_cmid)
 
 
 if __name__ == "__main__":
-    main(*(UUID(value) for value in sys.argv[1:]))
+    main(*(UUID(value) for value in sys.argv[1:4]), int(sys.argv[4]))

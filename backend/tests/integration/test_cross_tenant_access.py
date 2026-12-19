@@ -82,7 +82,8 @@ def world():
         flashcards = FlashcardSet(course_id=course.id, document_id=document.id, output_language="vi",
                                   model_alias="gemini-flash", cards=[], published_at=datetime.now(UTC))
         review_set = ReviewSet(course_id=course.id, module_id=module.id, output_language="vi",
-                               model_alias="gemini-flash", concepts=["Giải thích khái niệm"], status=MediaStatus.draft)
+                               model_alias="gemini-flash", concepts=["Giải thích khái niệm"], status=MediaStatus.draft,
+                               published_at=datetime.now(UTC))
         db.add_all([flashcards, review_set])
         db.flush()
         # Published and rendered, so that each attack on it is refused by the ownership check and not
@@ -235,6 +236,8 @@ ATTACKS = [
     ("GET", "/videos/{video}/scenes/{scene_index}/preview.png", None, {}),
     ("DELETE", "/videos/{video}", None, {}),
     ("GET", "/learn/courses/{course}/items", None, {}),
+    ("GET", "/learn/review-sets/{review_set}", None, {}),
+    ("POST", "/learn/review-sets/{review_set}/answers", None, {"json": {"question_id": "{question}", "choice": 0}}),
     ("GET", "/learn/flashcard-sets/{flashcard_set}", None, {}),
     ("GET", "/learn/videos/{video}", None, {}),
     ("GET", "/learn/videos/{video}/file/content", None, {}),

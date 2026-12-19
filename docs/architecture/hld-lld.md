@@ -205,7 +205,10 @@ Mỗi câu qua bước tự kiểm của quiz và lưu các đoạn nguồn theo
 Giảng viên xem nguồn, sửa câu hỏi và giao bộ đã có câu hỏi và đã xử lý hết lỗi chặn.
 Sửa câu hỏi, phương án hoặc đáp án đúng sẽ đổi mã câu. Sửa riêng lời giải giữ nguyên mã.
 Sau khi giao, giảng viên vẫn sửa được bộ. Muốn xóa hết câu hỏi thì phải ngừng giao trước.
-Bản này cung cấp API cho giảng viên. Trang ôn tập của sinh viên sẽ được bổ sung sau.
+Sinh viên mở bộ đã giao từ trang học của khóa học. Trang ôn tập chỉ hiện mục tiêu có câu hỏi. Với mỗi mục tiêu, trang lấy kết quả của câu quiz được làm gần nhất trong cùng mô-đun và cùng mục tiêu, rồi xếp các mục tiêu có kết quả sai lên đầu.
+Mỗi câu ôn tập chỉ lưu lần trả lời đầu tiên và không tính điểm. Đáp án đúng và lời giải hiện sau khi sinh viên trả lời. Giảng viên xem thử nhận phản hồi mà không lưu câu trả lời.
+Một mục tiêu được đánh dấu đã nắm khi sinh viên trả lời đúng ít nhất hai phần ba số câu hiện có. Nếu chưa đạt mức đó, mục tiêu cần ôn lại khi câu quiz gần nhất làm sai hoặc khi sinh viên đã trả lời hết các câu ôn tập.
+Với mục tiêu cần ôn lại, trang chỉ vị trí cần xem trong tài liệu và gợi ý thẻ từ các bộ đã giao, ưu tiên thẻ có nhiều đoạn nguồn trùng với câu hỏi.
 
 ### 2.7 Flashcard và video
 

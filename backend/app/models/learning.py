@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, SmallInteger, Text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -40,6 +40,19 @@ class QuizAnswer(Base):
     correct: Mapped[bool]
     choice: Mapped[int | None] = mapped_column(SmallInteger)
     answered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ReviewAnswer(Base):
+    __tablename__ = "review_answers"
+    __table_args__ = (CheckConstraint("choice BETWEEN 0 AND 3", name="review_answers_choice_check"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    question_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    review_set_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("review_sets.id", ondelete="CASCADE"), index=True)
+    target: Mapped[str] = mapped_column(Text)
+    choice: Mapped[int] = mapped_column(SmallInteger)
+    correct: Mapped[bool]
+    answered_at: Mapped[datetime] = created_at_column()
 
 
 class QuizResultCursor(Base):
