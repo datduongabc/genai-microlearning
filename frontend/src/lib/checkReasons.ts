@@ -9,8 +9,9 @@ const CHECK_LABEL: Record<string, string> = {
   Distractors: 'Phương án nhiễu',
   Wording: 'Cách diễn đạt',
   'Syntax/IWF': 'Lỗi hình thức',
+  'Distractor truth': 'Phương án sai nhưng thực tế đúng',
 }
-const CHECK_PART = /(?:^|; )(Groundedness|Explanation groundedness|Answerability|Bloom's level|Distractors|Wording|Syntax\/IWF) fail: /
+const CHECK_PART = /(?:^|; )(Groundedness|Explanation groundedness|Answerability|Bloom's level|Distractors|Wording|Syntax\/IWF|Distractor truth) fail: /
 
 export function checkReasons(failReason: string): string[] {
   const parts = failReason.split(CHECK_PART)

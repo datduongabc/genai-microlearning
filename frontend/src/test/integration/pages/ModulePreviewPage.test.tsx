@@ -1136,7 +1136,7 @@ describe('review set section', () => {
       const toc = within(screen.getByRole('navigation', { name: 'Các phần của mô-đun' }))
       expect(toc.getByRole('link', { name: 'Câu hỏi ôn tập' })).toHaveAttribute('href', '#part-review')
       const section = within(screen.getByRole('region', { name: 'Câu hỏi ôn tập' }))
-      expect(section.getByText(/Tạo 3 câu cho mỗi khái niệm/)).toBeVisible()
+      expect(section.getByText(/Tạo tối đa 3 câu cho mỗi khái niệm/)).toBeVisible()
       await act(async () => { fireEvent.click(section.getByRole('button', { name: 'Tạo câu hỏi ôn tập' })) })
       expect(api.generateReviewSet).toHaveBeenCalledWith('module-1')
       expect(section.getByRole('status')).toHaveTextContent('Đang tạo câu hỏi ôn tập')
