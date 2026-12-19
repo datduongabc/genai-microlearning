@@ -12,6 +12,7 @@ from app.api import (
     admin,
     auth,
     chat,
+    class_results,
     courses,
     documents,
     flashcards,
@@ -118,6 +119,7 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     api.include_router(auth.router)
     api.include_router(admin.router)
     api.include_router(courses.router)
+    api.include_router(class_results.router)
     api.include_router(documents.router)
     api.include_router(modules.router)
     api.include_router(flashcards.router)

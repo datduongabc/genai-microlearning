@@ -19,6 +19,7 @@ const loadVideo = () => import("./pages/VideoEditorPage");
 const loadAdmin = () => import("./pages/AdminPage");
 const loadCourses = () => import("./pages/CoursesPage");
 const loadCourse = () => import("./pages/CourseDetailPage");
+const loadClassResults = () => import("./pages/ClassResultsPage");
 const loadLearnerChat = () => import("./pages/LearnerChatPage");
 const loadLearnFlashcards = () => import("./pages/LearnFlashcardsPage");
 const loadLearnVideo = () => import("./pages/LearnVideoPage");
@@ -33,6 +34,7 @@ const rating = async () => ({ Component: (await loadStudies()).BlindRatingPage }
 const admin = async () => ({ Component: (await loadAdmin()).AdminPage });
 const courses = async () => ({ Component: (await loadCourses()).CoursesPage });
 const course = async () => ({ Component: (await loadCourse()).CourseDetailPage });
+const classResults = async () => ({ Component: (await loadClassResults()).ClassResultsPage });
 const learnerChat = async () => ({ Component: (await loadLearnerChat()).LearnerChatPage });
 const learnFlashcards = async () => ({ Component: (await loadLearnFlashcards()).LearnFlashcardsPage });
 const learnVideo = async () => ({ Component: (await loadLearnVideo()).LearnVideoPage });
@@ -59,7 +61,7 @@ function RoutePrefetch() {
     const loaders = user.can_author === false
       ? [loadLearnerChat, loadLearnFlashcards, loadLearnVideo, loadLearnReview]
       : [
-          loadCourses, loadCourse, loadStudies, loadModule, loadReview, loadFlashcards, loadVideo,
+          loadCourses, loadCourse, loadClassResults, loadStudies, loadModule, loadReview, loadFlashcards, loadVideo,
           ...(user.is_admin ? [loadAdmin] : []),
         ];
     const prefetch = () => { for (const load of loaders) void load().catch(() => {}); };
@@ -100,6 +102,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="/studies/:studyId/items/:itemId" lazy={rating} />
       <Route path="/courses" lazy={courses} />
       <Route path="/courses/:courseId" lazy={course} />
+      <Route path="/courses/:courseId/results" lazy={classResults} />
       <Route path="/modules/:moduleId" lazy={modulePage} />
       <Route path="/modules/:moduleId/review" lazy={reviewEditor} />
       <Route path="/flashcard-sets/:id" lazy={flashcardEditor} />

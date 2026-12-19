@@ -214,6 +214,7 @@ ATTACKS = [
     ("DELETE", "/review-sets/{review_set}", None, {}),
     ("POST", "/flashcard-sets", {"document_id": "{document}"}, {"json": {"output_language": "vi"}}),
     ("GET", "/courses/{course}/flashcard-sets", None, {}),
+    ("GET", "/courses/{course}/class-results", None, {}),
     ("GET", "/flashcard-sets/{flashcard_set}", None, {}),
     ("PUT", "/flashcard-sets/{flashcard_set}/cards", None, {"json": {"draft_version": 1, "cards": []}}),
     ("POST", "/flashcard-sets/{flashcard_set}/revise", None, {"json": {"draft_version": 1, "message": "x"}}),

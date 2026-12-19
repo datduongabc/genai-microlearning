@@ -210,6 +210,10 @@ Mỗi câu ôn tập chỉ lưu lần trả lời đầu tiên và không tính 
 Một mục tiêu được đánh dấu đã nắm khi sinh viên trả lời đúng ít nhất hai phần ba số câu hiện có. Nếu chưa đạt mức đó, mục tiêu cần ôn lại khi câu quiz gần nhất làm sai hoặc khi sinh viên đã trả lời hết các câu ôn tập.
 Với mục tiêu cần ôn lại, trang chỉ vị trí cần xem trong tài liệu và gợi ý thẻ từ các bộ đã giao, ưu tiên thẻ có nhiều đoạn nguồn trùng với câu hỏi.
 
+`GET /courses/{course_id}/class-results` cho chủ khóa học và đồng giảng viên xem kết quả theo mô-đun và mục tiêu. Quiz lấy câu mới nhất của mục tiêu, gộp các lần xuất bản có cùng nội dung và chỉ tính lần trả lời đầu tiên của mỗi sinh viên. Phần ôn tập chỉ tính các câu còn trong bộ, kể cả khi bộ chưa được giao. Sinh viên hoàn thành mục tiêu khi đã nắm hoặc đã trả lời hết. Trong nhóm hoàn thành, báo cáo cho biết bao nhiêu sinh viên từng làm sai quiz đã nắm mục tiêu.
+
+Khi có đủ dữ liệu, mục tiêu được đánh dấu yếu nếu ít nhất một nửa số sinh viên trả lời sai câu quiz hoặc chưa đến một nửa nhóm hoàn thành ôn tập đã nắm mục tiêu. Báo cáo chỉ hiện số liệu khi nhóm tương ứng có ít nhất 5 sinh viên, kèm phương án sai được chọn nhiều nhất nếu xác định được. Hàm `course_class_results` kiểm tra quyền và ngưỡng ngay trong PostgreSQL, chỉ trả số liệu tổng hợp. RLS tiếp tục giới hạn mỗi tài khoản đọc câu trả lời của chính mình.
+
 ### 2.7 Flashcard và video
 
 ```mermaid

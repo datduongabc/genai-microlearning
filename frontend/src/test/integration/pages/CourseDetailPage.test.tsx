@@ -124,6 +124,7 @@ describe('CourseDetailPage - Moodle linking', () => {
 
     await screen.findByRole('heading', { name: unlinkedCourse.name })
     expect(screen.getByRole('heading', { name: 'Tài liệu' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Kết quả lớp' })).toHaveAttribute('href', '/courses/course-1/results')
     expect(screen.queryByRole('button', { name: `Thao tác khác với ${unlinkedCourse.name}` })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Khóa học Moodle' })).not.toBeInTheDocument()
   })
@@ -142,6 +143,7 @@ describe('CourseDetailPage - Moodle linking', () => {
     renderPage()
 
     const select = await screen.findByRole('combobox', { name: /khóa học moodle/i })
+    expect(screen.getByRole('link', { name: 'Kết quả lớp' })).toHaveAttribute('href', '/courses/course-1/results')
     expect(screen.getByRole('button', { name: 'Liên kết' })).toBeDisabled()
     await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(3))
     expect(within(select).getByRole('option', { name: 'Databases (DB)' })).toBeInTheDocument()
