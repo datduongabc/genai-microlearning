@@ -691,8 +691,31 @@ def test_module_question_keeps_model_call_order_on_advice(monkeypatch, searches,
     assert calls == [quiz.QuizQuestion, quiz.OptionReview, quiz.GroundednessAnswerabilityCheck] * 2
 
 
-@pytest.mark.parametrize("stays_true", [False, True])
-def test_review_rewrites_a_true_distractor_and_blocks_if_it_stays(monkeypatch, stays_true):
+def test_review_truth_prompt_is_blind_to_the_key_and_draft_order(monkeypatch):
+    calls = []
+
+    def model(prompt, schema, system_instruction):
+        calls.append((prompt, system_instruction))
+        assert json.loads(prompt) == {"câu hỏi": BALANCED.stem, "phương án": sorted(BALANCED.choices)}
+        assert all(word not in system_instruction.lower() for word in ("key", "đáp án", "đã chọn", "nhiễu"))
+        assert list(quiz.OptionTruth.model_fields) == ["reason", "verdict"]
+        return schema(options=[{"reason": "Cần thêm dữ kiện", "verdict": "unsure"}] * 4)
+
+    _use_quiz_model(monkeypatch, model)
+    reordered = BALANCED.model_copy(update={
+        "choices": BALANCED.choices[::-1], "correct_index": 3 - BALANCED.correct_index,
+    })
+    for draft in (BALANCED, reordered):
+        check = quiz.QuestionCheck()
+        quiz._check_distractor_truth(draft, check)
+        assert quiz.failed_criteria(check, quiz.QUESTION_CRITERIA) == []
+        assert not quiz.blocks_export(check)
+    assert calls[0] == calls[1]
+
+
+@pytest.mark.parametrize("stays_wrong", [False, True])
+@pytest.mark.parametrize("criterion", ["Distractor truth", "Key truth"])
+def test_review_rewrites_a_truth_fault_and_blocks_if_it_stays(monkeypatch, stays_wrong, criterion):
     true_choice = "Dùng chung tài nguyên tiến trình giúp tạo và chuyển luồng ít tốn chi phí hơn"
     draft = BALANCED.model_copy(update={
         "stem": "Vì sao thao tác với luồng có thể ít tốn chi phí hơn thao tác với tiến trình?",
@@ -706,23 +729,30 @@ def test_review_rewrites_a_true_distractor_and_blocks_if_it_stays(monkeypatch, s
     rewritten = draft.model_copy(update={
         "choices": ["Tạo luồng mới yêu cầu sao chép các tệp mà tiến trình đang mở", *draft.choices[1:]],
     })
-    fake = FakeQuizModel(questions=[draft, draft if stays_true else rewritten])
+    bad_choice, verdict = (
+        (true_choice, "correct") if criterion == "Distractor truth"
+        else (draft.choices[draft.correct_index], "incorrect")
+    )
+    if criterion == "Key truth":
+        rewritten = draft.model_copy(update={"choices": [
+            draft.choices[0], "Các luồng có thể chia sẻ vùng nhớ của tiến trình", *draft.choices[2:],
+        ]})
+    fake = FakeQuizModel(questions=[draft, draft if stays_wrong else rewritten])
     checked = []
     passage = "Dấu riêng của đoạn nguồn."
 
     def model(prompt, schema, **kwargs):
-        if schema is quiz.DistractorTruthReview:
+        if schema is quiz.OptionTruthReview:
             item = json.loads(prompt)
             assert item == {
                 "câu hỏi": draft.stem,
-                "phương án": draft.choices if not checked or stays_true else rewritten.choices,
-                "vị trí đáp án đã chọn (từ 0)": draft.correct_index,
+                "phương án": sorted(draft.choices if not checked or stays_wrong else rewritten.choices),
             }
             assert passage not in prompt + kwargs["system_instruction"]
             checked.append(item)
-            return schema(distractors=[
-                {"is_correct": i == 0 and (len(checked) == 1 or stays_true), "reason": "Chi phí thấp hơn"}
-                for i in range(3)
+            return schema(options=[
+                {"reason": "Xét chi phí", "verdict": verdict if choice == bad_choice else "unsure"}
+                for choice in item["phương án"]
             ])
         assert passage in prompt
         return fake(prompt, schema, **kwargs)
@@ -733,11 +763,31 @@ def test_review_rewrites_a_true_distractor_and_blocks_if_it_stays(monkeypatch, s
     )
 
     assert len(checked) == 2
-    assert f"«{true_choice}»" in fake.question_prompts()[1]
-    assert result["blocking"] is stays_true
-    assert result["passed"] is not stays_true
-    if stays_true:
-        assert f"Distractor truth fail: «{true_choice}»" in result["fail_reason"]
+    reason = f"{criterion} fail: «{bad_choice}»: Xét chi phí"
+    assert reason in fake.question_prompts()[1]
+    assert result["blocking"] is stays_wrong
+    assert result["passed"] is not stays_wrong
+    assert result["fail_reason"] == (reason if stays_wrong else None)
+
+
+def test_review_truth_maps_equal_texts_to_separate_positions(monkeypatch):
+    draft = BALANCED.model_copy(update={"choices": ["C", "A", "A", "B"], "correct_index": 2})
+
+    def model(prompt, schema, **kwargs):
+        assert json.loads(prompt)["phương án"] == ["A", "A", "B", "C"]
+        return schema(options=[
+            {"reason": "Nhận xét thứ nhất", "verdict": "correct"},
+            {"reason": "Nhận xét thứ hai", "verdict": "incorrect"},
+            *[{"reason": "Cần thêm dữ kiện", "verdict": "unsure"}] * 2,
+        ])
+
+    _use_quiz_model(monkeypatch, model)
+    check = quiz.QuestionCheck()
+    quiz._check_distractor_truth(draft, check)
+    assert quiz.failed_criteria(check, quiz.QUESTION_CRITERIA) == [
+        "Distractor truth fail: «A»: Nhận xét thứ nhất",
+        "Key truth fail: «A»: Nhận xét thứ hai",
+    ]
 
 
 @pytest.mark.parametrize("draft,writes,blocking", [
@@ -750,9 +800,9 @@ def test_review_keeps_advice_and_only_retries_syntax_once(monkeypatch, draft, wr
     truth = []
 
     def model(prompt, schema, **kwargs):
-        if schema is quiz.DistractorTruthReview:
+        if schema is quiz.OptionTruthReview:
             truth.append(prompt)
-            return schema(distractors=[{"is_correct": False, "reason": "Sai"}] * 3)
+            return schema(options=[{"reason": "Cần thêm dữ kiện", "verdict": "unsure"}] * 4)
         return fake(prompt, schema, **kwargs)
 
     _use_quiz_model(monkeypatch, model)
@@ -761,4 +811,5 @@ def test_review_keeps_advice_and_only_retries_syntax_once(monkeypatch, draft, wr
     assert "Explanation groundedness" in result["fail_reason"]
     assert result["blocking"] is blocking
     assert len(fake.question_prompts()) == writes
-    assert len(fake.blind_reviews) == len(truth) == 1
+    assert len(fake.blind_reviews) == 1
+    assert len(truth) == (0 if blocking else 1)

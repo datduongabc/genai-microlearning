@@ -152,10 +152,10 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
         CONCEPTS[0]: ["Ý thứ nhất"],
         CONCEPTS[1]: ["Ý thứ nhất", "Ý thứ hai"],
         CONCEPTS[2]: [" ", " Ý thứ nhất ", "ý THỨ nhất!", "Ý thứ hai", "Ý thứ ba", "Ý thứ tư"],
-        CONCEPTS[3]: ["Áp dụng vào tình huống mới"],
+        CONCEPTS[3]: ["Ý đã hỏi"],
     }
     selected = [["Ý thứ nhất"], ["Ý thứ nhất", "Ý thứ hai"],
-                ["Ý thứ nhất", "Ý thứ hai", "Ý thứ ba"], ["Áp dụng vào tình huống mới"]]
+                ["Ý thứ nhất", "Ý thứ hai", "Ý thứ ba"], ["Ý đã hỏi"]]
     calls = Counter()
 
     def retrieve(db, course_id, query, *, scope, **kwargs):
@@ -171,11 +171,18 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
             target = prompt.split("Khái niệm cần ôn: ", 1)[1].splitlines()[0]
             assert all(chunk.content in prompt for chunk in chunks)
             assert json.dumps([c for c in CONCEPTS if c != target], ensure_ascii=False) in prompt
-            assert "Câu hỏi quiz?" in prompt and BALANCED.choices[1] in prompt
-            assert "Câu hỏi thực hành?" in prompt and BALANCED.choices[2] in prompt
-            return schema(points=planned[target], application_only=target == CONCEPTS[3])
-        if schema is quiz_graph.DistractorTruthReview:
-            return schema(distractors=[{"is_correct": False, "reason": "Sai"}] * 3)
+            history = json.loads(prompt.split("Câu đã hỏi và đáp án đúng: ", 1)[1].splitlines()[0])
+            expected = {"Câu hỏi thực hành?": BALANCED.choices[2]}
+            if target == CONCEPTS[0]:
+                expected["Câu hỏi quiz?"] = BALANCED.choices[1]
+            assert len(history) == len(expected)
+            assert {q["stem"]: q["answer"] for q in history} == expected
+            return schema(points=[
+                {"text": point, "application_only": point in {"Ý thứ ba", "Ý đã hỏi"}}
+                for point in planned[target]
+            ])
+        if schema is quiz_graph.OptionTruthReview:
+            return schema(options=[{"reason": "Cần thêm dữ kiện", "verdict": "unsure"}] * 4)
         if schema is not quiz_graph.QuizQuestion:
             return answer(schema, _graph_review())
         assert requested_model() == "gemini-flash"
@@ -185,6 +192,7 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
         assert "Đáp án đúng phải nêu một sự thật được tài liệu xác nhận." in prompt
         assert 'Câu hỏi, các phương án và lời giải thích không được nhắc đến "tài liệu" hay "nguồn".' in prompt
         assert "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập." in prompt
+        assert "chỉ bị coi là sai ở quan hệ nguyên nhân giữa các vế." in prompt
         assert all(chunk.content in prompt for chunk in chunks)
         target = prompt.split("ĐIỀU CẦN KIỂM: ", 1)[1].splitlines()[0]
         prompts[target].append(prompt)
@@ -197,7 +205,7 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
     assert Counter(queries) == Counter(CONCEPTS)
     assert calls == {
         review_questions.ReviewPlan: 4, quiz_graph.QuizQuestion: 7, quiz_graph.OptionReview: 7,
-        quiz_graph.GroundednessAnswerabilityCheck: 7, quiz_graph.DistractorTruthReview: 7,
+        quiz_graph.GroundednessAnswerabilityCheck: 7, quiz_graph.OptionTruthReview: 7,
     }
     points_by_target = dict(zip(CONCEPTS, selected, strict=True))
     for target, calls in prompts.items():
@@ -208,7 +216,7 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
         review_history = []
         for i, prompt in enumerate(calls, 1):
             assert f"Ý đã chọn cho câu ôn tập này: {points_by_target[target][i - 1]}" in prompt
-            assert ("Riêng câu này" in prompt) == (target == CONCEPTS[3])
+            assert ("Riêng câu này" in prompt) == (points_by_target[target][i - 1] in {"Ý thứ ba", "Ý đã hỏi"})
             history = json.loads(prompt.split("\nCác câu đã hỏi về mục tiêu này và đáp án đúng: ", 1)[1].splitlines()[0])
             assert {q["stem"]: q["answer"] for q in history[:len(module_questions)]} == module_questions
             assert history[len(module_questions):] == review_history
@@ -231,7 +239,7 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
         }
         assert Counter(entry["served_model"] for entry in saved.served_models) == {
             "ReviewPlan": 4, "QuizQuestion": 7, "OptionReview": 7,
-            "GroundednessAnswerabilityCheck": 7, "DistractorTruthReview": 7,
+            "GroundednessAnswerabilityCheck": 7, "OptionTruthReview": 7,
         }
 
 
@@ -245,7 +253,7 @@ def fixed_plans(monkeypatch):
         plans[target] += 1
         timing.record("llm", 0, cost_usd=0.002)
         replay_models([{"requested_alias": requested_model(), "served_model": "ReviewPlan"}])
-        return schema(points=[f"Ý {i}" for i in (1, 2, 3)], application_only=False)
+        return schema(points=[{"text": f"Ý {i}", "application_only": i == 2} for i in (1, 2, 3)])
 
     monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
     monkeypatch.setattr(quiz_graph, "complete_structured", model)
@@ -261,6 +269,7 @@ def test_duplicate_is_retried_once_then_dropped_and_length_tells_are_rebalanced(
         if feedback:
             stem = f"{target} {3 + len(rewrites)}?"
             assert review.point == f"Ý {2 + len(rewrites)}"
+            assert review.application_only == (not rewrites)
             sibling = f"{target} {4 - len(rewrites)}?"
             assert {q["stem"]: q["answer"] for q in earlier_questions} == {
                 "Câu hỏi quiz?": BALANCED.choices[1],
@@ -310,7 +319,9 @@ def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, m
     with SessionLocal() as db:
         job = db.get(Job, job_id)
         assert [job.checkpoint[f"review:{target}"]["slots"] for target in CONCEPTS] == [3, 1, 3, 3]
-        assert job.checkpoint[f"review:{CONCEPTS[1]}"]["plan"]["points"] == ["Ý 1", "Ý 2", "Ý 3"]
+        assert job.checkpoint[f"review:{CONCEPTS[1]}"]["plan"]["points"] == [
+            {"text": f"Ý {i}", "application_only": i == 2} for i in (1, 2, 3)
+        ]
         assert db.get(ReviewSet, set_id).questions == []
         old_claim = claimed(db, job_id, "old")
         db.refresh(old_claim)
@@ -338,7 +349,7 @@ def test_empty_plan_fails_before_writing_a_question(world, monkeypatch):
 
     def model(prompt, schema, **kwargs):
         assert schema is review_questions.ReviewPlan
-        return schema(points=["", "  ", "..."], application_only=False)
+        return schema(points=[{"text": text, "application_only": False} for text in ("", "  ", "...")])
 
     monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
     monkeypatch.setattr(quiz_graph, "complete_structured", model)
