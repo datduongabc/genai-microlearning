@@ -35,6 +35,7 @@ from app.llm.gateway import waiting_on_rate_limits
 from app.lti.roster import sync_rosters
 from app.models import Job, JobStatus, JobType
 from app.models.models import DOCUMENT_HASH_INDEX
+from app.moodle.results import sync_quiz_results
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +62,7 @@ MAINTENANCE_FIRST_RUN_DELAY_SECONDS = 60
 # How often the maintenance thread looks for courses whose member list is due to be read from the LMS
 # (app/lti/roster.py); how old a list may get is LTI_ROSTER_SYNC_MINUTES.
 ROSTER_CHECK_INTERVAL_SECONDS = 5 * 60
+QUIZ_RESULTS_INTERVAL_SECONDS = 5 * 60
 POLL_INTERVAL_SECONDS = 2.0
 # One CloudWatch data point a minute, the finest that standard resolution keeps.
 METRICS_INTERVAL_SECONDS = 60
@@ -467,7 +469,7 @@ def _sweeper_loop() -> None:
 def _maintenance_loop() -> None:
     if _stop_event.wait(MAINTENANCE_FIRST_RUN_DELAY_SECONDS):
         return
-    next_purge = next_roster = 0.0
+    next_purge = next_roster = next_quiz_results = 0.0
     while not _stop_event.is_set():
         if time.monotonic() >= next_purge:
             try:
@@ -486,7 +488,13 @@ def _maintenance_loop() -> None:
             except Exception:
                 logger.exception("[job_queue] roster sync error")
             next_roster = time.monotonic() + ROSTER_CHECK_INTERVAL_SECONDS
-        _stop_event.wait(min(60, MAINTENANCE_INTERVAL_SECONDS, ROSTER_CHECK_INTERVAL_SECONDS))
+        if time.monotonic() >= next_quiz_results:
+            try:
+                sync_quiz_results()
+            except Exception:
+                logger.exception("[job_queue] quiz results sync error")
+            next_quiz_results = time.monotonic() + QUIZ_RESULTS_INTERVAL_SECONDS
+        _stop_event.wait(min(60, MAINTENANCE_INTERVAL_SECONDS, ROSTER_CHECK_INTERVAL_SECONDS, QUIZ_RESULTS_INTERVAL_SECONDS))
 
 
 def _worker_loop(worker_id: str) -> None:

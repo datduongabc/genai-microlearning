@@ -160,3 +160,16 @@ def test_clean_html_keeps_allowed_formatting():
     cleaned = _clean_html("<h1>Title</h1><ul><li><strong>bold</strong> item</li></ul>")
     assert "<h1>Title</h1>" in cleaned
     assert "<strong>bold</strong>" in cleaned
+
+
+def test_quiz_results_sends_users_and_cursor(monkeypatch):
+    monkeypatch.setattr(settings, "moodle_base_url", "http://moodle.local")
+    response = {"attempts": [], "more": False}
+    sent = _answer(monkeypatch, response)
+
+    assert moodle_client.quiz_results([{"userid": 42, "aftertime": 123, "afterid": 7}], 200) == response
+    assert sent[0]["wsfunction"] == "local_lms_bridge_quiz_results"
+    assert sent[0]["limit"] == "200"
+    assert sent[0]["users[0][userid]"] == "42"
+    assert sent[0]["users[0][aftertime]"] == "123"
+    assert sent[0]["users[0][afterid]"] == "7"

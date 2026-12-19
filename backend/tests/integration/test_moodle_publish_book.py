@@ -13,7 +13,7 @@ import httpx
 import pytest
 from bs4 import BeautifulSoup
 from fastapi.testclient import TestClient
-from sqlalchemy import event
+from sqlalchemy import event, select
 from sqlalchemy import text as sql
 from sqlalchemy.orm import Session
 
@@ -27,6 +27,7 @@ from app.models import (
     Evaluation,
     Module,
     ModuleComponent,
+    PublishedQuestion,
     Question,
     User,
 )
@@ -165,7 +166,7 @@ def full_module(p: Published, **overrides) -> uuid.UUID:
                 {"context": "Hồ sơ sinh viên", "analysis": "Điểm chỉ sửa qua phương thức"},
             ]}, []),
             (
-                ComponentType.quiz, {"questions": [{"passed": True}, {"passed": True}]},
+                ComponentType.quiz, {"questions": [{"passed": True, "target": "So sánh public và private"}, {"passed": True}]},
                 [(QUIZ_STEM, "Giải thích ngắn của câu hỏi quiz"), (QUIZ_STEM_2, "Giải thích ngắn của câu hai")],
             ),
             (ComponentType.practice, {"questions": [{"passed": True}]},
@@ -237,6 +238,27 @@ def test_full_module_publish_builds_moodle_book_chapters_and_activity_cmids(publ
     assert "Gộp dữ liệu và phương thức" in by_title["Nội dung"]
     for text in ("Tài khoản ngân hàng", "Số dư là private", "Hồ sơ sinh viên", "Điểm chỉ sửa qua phương thức"):
         assert text in by_title["Ví dụ"]
+
+
+def test_question_snapshots_match_keys_sent_to_moodle_and_survive_edits(published, moodle):
+    module_id = full_module(published)
+    assert published.publish(module_id).status_code == 200
+    keys = {q["idnumber"] for activity in _quizzes(moodle) for q in activity["questions"]}
+    assert len(keys) == 3
+
+    with SessionLocal.begin() as db:
+        snapshots = db.scalars(select(PublishedQuestion).where(PublishedQuestion.module_id == module_id)).all()
+        assert {snapshot.key for snapshot in snapshots} == keys
+        question = next(snapshot for snapshot in snapshots if snapshot.component == "quiz" and snapshot.position == 0)
+        assert question.target == "So sánh public và private"
+        assert (question.stem, question.choices, question.correct_index) == (QUIZ_STEM, ["A", "B", "C", "D"], 1)
+        assert question.key.split("-")[1:3] == ["quiz", "0"]
+        quiz = next(c for c in db.get(Module, module_id).components if c.type == ComponentType.quiz)
+        quiz.questions[0].stem = "Edited after publishing"
+        key = question.key
+
+    with SessionLocal() as db:
+        assert db.scalar(select(PublishedQuestion.stem).where(PublishedQuestion.key == key)) == QUIZ_STEM
 
 
 def test_full_module_publish_routes_explanations_and_behaviours_to_quizzes_only(published, moodle):
@@ -552,6 +574,38 @@ def test_publish_retries_a_lost_moodle_response_without_copying_activities(
     }
     assert published.publish(module_id, section_id=target, republish=True).status_code == 200
     assert created[3:] == [(part, 201 if create_section else 125) for part in parts]
+
+
+def test_retry_after_lost_quiz_response_keeps_both_sent_snapshots(published, moodle, monkeypatch):
+    module_id = full_module(published)
+    quiz_keys = []
+    real_create_quiz = moodle_client.create_quiz
+
+    def create_quiz(course_id, name, questions, **kwargs):
+        if kwargs["behaviour"] == "immediatefeedback":
+            return real_create_quiz(course_id, name, questions, **kwargs)
+        key = questions[0]["idnumber"]
+        quiz_keys.append(key)
+        with SessionLocal() as db:
+            assert db.scalar(select(PublishedQuestion.id).where(PublishedQuestion.key == key)) is not None
+        if len(quiz_keys) == 1:
+            raise httpx.ReadTimeout("Moodle committed but its response was lost")
+        return 203
+
+    monkeypatch.setattr(moodle_client, "create_quiz", create_quiz)
+    assert published.publish(module_id).status_code == 502
+    with SessionLocal.begin() as db:
+        assert db.scalar(select(PublishedQuestion.stem).where(PublishedQuestion.key == quiz_keys[0])) == QUIZ_STEM
+        quiz = next(c for c in db.get(Module, module_id).components if c.type == ComponentType.quiz)
+        quiz.questions[0].stem = "Edited before retry"
+    assert published.publish(module_id).status_code == 200
+    assert quiz_keys[0].rsplit("-", 1)[0] == quiz_keys[1].rsplit("-", 1)[0]
+    assert quiz_keys[0] != quiz_keys[1]
+    with SessionLocal() as db:
+        snapshots = dict(db.execute(
+            select(PublishedQuestion.key, PublishedQuestion.stem).where(PublishedQuestion.key.in_(quiz_keys))
+        ).all())
+        assert snapshots == {quiz_keys[0]: QUIZ_STEM, quiz_keys[1]: "Edited before retry"}
 
 
 @pytest.mark.parametrize("known_cmid", ["book_cmid", "practice_cmid", "quiz_cmid"])

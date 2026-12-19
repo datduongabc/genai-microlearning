@@ -160,3 +160,7 @@ def account_link_status(*, request_id: str, app_account: str) -> dict:
 
 def teacher_courses(user_id: int) -> dict:
     return call("local_lms_bridge_teacher_courses", user_id=user_id)
+
+
+def quiz_results(users: list[dict[str, int]], limit: int) -> Any:
+    return call("local_lms_bridge_quiz_results", users=users, limit=limit)

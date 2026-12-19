@@ -4,6 +4,7 @@ Book and Quiz (app/api/moodle.py) and the SCORM package (app/export/scorm.py).""
 import html
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
 
 import markdown
 import nh3
@@ -148,25 +149,34 @@ def explanations(module: Module, component_type: ComponentType) -> dict[int, str
     }
 
 
+def reader_questions(
+    component: ModuleComponent, explanations: dict[int, str] | None = None,
+) -> Iterator[tuple[int, dict]]:
+    """Yield questions with the teacher's edited explanation when available, otherwise the generated one."""
+    explanations = explanations or {}
+    for question in component.questions:
+        stem, choices, explanation = quiz_text_for_readers(
+            question.stem, question.choices.get("options", []),
+            explanations.get(question.position) or question.explanation or "",
+        )
+        yield question.position, {
+            "stem": stem, "choices": choices, "correct_index": int(question.answer_key), "explanation": explanation,
+        }
+
+
+def render_question(question: dict, *, moodle_math: bool = False) -> dict:
+    return {
+        "stem": text_html(question["stem"], moodle_math=moodle_math),
+        "choices": [text_html(choice, moodle_math=moodle_math) for choice in question["choices"]],
+        "correct_index": question["correct_index"],
+        "explanation": text_html(question["explanation"], moodle_math=moodle_math),
+    }
+
+
 def build_questions(
     component: ModuleComponent, explanations: dict[int, str] | None = None, *, moodle_math: bool = False
 ) -> list[dict]:
-    """The questions as Moodle wants them, each with the explanation the learner sees after
-    answering: the teacher's edited one when there is one, otherwise the one it was made with."""
-    explanations = explanations or {}
-
-    questions = []
-    for q in component.questions:
-        stem, choices, explanation = quiz_text_for_readers(
-            q.stem, q.choices.get("options", []), explanations.get(q.position) or q.explanation or "",
-        )
-        questions.append({
-            "stem": text_html(stem, moodle_math=moodle_math),
-            "choices": [text_html(choice, moodle_math=moodle_math) for choice in choices],
-            "correct_index": int(q.answer_key),
-            "explanation": text_html(explanation, moodle_math=moodle_math),
-        })
-    return questions
+    return [render_question(question, moodle_math=moodle_math) for _, question in reader_questions(component, explanations)]
 
 
 def failing_questions(module: Module) -> list[str]:

@@ -120,6 +120,15 @@ def test_the_worker_can_do_what_the_pipelines_do_with_jobs_and_documents(world):
         db.close()
 
 
+def test_the_worker_can_read_only_the_user_columns_needed_for_quiz_results():
+    with _worker() as db:
+        columns = db.scalars(text(
+            "select attname from pg_attribute where attrelid = 'users'::regclass and attnum > 0 "
+            "and not attisdropped and has_column_privilege('users', attname, 'SELECT')"
+        )).all()
+    assert set(columns) == {"id", "moodle_user_id", "is_active"}
+
+
 @pytest.mark.parametrize(
     "statement",
     [

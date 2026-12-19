@@ -35,6 +35,13 @@ $functions = [
         'type'         => 'write',
         'capabilities' => 'local/lms_bridge:use',
     ],
+    'local_lms_bridge_quiz_results' => [
+        'classname' => 'local_lms_bridge\external\quiz_results',
+        'methodname' => 'execute',
+        'description' => 'Read finished attempts for published quizzes',
+        'type' => 'read',
+        'capabilities' => 'local/lms_bridge:use,mod/quiz:viewreports',
+    ],
     'local_lms_bridge_create_quiz' => [
         'classname'    => 'local_lms_bridge\external\create_quiz',
         'methodname'   => 'execute',
@@ -52,6 +59,7 @@ $services = [
             'local_lms_bridge_link_status',
             'local_lms_bridge_create_book',
             'local_lms_bridge_create_quiz',
+            'local_lms_bridge_quiz_results',
             'core_course_get_courses',
             'core_course_get_contents',
         ],

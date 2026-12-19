@@ -154,6 +154,8 @@ Worker dùng Names and Role Provisioning Services 2.0 (`backend/app/lti/roster.p
   - Khi sinh viên còn trong lớp: worker đọc được danh sách của Moodle và không gỡ ai.
   - Rút sinh viên khỏi khóa Moodle: lần kiểm tra sau gỡ đúng sinh viên đó; giảng viên vẫn là chủ khóa học.
 
+  Lần chạy cũng xuất bản mô-đun qua API, cho sinh viên nộp Quiz trên Chromium khi vẫn còn trong lớp và kiểm tra rằng đợt đồng bộ đầu lưu đúng ba câu trả lời, còn đợt thứ hai không ghi thêm.
+
   Stack này tách riêng: DB trên tmpfs, mã nguồn Moodle mount chỉ đọc, không tạo volume, không đụng `do-an_db_data` hay `moodle/config.php`, và tự xóa khi xong. Cần khoảng 1 GB RAM và vài phút để Moodle cài đặt.
 - **Các trường hợp lỗi:** `backend/tests/integration/test_lti_launch.py` dùng một LMS giả ký bằng khóa RSA thật: sai chữ ký, sai audience, hết hạn, sai nonce, deployment lạ, phát lại state, dùng lại mã, và luồng sinh viên (vào trước giảng viên, chỉ chat được, hạn mức, đổi vai trò).
 - **Quyền ở tầng DB:** `backend/tests/integration/test_course_membership_rls.py` chạy SQL trực tiếp bằng role của request: thành viên đọc được gì, không sửa hay thêm được gì, và ai thấy chat của ai.
@@ -175,3 +177,9 @@ Worker dùng Names and Role Provisioning Services 2.0 (`backend/app/lti/roster.p
 - **Phần video và flashcard chưa được kiểm bằng một launch LTI thật.** Nó được kiểm bằng tài khoản thành viên có `course_members.source = 'lti'` (kiểm ngày 13-16/11); quyền đọc cùng tầng RLS với chat, nhưng chưa đi qua Moodle.
 - **Rời lớp không có hiệu lực ngay.** Khi đồng bộ danh sách lớp hoạt động, sinh viên mất quyền trong vòng khoảng `LTI_ROSTER_SYNC_MINUTES` cộng 5 phút sau khi bị rút khỏi khóa LMS.
   Khi thiếu cấu hình đồng bộ, việc rời lớp không tự gỡ thành viên và sinh viên giữ quyền đến khi phiên đăng nhập hết hạn (mặc định 14 ngày).
+
+### Đồng bộ kết quả Practice và Quiz
+
+Mỗi 5 phút, worker gọi `local_lms_bridge_quiz_results` để đọc các lượt làm đã hoàn tất của Practice và Quiz do plugin xuất bản. Hệ thống lưu câu trả lời theo bản câu hỏi lúc xuất bản, gồm kết quả đúng hoặc sai và phương án đã chọn khi xác định được. Chỉ đồng bộ cho người học đang hoạt động, có tài khoản Moodle đã liên kết và là thành viên với vai trò người học của khóa học tương ứng. Lần đồng bộ đầu tiên đọc cả các lượt làm trước lần mở công cụ qua LTI. Mỗi đợt kiểm tra tối đa 2.000 người học, ưu tiên người chưa từng được kiểm tra rồi đến người đã chờ lâu nhất, nên khi có nhiều hơn 2.000 người học thì kết quả có thể mất hơn 5 phút để đồng bộ.
+
+Mô-đun đã xuất bản trước phiên bản này cần được xuất bản lại để theo dõi kết quả. Chỉ các lượt làm trên Practice và Quiz của lần xuất bản mới được đồng bộ.
