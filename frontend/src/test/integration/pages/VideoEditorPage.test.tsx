@@ -33,6 +33,7 @@ const video = (scenes: VideoScene[], extra: Partial<VideoDetail> = {}): VideoDet
   id: 'video-1', course_id: 'course-1', document_id: 'doc-1', focus: 'FCFS', output_language: 'vi',
   model_alias: 'gemini-flash', voice_alias: 'voice-heygen', image_alias: 'image-nano-banana', status: 'draft',
   scene_count: scenes.length, draft_version: 1, rendered_version: null, duration_seconds: null, error: null,
+  moodle: null, moodle_course_id: null,
   published_at: null, created_at: '2026-11-12T00:00:00Z', scenes, estimated_seconds: 60, max_seconds: 480,
   render_problems: [], render_warnings: [], job: null, captions: [], ...extra,
 })
@@ -695,5 +696,82 @@ describe('VideoEditorPage', () => {
     await act(async () => { await router.navigate('/videos/video-2') })
     expect(await screen.findByRole('button', { name: 'Sửa cảnh 1' })).toBeInTheDocument()
     expect(screen.queryByText('Không tải được video.')).not.toBeInTheDocument()
+  })
+})
+
+describe('Moodle', () => {
+  const initial = video([scene(1)], { status: 'ready', rendered_version: 1, moodle_course_id: 3 })
+  const posted = { ...initial, moodle: { course_id: 3, cmid: 42 }, published_at: '2026-01-02T00:00:00Z' }
+
+  beforeEach(() => {
+    vi.mocked(api.getVideo).mockResolvedValue(initial)
+    vi.mocked(api.getMoodleAccount).mockResolvedValue({ email: 'lan@x.edu', status: 'linked' })
+    vi.mocked(api.getMoodleSections).mockResolvedValue([
+      { id: 50, sectionnum: 0, name: 'Chung' },
+      { id: 51, sectionnum: 1, name: 'Chương 1' },
+    ])
+    vi.mocked(api.getVideoFile).mockResolvedValue({ url: 'https://example.test/video.mp4', via_api: false, filename: 'video.mp4' })
+  })
+
+  it('puts the item on Moodle and gives it to learners', async () => {
+    vi.mocked(api.publishVideoToMoodle).mockResolvedValue(posted)
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    const submit = await moodle.findByRole('button', { name: 'Đưa lên Moodle' })
+    expect(moodle.getByText('Đưa lên Moodle cũng giao nội dung này cho sinh viên.')).toBeInTheDocument()
+    await userEvent.selectOptions(moodle.getByLabelText('Chủ đề trên Moodle:'), '51')
+    await userEvent.click(submit)
+
+    expect(api.publishVideoToMoodle).toHaveBeenCalledWith('video-1', 51)
+    expect(await moodle.findByText('Đã có trên Moodle.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ngừng giao' })).toBeInTheDocument()
+  })
+
+  it('requires a rendered video before offering to put it on Moodle', async () => {
+    vi.mocked(api.getVideo).mockResolvedValue({ ...initial, status: 'draft', rendered_version: null })
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    expect(await moodle.findByRole('button', { name: 'Đưa lên Moodle' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Giao cho sinh viên' })).toBeDisabled()
+  })
+
+  it('allows recreation and explains what learners see after the item is hidden', async () => {
+    vi.mocked(api.getVideo).mockResolvedValue(posted)
+    vi.mocked(api.publishVideoToMoodle).mockResolvedValue(posted)
+    vi.mocked(api.publishVideo).mockResolvedValue({ ...posted, published_at: null })
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    expect(moodle.getByText('Đã có trên Moodle.')).toBeInTheDocument()
+    expect(moodle.getByText('Các chỉnh sửa ở đây tự cập nhật trên Moodle.')).toBeInTheDocument()
+    await userEvent.click(await moodle.findByRole('button', { name: 'Tạo lại nếu đã xóa trên Moodle' }))
+    expect(api.publishVideoToMoodle).toHaveBeenCalledWith('video-1', 50)
+    await userEvent.click(await screen.findByRole('button', { name: 'Ngừng giao' }))
+
+    expect(await moodle.findByText('Hoạt động vẫn ở trên Moodle. Sinh viên sẽ thấy thông báo nội dung đã được ẩn.')).toBeInTheDocument()
+    expect(moodle.getByRole('button', { name: 'Tạo lại nếu đã xóa trên Moodle' })).toBeInTheDocument()
+  })
+
+  it('points to the course when Moodle is not linked', async () => {
+    vi.mocked(api.getVideo).mockResolvedValue({ ...initial, moodle_course_id: null })
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    expect(moodle.getByRole('link', { name: 'Liên kết ở trang môn học' })).toHaveAttribute('href', '/courses/course-1')
+    expect(moodle.queryByRole('button', { name: 'Đưa lên Moodle' })).not.toBeInTheDocument()
+    expect(api.getMoodleSections).not.toHaveBeenCalled()
+  })
+
+  it('shows the Moodle refusal next to the publish form', async () => {
+    const detail = 'Bạn không có quyền tạo hoạt động trong khóa học Moodle.'
+    vi.mocked(api.publishVideoToMoodle).mockRejectedValue(axiosFailure(403, detail))
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    await userEvent.click(await moodle.findByRole('button', { name: 'Đưa lên Moodle' }))
+    expect(await moodle.findByRole('alert')).toHaveTextContent(detail)
+    expect(screen.getByRole('button', { name: 'Giao cho sinh viên' })).toBeInTheDocument()
   })
 })

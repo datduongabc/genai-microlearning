@@ -18,6 +18,7 @@ final class service_account {
         'moodle/course:viewhiddencourses',
         'moodle/course:manageactivities',
         'mod/book:addinstance',
+        'mod/lti:addinstance',
         'mod/quiz:addinstance',
         'mod/qbank:addinstance',
         'moodle/question:add',

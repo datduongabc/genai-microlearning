@@ -27,6 +27,7 @@ const card = (n: number, extra: Partial<FlashcardCard> = {}): FlashcardCard => (
 const draft = (cards: FlashcardCard[], extra: Partial<FlashcardSetDetail> = {}): FlashcardSetDetail => ({
   id: 'set-1', course_id: 'course-1', document_id: 'doc-1', focus: 'Mảng', output_language: 'vi', model_alias: 'gemini-flash',
   status: 'draft', card_count: cards.length, published_at: null, created_at: '2026-01-01T00:00:00Z',
+  moodle: null, moodle_course_id: null,
   draft_version: 3,
   cards, ...extra,
 })
@@ -384,5 +385,76 @@ describe('FlashcardEditorPage', () => {
     await act(async () => { await router.navigate('/flashcard-sets/set-2') })
     expect(await screen.findByText('Mặt trước 1')).toBeInTheDocument()
     expect(screen.queryByText('Không tải được bộ flashcard.')).not.toBeInTheDocument()
+  })
+})
+
+describe('Moodle', () => {
+  const initial = draft([card(1)], { moodle_course_id: 3 })
+  const posted = { ...initial, moodle: { course_id: 3, cmid: 42 }, published_at: '2026-01-02T00:00:00Z' }
+
+  beforeEach(() => {
+    vi.mocked(api.getFlashcardSet).mockResolvedValue(initial)
+    vi.mocked(api.getMoodleAccount).mockResolvedValue({ email: 'lan@x.edu', status: 'linked' })
+    vi.mocked(api.getMoodleSections).mockResolvedValue([
+      { id: 50, sectionnum: 0, name: 'Chung' },
+      { id: 51, sectionnum: 1, name: 'Chương 1' },
+    ])
+  })
+
+  it('puts the item on Moodle and gives it to learners', async () => {
+    vi.mocked(api.publishFlashcardSetToMoodle).mockResolvedValue(posted)
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    const submit = await moodle.findByRole('button', { name: 'Đưa lên Moodle' })
+    expect(moodle.getByText('Đưa lên Moodle cũng giao nội dung này cho sinh viên.')).toBeInTheDocument()
+    await openCard(1)
+    expect(submit).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(submit).toBeEnabled()
+    await userEvent.click(moodle.getByLabelText('Tạo chủ đề mới'))
+    await userEvent.click(submit)
+
+    expect(api.publishFlashcardSetToMoodle).toHaveBeenCalledWith('set-1', 0)
+    expect(await moodle.findByText('Đã có trên Moodle.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ngừng giao' })).toBeInTheDocument()
+  })
+
+  it('allows recreation and explains what learners see after the item is hidden', async () => {
+    vi.mocked(api.getFlashcardSet).mockResolvedValue(posted)
+    vi.mocked(api.publishFlashcardSetToMoodle).mockResolvedValue(posted)
+    vi.mocked(api.publishFlashcardSet).mockResolvedValue({ ...posted, published_at: null })
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    expect(moodle.getByText('Đã có trên Moodle.')).toBeInTheDocument()
+    expect(moodle.getByText('Các chỉnh sửa ở đây tự cập nhật trên Moodle.')).toBeInTheDocument()
+    await userEvent.click(await moodle.findByRole('button', { name: 'Tạo lại nếu đã xóa trên Moodle' }))
+    expect(api.publishFlashcardSetToMoodle).toHaveBeenCalledWith('set-1', 50)
+    await userEvent.click(await screen.findByRole('button', { name: 'Ngừng giao' }))
+
+    expect(await moodle.findByText('Hoạt động vẫn ở trên Moodle. Sinh viên sẽ thấy thông báo nội dung đã được ẩn.')).toBeInTheDocument()
+    expect(moodle.getByRole('button', { name: 'Tạo lại nếu đã xóa trên Moodle' })).toBeInTheDocument()
+  })
+
+  it('points to the course when Moodle is not linked', async () => {
+    vi.mocked(api.getFlashcardSet).mockResolvedValue({ ...initial, moodle_course_id: null })
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    expect(moodle.getByRole('link', { name: 'Liên kết ở trang môn học' })).toHaveAttribute('href', '/courses/course-1')
+    expect(moodle.queryByRole('button', { name: 'Đưa lên Moodle' })).not.toBeInTheDocument()
+    expect(api.getMoodleSections).not.toHaveBeenCalled()
+  })
+
+  it('shows the Moodle refusal next to the publish form', async () => {
+    const detail = 'Bạn không có quyền tạo hoạt động trong khóa học Moodle.'
+    vi.mocked(api.publishFlashcardSetToMoodle).mockRejectedValue(axiosFailure(403, detail))
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    await userEvent.click(await moodle.findByRole('button', { name: 'Đưa lên Moodle' }))
+    expect(await moodle.findByRole('alert')).toHaveTextContent(detail)
+    expect(screen.getByRole('button', { name: 'Giao cho sinh viên' })).toBeInTheDocument()
   })
 })

@@ -16,3 +16,5 @@ $string['status_confirmed'] = 'Link confirmed. Return to the app to finish linki
 $string['status_rejected'] = 'Link rejected.';
 $string['status_expired'] = 'Request expired. Start a new request in the app.';
 $string['publishactivitymissing'] = 'An activity from this publish request is missing from its original section.';
+$string['ltitoolunavailable'] = 'Công cụ LTI 1.3 đã đăng ký không khả dụng trong khóa học này.';
+$string['ltitoolrequiresgrades'] = 'Công cụ LTI này bắt buộc nhận điểm.';

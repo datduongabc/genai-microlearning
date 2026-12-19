@@ -101,7 +101,7 @@ def lti_launch(request: Request, id_token: str = Form(max_length=20_000), state:
             "Không xác minh được phiên mở công cụ. Hãy mở lại hoạt động Moodle trong cửa sổ mới.",
         ))
     try:
-        code, course_id = lti.launch(db, id_token=id_token, state=state)
+        code, course_id, item = lti.launch(db, id_token=id_token, state=state)
     except lti.LaunchRefused as refused:
         # Undoes a half-made account or course, then spends the state again: a refused id_token
         # must not be postable a second time, whatever the reason it was refused.
@@ -112,8 +112,10 @@ def lti_launch(request: Request, id_token: str = Form(max_length=20_000), state:
     else:
         db.commit()
         # The fragment keeps the code out of access logs. A 303 turns the LMS's POST into a GET.
-        response = RedirectResponse(f"{settings.public_url.rstrip('/')}/lti/launch#code={code}&course={course_id}",
-                                    status_code=303)
+        fragment = f"code={code}&course={course_id}"
+        if item is not None:
+            fragment += f"&item={item}"
+        response = RedirectResponse(f"{settings.public_url.rstrip('/')}/lti/launch#{fragment}", status_code=303)
     _browser_cookie(response, state, "", 0)
     return response
 

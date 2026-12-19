@@ -45,7 +45,7 @@ export async function getMoodleAccount() {
 // Whatever shows the account (the "Tài khoản Moodle" section) asks the server again.
 export const MOODLE_ACCOUNT_CHANGED_EVENT = 'moodle-account-changed'
 
-async function noticingRelink<T>(request: Promise<T>): Promise<T> {
+export async function noticingRelink<T>(request: Promise<T>): Promise<T> {
   try {
     return await request
   } catch (err) {
@@ -70,6 +70,11 @@ export async function unlinkMoodleCourse(courseId: string) {
 export async function getMoodleSections(courseId: string) {
   const { data } = await api.get<MoodleSection[]>(`/courses/${courseId}/moodle-sections`)
   return data
+}
+
+export interface MediaMoodlePublication {
+  moodle_course_id: number | null
+  moodle: { course_id: number; cmid: number } | null
 }
 
 export interface PublishToMoodleResult {

@@ -4,6 +4,7 @@ import logging
 
 import httpx
 from fastapi import HTTPException
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.models import Course
@@ -48,7 +49,10 @@ def moodle_failure(error: Exception, db: Session, course: Course | None = None) 
             logger.warning("Could not verify linked Moodle course", exc_info=True)
         else:
             if missing:
-                course.moodle_course_id = None
+                # The owner may have relinked it during the call, and a co-teacher cannot change the link.
+                db.execute(update(Course).where(
+                    Course.id == course.id, Course.moodle_course_id == course.moodle_course_id,
+                ).values(moodle_course_id=None).execution_options(synchronize_session=False))
                 db.commit()
                 message = DELETED_COURSE
     return HTTPException(status_code=502, detail=message)

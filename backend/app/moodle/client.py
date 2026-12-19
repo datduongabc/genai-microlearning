@@ -123,6 +123,17 @@ def create_book(
     ))
 
 
+def create_lti(
+    course_id: int, name: str, type_id: int, client_id: str, item: str,
+    *, actor_user_id: int, section_id: int, request_id: str,
+) -> int:
+    return int(call(
+        "local_lms_bridge_create_lti",
+        courseid=course_id, name=name, typeid=type_id, clientid=client_id, item=item,
+        actorid=actor_user_id, sectionid=section_id, requestid=request_id,
+    ))
+
+
 def create_quiz(
     course_id: int,
     name: str,

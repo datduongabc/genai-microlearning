@@ -12,14 +12,13 @@ Framework:
 The short-lived cookie is partitioned so the browser can return it from the LMS iframe.
 The state lives in the database, so any API task can finish a launch another one started.
 
-An instructor's launch maps the LMS course to a course here, made the first time. A learner's launch
-makes them a member of that course, which lets them chat with its material and nothing else (migration
-0027); before the instructor has opened the tool in that LMS course there is nothing to join, and the
-launch is refused.
+An instructor establishes the course mapping by launching the tool or publishing a media activity.
+A learner's launch makes them a member of the mapped course. Without a mapping, the launch is refused.
 """
 
 import hashlib
 import logging
+import re
 import secrets
 import threading
 import uuid
@@ -57,6 +56,7 @@ CLOCK_SKEW_SECONDS = 60
 JWKS_CACHE_SECONDS = 300
 
 CLAIM = "https://purl.imsglobal.org/spec/lti/claim/"
+MEDIA_ITEM = re.compile(r"(?:flashcards|videos)/[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 NRPS_CLAIM = "https://purl.imsglobal.org/spec/lti-nrps/claim/namesroleservice"
 INSTRUCTOR_ROLES = {
     "http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor",
@@ -209,6 +209,7 @@ class LaunchClaims:
     roles: list[str]
     # The LMS course's Names and Role Provisioning address, when the LMS offers the service.
     memberships_url: str | None = None
+    item: str | None = None
 
 
 def validate_id_token(db: Session, platform: LtiPlatform, id_token: str, nonce: str) -> LaunchClaims:
@@ -276,6 +277,8 @@ def validate_id_token(db: Session, platform: LtiPlatform, id_token: str, nonce: 
     if not claims["sub"]:
         raise LaunchRefused("empty subject")
     name = claims.get("name") or " ".join(p for p in (claims.get("given_name"), claims.get("family_name")) if p)
+    custom = claims.get(CLAIM + "custom")
+    item = custom.get("item") if isinstance(custom, dict) else None
     return LaunchClaims(
         sub=claims["sub"],
         deployment_id=deployment_id,
@@ -285,6 +288,7 @@ def validate_id_token(db: Session, platform: LtiPlatform, id_token: str, nonce: 
         email=claims.get("email"),
         roles=roles,
         memberships_url=memberships_url,
+        item=item if isinstance(item, str) and MEDIA_ITEM.fullmatch(item) else None,
     )
 
 
@@ -404,8 +408,8 @@ def _course_for(db: Session, platform: LtiPlatform, claims: LaunchClaims, user: 
     return course
 
 
-def launch(db: Session, *, id_token: str, state: str, now: datetime | None = None) -> tuple[str, uuid.UUID]:
-    """(launch code, course id) for a valid instructor or learner launch. The caller commits."""
+def launch(db: Session, *, id_token: str, state: str, now: datetime | None = None) -> tuple[str, uuid.UUID, str | None]:
+    """(launch code, course id, item) for a valid instructor or learner launch. The caller commits."""
     now = now or datetime.now(UTC)
     login_state = _spend_state(db, state, now)
     platform = db.get(LtiPlatform, login_state.platform_id)
@@ -426,7 +430,7 @@ def launch(db: Session, *, id_token: str, state: str, now: datetime | None = Non
     code = secrets.token_urlsafe(32)
     db.add(LtiLaunchCode(code_hash=_hash(code), user_id=user.id, course_id=course.id, expires_at=now + LAUNCH_CODE_TTL))
     logger.info("lti_launch platform=%s user=%s course=%s", platform.issuer, user.id, course.id)
-    return code, course.id
+    return code, course.id, claims.item
 
 
 # --- 3. Code for tokens

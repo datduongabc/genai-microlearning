@@ -42,6 +42,8 @@ class _Media:
         Enum(MediaStatus, name="mediastatus"), default=MediaStatus.generating, server_default="generating")
     # NULL keeps the item a draft the course's members cannot see.
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    moodle_course_id: Mapped[int | None]
+    moodle_cmid: Mapped[int | None]
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
