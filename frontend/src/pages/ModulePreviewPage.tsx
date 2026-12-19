@@ -3,7 +3,7 @@ import { useCourseCrumbs } from '../lib/useCourseCrumbs'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { Ellipsis, Pencil } from 'lucide-react'
 import { ModuleReviewSection } from '../components/ModuleReviewSection'
 import { AppShell } from '../components/AppShell'
@@ -71,6 +71,7 @@ export function ModulePreviewPage() {
 function ModulePreview({ moduleId }: { moduleId?: string }) {
   const [module, setModule] = useState<ModuleDetail | null>(null)
   const [loading, setLoading] = useState(true)
+  const { hash } = useLocation()
   const [opened, setOpened] = useState<OpenedSource | null>(null)
   // The place of the opening marker among all markers: opening and closing draw the lesson's markdown
   // again, which replaces every marker, so the element itself is gone by the time the panel closes.
@@ -136,6 +137,11 @@ function ModulePreview({ moduleId }: { moduleId?: string }) {
   }
 
   const crumbs = useCourseCrumbs(module?.course_id)
+
+  // A deep link can arrive before its section exists while the module is loading.
+  useEffect(() => {
+    if (!loading && hash.startsWith('#part-')) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash, loading])
 
   if (loading) {
     return (

@@ -141,11 +141,11 @@ def check_learner_review(course_id: UUID, module_id: UUID, lti_cmid: int) -> Non
         print("Mục tiêu làm sai trên Moodle đứng đầu và lời giải hiện sau khi trả lời.")
 
 
-def main(course_id: UUID, owner_id: UUID, student_id: UUID, lti_cmid: int) -> None:
+def main(course_id: UUID, teacher_id: UUID, student_id: UUID, lti_cmid: int) -> None:
     module_id = seed_module(course_id)
     response = httpx.post(
         f"{TOOL}/api/modules/{module_id}/publish-to-moodle",
-        headers=owner_headers(owner_id),
+        headers=owner_headers(teacher_id),
         json={},
         timeout=120,
     )
@@ -169,6 +169,19 @@ def main(course_id: UUID, owner_id: UUID, student_id: UUID, lti_cmid: int) -> No
     assert answers_for(student_id) == expected, "Second sync changed the stored answers"
     print(f"Second sync: {second}")
     check_learner_review(course_id, module_id, lti_cmid)
+
+    response = httpx.get(f"{TOOL}/api/courses/{course_id}/class-results", headers=owner_headers(teacher_id))
+    assert response.status_code == 200, response.text
+    results = response.json()
+    assert results["min_students"] == 5
+    module = next(module for module in results["modules"] if module["id"] == str(module_id))
+    concept = next(concept for concept in module["concepts"] if concept["target"] == "Đồng bộ")
+    assert module["has_review_set"] and not concept["weak"]
+    assert concept["quiz"] == {"stem": QUIZ[1][0], "stats": None}
+    review = concept["review"]
+    assert review["finished"] is None and review["recovered"] is None
+    assert review["questions"] and all(question["stats"] is None for question in review["questions"])
+    print("Đồng giảng viên thấy mục tiêu nhưng số liệu được ẩn vì chỉ có một sinh viên.")
 
 
 if __name__ == "__main__":

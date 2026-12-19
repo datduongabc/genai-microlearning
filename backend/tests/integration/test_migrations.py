@@ -499,3 +499,23 @@ def test_review_answers_migration_round_trip():
         assert restored[2] is None
         _alembic(url, "upgrade", "head")
         assert definitions() == (erase, places, table)
+
+
+def test_class_results_migration_round_trip():
+    with _temp_database("class_results_migration") as (url, engine):
+        def definition():
+            with engine.connect() as conn:
+                return conn.execute(text("""
+                    SELECT prosecdef, has_function_privilege('app_runtime', oid, 'EXECUTE'),
+                           has_function_privilege('app_worker', oid, 'EXECUTE'),
+                           pg_get_functiondef(oid)
+                    FROM pg_proc WHERE oid = to_regprocedure('course_class_results(uuid)')
+                """)).one_or_none()
+
+        _alembic(url, "upgrade", "0068_class_results")
+        before = definition()
+        assert tuple(before[:3]) == (True, True, False)
+        _alembic(url, "downgrade", "0067_review_answers")
+        assert definition() is None
+        _alembic(url, "upgrade", "head")
+        assert definition() == before

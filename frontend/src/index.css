@@ -848,6 +848,10 @@ a.learn-link:hover { background:var(--bg-subtle); color:var(--accent-default); }
 .question-option { display:flex; align-items:baseline; gap:6px; }
 .question-text { min-width:0; white-space:pre-wrap; overflow-wrap:anywhere; }
 .question-text .katex-display { max-width:100%; overflow-x:auto; }
+.class-results .question-text .katex { display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle; }
+@media(max-width:700px) {
+  .module-main [id^="part-"] { scroll-margin-top:72px; }
+}
 .question-textarea { field-sizing:content; min-height:4rem; }
 .review-content { min-width:0; overflow-wrap:anywhere; }
 .review-editor { width:100%; }

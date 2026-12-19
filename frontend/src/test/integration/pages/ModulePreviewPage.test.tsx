@@ -56,6 +56,21 @@ beforeEach(() => {
   vi.mocked(api.startNewModuleChat).mockResolvedValue('session-fresh')
 })
 
+it.each(['quiz', 'review'])('scrolls to the %s section after the module loads', async (part) => {
+  const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
+  try {
+    vi.mocked(api.getModule).mockResolvedValue({
+      ...baseModule, components: [{ id: 'quiz-1', type: 'quiz', version: 1, content: {}, questions: [] }],
+    })
+    renderPage([`/modules/module-1#part-${part}`])
+    expect(screen.getByText('Đang tải…')).toBeInTheDocument()
+    expect(scroll).not.toHaveBeenCalled()
+    await waitFor(() => expect(scroll.mock.contexts).toContain(document.getElementById(`part-${part}`)))
+  } finally {
+    scroll.mockRestore()
+  }
+})
+
 it('shows citation labels and reveals the original chunk only when opened', async () => {
   const citations = [
     { claim: 'A grounded claim', locator: 'lesson.pdf · trang 9–10 · Search', chunk_content: 'Original source paragraph', resolution: 'resolved' as const },

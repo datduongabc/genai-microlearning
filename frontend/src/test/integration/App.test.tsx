@@ -74,16 +74,36 @@ describe('App', () => {
     vi.doUnmock('../../pages/CoursesPage')
   })
 
+  it('redirects a learner away from class results', async () => {
+    localStorage.setItem('auth', JSON.stringify({
+      token: 't', user: { id: 's1', email: 'sv@x.edu', name: 'SV', can_author: false, is_admin: false },
+    }))
+    vi.doMock('../../pages/LearnerChatPage', () => ({ LearnerChatPage: () => <p>Học cùng trợ lý</p> }))
+    window.history.pushState(null, '', '/courses/course-1/results')
+    const { default: App } = await import('../../App')
+
+    try {
+      render(<App />)
+      expect(await screen.findByText('Học cùng trợ lý')).toBeInTheDocument()
+      expect(window.location.pathname).toBe('/learn')
+      expect(screen.queryByRole('heading', { name: 'Kết quả lớp' })).not.toBeInTheDocument()
+    } finally {
+      vi.doUnmock('../../pages/LearnerChatPage')
+    }
+  })
+
   it('prefetches off-route chunks strictly by role and never on /login even with an active session (C14)', async () => {
     vi.useFakeTimers()
     const adminLoaded = vi.fn()
     const coursesLoaded = vi.fn()
+    const classResultsLoaded = vi.fn()
     const learnFlashcardsLoaded = vi.fn()
     const learnReviewLoaded = vi.fn()
     const installMocks = () => {
       vi.resetModules()
       vi.doMock('../../pages/AdminPage', () => { adminLoaded(); return { AdminPage: () => <p>Admin</p> } })
       vi.doMock('../../pages/CoursesPage', () => { coursesLoaded(); return { CoursesPage: () => <p>Courses</p> } })
+      vi.doMock('../../pages/ClassResultsPage', () => { classResultsLoaded(); return { ClassResultsPage: () => <p>Kết quả lớp</p> } })
       vi.doMock('../../pages/LearnFlashcardsPage', () => { learnFlashcardsLoaded(); return { LearnFlashcardsPage: () => <p>LearnFC</p> } })
       vi.doMock('../../pages/LearnReviewPage', () => { learnReviewLoaded(); return { LearnReviewPage: () => <p>LearnReview</p> } })
       vi.doMock('../../pages/StudiesPage', () => ({ StudiesPage: () => <p>Studies</p>, BlindRatingPage: () => <p>Blind</p> }))
@@ -101,6 +121,7 @@ describe('App', () => {
       await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
       expect(adminLoaded).not.toHaveBeenCalled()
       expect(coursesLoaded).not.toHaveBeenCalled()
+      expect(classResultsLoaded).not.toHaveBeenCalled()
       expect(learnFlashcardsLoaded).not.toHaveBeenCalled()
       expect(learnReviewLoaded).not.toHaveBeenCalled()
       unauthView.unmount()
@@ -117,6 +138,7 @@ describe('App', () => {
       await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
       expect(adminLoaded).not.toHaveBeenCalled()
       expect(coursesLoaded).not.toHaveBeenCalled()
+      expect(classResultsLoaded).not.toHaveBeenCalled()
       expect(learnFlashcardsLoaded).not.toHaveBeenCalled()
       expect(learnReviewLoaded).not.toHaveBeenCalled()
       signedInLoginView.unmount()
@@ -135,6 +157,7 @@ describe('App', () => {
       expect(learnFlashcardsLoaded).toHaveBeenCalledTimes(1)
       expect(learnReviewLoaded).toHaveBeenCalledTimes(1)
       expect(coursesLoaded).not.toHaveBeenCalled()
+      expect(classResultsLoaded).not.toHaveBeenCalled()
       expect(adminLoaded).not.toHaveBeenCalled()
       learnerView.unmount()
 
@@ -152,6 +175,7 @@ describe('App', () => {
       expect(screen.getByText('Studies')).toBeInTheDocument()
       await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
       expect(coursesLoaded).toHaveBeenCalledTimes(1)
+      expect(classResultsLoaded).toHaveBeenCalledTimes(1)
       expect(adminLoaded).not.toHaveBeenCalled()
       lecturerView.unmount()
 
@@ -174,6 +198,7 @@ describe('App', () => {
     } finally {
       vi.doUnmock('../../pages/AdminPage')
       vi.doUnmock('../../pages/CoursesPage')
+      vi.doUnmock('../../pages/ClassResultsPage')
       vi.doUnmock('../../pages/LearnFlashcardsPage')
       vi.doUnmock('../../pages/LearnReviewPage')
       vi.doUnmock('../../pages/StudiesPage')

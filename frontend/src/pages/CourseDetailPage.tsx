@@ -731,26 +731,29 @@ function CourseDetail({ courseId }: { courseId?: string }) {
     <AppShell
       title={course?.name ?? "Tài liệu môn học"}
       subtitle={course && course.moodle_course_id !== null ? `Đã liên kết khóa học Moodle #${course.moodle_course_id}` : undefined}
-      actions={course && course.is_owner !== false ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger className="icon-button" aria-label={`Thao tác khác với ${course.name}`}>
-            <Ellipsis aria-hidden="true" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="doc-menu">
-            <DropdownMenuItem onSelect={() => setRenamingCourse(true)}>
-              <Pencil aria-hidden="true" />Đổi tên
-            </DropdownMenuItem>
-            {course.moodle_course_id !== null && (
-              <DropdownMenuItem onSelect={() => void handleUnlinkCourse()}>
-                <Unlink aria-hidden="true" />Hủy liên kết Moodle
+      actions={course && <div className="flex shrink-0 items-center gap-2">
+        <Link to={`/courses/${course.id}/results`} className="ui-button shrink-0 whitespace-nowrap">Kết quả lớp</Link>
+        {course.is_owner !== false && (
+          <DropdownMenu>
+            <DropdownMenuTrigger className="icon-button" aria-label={`Thao tác khác với ${course.name}`}>
+              <Ellipsis aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="doc-menu">
+              <DropdownMenuItem onSelect={() => setRenamingCourse(true)}>
+                <Pencil aria-hidden="true" />Đổi tên
               </DropdownMenuItem>
-            )}
-            <DropdownMenuItem variant="destructive" disabled={deletingCourse} onSelect={() => void handleDeleteCourse()}>
-              <Trash2 aria-hidden="true" />{deletingCourse ? "Đang xóa…" : "Xóa môn học"}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : undefined}
+              {course.moodle_course_id !== null && (
+                <DropdownMenuItem onSelect={() => void handleUnlinkCourse()}>
+                  <Unlink aria-hidden="true" />Hủy liên kết Moodle
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem variant="destructive" disabled={deletingCourse} onSelect={() => void handleDeleteCourse()}>
+                <Trash2 aria-hidden="true" />{deletingCourse ? "Đang xóa…" : "Xóa môn học"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>}
     >
       {renamingCourse && course && (
         <RenameCourseForm
