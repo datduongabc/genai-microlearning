@@ -387,6 +387,8 @@ _POSITIONAL = re.compile(r"(?:phương án|đáp án|lựa chọn|câu|option|ch
 
 INVALID_OPTIONS = "Key/phương án không hợp lệ: cần 4 phương án và correct_index trong 0..3"
 EMPTY_OPTION = "Phương án rỗng"
+EMPTY_STEM = "Câu hỏi rỗng"
+IDENTICAL_OPTIONS = "Có phương án giống hệt nhau"
 
 
 def _syntax_iwf_check(question: QuizQuestion) -> list[str]:
@@ -398,6 +400,11 @@ def _syntax_iwf_check(question: QuizQuestion) -> list[str]:
                   for c in question.choices]
     if any(not c for c in normalized):
         issues.append(EMPTY_OPTION)
+    if not question.stem.strip():
+        issues.append(EMPTY_STEM)
+    # Exact copies only: the comparison below ignores punctuation, which can be all that a[i] and a(i) differ in.
+    if len({c.strip() for c in question.choices}) < 4:
+        issues.append(IDENTICAL_OPTIONS)
     for i, j in combinations(range(4), 2):
         a, b = normalized[i], normalized[j]
         # Conservative lexical similarity only; semantic paraphrases belong to the model review.
@@ -495,7 +502,7 @@ QUESTION_CRITERIA = [
 # shown to the lecturer as a warning and the module still exports. Measured with GPT-6 Luna
 # (docs/measurements/2026-12-10-luna-grounding.md): 21 of 22 failed questions were of that second kind, and
 # blocking on them held back all 8 modules.
-BLOCKING_SYNTAX_ISSUES = (INVALID_OPTIONS, EMPTY_OPTION)
+BLOCKING_SYNTAX_ISSUES = (INVALID_OPTIONS, EMPTY_OPTION, EMPTY_STEM, IDENTICAL_OPTIONS)
 
 
 def _model_blocks_export(check: QuestionCheck) -> bool:

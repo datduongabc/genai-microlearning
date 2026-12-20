@@ -643,6 +643,16 @@ def test_a_question_without_four_usable_options_blocks_the_export(choices, corre
     assert quiz.blocks_export(check)
 
 
+@pytest.mark.parametrize("changes,blocking", [
+    ({"choices": ["A", "B", " A ", "D"]}, True),
+    ({"stem": "  "}, True),
+    ({"choices": ["a[i]", "a(i)", "a{i}", "a<i>"]}, False),
+])
+def test_identical_options_or_no_stem_block_the_export(changes, blocking):
+    check = quiz._verify_question(question(**changes), LO, "S1", "quiz", False)
+    assert quiz.blocks_export(check) is blocking
+
+
 def test_a_retry_that_is_weak_but_right_is_kept_over_an_earlier_wrong_answer(monkeypatch, searches):
     weaker = WEAK_EXPLANATION.model_copy(update={"bloom_level_pass": False, "bloom_level_reason": "sai cấp"})
     second = BALANCED.model_copy(update={"stem": "Hỏi lại"})
