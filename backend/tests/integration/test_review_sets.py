@@ -14,6 +14,7 @@ from app.auth.security import create_access_token
 from app.config import settings
 from app.db import RequestSessionLocal, SessionLocal, WorkerSessionLocal
 from app.generation import quiz_graph, review_questions
+from app.generation.common import BLOOM_LEVEL_ANCHORS
 from app.jobs.queue import LostJob, execute_job_step, handle_job_error
 from app.llm import catalog
 from app.llm.gateway import replay_models, requested_model
@@ -142,9 +143,25 @@ def test_creation_rejects_ineligible_modules_and_enforces_quota(world, monkeypat
         assert db.scalar(select(ReviewSet.id).where(ReviewSet.module_id == world.module)) is None
 
 
-def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(world, monkeypatch):
+def review_point(conclusion, application_only=False):
+    return {
+        "link": f"Liên hệ của {conclusion.strip()}",
+        "facts": [f"Dữ kiện của {conclusion.strip()}"],
+        "conclusion": conclusion,
+        "application_only": application_only,
+    }
+
+
+@pytest.mark.parametrize("module_level,levels", [
+    ("understand", ["remember", "understand", "understand", "understand"]),
+    ("apply", ["remember", "understand", "apply", "apply"]),
+    ("create", ["remember", "analyze", "evaluate", "create"]),
+])
+def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(world, monkeypatch, module_level, levels):
     set_id, job_id = create(world)
     with SessionLocal() as db:
+        db.get(Module, world.module).bloom_level = module_level
+        db.commit()
         chunks = [db.get(Chunk, chunk_id) for chunk_id in reversed(world.chunks)]
         db.expunge_all()
     queries, prompts = [], defaultdict(list)
@@ -156,6 +173,7 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
     }
     selected = [["Ý thứ nhất"], ["Ý thứ nhất", "Ý thứ hai"],
                 ["Ý thứ nhất", "Ý thứ hai", "Ý thứ ba"], ["Ý đã hỏi"]]
+    levels_by_target = dict(zip(CONCEPTS, levels, strict=True))
     calls = Counter()
 
     def retrieve(db, course_id, query, *, scope, **kwargs):
@@ -169,6 +187,10 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
         replay_models([{"requested_alias": requested_model(), "served_model": schema.__name__}])
         if schema is review_questions.ReviewPlan:
             target = prompt.split("Khái niệm cần ôn: ", 1)[1].splitlines()[0]
+            assert f"Giải thích khái niệm (bloom_level={module_level})" in prompt
+            assert BLOOM_LEVEL_ANCHORS[module_level] in prompt
+            assert list(schema.model_fields) == ["scope", "bloom_level", "points"]
+            assert list(review_questions.ReviewPoint.model_fields) == ["link", "facts", "conclusion", "application_only"]
             assert all(chunk.content in prompt for chunk in chunks)
             assert json.dumps([c for c in CONCEPTS if c != target], ensure_ascii=False) in prompt
             history = json.loads(prompt.split("Câu đã hỏi và đáp án đúng: ", 1)[1].splitlines()[0])
@@ -177,24 +199,35 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
                 expected["Câu hỏi quiz?"] = BALANCED.choices[1]
             assert len(history) == len(expected)
             assert {q["stem"]: q["answer"] for q in history} == expected
-            return schema(points=[
-                {"text": point, "application_only": point in {"Ý thứ ba", "Ý đã hỏi"}}
+            points = [
+                review_point(point, point in {"Ý thứ ba", "Ý đã hỏi"})
                 for point in planned[target]
-            ])
+            ]
+            if target == CONCEPTS[2]:
+                points.insert(0, {**review_point("Thiếu dữ kiện"), "facts": [" "]})
+            return schema(scope=target, bloom_level=levels_by_target[target], points=points)
         if schema is quiz_graph.OptionTruthReview:
             return schema(options=[{"reason": "Cần thêm dữ kiện", "verdict": "unsure"}] * 4)
+        if schema is quiz_graph.GroundednessAnswerabilityCheck:
+            assert "Thừa nhận dữ kiện giả định đã cho trong stem." in system_instruction
+            target = prompt.split("ĐIỀU CẦN KIỂM (target sub-objective): ", 1)[1].splitlines()[0]
+            assert f"BLOOM_LEVEL ĐÃ KHAI BÁO: {levels_by_target[target]}\n" in prompt
         if schema is not quiz_graph.QuizQuestion:
             return answer(schema, _graph_review())
         assert requested_model() == "gemini-flash"
         assert "MODE: quiz" in prompt and "Giải thích khái niệm" in prompt
         assert "Dùng tình huống ngắn." in system_instruction
-        assert "Không hỏi điều tài liệu không nói hoặc điều không thể kết luận." in prompt
-        assert "Đáp án đúng phải nêu một sự thật được tài liệu xác nhận." in prompt
+        assert "đoạn mã cụ thể" not in system_instruction
+        assert "Không hỏi điều không thể kết luận từ dữ kiện của câu hỏi và kiến thức trong tài liệu." in prompt
+        assert ("Đáp án đúng phải được tài liệu xác nhận hoặc suy ra trực tiếp từ kiến thức được "
+                "tài liệu xác nhận và dữ kiện đã cho trong câu hỏi.") in prompt
         assert 'Câu hỏi, các phương án và lời giải thích không được nhắc đến "tài liệu" hay "nguồn".' in prompt
-        assert "Phương án sai phải mâu thuẫn với tài liệu, không chỉ là điều tài liệu không đề cập." in prompt
+        assert "Phương án sai phải sai theo dữ kiện của câu hỏi và kiến thức đã được tài liệu xác nhận." in prompt
         assert "chỉ bị coi là sai ở quan hệ nguyên nhân giữa các vế." in prompt
         assert all(chunk.content in prompt for chunk in chunks)
         target = prompt.split("ĐIỀU CẦN KIỂM: ", 1)[1].splitlines()[0]
+        level = levels_by_target[target]
+        assert f"Mức Bloom của khái niệm cần ôn: {level}. {BLOOM_LEVEL_ANCHORS[level]}" in prompt
         prompts[target].append(prompt)
         return BALANCED.model_copy(update={"stem": f"{target} tình huống {len(prompts[target])}?"})
 
@@ -215,8 +248,17 @@ def test_generation_covers_all_targets_and_passes_prior_questions_and_answers(wo
             module_questions["Câu hỏi quiz?"] = BALANCED.choices[1]
         review_history = []
         for i, prompt in enumerate(calls, 1):
-            assert f"Ý đã chọn cho câu ôn tập này: {points_by_target[target][i - 1]}" in prompt
-            assert ("Riêng câu này" in prompt) == (points_by_target[target][i - 1] in {"Ý thứ ba", "Ý đã hỏi"})
+            conclusion = points_by_target[target][i - 1]
+            assert f"Phần khái niệm cần kiểm: Liên hệ của {conclusion}\n" in prompt
+            assert f"Dữ kiện từ tài liệu: [\"Dữ kiện của {conclusion}\"]\n" in prompt
+            assert f"Kết luận người học cần rút ra: {conclusion}\n" in prompt
+            for other in set(planned[target] + ["Thiếu dữ kiện"]) - {conclusion}:
+                if other.strip():
+                    assert other not in prompt
+            deep = levels_by_target[target] not in {"remember", "understand"}
+            assert ("Nêu ngắn gọn các dữ kiện của một tình huống cụ thể" in prompt) == deep
+            assert ("Viết phương án sai dưới dạng các kết luận sai từ cùng tình huống." in prompt) == deep
+            assert ("tình huống khác các câu đã hỏi" in prompt) == (conclusion in {"Ý thứ ba", "Ý đã hỏi"})
             history = json.loads(prompt.split("\nCác câu đã hỏi về mục tiêu này và đáp án đúng: ", 1)[1].splitlines()[0])
             assert {q["stem"]: q["answer"] for q in history[:len(module_questions)]} == module_questions
             assert history[len(module_questions):] == review_history
@@ -253,7 +295,7 @@ def fixed_plans(monkeypatch):
         plans[target] += 1
         timing.record("llm", 0, cost_usd=0.002)
         replay_models([{"requested_alias": requested_model(), "served_model": "ReviewPlan"}])
-        return schema(points=[{"text": f"Ý {i}", "application_only": i == 2} for i in (1, 2, 3)])
+        return schema(scope=target, bloom_level="understand", points=[review_point(f"Ý {i}", i == 2) for i in (1, 2, 3)])
 
     monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
     monkeypatch.setattr(quiz_graph, "complete_structured", model)
@@ -268,7 +310,7 @@ def test_duplicate_is_retried_once_then_dropped_and_length_tells_are_rebalanced(
     def model(db, course_id, target, *args, feedback, earlier_questions, review, **kwargs):
         if feedback:
             stem = f"{target} {3 + len(rewrites)}?"
-            assert review.point == f"Ý {2 + len(rewrites)}"
+            assert review.conclusion == f"Ý {2 + len(rewrites)}"
             assert review.application_only == (not rewrites)
             sibling = f"{target} {4 - len(rewrites)}?"
             assert {q["stem"]: q["answer"] for q in earlier_questions} == {
@@ -308,7 +350,7 @@ def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, m
 
     def model(db, course_id, target, *args, review, **kwargs):
         calls[target] += 1
-        seen_points[target].append(review.point)
+        seen_points[target].append(review.conclusion)
         if target == CONCEPTS[1] and calls[target] == 2:
             raise RuntimeError("Tạm mất kết nối")
         return {"question": BALANCED.model_copy(update={"stem": f"{target} {calls[target]}?"})}
@@ -319,9 +361,9 @@ def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, m
     with SessionLocal() as db:
         job = db.get(Job, job_id)
         assert [job.checkpoint[f"review:{target}"]["slots"] for target in CONCEPTS] == [3, 1, 3, 3]
-        assert job.checkpoint[f"review:{CONCEPTS[1]}"]["plan"]["points"] == [
-            {"text": f"Ý {i}", "application_only": i == 2} for i in (1, 2, 3)
-        ]
+        plan = job.checkpoint[f"review:{CONCEPTS[1]}"]["plan"]
+        assert plan["scope"] == CONCEPTS[1] and plan["bloom_level"] == "understand"
+        assert plan["points"] == [review_point(f"Ý {i}", i == 2) for i in (1, 2, 3)]
         assert db.get(ReviewSet, set_id).questions == []
         old_claim = claimed(db, job_id, "old")
         db.refresh(old_claim)
@@ -344,12 +386,90 @@ def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, m
         assert saved.questions[3]["stem"] == f"{CONCEPTS[1]} 1?"
 
 
-def test_empty_plan_fails_before_writing_a_question(world, monkeypatch):
+def test_plan_saved_by_an_earlier_version_is_made_again(world, monkeypatch, fixed_plans):
+    set_id, job_id = create(world)
+    calls, broken = Counter(), [True]
+
+    def model(db, course_id, target, *args, **kwargs):
+        calls[target] += 1
+        if target == CONCEPTS[1] and calls[target] == 2 and broken[0]:
+            raise RuntimeError("Tạm mất kết nối")
+        return {"question": BALANCED.model_copy(update={"stem": f"{target} {calls[target]}?"})}
+
+    monkeypatch.setattr(review_questions, "generate_quiz_question", model)
+    with pytest.raises(RuntimeError):
+        run(job_id)
+    with SessionLocal() as db:
+        job = db.get(Job, job_id)
+        key = f"review:{CONCEPTS[1]}"
+        record = job.checkpoint[key]
+        assert record["slots"] == 1
+        plan = record["plan"]
+        old_points = [{"text": p["conclusion"], "application_only": p["application_only"]} for p in plan["points"]]
+        old = {"points": old_points, "material": plan["material"], "citations": plan["citations"]}
+        job.checkpoint = {**job.checkpoint, key: {**record, "plan": old, "question_points": old_points[:1]}}
+        db.commit()
+    broken[0] = False
+    run(job_id)
+    assert fixed_plans == Counter({target: 2 if target == CONCEPTS[1] else 1 for target in CONCEPTS})
+    assert calls == Counter({target: 5 if target == CONCEPTS[1] else 3 for target in CONCEPTS})
+    with SessionLocal() as db:
+        saved = db.get(ReviewSet, set_id)
+        assert saved.status == MediaStatus.draft
+        assert Counter(q["target"] for q in saved.questions) == Counter({target: 3 for target in CONCEPTS})
+        # The first plan was paid for, so it stays in the cost.
+        assert saved.cost["calls"] == 5 and saved.cost["usd"] == 0.01
+
+
+def test_concept_without_points_is_left_empty_and_the_others_are_kept(world, monkeypatch):
     set_id, job_id = create(world)
 
     def model(prompt, schema, **kwargs):
+        target = prompt.split("Khái niệm cần ôn: ", 1)[1].splitlines()[0]
+        return schema(scope=target, bloom_level="understand",
+                      points=[] if target == CONCEPTS[1] else [review_point("Ý 1")])
+
+    monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
+    monkeypatch.setattr(quiz_graph, "complete_structured", model)
+    monkeypatch.setattr(
+        review_questions, "generate_quiz_question",
+        lambda db, course_id, target, *a, **kw: {"question": BALANCED.model_copy(update={"stem": f"{target}?"})},
+    )
+    run(job_id)
+    detail = client.get(f"/review-sets/{set_id}", headers=headers(world.owner)).json()
+    assert detail["status"] == "draft"
+    assert [len(group["questions"]) for group in detail["concepts"]] == [1, 0, 1, 1]
+
+
+@pytest.mark.parametrize("planned,used", [("create", "understand"), ("remember", "remember")])
+def test_planned_level_never_exceeds_the_module_level(world, monkeypatch, planned, used):
+    _, job_id = create(world)
+    seen = []
+    monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
+    monkeypatch.setattr(
+        quiz_graph, "complete_structured",
+        lambda prompt, schema, **kw: schema(scope="Phạm vi", bloom_level=planned, points=[review_point("Ý 1")]),
+    )
+
+    def question(db, course_id, target, *args, review, **kwargs):
+        seen.append(review.bloom_level)
+        return {"question": BALANCED.model_copy(update={"stem": f"{target}?"})}
+
+    monkeypatch.setattr(review_questions, "generate_quiz_question", question)
+    run(job_id)
+    assert seen == [used] * len(CONCEPTS)
+
+
+def test_empty_plan_fails_before_writing_a_question(world, monkeypatch):
+    set_id, job_id = create(world)
+
+    found = []
+
+    def model(prompt, schema, **kwargs):
         assert schema is review_questions.ReviewPlan
-        return schema(points=[{"text": text, "application_only": False} for text in ("", "  ", "...")])
+        timing.record("llm", 0, cost_usd=0.002)
+        return schema(scope="Khái niệm cần kiểm", bloom_level="understand",
+                      points=[review_point(text) for text in ("", "  ", "...", *found)])
 
     monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
     monkeypatch.setattr(quiz_graph, "complete_structured", model)
@@ -357,7 +477,17 @@ def test_empty_plan_fails_before_writing_a_question(world, monkeypatch):
         run(job_id)
     with SessionLocal() as db:
         assert db.get(ReviewSet, set_id).questions == []
-        assert not db.get(Job, job_id).checkpoint
+    # A retry looks for points again and still counts the plans already paid for.
+    found.append("Ý 1")
+    monkeypatch.setattr(
+        review_questions, "generate_quiz_question",
+        lambda db, course_id, target, *a, **kw: {"question": BALANCED.model_copy(update={"stem": f"{target}?"})},
+    )
+    run(job_id)
+    with SessionLocal() as db:
+        saved = db.get(ReviewSet, set_id)
+        assert len(saved.questions) == 4
+        assert saved.cost["calls"] == 8 and saved.cost["usd"] == 0.016
 
 
 def test_failure_is_on_the_set_and_document_and_retry_resets_it(world):

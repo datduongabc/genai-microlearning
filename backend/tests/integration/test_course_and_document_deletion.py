@@ -1,7 +1,10 @@
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
 from app.auth.security import create_access_token
 from app.db import SessionLocal
@@ -319,3 +322,35 @@ def test_document_deletion_retries_only_the_store_keys_that_failed(media_world, 
     purge_old_records()
     assert attempted == [fail_key]
     assert store.size(fail_key) is None
+
+
+def test_deleting_a_course_while_content_is_made_in_it_asks_to_retry():
+    """Making content locks the document, then refers to the course; deletion locks them the other way round."""
+    token, _ = _make_authed_user()
+    course_id = _make_course(token)
+    document_id, _, _ = _make_document_with_children(course_id)
+    headers = {"Authorization": f"Bearer {token}"}
+    with SessionLocal() as making, ThreadPoolExecutor(1) as pool:
+        making.get(Document, uuid.UUID(document_id), with_for_update=True)
+        me = making.scalar(text("SELECT pg_backend_pid()"))
+        deletion = pool.submit(client.delete, f"/courses/{course_id}", headers=headers)
+        with SessionLocal() as watch:
+            for _ in range(100):
+                if watch.scalar(text("SELECT count(*) FROM pg_stat_activity WHERE :me = ANY(pg_blocking_pids(pid))"), {"me": me}):
+                    break
+                time.sleep(0.02)
+        making.add(Module(document_id=uuid.UUID(document_id), course_id=uuid.UUID(course_id), title="M2"))
+        making.commit()
+        response = deletion.result(timeout=20)
+    assert response.status_code == 409
+    assert "thử lại" in response.json()["detail"]
+    assert client.delete(f"/courses/{course_id}", headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize("path", ["documents", "modules"])
+def test_item_whose_course_was_deleted_meanwhile_is_not_found(monkeypatch, path):
+    token, _ = _make_authed_user()
+    document_id, _, module_id = _make_document_with_children(_make_course(token))
+    monkeypatch.setattr({"documents": Document, "modules": Module}[path], "course", None)
+    item = document_id if path == "documents" else module_id
+    assert client.delete(f"/{path}/{item}", headers={"Authorization": f"Bearer {token}"}).status_code == 404

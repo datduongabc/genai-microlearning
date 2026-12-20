@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from openai import APIConnectionError, APIError, RateLimitError
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from sqlalchemy.exc import DataError
+from sqlalchemy.exc import DataError, OperationalError
 
 from app.api import (
     admin,
@@ -62,6 +62,17 @@ async def _invalid_data(request: Request, exc: DataError):
     return JSONResponse(
         status_code=422,
         content={"detail": "Dữ liệu có ký tự hoặc số mà hệ thống không thể lưu."},
+    )
+
+
+async def _deadlock(request: Request, exc: OperationalError):
+    # Deleting a course while something is being made in it: each waits for a row the other holds, and
+    # PostgreSQL undoes one of them whole, so asking again is safe.
+    if getattr(exc.orig, "sqlstate", None) != "40P01":
+        raise exc
+    database_logger.warning("deadlock path=%r", request.url.path)
+    return JSONResponse(
+        status_code=409, content={"detail": "Nội dung này đang được thay đổi ở nơi khác. Hãy thử lại sau giây lát."},
     )
 
 
@@ -120,6 +131,7 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     api.add_exception_handler(RateLimitExceeded, _rate_limited)
     api.add_exception_handler(GatewayUnavailable, _gateway_unavailable)
     api.add_exception_handler(DataError, _invalid_data)
+    api.add_exception_handler(OperationalError, _deadlock)
     api.add_exception_handler(APIError, _provider_error)
 
     # The last one added is the outermost, so the headers also reach the 413 that the

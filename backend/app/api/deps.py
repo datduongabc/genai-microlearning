@@ -54,9 +54,12 @@ def get_current_user(
     return user
 
 
-def is_course_author(db: Session, course: Course, user: User) -> bool:
+def is_course_author(db: Session, course: Course | None, user: User) -> bool:
     """The owner, or another instructor of the course who joined it as a teacher (alembic 0049): who
-    writes documents, modules, flashcards and videos under it. Row level security says the same."""
+    writes documents, modules, flashcards and videos under it. Row level security says the same.
+    Nobody, when the course was deleted between reading an item of it and asking here."""
+    if course is None:
+        return False
     if course.owner_id == user.id:
         return course.lti_owner_role in {None, "teacher"}
     return db.scalar(select(CourseMember.role).where(

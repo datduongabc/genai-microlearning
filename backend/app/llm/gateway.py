@@ -215,15 +215,19 @@ def _call_with_rate_limit_retries(alias: str, deadline: float, **request):
             time.sleep(wait)
 
 
-def _no_nul(value):
-    """`value` without U+0000, which PostgreSQL refuses in text and JSONB. A model now and then writes it, raw or as
-    a \\u0000 escape inside JSON, and the whole module it ends up in then fails to save after every call was paid."""
+# U+0000 and half of a surrogate pair: PostgreSQL refuses both in text and JSONB.
+_UNSTORABLE = re.compile("[\x00\ud800-\udfff]")
+
+
+def _storable(value):
+    """`value` without the characters PostgreSQL refuses. A model now and then writes one, raw or as a \\u0000 or a
+    cut-off emoji escape inside JSON, and everything it ends up in then fails to save after every call was paid."""
     if isinstance(value, str):
-        return value.replace("\x00", "")
+        return _UNSTORABLE.sub("", value)
     if isinstance(value, list):
-        return [_no_nul(item) for item in value]
+        return [_storable(item) for item in value]
     if isinstance(value, dict):
-        return {_no_nul(key): _no_nul(item) for key, item in value.items()}
+        return {_storable(key): _storable(item) for key, item in value.items()}
     return value
 
 
@@ -341,7 +345,7 @@ async def stream_text(prompt: str, system_instruction: str | None = None, *, ali
             if counted := getattr(chunk, "usage", None):
                 usage["prompt_tokens"] = getattr(counted, "prompt_tokens", None)
                 usage["completion_tokens"] = getattr(counted, "completion_tokens", None)
-        text = _no_nul(chunk.choices[0].delta.content) if chunk.choices else None
+        text = _storable(chunk.choices[0].delta.content) if chunk.choices else None
         if text:
             if usage is not None and "first_token_seconds" not in usage:
                 usage["first_token_seconds"] = round(time.perf_counter() - start, 3)
@@ -356,7 +360,7 @@ def complete(prompt: str, system_instruction: str | None = None, **kwargs) -> st
         messages.append({"role": "system", "content": system_instruction})
     messages.append({"role": "user", "content": prompt})
     response = _completion(messages=messages, **kwargs)
-    return _no_nul(response.choices[0].message.content)
+    return _storable(response.choices[0].message.content)
 
 
 def complete_with_image(prompt: str, png: bytes, **kwargs) -> str:
@@ -367,7 +371,7 @@ def complete_with_image(prompt: str, png: bytes, **kwargs) -> str:
         {"type": "image_url", "image_url": {"url": image}},
     ]}]
     response = _completion(messages=messages, **kwargs)
-    return _no_nul(response.choices[0].message.content)
+    return _storable(response.choices[0].message.content)
 
 
 class InvalidTranscription(ValueError):
@@ -462,7 +466,7 @@ def complete_structured[T: BaseModel](
             # thức, và trình đọc nghiêm từ chối cả câu trả lời dù nó vẫn đọc được. Schema vẫn được
             # kiểm đầy đủ ngay sau đó.
             parsed = json.loads(_keep_tex_backslashes(choice.message.content or ""), strict=False)
-            result = response_model.model_validate(_restore_tex(_no_nul(parsed)), context=validation_context)
+            result = response_model.model_validate(_restore_tex(_storable(parsed)), context=validation_context)
             _remaining_time(deadline, active_model())
             return result
         except (json.JSONDecodeError, ValidationError) as error:

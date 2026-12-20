@@ -13,6 +13,8 @@ export default defineConfig({
     include: ['src/test/{unit,integration}/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // The long page tests take about 1 s alone and passed 5 s when every core started a worker at once.
+    testTimeout: 15_000,
     globals: true,
   },
   server: {

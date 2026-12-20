@@ -292,6 +292,27 @@ def test_simultaneous_submissions_return_the_same_answer(review):
     assert first.json() == second.json()
 
 
+@pytest.mark.parametrize("change", ["unpublish", "delete"])
+def test_set_taken_back_while_an_answer_is_sent_asks_to_reload(review, monkeypatch, change):
+    from app.api import learn_reviews
+
+    learner_id = learn_reviews._learner_id
+
+    def lecturer_acts_first(db, course, user):
+        with SessionLocal.begin() as other:
+            review_set = other.get(ReviewSet, review["set"])
+            if change == "delete":
+                other.delete(review_set)
+            else:
+                review_set.published_at = None
+        return learner_id(db, course, user)
+
+    monkeypatch.setattr(learn_reviews, "_learner_id", lecturer_acts_first)
+    response = _submit(review)
+    assert response.status_code == 404
+    assert "tải lại trang" in response.json()["detail"]
+
+
 def test_summary_query_count_is_constant(review):
     from sqlalchemy import event
 
