@@ -292,6 +292,20 @@ describe('CourseChat', () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).session_id).toBe('s9')
   })
 
+  it('says why an answer is withheld once its document is closed, with nothing to rate or open', async () => {
+    const notice = 'Câu trả lời này đã được ẩn vì tài liệu mà nó trích dẫn đã bị đóng hoặc xóa.'
+    latestMock.mockImplementation(async () => Response.json({ session_id: 's9', can_ask: true, messages: [
+      { id: 'q1', role: 'user', content: 'Heap là gì?', citations: [] },
+      { id: 'm1', role: 'assistant', content: notice, citations: [], withheld: true },
+    ] }))
+    render(<CourseChat courseId="course-1" />)
+
+    expect(await screen.findByText(notice)).toHaveClass('chat-note')
+    expect(screen.getByText('Heap là gì?')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hữu ích' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Nguồn/ })).not.toBeInTheDocument()
+  })
+
   it('cannot send until the last conversation has loaded', async () => {
     let finish: (response: Response) => void = () => {}
     latestMock.mockImplementation(() => new Promise<Response>((resolve) => { finish = resolve }))

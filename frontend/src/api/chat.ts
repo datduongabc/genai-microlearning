@@ -17,6 +17,8 @@ export interface ChatReply {
   // The reader's own verdict, and the numbers of the citations they flagged as wrong.
   feedback?: ChatFeedback | null
   feedback_citations?: number[]
+  // True when a document the answer cites was closed or deleted since: `content` then only says so.
+  withheld?: boolean
 }
 
 type ChatEvent =

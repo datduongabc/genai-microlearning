@@ -76,6 +76,8 @@ flowchart TB
 Mỗi request chạy bằng role `app_runtime`, đặt `app.current_user_id` cho phiên; RLS lọc lại ở tầng DB nên một lỗi kiểm tra trong code không lộ dữ liệu tenant khác.
 `app_authored_course_ids()` (migration 0049) trả các môn mình sở hữu cộng các môn mình là `teacher`; mọi policy của documents, chunks, modules, jobs, flashcard_sets, review_sets, videos dùng nó.
 Không có quyền thì trả 404, không phải 403, để một id không tự xác nhận là có tồn tại; riêng đồng giảng viên chạm vào việc chỉ owner được làm thì nhận 403 có lý do.
+API trả 422 nếu dữ liệu gửi lên có ký tự hoặc số mà cơ sở dữ liệu không thể lưu.
+API trả 503 nếu dịch vụ AI từ chối hoặc không trả lời khi xử lý yêu cầu đồng bộ.
 Thao tác admin xuyên tenant đi qua hàm `SECURITY DEFINER` có kiểm tra `current_user_is_admin()`.
 `erase_user` (0048) xóa email, tên, mật khẩu, liên kết Moodle, chat, membership, phiên đăng nhập và tên trong danh sách người chấm; giữ dòng user để lượt chấm còn khóa ngoại; từ chối khi người đó còn sở hữu môn học.
 `transfer_course` (0050, sửa ở 0060) chuyển một môn cho giảng viên khác: đổi `courses.owner_id` và xóa `lti_owner_role`, nên tài liệu, module, flashcard, video và liên kết Moodle đi theo môn và quyền chủ mới không phụ thuộc Moodle; người cũ ở lại làm `teacher` với `source = 'transfer'` nếu admin chọn, nên đồng bộ danh sách lớp không thu hồi quyền này (xem [LTI: Rời lớp](../integration/lti.md#rời-lớp)). Admin chuyển hết môn trước, rồi mới xóa dữ liệu được.

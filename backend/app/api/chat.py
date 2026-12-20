@@ -73,11 +73,38 @@ class ChatMessageResponse(BaseModel):
     # The reader's own verdict on an answer, so a reload shows what they said.
     feedback: str | None = None
     feedback_citations: list[int] = []
+    # True when the reader may no longer read a passage the answer cites: the text is then SOURCE_CLOSED.
+    withheld: bool = False
 
 
-def _response(m: ChatMessage) -> ChatMessageResponse:
+SOURCE_CLOSED = "Câu trả lời này đã được ẩn vì tài liệu mà nó trích dẫn đã bị đóng hoặc xóa."
+
+
+def _response(m: ChatMessage, withheld: bool = False) -> ChatMessageResponse:
+    if withheld:
+        return ChatMessageResponse(id=m.id, role=m.role.value, content=SOURCE_CLOSED, citations=[],
+                                   feedback=m.feedback, withheld=True)
     return ChatMessageResponse(id=m.id, role=m.role.value, content=m.content, citations=m.citations,
                                feedback=m.feedback, feedback_citations=m.feedback_citations or [])
+
+
+def _withheld(db: Session, course_id: uuid.UUID, messages: list[ChatMessage]) -> set[uuid.UUID]:
+    """The saved answers that cite a passage this reader can no longer read. An answer restates its passages,
+    so hiding the citation alone would leave the closed document readable. Nothing is deleted: opening the
+    document again brings the answer back."""
+    cited = {m.id: {uuid.UUID(c["chunk_id"]) for c in m.citations} for m in messages if m.citations}
+    if not cited:
+        return set()
+    # Row level security decides, as it does for a search.
+    readable = set(db.scalars(select(Chunk.id).where(
+        Chunk.course_id == course_id, Chunk.id.in_(set().union(*cited.values())),
+    )))
+    return {message_id for message_id, chunk_ids in cited.items() if not chunk_ids <= readable}
+
+
+def _saved_responses(db: Session, course_id: uuid.UUID, messages: list[ChatMessage]) -> list[ChatMessageResponse]:
+    withheld = _withheld(db, course_id, messages)
+    return [_response(m, m.id in withheld) for m in messages]
 
 
 def _get_or_create_session(db: Session, course_id: uuid.UUID, session_id: uuid.UUID | None, title_seed: str,
@@ -127,7 +154,8 @@ def _start_turn(db: Session, course_id: uuid.UUID, payload: ChatRequest, user: U
     db.flush()
     rows = (db.query(ChatMessage).filter(ChatMessage.session_id == session.id, ChatMessage.id != question.id)
             .order_by(ChatMessage.created_at.desc()).limit(HISTORY_TURNS).all())
-    history = [{"role": r.role.value, "content": r.content} for r in reversed(rows)]
+    # What the reader may no longer read must not come back to them through the model either.
+    history = [{"role": r.role, "content": r.content} for r in _saved_responses(db, course_id, rows[::-1])]
     key = None
     # Published media can make a document row visible while its passages stay closed.
     if not history and settings.chat_cache_seconds and (corpus := corpus_fingerprint(db, course_id)):
@@ -373,8 +401,8 @@ def get_latest_chat(
     session = _latest_session(db, course_id, current_user.id)
     if session is None:
         return LatestCourseChatResponse(session_id=None, messages=[], can_ask=can_ask)
-    return LatestCourseChatResponse(session_id=session.id, messages=[_response(m) for m in session.messages],
-                                    can_ask=can_ask)
+    return LatestCourseChatResponse(session_id=session.id, can_ask=can_ask,
+                                    messages=_saved_responses(db, course_id, session.messages))
 
 
 @router.get("/{session_id}/history", response_model=list[ChatMessageResponse])
@@ -388,7 +416,7 @@ def get_chat_history(
     if (session is None or session.course_id != course_id or session.module_id is not None
             or session.user_id != current_user.id):
         raise HTTPException(status_code=404, detail="Chat session not found")
-    return [_response(m) for m in session.messages]
+    return _saved_responses(db, course_id, session.messages)
 
 
 class FeedbackRequest(BaseModel):
@@ -432,7 +460,7 @@ def give_feedback(
     db.commit()
     db.refresh(message)
     logger.info("ai_quality chat_feedback", extra={"feedback": payload.feedback or "withdrawn"})
-    return _response(message)
+    return _saved_responses(db, course_id, [message])[0]
 
 
 @router.post("/messages/{message_id}/opened", status_code=204)

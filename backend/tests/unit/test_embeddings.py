@@ -10,6 +10,7 @@ from litellm.exceptions import AuthenticationError, RateLimitError
 from app.config import settings
 from app.ingestion import embeddings
 from app.jobs.queue import is_terminal_error
+from app.llm.catalog import GatewayUnavailable
 from app.models.models import EMBEDDING_DIM
 
 
@@ -185,3 +186,13 @@ def test_a_batch_with_invalid_indices_or_vectors_is_refused(monkeypatch, indices
     ]})
     with pytest.raises(ValueError):
         embeddings.embed_texts(["first", "second"])
+
+
+@pytest.mark.parametrize("data", [None, []])
+def test_a_batch_with_no_embeddings_can_be_retried(monkeypatch, data):
+    monkeypatch.setattr(embeddings.litellm, "embedding", lambda **kwargs: {"data": data})
+
+    with pytest.raises(GatewayUnavailable, match="0 vectors for 1 texts") as error:
+        embeddings.embed_texts(["một"])
+
+    assert not is_terminal_error(error.value)

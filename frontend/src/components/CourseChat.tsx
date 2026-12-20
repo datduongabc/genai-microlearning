@@ -22,11 +22,12 @@ interface Turn {
   id?: string
   feedback?: Verdict | null
   feedbackCitations?: number[]
+  withheld?: boolean
 }
 
-function answered(message: ChatReply): Pick<Turn, 'answer' | 'citations' | 'id' | 'feedback' | 'feedbackCitations'> {
+function answered(message: ChatReply): Pick<Turn, 'answer' | 'citations' | 'id' | 'feedback' | 'feedbackCitations' | 'withheld'> {
   return { answer: message.content, citations: message.citations, id: message.id, feedback: message.feedback ?? null,
-    feedbackCitations: message.feedback_citations ?? [] }
+    feedbackCitations: message.feedback_citations ?? [], withheld: message.withheld ?? false }
 }
 
 // Saved messages back into turns: a question, then the answer to it. A question whose answer
@@ -166,8 +167,9 @@ export function CourseChat({ courseId }: { courseId: string }) {
         const writing = sending && index === turns.length - 1
         return <div key={index} className="chat-turn" aria-busy={writing}>
           {turn.question && <p className="chat-question">{turn.question}</p>}
-          {turn.answer && <AnswerText turn={turn} courseId={courseId} />}
-          {turn.id && !writing && <ChatFeedback courseId={courseId} messageId={turn.id}
+          {turn.answer && (turn.withheld ? <p className="chat-note">{turn.answer}</p>
+            : <AnswerText turn={turn} courseId={courseId} />)}
+          {turn.id && !writing && !turn.withheld && <ChatFeedback courseId={courseId} messageId={turn.id}
             citationCount={turn.citations.length} given={turn.feedback ?? null} givenCitations={turn.feedbackCitations ?? []}
             onSaved={(reply) => setTurns((previous) => previous.map((t) => (t.id === reply.id ? { ...t, ...answered(reply) } : t)))} />}
           {writing && !turn.answer && <p className="chat-note">Đang tìm trong tài liệu…</p>}

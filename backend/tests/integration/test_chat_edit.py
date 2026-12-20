@@ -701,3 +701,40 @@ def test_latest_module_chat_restores_history_isolated_and_resets_cleanly(lesson,
         job.payload = {"output_language": "en", "use_retrieval": False}
         db.commit()
     assert client.post(sessions_url, headers=headers).status_code == 422
+
+
+@pytest.mark.parametrize("status,message", [
+    (400, "refused"), (401, "invalid key"), (402, "no credits"), (429, "insufficient_quota"),
+    (429, "rate limit"), (500, "internal error"), (502, "bad gateway"), (503, "unavailable"),
+])
+def test_provider_failure_keeps_the_module_and_charges_the_attempt(lesson, monkeypatch, caplog, status, message):
+    from litellm.exceptions import APIError, RateLimitError
+
+    ids, headers = lesson
+    monkeypatch.setattr("app.config.settings.edits_per_day", 1)
+    error = (RateLimitError(message, llm_provider="openai", model="test") if status == 429 else
+             APIError(status, message, llm_provider="openai", model="test"))
+
+    def refused(**kwargs):
+        raise error
+
+    monkeypatch.setattr(gateway.litellm, "completion", refused)
+    url = f"/modules/{ids['module']}"
+    before = client.get(url, headers=headers).json()
+    response = TestClient(app, raise_server_exceptions=False).post(
+        f"{url}/chat-edit", headers=headers, json={"message": "Rút gọn slide"},
+    )
+
+    assert response.status_code == 503, response.text
+    expected = (
+        "Nhà cung cấp mô hình đang quá tải hoặc chưa trả lời, vui lòng thử lại sau ít phút."
+        if message == "rate limit" else
+        "Dịch vụ AI hiện không khả dụng. Vui lòng thử lại sau hoặc báo cho quản trị viên."
+    )
+    assert response.json()["detail"] == expected
+    assert f"path='{url}/chat-edit'" in caplog.text
+    assert f"error={type(error).__name__}" in caplog.text and f"status={status}" in caplog.text
+    assert client.get(url, headers=headers).json() == before
+    with SessionLocal() as db:
+        assert db.query(ChatSession).filter(ChatSession.course_id == ids["course"]).count() == 0
+    assert send(lesson).status_code == 429
