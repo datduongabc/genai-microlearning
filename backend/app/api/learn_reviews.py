@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_course_reader
@@ -28,6 +29,7 @@ from app.models import (
 
 router = APIRouter()
 _NOT_FOUND = "Không tìm thấy bộ câu hỏi ôn tập."
+_CHANGED = "Giảng viên đã thay đổi câu hỏi. Hãy tải lại trang."
 QuizResult = Literal["right", "wrong"] | None
 
 
@@ -205,7 +207,7 @@ def answer_review_question(
     row, course = _readable_set(db, set_id, user)
     question = next((q for q in row.ReviewSet.questions if q["id"] == str(body.question_id)), None)
     if question is None:
-        raise HTTPException(status_code=404, detail="Giảng viên đã thay đổi câu hỏi. Hãy tải lại trang.")
+        raise HTTPException(status_code=404, detail=_CHANGED)
 
     learner_id = _learner_id(db, course, user)
     answer = ReviewAnswer(
@@ -214,10 +216,16 @@ def answer_review_question(
     )
     preview = answer
     if learner_id is not None:
-        db.execute(insert(ReviewAnswer).values(
-            review_set_id=answer.review_set_id, user_id=answer.user_id, question_id=answer.question_id,
-            target=answer.target, choice=answer.choice, correct=answer.correct,
-        ).on_conflict_do_nothing(index_elements=[ReviewAnswer.user_id, ReviewAnswer.question_id]))
+        try:
+            db.execute(insert(ReviewAnswer).values(
+                review_set_id=answer.review_set_id, user_id=answer.user_id, question_id=answer.question_id,
+                target=answer.target, choice=answer.choice, correct=answer.correct,
+            ).on_conflict_do_nothing(index_elements=[ReviewAnswer.user_id, ReviewAnswer.question_id]))
+        except DBAPIError as error:
+            # Taken back (the insert policy refuses) or deleted (no set to refer to) since it was read above.
+            if getattr(error.orig, "sqlstate", None) not in {"42501", "23503"}:
+                raise
+            raise HTTPException(status_code=404, detail=_CHANGED) from error
         preview = None
 
     concept, = _concepts(db, row, learner_id, target=question["target"], preview=preview)
