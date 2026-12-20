@@ -189,16 +189,17 @@ def test_latex_commands_that_json_read_as_control_characters_come_back(monkeypat
     assert reason == r"Với $\text{N}$, $a \neq b$, $\theta \to 0$ và $\left(x\right)$, X \backslash a; dòng" + "\nhai; $$\ne = mc^2$$ $$\\text{x}$$ $$\\nabla f = 0$$; giá $5 cho $\\text{N}$; $5 ($\\theta$); $5" + "\n" + r"$\text{M}$ và $\nexists x$; $$" + "\nu^2$$; mã:\n\tfrac = 1\n\t\tto = 2\n  \ttext = 3; $$a\n" + r"\theta$$; Giá $5" + '\n\n\tfrac = "$USD"; $$\n' + r"\nabla f = 0" + '\n$$; Giá mẫu: $5.\n\nexists = "$" in price'
 
 
-def test_a_nul_character_never_leaves_the_gateway(monkeypatch, captured):
-    """PostgreSQL refuses U+0000 in text and JSONB, so one such character in a reply failed a whole module at save."""
-    replies = iter(['{"reason": "a\\u0000b", "ok": true}', "plain\x00text"])
+def test_a_character_postgresql_refuses_never_leaves_the_gateway(monkeypatch, captured):
+    """PostgreSQL refuses U+0000 and half of a surrogate pair, so one such character in a reply failed a whole
+    module at save. A whole emoji, written as a pair of escapes, is kept."""
+    replies = iter(['{"reason": "a\\u0000b\\ud83d \\ud83d\\ude00", "ok": true}', "plain\x00te\udc00xt"])
 
     def fake_completion(**kwargs):
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=next(replies)))])
 
     monkeypatch.setattr(litellm, "completion", fake_completion)
 
-    assert llm.complete_structured("kiểm tra", _Formula).reason == "ab"
+    assert llm.complete_structured("kiểm tra", _Formula).reason == "ab 😀"
     assert llm.complete("kiểm tra") == "plaintext"
 
 
