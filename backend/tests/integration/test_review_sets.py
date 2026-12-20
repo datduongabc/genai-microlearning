@@ -386,13 +386,90 @@ def test_retry_reuses_completed_concepts_and_lost_worker_writes_nothing(world, m
         assert saved.questions[3]["stem"] == f"{CONCEPTS[1]} 1?"
 
 
-def test_empty_plan_fails_before_writing_a_question(world, monkeypatch):
+def test_plan_saved_by_an_earlier_version_is_made_again(world, monkeypatch, fixed_plans):
+    set_id, job_id = create(world)
+    calls, broken = Counter(), [True]
+
+    def model(db, course_id, target, *args, **kwargs):
+        calls[target] += 1
+        if target == CONCEPTS[1] and calls[target] == 2 and broken[0]:
+            raise RuntimeError("Tạm mất kết nối")
+        return {"question": BALANCED.model_copy(update={"stem": f"{target} {calls[target]}?"})}
+
+    monkeypatch.setattr(review_questions, "generate_quiz_question", model)
+    with pytest.raises(RuntimeError):
+        run(job_id)
+    with SessionLocal() as db:
+        job = db.get(Job, job_id)
+        key = f"review:{CONCEPTS[1]}"
+        record = job.checkpoint[key]
+        assert record["slots"] == 1
+        plan = record["plan"]
+        old_points = [{"text": p["conclusion"], "application_only": p["application_only"]} for p in plan["points"]]
+        old = {"points": old_points, "material": plan["material"], "citations": plan["citations"]}
+        job.checkpoint = {**job.checkpoint, key: {**record, "plan": old, "question_points": old_points[:1]}}
+        db.commit()
+    broken[0] = False
+    run(job_id)
+    assert fixed_plans == Counter({target: 2 if target == CONCEPTS[1] else 1 for target in CONCEPTS})
+    assert calls == Counter({target: 5 if target == CONCEPTS[1] else 3 for target in CONCEPTS})
+    with SessionLocal() as db:
+        saved = db.get(ReviewSet, set_id)
+        assert saved.status == MediaStatus.draft
+        assert Counter(q["target"] for q in saved.questions) == Counter({target: 3 for target in CONCEPTS})
+        # The first plan was paid for, so it stays in the cost.
+        assert saved.cost["calls"] == 5 and saved.cost["usd"] == 0.01
+
+
+def test_concept_without_points_is_left_empty_and_the_others_are_kept(world, monkeypatch):
     set_id, job_id = create(world)
 
     def model(prompt, schema, **kwargs):
+        target = prompt.split("Khái niệm cần ôn: ", 1)[1].splitlines()[0]
+        return schema(scope=target, bloom_level="understand",
+                      points=[] if target == CONCEPTS[1] else [review_point("Ý 1")])
+
+    monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
+    monkeypatch.setattr(quiz_graph, "complete_structured", model)
+    monkeypatch.setattr(
+        review_questions, "generate_quiz_question",
+        lambda db, course_id, target, *a, **kw: {"question": BALANCED.model_copy(update={"stem": f"{target}?"})},
+    )
+    run(job_id)
+    detail = client.get(f"/review-sets/{set_id}", headers=headers(world.owner)).json()
+    assert detail["status"] == "draft"
+    assert [len(group["questions"]) for group in detail["concepts"]] == [1, 0, 1, 1]
+
+
+@pytest.mark.parametrize("planned,used", [("create", "understand"), ("remember", "remember")])
+def test_planned_level_never_exceeds_the_module_level(world, monkeypatch, planned, used):
+    _, job_id = create(world)
+    seen = []
+    monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
+    monkeypatch.setattr(
+        quiz_graph, "complete_structured",
+        lambda prompt, schema, **kw: schema(scope="Phạm vi", bloom_level=planned, points=[review_point("Ý 1")]),
+    )
+
+    def question(db, course_id, target, *args, review, **kwargs):
+        seen.append(review.bloom_level)
+        return {"question": BALANCED.model_copy(update={"stem": f"{target}?"})}
+
+    monkeypatch.setattr(review_questions, "generate_quiz_question", question)
+    run(job_id)
+    assert seen == [used] * len(CONCEPTS)
+
+
+def test_empty_plan_fails_before_writing_a_question(world, monkeypatch):
+    set_id, job_id = create(world)
+
+    found = []
+
+    def model(prompt, schema, **kwargs):
         assert schema is review_questions.ReviewPlan
+        timing.record("llm", 0, cost_usd=0.002)
         return schema(scope="Khái niệm cần kiểm", bloom_level="understand",
-                      points=[review_point(text) for text in ("", "  ", "...")])
+                      points=[review_point(text) for text in ("", "  ", "...", *found)])
 
     monkeypatch.setattr(quiz_graph, "retrieve", lambda *a, **kw: [])
     monkeypatch.setattr(quiz_graph, "complete_structured", model)
@@ -400,7 +477,17 @@ def test_empty_plan_fails_before_writing_a_question(world, monkeypatch):
         run(job_id)
     with SessionLocal() as db:
         assert db.get(ReviewSet, set_id).questions == []
-        assert not db.get(Job, job_id).checkpoint
+    # A retry looks for points again and still counts the plans already paid for.
+    found.append("Ý 1")
+    monkeypatch.setattr(
+        review_questions, "generate_quiz_question",
+        lambda db, course_id, target, *a, **kw: {"question": BALANCED.model_copy(update={"stem": f"{target}?"})},
+    )
+    run(job_id)
+    with SessionLocal() as db:
+        saved = db.get(ReviewSet, set_id)
+        assert len(saved.questions) == 4
+        assert saved.cost["calls"] == 8 and saved.cost["usd"] == 0.016
 
 
 def test_failure_is_on_the_set_and_document_and_retry_resets_it(world):

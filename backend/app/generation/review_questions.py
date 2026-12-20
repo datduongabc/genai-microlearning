@@ -7,6 +7,7 @@ import unicodedata
 import uuid
 from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from typing import get_args
 
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -121,11 +122,12 @@ def _plan_concept(db, course_id, target, concepts, questions, scope, lo: Learnin
                 "application_only": point.application_only,
             })
     selected = list(points.values())[:REVIEW_QUESTIONS_PER_CONCEPT]
-    if not selected:
-        raise ValueError("Không tìm được ý có thể dùng để ôn tập khái niệm.")
+    levels = get_args(BloomLevel)
     # The saved source block keeps later questions on the same passages after a retry.
     return {
-        "scope": plan.scope.strip(), "bloom_level": plan.bloom_level, "points": selected,
+        "scope": plan.scope.strip(), "points": selected,
+        # A concept can sit below the module's level, never above it.
+        "bloom_level": min(plan.bloom_level, lo.bloom_level, key=levels.index),
         "material": material, "citations": list(dict.fromkeys(str(chunk.id) for chunk in chunks)),
     }
 
@@ -178,6 +180,11 @@ def generate_review_questions(
         records = {}
         for target in earlier:
             saved = checkpoint.get(step(target)) if checkpoint is not None else None
+            # Plan again when there is nothing to continue: the plan found no points, or a deployment
+            # fell in the middle of the run and the plan is from before plans had a level. What the
+            # first plan cost stays counted.
+            if saved is not None and not (saved["plan"]["points"] and "bloom_level" in saved["plan"]):
+                saved = None
             records[target] = saved if saved is not None else {
                 "plan": None, "states": [], "question_points": [], "slots": 0, "rebalances": 0,
             }
@@ -235,6 +242,9 @@ def generate_review_questions(
                         pending[submit(target)] = target
             if failed:
                 failed[0].result()
+            # One concept without points stays empty for the lecturer to fill in.
+            if not any(record["plan"]["points"] for record in records.values()):
+                raise ValueError("Không tìm được ý có thể dùng để ôn tập khái niệm.")
 
             by_concept = {
                 target: [_Asked(ComponentType.quiz, target, _state_in(state)) for state in record["states"]]
