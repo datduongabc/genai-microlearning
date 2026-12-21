@@ -1,0 +1,776 @@
+{
+  "packet": "192b56da-7e65-452f-af11-97d7d5f8f77f-rag_llm.json",
+  "generator": "claude-fast",
+  "calls": [
+    {
+      "stage": "prepare",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 3.167,
+      "usd": 0.00083025,
+      "input_tokens": 5535,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.711,
+      "usd": 6e-06,
+      "input_tokens": 40,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.942,
+      "usd": 0.0015985,
+      "input_tokens": 10860,
+      "output_tokens": 1025
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.667,
+      "usd": 6.9e-06,
+      "input_tokens": 46,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.708,
+      "usd": 4.5e-06,
+      "input_tokens": 30,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.774,
+      "usd": 3.45e-06,
+      "input_tokens": 23,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.72,
+      "usd": 3e-06,
+      "input_tokens": 20,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 2.503,
+      "usd": 0.0010482,
+      "input_tokens": 8527,
+      "output_tokens": 391
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 15.766,
+      "usd": 0.0032775,
+      "input_tokens": 12535,
+      "output_tokens": 4048
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 11.064,
+      "usd": 0.0025993,
+      "input_tokens": 13818,
+      "output_tokens": 2435
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 12.127,
+      "usd": 0.0015072,
+      "input_tokens": 3232,
+      "output_tokens": 2368
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 13.216,
+      "usd": 0.0020428,
+      "input_tokens": 9538,
+      "output_tokens": 2178
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 13.575,
+      "usd": 0.0022844,
+      "input_tokens": 7004,
+      "output_tokens": 3168
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 15.095,
+      "usd": 0.0024482,
+      "input_tokens": 7117,
+      "output_tokens": 3473
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 17.99,
+      "usd": 0.0027351,
+      "input_tokens": 7351,
+      "output_tokens": 4000
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 17.214,
+      "usd": 0.0025807,
+      "input_tokens": 7092,
+      "output_tokens": 3743
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.428,
+      "usd": 0.0008211,
+      "input_tokens": 5021,
+      "output_tokens": 638
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 6.934,
+      "usd": 0.0015423,
+      "input_tokens": 7268,
+      "output_tokens": 1631
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.125,
+      "usd": 0.0014692,
+      "input_tokens": 5402,
+      "output_tokens": 1858
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 15.604,
+      "usd": 0.0024639,
+      "input_tokens": 7124,
+      "output_tokens": 3503
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 10.293,
+      "usd": 0.0015961,
+      "input_tokens": 7616,
+      "output_tokens": 1669
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.052,
+      "usd": 0.0008799,
+      "input_tokens": 5099,
+      "output_tokens": 740
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 10.38,
+      "usd": 0.0019423,
+      "input_tokens": 7968,
+      "output_tokens": 2291
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 19.813,
+      "usd": 0.0029158,
+      "input_tokens": 7268,
+      "output_tokens": 4378
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 10.724,
+      "usd": 0.0018594,
+      "input_tokens": 7499,
+      "output_tokens": 2219
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.557,
+      "usd": 0.0009474,
+      "input_tokens": 5184,
+      "output_tokens": 858
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 18.746,
+      "usd": 0.0028138,
+      "input_tokens": 7803,
+      "output_tokens": 4067
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 11.666,
+      "usd": 0.0017784,
+      "input_tokens": 7989,
+      "output_tokens": 1959
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 17.402,
+      "usd": 0.00273,
+      "input_tokens": 7850,
+      "output_tokens": 3890
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.453,
+      "usd": 0.0008437,
+      "input_tokens": 5232,
+      "output_tokens": 641
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.103,
+      "usd": 0.0017421,
+      "input_tokens": 7581,
+      "output_tokens": 1968
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 18.978,
+      "usd": 0.0029152,
+      "input_tokens": 7362,
+      "output_tokens": 4358
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.851,
+      "usd": 0.0009395,
+      "input_tokens": 5395,
+      "output_tokens": 800
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 10.446,
+      "usd": 0.0016954,
+      "input_tokens": 7979,
+      "output_tokens": 1795
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 19.604,
+      "usd": 0.0031107,
+      "input_tokens": 7362,
+      "output_tokens": 4749
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.425,
+      "usd": 0.0009718,
+      "input_tokens": 5333,
+      "output_tokens": 877
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 12.04,
+      "usd": 0.0018149,
+      "input_tokens": 7969,
+      "output_tokens": 2036
+    },
+    {
+      "stage": "review",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 40.088,
+      "usd": 0.034065,
+      "input_tokens": 12350,
+      "output_tokens": 6614
+    }
+  ],
+  "jev": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "seconds": {
+    "prepare": 3.282,
+    "generate": 229.509,
+    "review": 40.105,
+    "preflight": 0.011
+  },
+  "stage": "complete",
+  "components": [
+    "content",
+    "example",
+    "explanation",
+    "practice",
+    "quiz",
+    "slides"
+  ],
+  "items": [
+    {
+      "name": "content.1",
+      "ok": true
+    },
+    {
+      "name": "content.2",
+      "ok": true
+    },
+    {
+      "name": "content.3",
+      "ok": true
+    },
+    {
+      "name": "content.4",
+      "ok": true
+    },
+    {
+      "name": "content.5",
+      "ok": true
+    },
+    {
+      "name": "content.6",
+      "ok": true
+    },
+    {
+      "name": "content.7",
+      "ok": true
+    },
+    {
+      "name": "content.8",
+      "ok": true
+    },
+    {
+      "name": "content.9",
+      "ok": true
+    },
+    {
+      "name": "content.10",
+      "ok": true
+    },
+    {
+      "name": "content.11",
+      "ok": true
+    },
+    {
+      "name": "content.12",
+      "ok": true
+    },
+    {
+      "name": "content.13",
+      "ok": true
+    },
+    {
+      "name": "content.14",
+      "ok": true
+    },
+    {
+      "name": "content.15",
+      "ok": true
+    },
+    {
+      "name": "content.16",
+      "ok": true
+    },
+    {
+      "name": "content.17",
+      "ok": true
+    },
+    {
+      "name": "content.18",
+      "ok": true
+    },
+    {
+      "name": "content.19",
+      "ok": true
+    },
+    {
+      "name": "content.20",
+      "ok": true
+    },
+    {
+      "name": "content.21",
+      "ok": true
+    },
+    {
+      "name": "content.22",
+      "ok": true
+    },
+    {
+      "name": "content.23",
+      "ok": true
+    },
+    {
+      "name": "example.1.1",
+      "ok": true
+    },
+    {
+      "name": "example.1.2",
+      "ok": true
+    },
+    {
+      "name": "example.1.3",
+      "ok": true
+    },
+    {
+      "name": "example.1.4",
+      "ok": true
+    },
+    {
+      "name": "example.1.5",
+      "ok": true
+    },
+    {
+      "name": "example.2.1",
+      "ok": true
+    },
+    {
+      "name": "example.2.2",
+      "ok": true
+    },
+    {
+      "name": "example.2.3",
+      "ok": true
+    },
+    {
+      "name": "example.2.4",
+      "ok": true
+    },
+    {
+      "name": "example.2.5",
+      "ok": false
+    },
+    {
+      "name": "example.2.6",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.explanation",
+      "ok": true
+    },
+    {
+      "name": "practice.1.answer",
+      "ok": true
+    },
+    {
+      "name": "practice.1.explanation",
+      "ok": true
+    }
+  ],
+  "content_block": false,
+  "question_blocks": 0,
+  "chapters": 12
+}

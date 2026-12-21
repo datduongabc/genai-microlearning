@@ -1,0 +1,568 @@
+{
+  "packet": "192b56da-7e65-452f-af11-97d7d5f8f77f-rag_llm.json",
+  "generator": "gemini-flash",
+  "calls": [
+    {
+      "stage": "prepare",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 4.308,
+      "usd": 0.00083025,
+      "input_tokens": 5535,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.75,
+      "usd": 6e-06,
+      "input_tokens": 40,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 8.443,
+      "usd": 0.007854,
+      "input_tokens": 5922,
+      "output_tokens": 910
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.742,
+      "usd": 6e-06,
+      "input_tokens": 40,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.674,
+      "usd": 3.6e-06,
+      "input_tokens": 24,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.753,
+      "usd": 4.95e-06,
+      "input_tokens": 33,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 5.237,
+      "usd": 0.00506775,
+      "input_tokens": 4457,
+      "output_tokens": 460
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 27.679,
+      "usd": 0.019602,
+      "input_tokens": 7681,
+      "output_tokens": 3691
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 8.002,
+      "usd": 0.009378,
+      "input_tokens": 8279,
+      "output_tokens": 845
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 12.318,
+      "usd": 0.0075195,
+      "input_tokens": 1561,
+      "output_tokens": 1693
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 24.816,
+      "usd": 0.01578375,
+      "input_tokens": 5250,
+      "output_tokens": 3159
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 15.469,
+      "usd": 0.01010325,
+      "input_tokens": 3231,
+      "output_tokens": 2048
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 17.512,
+      "usd": 0.01035075,
+      "input_tokens": 3271,
+      "output_tokens": 2106
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 22.818,
+      "usd": 0.012843,
+      "input_tokens": 3329,
+      "output_tokens": 2759
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 7.57,
+      "usd": 0.00498525,
+      "input_tokens": 2152,
+      "output_tokens": 899
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 6.685,
+      "usd": 0.00560775,
+      "input_tokens": 2207,
+      "output_tokens": 1054
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 25.926,
+      "usd": 0.016452,
+      "input_tokens": 3346,
+      "output_tokens": 3718
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 8.694,
+      "usd": 0.005718,
+      "input_tokens": 2199,
+      "output_tokens": 1085
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 8.294,
+      "usd": 0.0069765,
+      "input_tokens": 3617,
+      "output_tokens": 1137
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 7.639,
+      "usd": 0.00565875,
+      "input_tokens": 3700,
+      "output_tokens": 769
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 9.862,
+      "usd": 0.00679125,
+      "input_tokens": 2180,
+      "output_tokens": 1375
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 8.604,
+      "usd": 0.00595275,
+      "input_tokens": 3647,
+      "output_tokens": 858
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 10.216,
+      "usd": 0.0070785,
+      "input_tokens": 3538,
+      "output_tokens": 1180
+    },
+    {
+      "stage": "review",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 23.878,
+      "usd": 0.0054485,
+      "input_tokens": 23845,
+      "output_tokens": 6128
+    }
+  ],
+  "jev": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "seconds": {
+    "prepare": 4.417,
+    "generate": 144.694,
+    "review": 23.891,
+    "preflight": 0.008
+  },
+  "stage": "complete",
+  "components": [
+    "content",
+    "example",
+    "explanation",
+    "practice",
+    "quiz",
+    "slides"
+  ],
+  "items": [
+    {
+      "name": "content.1",
+      "ok": true
+    },
+    {
+      "name": "content.2",
+      "ok": true
+    },
+    {
+      "name": "content.3",
+      "ok": true
+    },
+    {
+      "name": "content.4",
+      "ok": false
+    },
+    {
+      "name": "content.5",
+      "ok": false
+    },
+    {
+      "name": "content.6",
+      "ok": false
+    },
+    {
+      "name": "content.7",
+      "ok": true
+    },
+    {
+      "name": "content.8",
+      "ok": true
+    },
+    {
+      "name": "content.9",
+      "ok": true
+    },
+    {
+      "name": "content.10",
+      "ok": true
+    },
+    {
+      "name": "content.11",
+      "ok": true
+    },
+    {
+      "name": "content.12",
+      "ok": true
+    },
+    {
+      "name": "content.13",
+      "ok": true
+    },
+    {
+      "name": "content.14",
+      "ok": true
+    },
+    {
+      "name": "content.15",
+      "ok": true
+    },
+    {
+      "name": "content.16",
+      "ok": true
+    },
+    {
+      "name": "content.17",
+      "ok": true
+    },
+    {
+      "name": "content.18",
+      "ok": true
+    },
+    {
+      "name": "content.19",
+      "ok": true
+    },
+    {
+      "name": "content.20",
+      "ok": true
+    },
+    {
+      "name": "example.1.1",
+      "ok": true
+    },
+    {
+      "name": "example.1.2",
+      "ok": true
+    },
+    {
+      "name": "example.1.3",
+      "ok": true
+    },
+    {
+      "name": "example.1.4",
+      "ok": true
+    },
+    {
+      "name": "example.1.5",
+      "ok": true
+    },
+    {
+      "name": "example.2.1",
+      "ok": true
+    },
+    {
+      "name": "example.2.2",
+      "ok": true
+    },
+    {
+      "name": "example.2.3",
+      "ok": true
+    },
+    {
+      "name": "example.2.4",
+      "ok": true
+    },
+    {
+      "name": "example.2.5",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.explanation",
+      "ok": true
+    },
+    {
+      "name": "practice.1.answer",
+      "ok": true
+    },
+    {
+      "name": "practice.1.explanation",
+      "ok": true
+    }
+  ],
+  "content_block": false,
+  "question_blocks": 0,
+  "chapters": 10
+}
