@@ -137,3 +137,12 @@ def test_review_does_not_confuse_generation_ids_with_evidence_positions():
 ])
 def test_review_only_strips_attributions_in_prose(text, expected):
     assert module_review.review_text(text) == expected
+
+
+def test_practice_preserves_state_names_in_review_payload():
+    text = "Sau ký tự đầu ở S2, ký tự sau đổi về S1 nên không thể giữ S2."
+    question = Obj(stem="Chạy chuỗi aa", choices={"options": ["S1", "S2"]},
+                   answer_key="0", position=0, explanation=text)
+    practice = Obj(type=ComponentType.practice, content={}, questions=[question])
+    result = dict(module_review.current_targets(Obj(components=[practice])))
+    assert result["practice.1.explanation"]["explanation"] == text

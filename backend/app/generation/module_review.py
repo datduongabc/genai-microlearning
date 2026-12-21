@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict
 from app.citations import citation_label
 from app.generation.fact_check import alias_family
 from app.generation.inline_citations import strip_markers
-from app.generation.quiz_references import quiz_text_for_readers, replace_in_prose
+from app.generation.quiz_references import replace_in_prose, strip_quiz_asides
 from app.generation.review_units import PROMPT, units, validate
 from app.llm.gateway import complete_structured, using_model
 from app.models import Module
@@ -33,7 +33,7 @@ _ATTRIBUTION = re.compile(r"(?i:\b(?:theo (?:nguồn )?|according to (?:source )
 def review_text(text: str) -> str:
     cleaned = replace_in_prose(_ATTRIBUTION, text, lambda m: (
         m["next"].upper() if not text[:m.start()].strip() and text[m.end():m.end()+1].isalpha() else m["next"]))
-    return quiz_text_for_readers("", [], cleaned)[2]
+    return strip_quiz_asides(cleaned).strip()
 
 
 def current_targets(module: Module):
