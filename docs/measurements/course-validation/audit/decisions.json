@@ -1,0 +1,3524 @@
+{
+  "shell-novice/q02": {
+    "status": "exact",
+    "common": [
+      [
+        "01-125",
+        "05-554"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "01-125",
+      "05-554"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-125",
+            "05-554"
+          ]
+        ],
+        "answer": "Một tệp đầu vào chứa dữ liệu thô và một tệp đầu ra để lưu thống kê đã tính",
+        "reason": "C cho biết goostats.sh là chương trình giả định xử lý các mẫu đo 300 protein; B nêu hai đối số của nó là tệp đầu vào và tệp đầu ra.",
+        "mapping": {
+          "A": "04-615",
+          "B": "05-554",
+          "C": "01-125",
+          "D": "04-675"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-125",
+            "05-554"
+          ]
+        ],
+        "answer": "Tệp đầu vào (chứa dữ liệu thô) và tệp đầu ra (lưu kết quả thống kê)",
+        "reason": "B xác định chương trình giả định xử lý mẫu đo 300 protein là goostats.sh; A nêu hai đối số của nó là tệp đầu vào và tệp đầu ra.",
+        "mapping": {
+          "A": "05-554",
+          "B": "01-125",
+          "C": "04-615",
+          "D": "04-675"
+        }
+      }
+    }
+  },
+  "shell-novice/q03": {
+    "status": "exact",
+    "common": [
+      [
+        "02-830",
+        "05-593"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "02-830",
+      "05-593"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-830",
+            "05-593"
+          ]
+        ],
+        "answer": "stats-NENE01729A.txt; mã gốc liên kết đến sổ thu mẫu (collection log)",
+        "reason": "D cho thấy vòng lặp echo tạo tên stats-NENE01729A.txt; B cho biết mã NENE01729A được dùng trong sổ thu mẫu.",
+        "mapping": {
+          "A": "05-554",
+          "B": "02-830",
+          "C": "05-641",
+          "D": "05-593"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-830",
+            "05-593"
+          ]
+        ],
+        "answer": "stats-NENE01729A.txt; sổ ghi chép thu thập mẫu (collection log)",
+        "reason": "A cho thấy vòng lặp echo in ra tên tệp kết quả stats-NENE01729A.txt; D nêu mã NENE01729A được dùng trong collection log.",
+        "mapping": {
+          "A": "05-593",
+          "B": "05-554",
+          "C": "05-641",
+          "D": "02-830"
+        }
+      }
+    }
+  },
+  "shell-novice/q05": {
+    "status": "disjoint",
+    "common": [],
+    "arms": {
+      "missing": "split"
+    },
+    "gold": [
+      "04-615",
+      "04-675"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-615"
+          ]
+        ],
+        "answer": "240 dòng",
+        "reason": "D ghi trực tiếp rằng tệp đo lúc 8 giờ sáng thứ Hai (NENE02018B.txt) có 240 dòng, ngắn hơn các tệp khác 60 dòng. A (NENE02043B dài 300 dòng) chỉ xác nhận giả thiết, không cần thiết.",
+        "mapping": {
+          "A": "04-675",
+          "B": "04-362",
+          "C": "05-593",
+          "D": "04-615"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-615",
+            "04-675"
+          ]
+        ],
+        "answer": "240 dòng",
+        "reason": "B cho biết NENE02043B.txt trong kết quả tail dài 300 dòng; C nêu tệp bất thường sáng thứ Hai ngắn hơn 60 dòng (300 - 60 = 240, khớp dòng 240 NENE02018B.txt).",
+        "mapping": {
+          "A": "05-593",
+          "B": "04-675",
+          "C": "04-615",
+          "D": "04-362"
+        }
+      }
+    }
+  },
+  "shell-novice/q06": {
+    "status": "exact",
+    "common": [
+      [
+        "05-641",
+        "05-710"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "05-641",
+      "05-710"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-641",
+            "05-710"
+          ]
+        ],
+        "answer": "Dùng less !$, lệnh này mở tệp stats-NENE01729B.txt",
+        "reason": "B cho biết tệp Nelle mở ở terminal thứ hai là stats-NENE01729B.txt; D cho biết !$ lấy từ cuối của lệnh trước, nên less !$ mở đúng tệp đó.",
+        "mapping": {
+          "A": "05-593",
+          "B": "05-641",
+          "C": "04-135",
+          "D": "05-710"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-641",
+            "05-710"
+          ]
+        ],
+        "answer": "Dùng phím tắt !$ với less (less !$), mở tệp stats-NENE01729B.txt",
+        "reason": "A nêu !$ lấy từ/đối số cuối của lệnh trước khi dùng với less; B xác định tệp Nelle mở kiểm tra ở terminal thứ hai là stats-NENE01729B.txt.",
+        "mapping": {
+          "A": "05-710",
+          "B": "05-641",
+          "C": "04-135",
+          "D": "05-593"
+        }
+      }
+    }
+  },
+  "shell-novice/q07": {
+    "status": "exact",
+    "common": [
+      [
+        "05-554",
+        "06-392"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "05-554",
+      "06-392"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-554",
+            "06-392"
+          ]
+        ],
+        "answer": "Script tên do-stats.sh; goostats.sh nhận một tệp đầu vào (dữ liệu thô) và một tệp đầu ra (thống kê)",
+        "reason": "C cho biết script bọc vòng lặp là do-stats.sh; A mô tả chức năng của hai đối số của goostats.sh.",
+        "mapping": {
+          "A": "05-554",
+          "B": "05-593",
+          "C": "06-392",
+          "D": "01-125"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-554",
+            "06-392"
+          ]
+        ],
+        "answer": "Script bọc tên là do-stats.sh; hai đối số của goostats.sh là tệp đầu vào (dữ liệu thô) và tệp đầu ra (lưu thống kê)",
+        "reason": "B nêu tên script bọc vòng lặp là do-stats.sh; A mô tả hai đối số theo chức năng của goostats.sh là tệp đầu vào và tệp đầu ra.",
+        "mapping": {
+          "A": "05-554",
+          "B": "06-392",
+          "C": "05-593",
+          "D": "01-125"
+        }
+      }
+    }
+  },
+  "shell-novice/q08": {
+    "status": "exact",
+    "common": [
+      [
+        "02-143",
+        "02-348"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "02-143",
+      "02-348"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-143",
+            "02-348"
+          ]
+        ],
+        "answer": "Dùng ls -l -h -F; ký hiệu @ chỉ một liên kết",
+        "reason": "D: kết hợp -h với -l cho kích thước dễ đọc. C: -F thêm ký hiệu phân loại, trong đó @ là liên kết. B có liệt kê các ký hiệu nhưng không nói ký hiệu nào là liên kết.",
+        "mapping": {
+          "A": "02-806",
+          "B": "02-245",
+          "C": "02-143",
+          "D": "02-348"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-143",
+            "02-348"
+          ]
+        ],
+        "answer": "Kết hợp các cờ -l, -h và -F (ví dụ ls -lhF); dấu @ chỉ liên kết (link)",
+        "reason": "C nêu -l và -h để hiển thị kích thước dễ đọc; D nêu -F để thêm ký hiệu phân loại và @ dùng để chỉ liên kết.",
+        "mapping": {
+          "A": "02-245",
+          "B": "02-806",
+          "C": "02-348",
+          "D": "02-143"
+        }
+      }
+    }
+  },
+  "shell-novice/q09": {
+    "status": "exact",
+    "common": [
+      [
+        "02-348",
+        "02-376"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "02-376",
+      "02-348"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-348",
+            "02-376"
+          ]
+        ],
+        "answer": "ls -l -h -r -t (ví dụ ls -lhrt)",
+        "reason": "C: dùng -rt thì tệp sửa gần nhất nằm cuối. B: -l kết hợp -h cho kích thước kiểu 5.3K.",
+        "mapping": {
+          "A": "04-675",
+          "B": "02-348",
+          "C": "02-376",
+          "D": "02-806"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-348",
+            "02-376"
+          ]
+        ],
+        "answer": "Kết hợp các cờ -l, -h, -r, -t (ví dụ ls -lhrt)",
+        "reason": "A xác nhận -rt đưa tệp sửa gần nhất xuống cuối; C nêu kết hợp -l và -h để hiển thị kích thước kiểu 5.3K.",
+        "mapping": {
+          "A": "02-376",
+          "B": "02-806",
+          "C": "02-348",
+          "D": "04-675"
+        }
+      }
+    }
+  },
+  "shell-novice/q13": {
+    "status": "exact",
+    "common": [
+      [
+        "03-352",
+        "03-40"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "03-40",
+      "03-352"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-352",
+            "03-40"
+          ]
+        ],
+        "answer": "exercise-data/writing/thesis/quotes.txt",
+        "reason": "B: từ shell-lesson-data chuyển vào exercise-data/writing rồi tạo thesis. D: lần đổi tên đầu tiên đổi thesis/draft.txt thành thesis/quotes.txt.",
+        "mapping": {
+          "A": "03-707",
+          "B": "03-40",
+          "C": "03-389",
+          "D": "03-352"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-352",
+            "03-40"
+          ]
+        ],
+        "answer": "exercise-data/writing/thesis/quotes.txt",
+        "reason": "B cho biết từ shell-lesson-data đi vào exercise-data/writing rồi tạo thesis; C nêu lần đổi tên đầu tiên đổi thesis/draft.txt thành thesis/quotes.txt.",
+        "mapping": {
+          "A": "03-707",
+          "B": "03-40",
+          "C": "03-352",
+          "D": "03-389"
+        }
+      }
+    }
+  },
+  "shell-novice/q14": {
+    "status": "exact",
+    "common": [
+      [
+        "03-352"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "03-352",
+      "03-389"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-352"
+          ]
+        ],
+        "answer": "Ban đầu là thesis/draft.txt; cuối cùng là quotes.txt (./quotes.txt) trong thư mục làm việc",
+        "reason": "C cho biết đường dẫn ban đầu thesis/draft.txt, việc đổi tên thành thesis/quotes.txt, và việc chuyển sang '.' mà giữ nguyên tên tệp, nên đường dẫn cuối là ./quotes.txt.",
+        "mapping": {
+          "A": "03-389",
+          "B": "03-435",
+          "C": "03-352",
+          "D": "03-486"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-352"
+          ]
+        ],
+        "answer": "Đường dẫn ban đầu là thesis/draft.txt và đường dẫn cuối cùng là quotes.txt",
+        "reason": "C trực tiếp nêu đổi tên thesis/draft.txt thành thesis/quotes.txt rồi di chuyển quotes.txt vào thư mục hiện tại (.) giữ nguyên tên tệp.",
+        "mapping": {
+          "A": "03-435",
+          "B": "03-486",
+          "C": "03-352",
+          "D": "03-389"
+        }
+      }
+    }
+  },
+  "shell-novice/q15": {
+    "status": "exact",
+    "common": [
+      [
+        "02-376",
+        "03-486"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "03-486",
+      "02-376"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-376",
+            "03-486"
+          ]
+        ],
+        "answer": "cp -r thesis thesis_backup rồi ls -rt thesis_backup",
+        "reason": "D cho tên đích mẫu thesis_backup với cp -r; A cho biết -rt đưa tệp sửa gần nhất xuống cuối.",
+        "mapping": {
+          "A": "02-376",
+          "B": "03-389",
+          "C": "03-352",
+          "D": "03-486"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-376",
+            "03-486"
+          ]
+        ],
+        "answer": "cp -r thesis thesis_backup và ls -rt thesis_backup",
+        "reason": "B cung cấp lệnh sao chép đệ quy mẫu cp -r thesis thesis_backup; C nêu cờ -rt đưa tệp sửa gần nhất xuống cuối và ls nhận tên thư mục làm đối số.",
+        "mapping": {
+          "A": "03-389",
+          "B": "03-486",
+          "C": "02-376",
+          "D": "03-352"
+        }
+      }
+    }
+  },
+  "shell-novice/q18": {
+    "status": "partial",
+    "common": [
+      [
+        "03-732",
+        "04-76"
+      ]
+    ],
+    "arms": {
+      "missing": "split"
+    },
+    "gold": [
+      "03-732",
+      "04-76"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-732",
+            "04-76"
+          ]
+        ],
+        "answer": "36 dòng (21 + 15)",
+        "reason": "D: p*.pdb chọn pentane.pdb và propane.pdb. B: bảng wc -l cho pentane 21 dòng và propane 15 dòng.",
+        "mapping": {
+          "A": "04-31",
+          "B": "04-76",
+          "C": "03-788",
+          "D": "03-732"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-732",
+            "04-31"
+          ],
+          [
+            "03-732",
+            "04-76"
+          ]
+        ],
+        "answer": "36 dòng",
+        "reason": "A xác định trong alkanes p*.pdb chọn pentane.pdb và propane.pdb; B (qua cột số dòng của wc và mô tả wc -l) hoặc C (bảng wc -l trực tiếp) đều cho 21 + 15 = 36 dòng.",
+        "mapping": {
+          "A": "03-732",
+          "B": "04-31",
+          "C": "04-76",
+          "D": "03-788"
+        }
+      }
+    }
+  },
+  "shell-novice/q19": {
+    "status": "disjoint",
+    "common": [],
+    "arms": {
+      "full": "split"
+    },
+    "gold": [
+      "03-788",
+      "04-31"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-788",
+            "04-31"
+          ]
+        ],
+        "answer": "cubane.pdb, ethane.pdb, octane.pdb; cubane.pdb có 1158 ký tự (byte)",
+        "reason": "C cho các tệp khớp ???ane.pdb; B cho kết quả wc cubane.pdb là 20 156 1158.",
+        "mapping": {
+          "A": "03-808",
+          "B": "04-31",
+          "C": "03-788",
+          "D": "05-270"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [],
+        "answer": null,
+        "reason": "A xác định ???ane.pdb khớp cubane.pdb, ethane.pdb, octane.pdb, nhưng B chỉ nêu wc đếm số ký tự (1158 characters) chứ không nêu số byte hay quy đổi ký tự sang byte.",
+        "mapping": {
+          "A": "03-788",
+          "B": "04-31",
+          "C": "03-808",
+          "D": "05-270"
+        }
+      }
+    }
+  },
+  "shell-novice/q20": {
+    "status": "exact",
+    "common": [
+      [
+        "03-732",
+        "06-243"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "03-732",
+      "06-243"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-732",
+            "06-243"
+          ]
+        ],
+        "answer": "Chênh lệch 148 dòng (163 − 15)",
+        "reason": "B: minotaur.dat có 163 dòng, propane 15 dòng, pentane 21 dòng. D: p*.pdb chọn pentane và propane, tệp ngắn hơn là propane.",
+        "mapping": {
+          "A": "04-241",
+          "B": "06-243",
+          "C": "06-203",
+          "D": "03-732"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-732",
+            "06-243"
+          ]
+        ],
+        "answer": "Chênh lệch 148 dòng (163 - 15)",
+        "reason": "A cho biết p*.pdb chọn pentane.pdb và propane.pdb; C cho kết quả sorted.sh gồm minotaur.dat (163 dòng), pentane.pdb (21 dòng) và tệp ngắn hơn propane.pdb (15 dòng).",
+        "mapping": {
+          "A": "03-732",
+          "B": "04-241",
+          "C": "06-243",
+          "D": "06-203"
+        }
+      }
+    }
+  },
+  "shell-novice/q22": {
+    "status": "partial",
+    "common": [
+      [
+        "06-203",
+        "07-594"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "07-594",
+      "06-203"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "06-141",
+            "07-594"
+          ],
+          [
+            "06-203",
+            "07-594"
+          ]
+        ],
+        "answer": "bash middle.sh writing/haiku.txt 11 2",
+        "reason": "D: haiku.txt có 11 dòng, đường dẫn từ exercise-data là ./writing/haiku.txt. A hoặc C: middle.sh nhận ba đối số theo thứ tự tệp, dòng kết thúc, số dòng.",
+        "mapping": {
+          "A": "06-141",
+          "B": "06-101",
+          "C": "06-203",
+          "D": "07-594"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "06-203",
+            "07-594"
+          ]
+        ],
+        "answer": "bash middle.sh writing/haiku.txt 11 2",
+        "reason": "D cho biết kết quả wc -l với find ghi nhận writing/haiku.txt có 11 dòng; B nêu cú pháp middle.sh dạng 3 đối số là filename end_line num_lines.",
+        "mapping": {
+          "A": "06-141",
+          "B": "06-203",
+          "C": "06-101",
+          "D": "07-594"
+        }
+      }
+    }
+  },
+  "shell-novice/q23": {
+    "status": "exact",
+    "common": [
+      [
+        "07-135",
+        "07-594"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "07-135",
+      "07-594"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "07-135",
+            "07-594"
+          ]
+        ],
+        "answer": "8 dòng (11 − 3)",
+        "reason": "A: wc kết hợp find cho haiku.txt 11 dòng. B: grep -n -w -i \"the\" khớp 3 dòng (1, 2, 6).",
+        "mapping": {
+          "A": "07-594",
+          "B": "07-135",
+          "C": "07-240",
+          "D": "07-175"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "07-135",
+            "07-594"
+          ]
+        ],
+        "answer": "8 dòng",
+        "reason": "C cho biết kết quả wc kết hợp find có 11 dòng trong haiku.txt; D cho biết grep -n -w -i khớp 3 dòng (1, 2, 6), suy ra 11 - 3 = 8 dòng không chứa từ the.",
+        "mapping": {
+          "A": "07-240",
+          "B": "07-175",
+          "C": "07-594",
+          "D": "07-135"
+        }
+      }
+    }
+  },
+  "shell-novice/q24": {
+    "status": "exact",
+    "common": [
+      [
+        "07-135",
+        "07-175"
+      ]
+    ],
+    "arms": {
+      "missing": "neither",
+      "full": "same_evidence"
+    },
+    "gold": [
+      "07-135",
+      "07-175"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "07-135",
+            "07-175"
+          ]
+        ],
+        "answer": "Dòng 1: The Tao that is seen",
+        "reason": "A: tìm đảo ngược phân biệt hoa thường có dòng 1. C: tìm không phân biệt hoa thường khớp các dòng 1, 2, 6. Giao của hai kết quả là dòng 1.",
+        "mapping": {
+          "A": "07-175",
+          "B": "07-75",
+          "C": "07-135",
+          "D": "07-100"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "07-135",
+            "07-175"
+          ]
+        ],
+        "answer": "Dòng 1: The Tao that is seen",
+        "reason": "B cho kết quả grep -n -w -i gồm các dòng 1, 2, 6; D cho kết quả grep -n -w -v gồm dòng 1 và các dòng khác không chứa 'the' chữ thường; giao nhau là dòng 1.",
+        "mapping": {
+          "A": "07-100",
+          "B": "07-135",
+          "C": "07-75",
+          "D": "07-175"
+        }
+      }
+    }
+  },
+  "shell-novice/q28": {
+    "status": "partial",
+    "common": [
+      [
+        "03-221",
+        "06-29"
+      ],
+      [
+        "06-29",
+        "06-48"
+      ]
+    ],
+    "arms": {
+      "missing": "split"
+    },
+    "gold": [
+      "03-221",
+      "06-29"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-221",
+            "06-29"
+          ],
+          [
+            "06-203",
+            "06-48"
+          ],
+          [
+            "06-29",
+            "06-48"
+          ]
+        ],
+        "answer": "nano middle.sh; ghi tệp bằng Ctrl-O (WriteOut)",
+        "reason": "C (nano middle.sh trong alkanes) hoặc D (nano middle.sh, script lấy các dòng giữa tệp) cho lệnh tạo script. A cho Ctrl-O và xác nhận middle.sh nằm trong alkanes; B cho Ctrl-O WriteOut. Riêng BD thì thiếu thông tin liên kết với alkanes.",
+        "mapping": {
+          "A": "06-48",
+          "B": "03-221",
+          "C": "06-29",
+          "D": "06-203"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-221",
+            "06-29"
+          ],
+          [
+            "06-29",
+            "06-48"
+          ]
+        ],
+        "answer": "Lệnh nano middle.sh và phím tắt Ctrl-O (Control-O / ^O)",
+        "reason": "B nêu tạo tệp middle.sh trong alkanes bằng nano middle.sh; C nêu lưu tệp bằng Ctrl-O trong nano, còn D nêu ^O WriteOut (Control-O) để ghi/lưu tệp trong nano.",
+        "mapping": {
+          "A": "06-203",
+          "B": "06-29",
+          "C": "06-48",
+          "D": "03-221"
+        }
+      }
+    }
+  },
+  "git-novice/q03": {
+    "status": "exact",
+    "common": [
+      [
+        "02-1",
+        "02-32"
+      ],
+      [
+        "02-197",
+        "02-32"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "02-1",
+      "02-32"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-1",
+            "02-32"
+          ],
+          [
+            "02-197",
+            "02-32"
+          ]
+        ],
+        "answer": "--global áp dụng cấu hình cho mọi dự án (một lần trên mỗi máy); để giữ riêng tư email, đặt user.email bằng địa chỉ no-reply của GitHub (dạng ID+username@users.noreply.github.com).",
+        "reason": "A hoặc C giải thích --global (mọi dự án/một lần mỗi máy); D nêu cách dùng email no-reply của GitHub cho user.email.",
+        "mapping": {
+          "A": "02-1",
+          "B": "02-154",
+          "C": "02-197",
+          "D": "02-32"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-1",
+            "02-32"
+          ],
+          [
+            "02-197",
+            "02-32"
+          ]
+        ],
+        "answer": "Cờ --global áp dụng cấu hình cho mọi dự án trên máy (chỉ cần đặt một lần); để giữ riêng tư email trên GitHub, đặt user.email thành địa chỉ no-reply của GitHub dạng ID+username@users.noreply.github.com.",
+        "reason": "B giải thích cấu hình toàn cục áp dụng cho mọi dự án và D nêu --global dùng để cấu hình một lần cho mỗi máy; A nêu cách dùng địa chỉ no-reply của GitHub cho user.email để giữ riêng tư.",
+        "mapping": {
+          "A": "02-32",
+          "B": "02-1",
+          "C": "02-154",
+          "D": "02-197"
+        }
+      }
+    }
+  },
+  "git-novice/q05": {
+    "status": "disjoint",
+    "common": [],
+    "arms": {
+      "missing": "split"
+    },
+    "gold": [
+      "02-107",
+      "02-140"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-107"
+          ]
+        ],
+        "answer": "Từ Git 2.28; cần cấu hình vì mặc định Git vẫn tạo nhánh master, trong khi các dịch vụ đám mây dùng main và cộng đồng chuyển sang ngôn ngữ bao hàm hơn.",
+        "reason": "A nêu Git 2.28+ hỗ trợ init.defaultBranch, việc đặt main để khớp với dịch vụ đám mây, và mặc định master mang hàm ý phân biệt; C chỉ bổ sung, không nêu rõ mốc phiên bản cho cấu hình toàn cục.",
+        "mapping": {
+          "A": "02-107",
+          "B": "03-1",
+          "C": "02-140",
+          "D": "03-72"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-107",
+            "02-140"
+          ]
+        ],
+        "answer": "Từ Git 2.28+ có thể đặt nhánh mặc định là main bằng init.defaultBranch; cần cấu hình thủ công vì đa số dịch vụ lưu trữ mã nguồn (như GitHub, GitLab) đã chuyển sang nhánh mặc định main trong khi Git vẫn mặc định tạo nhánh master.",
+        "reason": "B nêu Git 2.28+ hỗ trợ cấu hình init.defaultBranch thành main và Git mặc định tạo master; A nêu các dịch vụ lưu trữ đã chuyển sang main còn Git chưa đổi nên kho cục bộ phải cấu hình thủ công.",
+        "mapping": {
+          "A": "02-140",
+          "B": "02-107",
+          "C": "03-1",
+          "D": "03-72"
+        }
+      }
+    }
+  },
+  "git-novice/q07": {
+    "status": "disjoint",
+    "common": [],
+    "arms": {
+      "missing": "different_evidence"
+    },
+    "gold": [
+      "03-1",
+      "03-47"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-47"
+          ]
+        ],
+        "answer": "Tạo thư mục ẩn .git, xem bằng ls -a; nếu xóa nó sẽ mất lịch sử dự án.",
+        "reason": "C nêu đủ cả ba ý: .git, lệnh ls -a và việc mất lịch sử; A thiếu cách xem thư mục ẩn.",
+        "mapping": {
+          "A": "03-161",
+          "B": "03-1",
+          "C": "03-47",
+          "D": "03-127"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-1",
+            "03-47"
+          ],
+          [
+            "03-161",
+            "03-47"
+          ]
+        ],
+        "answer": "Lệnh git init tạo thư mục ẩn .git, có thể nhìn thấy bằng lệnh ls -a, và nếu xóa thư mục này thì sẽ mất toàn bộ lịch sử dự án.",
+        "reason": "B nêu thư mục ẩn .git được tạo trong thư mục dự án, cách xem bằng ls -a và hậu quả mất lịch sử khi xóa; C hoặc D liên kết việc khởi tạo kho bằng git init với thư mục dự án và thư mục .git.",
+        "mapping": {
+          "A": "03-127",
+          "B": "03-47",
+          "C": "03-1",
+          "D": "03-161"
+        }
+      }
+    }
+  },
+  "git-novice/q11": {
+    "status": "exact",
+    "common": [
+      [
+        "04-212"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "04-152",
+      "04-212"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-212"
+          ]
+        ],
+        "answer": "git commit in mã ngắn (vd. f22b25e), git log hiện mã đầy đủ bắt đầu bằng cùng các ký tự đó; git log liệt kê theo thứ tự thời gian đảo ngược (mới nhất trước).",
+        "reason": "C nêu mã đầy đủ so với mã ngắn của git commit và thứ tự đảo ngược thời gian; D chỉ minh họa mã ngắn.",
+        "mapping": {
+          "A": "04-545",
+          "B": "05-546",
+          "C": "04-212",
+          "D": "04-152"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-212"
+          ]
+        ],
+        "answer": "git commit in mã định danh rút gọn còn git log in mã định danh đầy đủ (bắt đầu bằng các ký tự giống mã rút gọn); git log sắp xếp lịch sử theo thứ tự thời gian đảo ngược.",
+        "reason": "A nêu trực tiếp git log liệt kê commit theo thứ tự thời gian đảo ngược và hiển thị mã đầy đủ có phần đầu trùng với mã rút gọn mà git commit in ra.",
+        "mapping": {
+          "A": "04-212",
+          "B": "05-546",
+          "C": "04-152",
+          "D": "04-545"
+        }
+      }
+    }
+  },
+  "git-novice/q14": {
+    "status": "exact",
+    "common": [
+      [
+        "04-498",
+        "04-545"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "04-498",
+      "04-545"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-498",
+            "04-545"
+          ]
+        ],
+        "answer": "Git dùng trình phân trang (pager); tìm kiếm bằng / rồi gõ từ khóa, N để chuyển kết quả; giới hạn bằng git log -N (vd. -1) hoặc dùng --oneline.",
+        "reason": "C nói khi log dài Git dùng pager; A nêu cách tìm kiếm (/, N) và giới hạn số commit (-N).",
+        "mapping": {
+          "A": "04-545",
+          "B": "05-507",
+          "C": "04-498",
+          "D": "05-546"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-498",
+            "04-545"
+          ]
+        ],
+        "answer": "Khi đầu ra git log quá dài, Git dùng trình phân trang (pager); có thể tìm kiếm trong pager bằng phím / kèm từ khóa (dùng N để chuyển kết quả) và giới hạn số commit bằng tùy chọn -N (ví dụ git log -1).",
+        "reason": "B giải thích Git dùng pager khi đầu ra git log vượt quá màn hình; D hướng dẫn tìm kiếm trong pager bằng / và giới hạn số commit bằng -N.",
+        "mapping": {
+          "A": "05-546",
+          "B": "04-498",
+          "C": "05-507",
+          "D": "04-545"
+        }
+      }
+    }
+  },
+  "git-novice/q17": {
+    "status": "exact",
+    "common": [
+      [
+        "05-94"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "05-1",
+      "05-94"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-94"
+          ]
+        ],
+        "answer": "HEAD chỉ commit gần nhất; git show HEAD~2 hiện thay đổi tại commit đó kèm thông điệp, còn git diff HEAD~2 hiện khác biệt giữa commit đó và thư mục làm việc.",
+        "reason": "D nêu HEAD là đầu mới nhất của chuỗi commit và so sánh show với diff; A chỉ nói về HEAD, B chỉ có diff.",
+        "mapping": {
+          "A": "05-1",
+          "B": "05-37",
+          "C": "05-546",
+          "D": "05-94"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-94"
+          ]
+        ],
+        "answer": "HEAD chỉ commit gần nhất; git show HEAD~2 hiển thị các thay đổi tại commit cũ đó kèm thông điệp commit, còn git diff HEAD~2 hiển thị sự khác biệt giữa commit đó với thư mục làm việc hiện tại.",
+        "reason": "B vừa giải thích HEAD là đầu gần nhất của chuỗi commit, vừa phân biệt trực tiếp kết quả của git show HEAD~2 với git diff.",
+        "mapping": {
+          "A": "05-1",
+          "B": "05-94",
+          "C": "05-37",
+          "D": "05-546"
+        }
+      }
+    }
+  },
+  "git-novice/q18": {
+    "status": "exact",
+    "common": [
+      [
+        "05-128",
+        "05-181"
+      ],
+      [
+        "05-128",
+        "05-300"
+      ],
+      [
+        "05-128",
+        "05-329"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "05-128",
+      "05-181"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-128",
+            "05-181"
+          ],
+          [
+            "05-128",
+            "05-300"
+          ],
+          [
+            "05-128",
+            "05-329"
+          ]
+        ],
+        "answer": "Dài 40 ký tự, thường viết tắt 7 ký tự; dùng cờ -s với git restore.",
+        "reason": "D nêu 40 ký tự và thường dùng 7 ký tự; cờ -s kèm mã commit có trong A, B hoặc C.",
+        "mapping": {
+          "A": "05-329",
+          "B": "05-181",
+          "C": "05-300",
+          "D": "05-128"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-128",
+            "05-181"
+          ],
+          [
+            "05-128",
+            "05-300"
+          ],
+          [
+            "05-128",
+            "05-329"
+          ]
+        ],
+        "answer": "Mã định danh commit đầy đủ dài 40 ký tự, thường viết tắt còn 7 ký tự đầu, và dùng cờ -s với git restore để khôi phục theo mã commit.",
+        "reason": "A nêu mã commit đầy đủ dài 40 ký tự và thường rút gọn còn 7 ký tự; B, C hoặc D đều cho thấy cờ -s đi kèm git restore để khôi phục theo mã commit.",
+        "mapping": {
+          "A": "05-128",
+          "B": "05-181",
+          "C": "05-329",
+          "D": "05-300"
+        }
+      }
+    }
+  },
+  "git-novice/q19": {
+    "status": "exact",
+    "common": [
+      [
+        "05-329"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "05-224",
+      "05-329"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-329"
+          ]
+        ],
+        "answer": "Truyền dấu chấm (git restore .); restore đưa các tệp chưa commit trong kho cục bộ về trạng thái trước, còn revert tạo commit mới đảo ngược các thay đổi đã commit ở kho cục bộ và kho dự án.",
+        "reason": "D nêu đủ git restore . và sự khác biệt với git revert; B chỉ nói dấu chấm nghĩa là mọi tệp.",
+        "mapping": {
+          "A": "05-181",
+          "B": "05-224",
+          "C": "05-356",
+          "D": "05-329"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-329"
+          ]
+        ],
+        "answer": "Cần truyền tham số dấu chấm (.) như git restore . để khôi phục tất cả tệp; git restore đưa các tệp chưa commit ở kho cục bộ về trạng thái cũ, còn git revert tạo commit mới để đảo ngược thay đổi đã commit trong kho cục bộ và kho dự án.",
+        "reason": "C nêu rõ lệnh git restore . để khôi phục mọi tệp và giải thích trực tiếp sự khác nhau giữa git restore với git revert.",
+        "mapping": {
+          "A": "05-224",
+          "B": "05-181",
+          "C": "05-329",
+          "D": "05-356"
+        }
+      }
+    }
+  },
+  "git-novice/q21": {
+    "status": "disjoint",
+    "common": [],
+    "arms": {
+      "missing": "split"
+    },
+    "gold": [
+      "05-507",
+      "05-546"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-546"
+          ]
+        ],
+        "answer": "Dùng git log --patch guacamole.md để xem thông điệp commit kèm khác biệt của từng commit cho riêng tệp đó.",
+        "reason": "D đưa ra lệnh log --patch cho một tệp, hiện cả thông điệp và diff; A chỉ có git log guacamole.md, chưa có chi tiết thay đổi.",
+        "mapping": {
+          "A": "05-507",
+          "B": "05-128",
+          "C": "05-37",
+          "D": "05-546"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-507",
+            "05-546"
+          ]
+        ],
+        "answer": "Dùng lệnh git log --patch guacamole.md để chỉ xem lịch sử của tệp guacamole.md kèm thông điệp commit và chi tiết thay đổi của từng commit.",
+        "reason": "C nêu cách thêm tên tệp guacamole.md vào git log để thu hẹp lịch sử vào một tệp khi dự án có nhiều tệp và thông điệp mơ hồ; B cung cấp lệnh git log --patch guacamole.md để xem cả thông điệp và chi tiết thay đổi.",
+        "mapping": {
+          "A": "05-37",
+          "B": "05-546",
+          "C": "05-507",
+          "D": "05-128"
+        }
+      }
+    }
+  },
+  "git-novice/q23": {
+    "status": "exact",
+    "common": [
+      [
+        "06-316"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "06-203",
+      "06-316"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "06-316"
+          ]
+        ],
+        "answer": "**/*.csv bỏ qua mọi tệp .csv ở bất kỳ vị trí nào trong cây thư mục; thêm !*.csv sau *.csv sẽ phủ định quy tắc trước, nên không tệp .csv nào bị bỏ qua và tất cả đều được theo dõi.",
+        "reason": "A giải thích cả hai ý.",
+        "mapping": {
+          "A": "06-316",
+          "B": "06-54",
+          "C": "06-203",
+          "D": "06-254"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "06-316"
+          ]
+        ],
+        "answer": "Quy tắc **/*.csv bỏ qua mọi tệp .csv ở bất kỳ vị trí nào trong cây thư mục; thêm !*.csv ngay sau *.csv sẽ phủ định quy tắc bỏ qua trước đó nên không tệp .csv nào bị bỏ qua và tất cả đều được theo dõi.",
+        "reason": "A giải thích trực tiếp tác dụng của **/*.csv và kết quả khi đặt !*.csv ngay sau *.csv.",
+        "mapping": {
+          "A": "06-316",
+          "B": "06-203",
+          "C": "06-54",
+          "D": "06-254"
+        }
+      }
+    }
+  },
+  "git-novice/q30": {
+    "status": "partial",
+    "common": [
+      [
+        "07-404",
+        "07-468"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "07-404",
+      "07-468"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "07-404",
+            "07-468"
+          ]
+        ],
+        "answer": "commit chỉ cập nhật kho cục bộ; push gửi thay đổi cục bộ lên kho từ xa; pull tải thay đổi từ kho từ xa về kho cục bộ.",
+        "reason": "A phân biệt push với commit; B giải thích pull tải thay đổi từ kho từ xa về.",
+        "mapping": {
+          "A": "07-468",
+          "B": "07-404",
+          "C": "14-114",
+          "D": "09-93"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "07-404",
+            "07-468"
+          ],
+          [
+            "07-468",
+            "09-93"
+          ]
+        ],
+        "answer": "git commit chỉ cập nhật kho cục bộ, git push đẩy các thay đổi cục bộ lên để cập nhật kho từ xa, còn git pull tải và tích hợp các thay đổi từ kho từ xa về kho cục bộ.",
+        "reason": "D nêu rõ khác biệt giữa git commit (chỉ cập nhật kho cục bộ) và git push (cập nhật kho từ xa bằng thay đổi cục bộ); A hoặc B bổ sung vai trò của git pull là tải hoặc tích hợp thay đổi từ kho từ xa về kho cục bộ.",
+        "mapping": {
+          "A": "07-404",
+          "B": "09-93",
+          "C": "14-114",
+          "D": "07-468"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q02": {
+    "status": "exact",
+    "common": [
+      [
+        "01-123",
+        "01-98"
+      ],
+      [
+        "07-357"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "01-98",
+      "01-123"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-123",
+            "01-98"
+          ],
+          [
+            "07-357"
+          ]
+        ],
+        "answer": "Địa điểm DR-1, ngày 1932-03-22",
+        "reason": "B tự đủ: dòng rad 11.25 nằm ở DR-1, ngày 1932-03-22. Hoặc A cho biết số đo 11.25 thuộc lần đo 844, còn D cho biết lần 844 ở DR-1 vào ngày 1932-03-22. C có số 11.25 ở DR-1 nhưng không có ngày.",
+        "mapping": {
+          "A": "01-123",
+          "B": "07-357",
+          "C": "07-231",
+          "D": "01-98"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-123",
+            "01-98"
+          ],
+          [
+            "07-357"
+          ]
+        ],
+        "answer": "Tại địa điểm DR-1 vào ngày 1932-03-22.",
+        "reason": "D cho trực tiếp bản ghi bức xạ 11.25 thuộc DR-1 ngày 1932-03-22; hoặc A cho rad 11.25 có taken=844 kết hợp C cho Visited id=844 thuộc DR-1 ngày 1932-03-22.",
+        "mapping": {
+          "A": "01-123",
+          "B": "07-231",
+          "C": "01-98",
+          "D": "07-357"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q03": {
+    "status": "partial",
+    "common": [
+      [
+        "01-123",
+        "01-98"
+      ],
+      [
+        "07-357"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "01-98",
+      "01-123"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-123",
+            "01-98"
+          ],
+          [
+            "07-357"
+          ]
+        ],
+        "answer": "3 số đo",
+        "reason": "A liệt kê đúng 3 dòng của MSK-4. Hoặc D cho biết lần đo 837 thuộc MSK-4, còn C có 3 số đo của lần 837 (lake rad, lake sal, roe sal). B chỉ là phép nối Site–Visited, không có số đo.",
+        "mapping": {
+          "A": "07-357",
+          "B": "07-32",
+          "C": "01-123",
+          "D": "01-98"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-123",
+            "01-98"
+          ],
+          [
+            "01-123",
+            "07-32"
+          ],
+          [
+            "07-357"
+          ]
+        ],
+        "answer": "3 số đo.",
+        "reason": "A liệt kê trực tiếp 3 số đo tại MSK-4; hoặc B cho 3 số đo có taken=837 kết hợp với C hoặc D (đều cho thấy MSK-4 chỉ có duy nhất mã thăm id=837).",
+        "mapping": {
+          "A": "07-357",
+          "B": "01-123",
+          "C": "07-32",
+          "D": "01-98"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q06": {
+    "status": "partial",
+    "common": [
+      [
+        "04-80"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "03-265",
+      "04-80"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-265"
+          ],
+          [
+            "04-148"
+          ],
+          [
+            "04-80"
+          ]
+        ],
+        "answer": "Của roe (Valentina Roerich): 41.6 và 22.5; chia 100 còn 0.416 và 0.225",
+        "reason": "A cho biết hai số đo ngoài khoảng là 41.6 và 22.5 của roe, chia 100 bằng phép tính. D và B có các số đo của Roerich đã chia 100 (0.416, 0.225), nhân ngược lại ra 41.6 và 22.5, nằm ngoài 0–1. Câu hỏi đã nói có đúng hai số đo như vậy. C chỉ có 22.5.",
+        "mapping": {
+          "A": "03-265",
+          "B": "04-148",
+          "C": "07-357",
+          "D": "04-80"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-265",
+            "04-148"
+          ],
+          [
+            "03-265",
+            "07-357"
+          ],
+          [
+            "04-80"
+          ]
+        ],
+        "answer": "Của Valentina Roerich; sau khi chia 100 là 0.416 và 0.225.",
+        "reason": "A cho trực tiếp Valentina Roerich (roe) có hai số đo độ mặn sau khi chia 100 là 0.416 và 0.225 (tức 41.6 và 22.5 nằm ngoài 0–1); hoặc D xác định hai số đo ngoài 0–1 là 41.6 và 22.5 của roe (chia 100 được 0.416 và 0.225) kết hợp B hoặc C để xác định roe là Valentina Roerich.",
+        "mapping": {
+          "A": "04-80",
+          "B": "07-357",
+          "C": "04-148",
+          "D": "03-265"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q09": {
+    "status": "exact",
+    "common": [
+      [
+        "01-123",
+        "07-71"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "07-71",
+      "01-123"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-123",
+            "07-71"
+          ]
+        ],
+        "answer": "63 bản ghi, 7 trường",
+        "reason": "A cho biết JOIN là tích chéo và Site có 3 bản ghi, 3 trường. C cho biết bảng Survey có 21 dòng, 4 trường. Vậy 3×21=63 bản ghi và 3+4=7 trường.",
+        "mapping": {
+          "A": "07-71",
+          "B": "07-285",
+          "C": "01-123",
+          "D": "07-153"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-123",
+            "07-71"
+          ]
+        ],
+        "answer": "63 bản ghi và 7 trường.",
+        "reason": "D nêu quy tắc JOIN tích Descartes và cho biết Site có 3 bản ghi, 3 trường; A cho bảng Survey đầy đủ có 21 bản ghi, 4 trường, suy ra 3×21=63 bản ghi và 3+4=7 trường.",
+        "mapping": {
+          "A": "01-123",
+          "B": "07-285",
+          "C": "07-153",
+          "D": "07-71"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q10": {
+    "status": "exact",
+    "common": [
+      [
+        "01-67",
+        "07-196"
+      ],
+      [
+        "07-196",
+        "07-231"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "07-196",
+      "01-67"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-67",
+            "07-196"
+          ],
+          [
+            "07-196",
+            "07-231"
+          ]
+        ],
+        "answer": "Khóa chính là Person.id; Anderson Lake có id 'lake'",
+        "reason": "B nói rõ Person.id là khóa chính. C hoặc D cho biết Anderson Lake có id là lake. D chỉ gọi id là 'định danh duy nhất', không gọi là khóa chính.",
+        "mapping": {
+          "A": "01-252",
+          "B": "07-196",
+          "C": "07-231",
+          "D": "01-67"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-67",
+            "07-196"
+          ],
+          [
+            "07-196",
+            "07-231"
+          ]
+        ],
+        "answer": "Khóa chính là Person.id (cột id); giá trị khóa của Anderson Lake là lake.",
+        "reason": "D khẳng định Person.id là khóa chính của bảng Person; B hoặc C đều cung cấp bảng Person cho thấy id của Anderson Lake là lake.",
+        "mapping": {
+          "A": "01-252",
+          "B": "01-67",
+          "C": "07-231",
+          "D": "07-196"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q13": {
+    "status": "exact",
+    "common": [
+      [
+        "01-392",
+        "03-177"
+      ],
+      [
+        "01-98",
+        "03-177"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "03-177",
+      "01-98"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-392",
+            "03-177"
+          ],
+          [
+            "01-98",
+            "03-177"
+          ]
+        ],
+        "answer": "DR-1 và DR-3",
+        "reason": "D giải thích LIKE với % là ký tự đại diện, khớp tên bắt đầu bằng DR. A hoặc C cho danh sách tên trong Site: DR-1, DR-3, MSK-4. D một mình chỉ áp dụng trên bảng Visited.",
+        "mapping": {
+          "A": "01-98",
+          "B": "07-231",
+          "C": "01-392",
+          "D": "03-177"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-392",
+            "03-177"
+          ],
+          [
+            "01-98",
+            "03-177"
+          ]
+        ],
+        "answer": "DR-1 và DR-3.",
+        "reason": "B giải thích điều kiện LIKE 'DR%' khớp các tên địa điểm bắt đầu bằng DR; A hoặc D đều liệt kê đầy đủ cột name của bảng Site (DR-1, DR-3, MSK-4), suy ra kết quả là DR-1 và DR-3.",
+        "mapping": {
+          "A": "01-98",
+          "B": "03-177",
+          "C": "07-231",
+          "D": "01-392"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q14": {
+    "status": "partial",
+    "common": [
+      [
+        "04-183"
+      ]
+    ],
+    "arms": {
+      "missing": "different_evidence"
+    },
+    "gold": [
+      "04-183",
+      "01-98"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-98",
+            "04-197"
+          ],
+          [
+            "04-183"
+          ],
+          [
+            "04-197",
+            "07-32"
+          ]
+        ],
+        "answer": "4",
+        "reason": "B định nghĩa instr trả về vị trí đầu tiên, đếm từ 1, và B có nhắc MSK-4. Vậy '-' trong 'MSK-4' ở vị trí 4. Hoặc C cho thấy instr trả về vị trí của '-' (bằng 3 với DR-x, tức đếm từ 1), kèm A hoặc D cung cấp tên MSK-4.",
+        "mapping": {
+          "A": "07-32",
+          "B": "04-183",
+          "C": "04-197",
+          "D": "01-98"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-183"
+          ],
+          [
+            "04-197"
+          ]
+        ],
+        "answer": "4.",
+        "reason": "D định nghĩa instr(X, Y) trả về chỉ số bắt đầu từ 1 của lần xuất hiện đầu tiên của Y trong X (nên '-' ở vị trí 4 trong MSK-4); B cũng cho biết instr trả về vị trí ký tự '-' với chỉ số từ 1 (qua ví dụ substr(site,1,1) và kết quả 'MSK').",
+        "mapping": {
+          "A": "07-32",
+          "B": "04-197",
+          "C": "01-98",
+          "D": "04-183"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q19": {
+    "status": "exact",
+    "common": [
+      [
+        "05-102"
+      ],
+      [
+        "05-33"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "05-33",
+      "06-46"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-102"
+          ],
+          [
+            "05-33"
+          ]
+        ],
+        "answer": "Sớm nhất là 1927-02-08; bản ghi 752 không có ngày",
+        "reason": "A có toàn bộ bảng Visited: 752 bị null, ngày nhỏ nhất là 1927-02-08. D cũng tự đủ: IS NULL trả về 752, còn danh sách IS NOT NULL bắt đầu từ 1927-02-08. B chỉ có ngày nhỏ nhất. C không cho biết bản ghi nào bị null.",
+        "mapping": {
+          "A": "05-33",
+          "B": "06-46",
+          "C": "05-197",
+          "D": "05-102"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-102"
+          ],
+          [
+            "05-33"
+          ]
+        ],
+        "answer": "Ngày thăm sớm nhất là 1927-02-08; bản ghi không có ngày là id=752 (DR-3).",
+        "reason": "A chứa cả truy vấn IS NULL (cho id=752, DR-3) và toàn bộ 7 bản ghi IS NOT NULL (ngày sớm nhất 1927-02-08); B chứa toàn bộ 8 bản ghi bảng Visited, chỉ rõ #752 có ngày null và ngày nhỏ nhất là 1927-02-08.",
+        "mapping": {
+          "A": "05-102",
+          "B": "05-33",
+          "C": "05-197",
+          "D": "06-46"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q21": {
+    "status": "partial",
+    "common": [
+      [
+        "02-234"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "02-135",
+      "02-234"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-234"
+          ]
+        ],
+        "answer": "Valentina Roerich",
+        "reason": "D sắp xếp theo họ tăng dần, Roerich đứng cuối, nên khi giảm dần thì Roerich đứng đầu. A và C chỉ sắp theo id, muốn dùng thì phải tự biết thứ tự chữ cái.",
+        "mapping": {
+          "A": "02-111",
+          "B": "02-163",
+          "C": "02-135",
+          "D": "02-234"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-111"
+          ],
+          [
+            "02-135"
+          ],
+          [
+            "02-234"
+          ]
+        ],
+        "answer": "Valentina Roerich.",
+        "reason": "Cả A, B và D đều liệt kê đầy đủ 5 nhà khoa học trong bảng Person cùng cột họ (Danforth, Dyer, Lake, Pabodie, Roerich), nên sắp xếp theo họ giảm dần thì Valentina Roerich đứng đầu.",
+        "mapping": {
+          "A": "02-135",
+          "B": "02-234",
+          "C": "02-163",
+          "D": "02-111"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q22": {
+    "status": "exact",
+    "common": [
+      [
+        "04-80",
+        "08-57"
+      ],
+      [
+        "06-239",
+        "08-57"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "08-57",
+      "06-239"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-80",
+            "08-57"
+          ],
+          [
+            "06-239",
+            "08-57"
+          ]
+        ],
+        "answer": "32.05; khó diễn giải vì đơn vị không được lưu, số đo của bà lớn hơn người khác nhiều bậc",
+        "reason": "A cho trung bình độ mặn của roe là 32.05. Hoặc tính từ D: (41.6+22.5)/2 = 32.05. C giải thích vì sao khó diễn giải: không lưu đơn vị nên không rõ là ppm/ppt hay thật sự có bất thường.",
+        "mapping": {
+          "A": "06-239",
+          "B": "07-357",
+          "C": "08-57",
+          "D": "04-80"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-80",
+            "08-57"
+          ],
+          [
+            "06-239",
+            "08-57"
+          ]
+        ],
+        "answer": "Trung bình độ mặn là 32.05; khó diễn giải vì cơ sở dữ liệu không lưu rõ đơn vị đo nên không rõ do khác đơn vị hay do dị thường độ mặn năm 1932.",
+        "reason": "B giải thích lý do khó diễn giải do thiếu đơn vị đo; D cho trực tiếp trung bình độ mặn của roe là 32.05 (khớp mức cao bất thường của Roerich trong B), còn C cho hai giá trị sau chia 100 của Valentina Roerich là 0.416 và 0.225, suy ra gốc là 41.6 và 22.5 với trung bình 32.05.",
+        "mapping": {
+          "A": "07-357",
+          "B": "08-57",
+          "C": "04-80",
+          "D": "06-239"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q23": {
+    "status": "exact",
+    "common": [
+      [
+        "09-123"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "09-123",
+      "01-98"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "09-123"
+          ]
+        ],
+        "answer": "Từ (-48.87, -123.40) sửa thành (-47.87, -122.40), tức mỗi tọa độ tăng 1",
+        "reason": "C có cả lệnh INSERT ban đầu lẫn lệnh UPDATE của MSK-4.",
+        "mapping": {
+          "A": "07-99",
+          "B": "07-357",
+          "C": "09-123",
+          "D": "01-98"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "09-123"
+          ]
+        ],
+        "answer": "Tăng cả vĩ độ (lat) và kinh độ (long) thêm 1: lat từ -48.87 thành -47.87 và long từ -123.40 thành -122.40.",
+        "reason": "A chứa cả lệnh INSERT giá trị ban đầu của MSK-4 (-48.87, -123.40) lẫn lệnh UPDATE sửa thành (-47.87, -122.40).",
+        "mapping": {
+          "A": "09-123",
+          "B": "07-99",
+          "C": "07-357",
+          "D": "01-98"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q27": {
+    "status": "exact",
+    "common": [
+      [
+        "01-67",
+        "02-202"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "02-202",
+      "01-67"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-67",
+            "02-202"
+          ]
+        ],
+        "answer": "Frank Pabodie (pb) và Anderson Lake (lake)",
+        "reason": "A cho thấy temp được đo bởi pb, lake và một người null. C ánh xạ pb thành Frank Pabodie, lake thành Anderson Lake. D bị thiếu lần đo temp của lake (bản ghi 752 không có ngày).",
+        "mapping": {
+          "A": "02-202",
+          "B": "01-98",
+          "C": "01-67",
+          "D": "07-357"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-67",
+            "02-202"
+          ]
+        ],
+        "answer": "Frank Pabodie và Anderson Lake.",
+        "reason": "C liệt kê đầy đủ các mã person đo nhiệt độ (temp) gồm pb, lake và -null-; D cung cấp bảng Person ánh xạ pb là Frank Pabodie và lake là Anderson Lake (A bị thiếu bản ghi của Lake do ngày null).",
+        "mapping": {
+          "A": "07-357",
+          "B": "01-98",
+          "C": "02-202",
+          "D": "01-67"
+        }
+      }
+    }
+  },
+  "sql-novice-survey/q30": {
+    "status": "exact",
+    "common": [
+      [
+        "07-231"
+      ],
+      [
+        "07-357"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "04-1",
+      "07-231"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "07-231"
+          ],
+          [
+            "07-357"
+          ]
+        ],
+        "answer": "10.311; 8.19; 11.8125",
+        "reason": "A liệt kê các số đo bức xạ tại DR-1: 9.82, 7.8, 11.25; nhân 1.05 ra kết quả. B cũng có đúng ba dòng rad của DR-1. D có các giá trị đã nhân 1.05 nhưng không cho biết thuộc địa điểm nào.",
+        "mapping": {
+          "A": "07-231",
+          "B": "07-357",
+          "C": "01-98",
+          "D": "04-1"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "07-231"
+          ],
+          [
+            "07-357"
+          ]
+        ],
+        "answer": "10.311, 8.19 và 11.8125.",
+        "reason": "A liệt kê trực tiếp tất cả các số đo bức xạ tại DR-1 (9.82, 7.8, 11.25) và D cũng liệt kê đầy đủ 3 số đo rad của DR-1 này; nhân mỗi giá trị với 1.05 cho 10.311, 8.19 và 11.8125.",
+        "mapping": {
+          "A": "07-231",
+          "B": "01-98",
+          "C": "04-1",
+          "D": "07-357"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q01": {
+    "status": "exact",
+    "common": [
+      [
+        "01-123"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "01-42",
+      "01-123"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-123"
+          ]
+        ],
+        "answer": "type(weight_kg) trả về <class 'float'>. weight_kg không đổi và vẫn là 60.3; lệnh print chỉ in ra 132.66.",
+        "reason": "B cho thấy type(60.3) là float, lệnh in 'weight in pounds' ra 132.66, và nói rõ lệnh đó không làm đổi weight_kg (print(weight_kg) vẫn là 60.3).",
+        "mapping": {
+          "A": "01-42",
+          "B": "01-123",
+          "C": "01-263",
+          "D": "01-292"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-123"
+          ]
+        ],
+        "answer": "type(weight_kg) trả về <class 'float'> và weight_kg không đổi, vẫn là 60.3.",
+        "reason": "C cho thấy weight_kg là 60.3, type(60.3) trả về <class 'float'>, và lệnh print('weight in pounds:', 2.2 * weight_kg) không làm thay đổi giá trị của weight_kg.",
+        "mapping": {
+          "A": "01-263",
+          "B": "01-42",
+          "C": "01-123",
+          "D": "01-292"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q02": {
+    "status": "disjoint",
+    "common": [],
+    "arms": {
+      "missing": "split"
+    },
+    "gold": [
+      "01-80",
+      "02-289"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-289"
+          ]
+        ],
+        "answer": "Dấu ngoặc () báo cho Python thực thi hàm. Hàm không nhận đối số như time.ctime() vẫn cần () để chạy.",
+        "reason": "B nói rõ hàm không nhận đối số vẫn cần () để Python thực hiện việc gì đó, và lấy ví dụ time.ctime(). C nói thiếu ngoặc thì hàm không chạy, nhưng không nhắc đến hàm không có đối số.",
+        "mapping": {
+          "A": "01-183",
+          "B": "02-289",
+          "C": "01-80",
+          "D": "10-255"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-80",
+            "02-289"
+          ]
+        ],
+        "answer": "Dấu ngoặc đơn () dùng để thực thi (gọi) hàm và truyền giá trị/biến vào hàm nếu có; nếu bỏ đi hàm sẽ không chạy, nên kể cả hàm không nhận đối số như time.ctime() vẫn cần () để yêu cầu Python thực hiện hàm.",
+        "reason": "B nêu vai trò chung của () khi gọi hàm (thực thi hàm và chứa đối số truyền vào), còn D nêu trường hợp hàm không nhận đối số như time.ctime() vẫn cần () để Python thực thi.",
+        "mapping": {
+          "A": "01-183",
+          "B": "01-80",
+          "C": "10-255",
+          "D": "02-289"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q03": {
+    "status": "exact",
+    "common": [
+      [
+        "02-335"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "01-183",
+      "02-335"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-335"
+          ]
+        ],
+        "answer": "Gõ tên hàm kèm dấu chấm hỏi, ví dụ numpy.cumprod?, IPython sẽ hiện phần giải thích, tương đương help(). Gõ tên rồi dấu chấm và nhấn Tab sẽ liệt kê các hàm.",
+        "reason": "C mô tả cách dùng dấu ? trong IPython/Jupyter và nói nó giống help(). A, B, D chỉ nói về help().",
+        "mapping": {
+          "A": "01-123",
+          "B": "08-388",
+          "C": "02-335",
+          "D": "01-183"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-335"
+          ]
+        ],
+        "answer": "Có thể dùng tính năng hoàn thành bằng phím Tab sau dấu chấm (ví dụ numpy. + Tab) để xem danh sách hàm/thuộc tính, rồi thêm dấu hỏi chấm sau tên hàm (ví dụ numpy.cumprod?) để xem giải thích.",
+        "reason": "D trực tiếp hướng dẫn dùng Tab sau dấu chấm và thêm dấu ? sau tên hàm trong IPython hoặc Jupyter Notebook để xem giải thích tương đương help().",
+        "mapping": {
+          "A": "01-183",
+          "B": "08-388",
+          "C": "01-123",
+          "D": "02-335"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q09": {
+    "status": "exact",
+    "common": [
+      [
+        "02-428"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "02-411",
+      "02-428"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-428"
+          ]
+        ],
+        "answer": "Giá trị lớn nhất của từng bệnh nhân dùng axis=1, ra mảng (60,). Trung bình từng ngày dùng axis=0, ra mảng (40,).",
+        "reason": "C có numpy.max(data, axis=1).shape là (60,), ứng với 60 bệnh nhân, và numpy.mean(data, axis=0).shape là (40,), ứng với 40 ngày. A chỉ nói chọn axis nào, không có kích thước mảng.",
+        "mapping": {
+          "A": "02-411",
+          "B": "02-791",
+          "C": "02-428",
+          "D": "02-728"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-428"
+          ]
+        ],
+        "answer": "Dùng axis=1 để tính giá trị viêm lớn nhất của từng bệnh nhân với mảng kết quả kích thước (60,), và dùng axis=0 để tính trung bình từng ngày với kích thước (40,).",
+        "reason": "A nêu trực tiếp cả hai phép tính numpy.max(data, axis=1) có shape (60,) cho 60 bệnh nhân và numpy.mean(data, axis=0) có shape (40,) cho 40 ngày.",
+        "mapping": {
+          "A": "02-428",
+          "B": "02-411",
+          "C": "02-791",
+          "D": "02-728"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q11": {
+    "status": "exact",
+    "common": [
+      [
+        "02-638"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "02-580",
+      "02-638"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-638"
+          ]
+        ],
+        "answer": "A[:, 0] làm mất chiều đơn nên thành mảng 1 chiều, không ghép ngang được như mong muốn. Có hai cách: numpy.hstack((A[:, :1], A[:, -1:])), hoặc numpy.delete(arr=A, obj=1, axis=1).",
+        "reason": "B giải thích chuyện chiều đơn bị bỏ và đưa ra cả hai cách, kèm kết quả 3x2. A chỉ nêu đề bài.",
+        "mapping": {
+          "A": "02-580",
+          "B": "02-638",
+          "C": "02-90",
+          "D": "08-755"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-638"
+          ]
+        ],
+        "answer": "Không thể ghép ngang trực tiếp A[:, 0] vì lập chỉ số mảng mặc định bỏ chiều đơn khiến A[:, 0] thành mảng 1 chiều; có 2 cách tạo mảng 3x2 là cắt lát giữ chiều đơn rồi ghép bằng numpy.hstack((A[:, :1], A[:, -1:])) hoặc xóa cột thứ hai bằng numpy.delete(arr=A, obj=1, axis=1).",
+        "reason": "D giải thích nguyên nhân chiều đơn bị bỏ khi lập chỉ số và trình bày đủ cả hai cách tạo mảng 3x2 bằng hstack với lát cắt và bằng numpy.delete.",
+        "mapping": {
+          "A": "02-580",
+          "B": "08-755",
+          "C": "02-90",
+          "D": "02-638"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q13": {
+    "status": "exact",
+    "common": [
+      [
+        "02-760"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "02-760",
+      "02-791"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-760"
+          ]
+        ],
+        "answer": "Không có absolute thì lấy hiệu lớn nhất có dấu, tức mức tăng lớn nhất, vì mức giảm cho hiệu âm. Bọc absolute thì lấy độ lớn thay đổi lớn nhất, bất kể tăng hay giảm.",
+        "reason": "D nói hiệu sẽ âm khi giá trị giảm và numpy.absolute() cho độ lớn của thay đổi. A chỉ có kết quả của bản dùng absolute.",
+        "mapping": {
+          "A": "02-791",
+          "B": "02-728",
+          "C": "02-411",
+          "D": "02-760"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-760"
+          ]
+        ],
+        "answer": "numpy.max(numpy.diff(data, axis=1), axis=1) lấy hiệu có dấu lớn nhất giữa các ngày (giảm sẽ cho giá trị âm), còn bọc thêm numpy.absolute() lấy độ lớn thay đổi lớn nhất bất kể tăng hay giảm.",
+        "reason": "C giải thích phép diff cho hiệu âm khi giá trị viêm giảm và hàm numpy.absolute() giúp lấy độ lớn thay đổi không phân biệt chiều.",
+        "mapping": {
+          "A": "02-728",
+          "B": "02-791",
+          "C": "02-760",
+          "D": "02-411"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q15": {
+    "status": "exact",
+    "common": [
+      [
+        "03-114"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "03-95",
+      "03-114"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-114"
+          ]
+        ],
+        "answer": "fig.tight_layout() giãn bố cục cho gọn; bỏ đi thì các biểu đồ bị ép sát nhau hơn. savefig() lưu hình ra file đồ họa, định dạng suy từ đuôi tên file (ở đây là PNG).",
+        "reason": "A giải thích cả tight_layout lẫn savefig ngay trong ví dụ add_subplot(1, 3, ...).",
+        "mapping": {
+          "A": "03-114",
+          "B": "03-95",
+          "C": "03-317",
+          "D": "06-172"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-114"
+          ]
+        ],
+        "answer": "fig.tight_layout() tạo bố cục gọn gàng giúp các biểu đồ con không bị ép sát vào nhau, còn savefig() lưu biểu đồ thành tệp đồ họa với định dạng tự xác định theo phần mở rộng tên tệp (như PNG, SVG, PDF, JPEG).",
+        "reason": "A giải thích trực tiếp vai trò của cả fig.tight_layout() và matplotlib.pyplot.savefig() ngay trong ví dụ nhóm 3 biểu đồ bằng add_subplot(1, 3, ...).",
+        "mapping": {
+          "A": "03-114",
+          "B": "03-317",
+          "C": "03-95",
+          "D": "06-172"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q19": {
+    "status": "exact",
+    "common": [
+      [
+        "04-33",
+        "04-55"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "04-33",
+      "04-55"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-33",
+            "04-55"
+          ]
+        ],
+        "answer": "Khác mảng NumPy: danh sách có sẵn trong ngôn ngữ, không cần nạp thư viện. Khác chuỗi: đổi được từng phần tử của danh sách, còn ký tự của chuỗi thì không.",
+        "reason": "A nói danh sách không cần nạp thư viện như NumPy. B nói danh sách sửa được phần tử còn chuỗi thì không.",
+        "mapping": {
+          "A": "04-33",
+          "B": "04-55",
+          "C": "02-1",
+          "D": "02-791"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-33",
+            "04-55"
+          ]
+        ],
+        "answer": "Danh sách khác mảng NumPy ở chỗ được tích hợp sẵn trong Python nên không cần nạp thư viện, và khác chuỗi ở chỗ có thể thay đổi giá trị từng phần tử trong khi chuỗi không thể sửa từng ký tự.",
+        "reason": "D nêu sự khác biệt giữa danh sách và mảng NumPy về việc tích hợp sẵn không cần nạp thư viện; C nêu danh sách sửa được phần tử còn chuỗi không sửa được từng ký tự.",
+        "mapping": {
+          "A": "02-791",
+          "B": "02-1",
+          "C": "04-55",
+          "D": "04-33"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q20": {
+    "status": "exact",
+    "common": [
+      [
+        "04-155"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "04-95",
+      "04-155"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-155"
+          ]
+        ],
+        "answer": "Sửa tại chỗ làm code khó hiểu hơn, nhưng thường hiệu quả hơn nhiều so với tạo bản sao cho mỗi thay đổi nhỏ. Nên cân nhắc cả hai mặt.",
+        "reason": "B nêu trực tiếp sự đánh đổi này. C và D chỉ nói về tính khả biến và rủi ro khi sửa tại chỗ.",
+        "mapping": {
+          "A": "04-211",
+          "B": "04-155",
+          "C": "04-95",
+          "D": "04-123"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-155"
+          ]
+        ],
+        "answer": "Sửa trực tiếp cấu trúc dữ liệu khả biến tại chỗ khiến mã nguồn dễ khó hiểu hơn (do các cạm bẫy tham chiếu), nhưng thường hiệu quả hơn nhiều so với tạo bản sao mới cho mỗi thay đổi nhỏ trên dữ liệu lớn.",
+        "reason": "B nêu trực tiếp cả hai mặt đánh đổi giữa việc sửa tại chỗ (khó hiểu hơn nhưng hiệu quả hơn với dữ liệu lớn) và tạo bản sao đã chỉnh sửa.",
+        "mapping": {
+          "A": "04-123",
+          "B": "04-155",
+          "C": "04-95",
+          "D": "04-211"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q21": {
+    "status": "exact",
+    "common": [
+      [
+        "04-211"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "04-174",
+      "04-211"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-211"
+          ]
+        ],
+        "answer": "veg[1][2] là 'peppers'. Danh sách không bắt buộc cùng kiểu, có thể chứa nhiều kiểu khác nhau.",
+        "reason": "C cho thấy print(veg[1][2]) ra 'peppers' và có mục Heterogeneous Lists với ví dụ [10, 12.5, 'Unknown'].",
+        "mapping": {
+          "A": "02-221",
+          "B": "04-155",
+          "C": "04-211",
+          "D": "04-174"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-211"
+          ]
+        ],
+        "answer": "veg[1][2] truy cập phần tử 'peppers', và danh sách Python không bắt buộc chứa cùng kiểu dữ liệu mà có thể chứa các phần tử thuộc nhiều kiểu khác nhau.",
+        "reason": "C cho kết quả trực tiếp print(veg[1][2]) là 'peppers' và nêu danh sách Python có thể chứa các phần tử khác kiểu dữ liệu.",
+        "mapping": {
+          "A": "04-174",
+          "B": "04-155",
+          "C": "04-211",
+          "D": "02-221"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q22": {
+    "status": "exact",
+    "common": [
+      [
+        "04-485"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "04-485",
+      "04-523"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-485"
+          ]
+        ],
+        "answer": "Với danh sách, * không nhân từng phần tử mà lặp lại rồi nối danh sách. counts * 2 ra [2, 4, 6, 8, 10, 2, 4, 6, 8, 10].",
+        "reason": "B định nghĩa nạp chồng toán tử và nói * trên danh sách lặp lại các phần tử rồi nối lại, nên suy ra được kết quả. D có kết quả cụ thể nhưng thiếu khái niệm nạp chồng.",
+        "mapping": {
+          "A": "02-262",
+          "B": "04-485",
+          "C": "02-580",
+          "D": "04-523"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-485"
+          ]
+        ],
+        "answer": "Nạp chồng toán tử là việc cùng một toán tử thực hiện hành vi khác nhau tùy kiểu đối tượng; với danh sách counts = [2, 4, 6, 8, 10], toán tử * trong counts * 2 sẽ nhân bản và nối các phần tử lại thành [2, 4, 6, 8, 10, 2, 4, 6, 8, 10].",
+        "reason": "D định nghĩa nạp chồng toán tử, nêu phép counts * 2 trên [2, 4, 6, 8, 10] và quy tắc toán tử * nhân bản rồi nối các phần tử danh sách, từ đó suy trực tiếp kết quả.",
+        "mapping": {
+          "A": "04-523",
+          "B": "02-262",
+          "C": "02-580",
+          "D": "04-485"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q23": {
+    "status": "exact",
+    "common": [
+      [
+        "05-33",
+        "05-66"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "05-33",
+      "05-66"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-33",
+            "05-66"
+          ]
+        ],
+        "answer": "Cách này kém vì không mở rộng được, khó bảo trì và dễ hỏng. Nếu danh sách ngắn hơn dự kiến thì báo IndexError: list index out of range.",
+        "reason": "B nêu lý do thứ nhất (không mở rộng được). C nêu lý do thứ hai và thứ ba, kèm ví dụ IndexError.",
+        "mapping": {
+          "A": "04-55",
+          "B": "05-33",
+          "C": "05-66",
+          "D": "09-404"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-33",
+            "05-66"
+          ]
+        ],
+        "answer": "Cách này kém hiệu quả vì không thể mở rộng, khó bảo trì và dễ hỏng; nếu danh sách ngắn hơn dự kiến sẽ xảy ra lỗi IndexError: list index out of range do truy cập chỉ số không tồn tại.",
+        "reason": "A nêu lý do thứ nhất (không mở rộng được), còn C nêu hai lý do còn lại (khó bảo trì, dễ hỏng) cùng lỗi IndexError: list index out of range khi danh sách ngắn hơn.",
+        "mapping": {
+          "A": "05-33",
+          "B": "04-55",
+          "C": "05-66",
+          "D": "09-404"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q25": {
+    "status": "exact",
+    "common": [
+      [
+        "05-219"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "05-166",
+      "05-219"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "05-219"
+          ]
+        ],
+        "answer": "len() nhanh hơn nhiều so với hàm tự viết, dễ đọc hơn vòng lặp hai dòng, và đo được độ dài của nhiều loại đối tượng khác.",
+        "reason": "C nêu thẳng các ưu điểm này. D chỉ trình bày vòng lặp tự đếm.",
+        "mapping": {
+          "A": "05-397",
+          "B": "08-620",
+          "C": "05-219",
+          "D": "05-166"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "05-219"
+          ]
+        ],
+        "answer": "Hàm len() nhanh hơn nhiều so với hàm tự viết, dễ đọc hơn vòng lặp hai dòng, và còn tính được độ dài cho nhiều loại đối tượng khác.",
+        "reason": "C nêu trực tiếp ba ưu điểm của hàm dựng sẵn len() so với việc tự viết vòng lặp tính độ dài.",
+        "mapping": {
+          "A": "05-166",
+          "B": "05-397",
+          "C": "05-219",
+          "D": "08-620"
+        }
+      }
+    }
+  },
+  "python-novice-inflammation/q29": {
+    "status": "exact",
+    "common": [
+      [
+        "07-116",
+        "07-67"
+      ],
+      [
+        "07-551"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "07-67",
+      "07-116"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "07-116",
+            "07-67"
+          ],
+          [
+            "07-551"
+          ]
+        ],
+        "answer": "Kiểm tra bằng nhau dùng ==. X and Y chỉ đúng khi cả hai đều đúng; X or Y đúng khi ít nhất một vế đúng.",
+        "reason": "B tự đủ: có ==, and và or. Cách khác: C cho == và A cho and/or.",
+        "mapping": {
+          "A": "07-116",
+          "B": "07-551",
+          "C": "07-67",
+          "D": "07-1"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "07-116",
+            "07-67"
+          ],
+          [
+            "07-551"
+          ]
+        ],
+        "answer": "Toán tử kiểm tra bằng nhau là ==; điều kiện kết hợp bằng and chỉ đúng khi cả hai vế đều đúng, còn or đúng khi ít nhất một trong hai vế (hoặc cả hai) đúng.",
+        "reason": "A tóm tắt đủ toán tử == cùng quy tắc của and và or; ngoài ra B nêu toán tử == còn D nêu sự khác nhau giữa and và or nên BD cũng đủ.",
+        "mapping": {
+          "A": "07-551",
+          "B": "07-67",
+          "C": "07-1",
+          "D": "07-116"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q01": {
+    "status": "exact",
+    "common": [
+      [
+        "01-103",
+        "01-84"
+      ]
+    ],
+    "arms": {
+      "missing": "neither"
+    },
+    "gold": [
+      "01-84",
+      "01-103"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-103",
+            "01-84"
+          ]
+        ],
+        "answer": "header = FALSE: R tự đặt tên V1, V2, ..., V40. Để mặc định (header = TRUE): R lấy dòng đầu làm tên cột, ra X0, X0.1, X1, X3, X1.1, X2...",
+        "reason": "C nói rõ trường hợp header = FALSE sinh V1 đến V40. A nói rõ trường hợp mặc định: thêm tiền tố X và hậu tố .1, .2 để tên không trùng.",
+        "mapping": {
+          "A": "01-103",
+          "B": "11-52",
+          "C": "01-84",
+          "D": "01-43"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-103",
+            "01-84"
+          ]
+        ],
+        "answer": "Với header = FALSE, R tự sinh tên cột V1, V2, ..., V40; còn để header mặc định (TRUE), R lấy dòng đầu làm tên cột rồi thêm tiền tố X và hậu tố .1, .2... để tránh trùng (X0, X0.1, X1, X3, X1.1, X2...).",
+        "reason": "D nêu tên cột tự sinh V1..V40 khi header = FALSE; C nêu cách R tạo tên cột từ dòng đầu với tiền tố X và hậu tố .1, .2 khi để header mặc định.",
+        "mapping": {
+          "A": "01-43",
+          "B": "11-52",
+          "C": "01-103",
+          "D": "01-84"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q06": {
+    "status": "exact",
+    "common": [
+      [
+        "01-372",
+        "01-540"
+      ],
+      [
+        "01-540",
+        "10-81"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "01-372",
+      "01-540"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-372",
+            "01-540"
+          ],
+          [
+            "01-540",
+            "10-81"
+          ]
+        ],
+        "answer": "dat[5, ] chọn mọi cột của hàng 5. animal[-1] trả về \"o\" \"n\" \"k\" \"e\" \"y\".",
+        "reason": "D nói thẳng dat[5, ] là tất cả cột của hàng 5. B cho quy tắc bỏ trống một chiều thì lấy toàn bộ chiều đó, suy ra cùng kết quả. C cho kết quả của animal[-1].",
+        "mapping": {
+          "A": "01-572",
+          "B": "10-81",
+          "C": "01-540",
+          "D": "01-372"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-372",
+            "01-540"
+          ],
+          [
+            "01-540",
+            "10-81"
+          ]
+        ],
+        "answer": "dat[5, ] chọn tất cả các cột của hàng 5; animal[-1] trả về \"o\" \"n\" \"k\" \"e\" \"y\".",
+        "reason": "A cho biết animal[-1] trả về \"o\" \"n\" \"k\" \"e\" \"y\". C nêu trực tiếp dat[5, ] chọn mọi cột của hàng 5; D cũng đủ suy ra điều này vì chỉ số đầu là hàng, chỉ số sau là cột và bỏ trống chiều nào thì lấy toàn bộ chiều đó.",
+        "mapping": {
+          "A": "01-540",
+          "B": "01-572",
+          "C": "01-372",
+          "D": "10-81"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q07": {
+    "status": "disjoint",
+    "common": [],
+    "arms": {
+      "missing": "split"
+    },
+    "gold": [
+      "01-320",
+      "01-572"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-320",
+            "01-572"
+          ]
+        ],
+        "answer": "dat[30, 20] lấy giá trị ở hàng 30, cột 20. Lệnh đúng là max(dat[5, 3:7]).",
+        "reason": "B nói dat[30, 20] là hàng 30, cột 20. C chọn đáp án 3 là max(dat[5, 3:7]), kèm giải thích theo quy tắc [i, j].",
+        "mapping": {
+          "A": "10-81",
+          "B": "01-320",
+          "C": "01-572",
+          "D": "01-597"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-572"
+          ]
+        ],
+        "answer": "dat[30, 20] lấy giá trị ở hàng 30, cột 20; lệnh tìm viêm tối đa của bệnh nhân 5 từ ngày 3 đến 7 là max(dat[5, 3:7]).",
+        "reason": "D nêu quy tắc chỉ số [i, j] với i là hàng và j là cột (suy ra dat[30, 20] ở hàng 30, cột 20), đồng thời cho đáp án đúng là max(dat[5, 3:7]).",
+        "mapping": {
+          "A": "01-320",
+          "B": "10-81",
+          "C": "01-597",
+          "D": "01-572"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q09": {
+    "status": "disjoint",
+    "common": [],
+    "arms": {
+      "full": "different_evidence"
+    },
+    "gold": [
+      "03-171",
+      "01-597"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "01-597",
+            "03-171"
+          ]
+        ],
+        "answer": "seq(3) trả về 1 2 3. seq(2, 60, 2) chọn các bệnh nhân (hàng) chẵn 2, 4, ..., 60, tổng cộng 30 người.",
+        "reason": "A nói seq tạo dãy số, và print_N dùng seq(N) để in N số tự nhiên đầu tiên, nên seq(3) là 1 2 3. C dùng seq(2, 60, 2) làm whichPatients (các hàng), và dim trả về 30 hàng.",
+        "mapping": {
+          "A": "03-171",
+          "B": "01-572",
+          "C": "01-597",
+          "D": "01-624"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-572",
+            "01-597",
+            "03-171"
+          ]
+        ],
+        "answer": "seq(3) trả về 1, 2, 3; seq(2, 60, 2) chọn các bệnh nhân cách quãng thứ hai (bệnh nhân chẵn #2, 4, 6, ..., 60) trong bài sửa dữ liệu.",
+        "reason": "C cho thấy seq(N) tạo N số tự nhiên đầu tiên (nên seq(3) trả về 1, 2, 3). A cho biết whichPatients <- seq(2, 60, 2) chọn 30 bệnh nhân bị ảnh hưởng trong tổng số 60 bệnh nhân, còn B nêu rõ nhóm bị ảnh hưởng là các bệnh nhân cách quãng (#2, 4, 6, ...).",
+        "mapping": {
+          "A": "01-597",
+          "B": "01-572",
+          "C": "03-171",
+          "D": "01-624"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q10": {
+    "status": "exact",
+    "common": [
+      [
+        "02-37",
+        "02-79"
+      ],
+      [
+        "08-74"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "02-37",
+      "02-79"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-37",
+            "02-79"
+          ],
+          [
+            "08-74"
+          ]
+        ],
+        "answer": "273.15",
+        "reason": "B có cả hai công thức: (32 - 32) * 5/9 = 0, rồi 0 + 273.15 = 273.15. Cách khác là ghép C (hàm celsius_to_kelvin và phép ghép hàm) với D (công thức fahrenheit_to_celsius).",
+        "mapping": {
+          "A": "08-190",
+          "B": "08-74",
+          "C": "02-79",
+          "D": "02-37"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-37",
+            "02-79"
+          ],
+          [
+            "08-74"
+          ]
+        ],
+        "answer": "273.15.",
+        "reason": "C hoặc D cung cấp công thức fahrenheit_to_celsius (32 -> 0); A hoặc D cung cấp công thức celsius_to_kelvin (0 -> 273.15) và hàm ghép fahrenheit_to_kelvin.",
+        "mapping": {
+          "A": "02-79",
+          "B": "08-190",
+          "C": "02-37",
+          "D": "08-74"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q12": {
+    "status": "partial",
+    "common": [
+      [
+        "02-459"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence",
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "02-238",
+      "02-500"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-238",
+            "02-500"
+          ],
+          [
+            "02-324",
+            "02-500"
+          ],
+          [
+            "02-459"
+          ]
+        ],
+        "answer": "c(0, 0, 0, 0)",
+        "reason": "B có định nghĩa center với midpoint = 0 và công thức data - mean(data) + midpoint, nên 5 - 5 + 0 = 0. D cho biết midpoint mặc định là 0 nhưng thiếu công thức. Công thức lấy được từ C hoặc từ A (bản có na.rm cũng cho cùng kết quả).",
+        "mapping": {
+          "A": "02-324",
+          "B": "02-459",
+          "C": "02-238",
+          "D": "02-500"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-238"
+          ],
+          [
+            "02-324"
+          ],
+          [
+            "02-459"
+          ]
+        ],
+        "answer": "c(0, 0, 0, 0) (tức 0 0 0 0).",
+        "reason": "Mỗi đoạn A, B và C đều cung cấp công thức (data - mean(data)) + midpoint (C có thêm na.rm=TRUE không ảnh hưởng dữ liệu không có NA); với điều kiện đề bài midpoint mặc định là 0 và data = c(5, 5, 5, 5), kết quả là c(0, 0, 0, 0).",
+        "mapping": {
+          "A": "02-238",
+          "B": "02-459",
+          "C": "02-324",
+          "D": "02-500"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q14": {
+    "status": "exact",
+    "common": [
+      [
+        "02-384",
+        "02-589"
+      ],
+      [
+        "02-418",
+        "02-589"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "02-418",
+      "02-589"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-384",
+            "02-589"
+          ],
+          [
+            "02-418",
+            "02-589"
+          ]
+        ],
+        "answer": "Không khác. Với lower = 0, upper = 1, kết quả là (v - L)/(H - L) * 1 + 0, đúng bằng bản gốc.",
+        "reason": "D có bản mới với mặc định lower = 0, upper = 1. A hoặc C có công thức bản gốc (v - L)/(H - L). Thay số mặc định vào bản mới thì ra bản gốc.",
+        "mapping": {
+          "A": "02-384",
+          "B": "02-557",
+          "C": "02-418",
+          "D": "02-589"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-384",
+            "02-589"
+          ],
+          [
+            "02-418",
+            "02-589"
+          ]
+        ],
+        "answer": "Không khác; cả hai đều cho kết quả (v - L) / (H - L).",
+        "reason": "B định nghĩa bản có lower = 0, upper = 1 với công thức (v - L)/(H - L)*(upper - lower) + lower, khi bỏ đối số phụ rút gọn thành (v - L)/(H - L), khớp với bản gốc trong C hoặc D.",
+        "mapping": {
+          "A": "02-557",
+          "B": "02-589",
+          "C": "02-384",
+          "D": "02-418"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q15": {
+    "status": "partial",
+    "common": [
+      [
+        "02-557"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence",
+      "full": "same_evidence"
+    },
+    "gold": [
+      "02-459",
+      "02-557"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-557"
+          ]
+        ],
+        "answer": "Khi không đặt tên, R gán đối số theo thứ tự (file, header). Lệnh đầu gán đường dẫn vào file và FALSE vào header nên chạy được. Lệnh sau gán FALSE vào file và đường dẫn vào header nên lỗi.",
+        "reason": "A cho chữ ký read.csv(file, header = TRUE, ...), trong đó file không có giá trị mặc định, và giải thích vì sao lệnh thứ hai lỗi. Lệnh đầu chạy được là suy ra từ thứ tự đối số. D chỉ cho thấy thứ tự quan trọng, không nêu lý do.",
+        "mapping": {
+          "A": "02-557",
+          "B": "01-84",
+          "C": "01-103",
+          "D": "02-459"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "01-84",
+            "02-459"
+          ],
+          [
+            "02-557"
+          ]
+        ],
+        "answer": "Vì khi không ghi tên đối số, R khớp theo vị trí (đối số 1 là file, đối số 2 là header): truyền (\"data/inflammation-01.csv\", FALSE) đúng thứ tự nên chạy được, còn đảo ngược sẽ gán FALSE cho file và tên tệp cho header nên báo lỗi.",
+        "reason": "C nêu trực tiếp thứ tự tham số (file, header = TRUE, ...) và giải thích lỗi do gán nhầm FALSE cho file và tên tệp cho header. A nêu vai trò và thứ tự hai đối số file, header kết hợp với D nêu quy tắc khớp theo vị trí khi không đặt tên đối số.",
+        "mapping": {
+          "A": "01-84",
+          "B": "01-103",
+          "C": "02-557",
+          "D": "02-459"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q16": {
+    "status": "exact",
+    "common": [
+      [
+        "02-361"
+      ],
+      [
+        "02-589",
+        "08-122"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "02-361",
+      "02-589"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-361"
+          ],
+          [
+            "02-589",
+            "08-122"
+          ]
+        ],
+        "answer": "Đặt chú thích ở đầu thân hàm. Gói roxygen2 xử lý chú thích viết cạnh code để sinh tệp .Rd.",
+        "reason": "B có ví dụ chú thích nằm ngay đầu hàm và nói roxygen2 sinh .Rd. Cách khác: C nói rõ nên đặt chú thích ở đầu hàm, còn A nói roxygen2 tạo tệp .Rd trong thư mục /man.",
+        "mapping": {
+          "A": "08-122",
+          "B": "02-361",
+          "C": "02-589",
+          "D": "08-1"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-361"
+          ],
+          [
+            "02-589",
+            "08-122"
+          ]
+        ],
+        "answer": "Chú thích đơn giản đặt ở đầu hàm; gói roxygen2 giúp tạo tài liệu chính thức dạng .Rd.",
+        "reason": "C vừa minh họa chú thích ngay đầu thân hàm vừa nêu roxygen2 chuyển tài liệu sang tệp .Rd. D nêu đặt chú thích ở đầu hàm, còn A nêu roxygen2 tạo tệp .Rd trong thư mục /man.",
+        "mapping": {
+          "A": "08-122",
+          "B": "08-1",
+          "C": "02-361",
+          "D": "02-589"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q17": {
+    "status": "exact",
+    "common": [
+      [
+        "02-152",
+        "03-151"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "02-152",
+      "03-151"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "02-152",
+            "03-151"
+          ]
+        ],
+        "answer": "Hàm length, dùng trong v[length(v)]. length nhanh hơn nhiều, dễ đọc hơn vòng lặp và dùng được cho nhiều kiểu dữ liệu khác.",
+        "reason": "A cho thấy edges dùng v[length(v)] để lấy phần tử cuối. D nêu các ưu điểm của length so với vòng lặp đếm tự viết.",
+        "mapping": {
+          "A": "02-152",
+          "B": "03-132",
+          "C": "14-120",
+          "D": "03-151"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "02-152",
+            "03-151"
+          ]
+        ],
+        "answer": "Hàm edges dùng hàm dựng sẵn length; ưu điểm của length là nhanh hơn nhiều so với tự viết hàm R, dễ đọc hơn vòng lặp hai dòng và dùng được cho nhiều cấu trúc dữ liệu khác.",
+        "reason": "B cho thấy edges dùng v[length(v)] để lấy phần tử cuối; D nêu các ưu điểm của length so với vòng lặp đếm.",
+        "mapping": {
+          "A": "14-120",
+          "B": "02-152",
+          "C": "03-132",
+          "D": "03-151"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q18": {
+    "status": "exact",
+    "common": [
+      [
+        "03-48",
+        "03-86"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "03-48",
+      "03-86"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-48",
+            "03-86"
+          ]
+        ],
+        "answer": "best_practice[-6] chỉ còn 5 phần tử. Bản sáu lệnh print in 5 từ rồi thêm NA vì truy cập phần tử thứ 6 không tồn tại. Bản vòng for in đúng 5 từ.",
+        "reason": "C nói bản sáu lệnh print trả về NA khi đầu vào ngắn hơn. A nói vòng for chạy một lần cho mỗi phần tử nên bền vững hơn, và dùng đúng ví dụ best_practice[-6].",
+        "mapping": {
+          "A": "03-86",
+          "B": "03-171",
+          "C": "03-48",
+          "D": "03-151"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-48",
+            "03-86"
+          ]
+        ],
+        "answer": "Bản dùng sáu lệnh print sẽ in thêm giá trị NA cho phần tử thứ 6 không tồn tại, còn bản dùng vòng for chỉ in từng phần tử hiện có trong vectơ nên không in NA.",
+        "reason": "A định nghĩa best_practice gồm 6 phần tử, bản 6 lệnh print và nêu rằng đầu vào ngắn hơn sẽ trả về NA; C định nghĩa bản vòng for chỉ lặp qua từng phần tử hiện có và chạy ổn định với best_practice[-6].",
+        "mapping": {
+          "A": "03-48",
+          "B": "03-151",
+          "C": "03-86",
+          "D": "03-171"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q20": {
+    "status": "exact",
+    "common": [
+      [
+        "03-229"
+      ]
+    ],
+    "arms": {
+      "full": "same_evidence"
+    },
+    "gold": [
+      "03-171",
+      "03-229"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "03-229"
+          ]
+        ],
+        "answer": "total cho 108, expo(2, 4) cho 16.",
+        "reason": "A có định nghĩa cả total và expo. Tính tay: 4 + 8 + 15 + 16 + 23 + 42 = 108, và 1 nhân 2 bốn lần được 16.",
+        "mapping": {
+          "A": "03-229",
+          "B": "01-540",
+          "C": "02-199",
+          "D": "03-171"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "03-229"
+          ]
+        ],
+        "answer": "total(c(4, 8, 15, 16, 23, 42)) trả về 108 và expo(2, 4) trả về 16.",
+        "reason": "B định nghĩa cả hàm total (tính tổng: 4+8+15+16+23+42 = 108) và hàm expo tính lũy thừa tương đương 2^4 = 16.",
+        "mapping": {
+          "A": "02-199",
+          "B": "03-229",
+          "C": "01-540",
+          "D": "03-171"
+        }
+      }
+    }
+  },
+  "r-novice-inflammation/q27": {
+    "status": "exact",
+    "common": [
+      [
+        "04-349"
+      ]
+    ],
+    "arms": {
+      "missing": "same_evidence"
+    },
+    "gold": [
+      "04-349",
+      "04-397"
+    ],
+    "judges": {
+      "claude-opus-5-5-medium": {
+        "sets": [
+          [
+            "04-349"
+          ]
+        ],
+        "answer": "Không lưu pdf. output mặc định là NULL, nên !is.null(output) là FALSE và lệnh pdf() không chạy.",
+        "reason": "A có định nghĩa analyze với output = NULL, kèm giải thích khối if chỉ chạy khi output khác NULL. B chỉ cho thấy cách gọi tương tác, không giải thích vì sao.",
+        "mapping": {
+          "A": "04-349",
+          "B": "04-397",
+          "C": "04-435",
+          "D": "04-71"
+        }
+      },
+      "gemini-4-neon-medium": {
+        "sets": [
+          [
+            "04-349"
+          ]
+        ],
+        "answer": "Không lưu pdf, vì đối số output mặc định là NULL nên điều kiện !is.null(output) sai và khối lệnh pdf(output)/dev.off() không được thực thi.",
+        "reason": "C định nghĩa hàm analyze với output = NULL và giải thích rằng khối if (!is.null(output)) chỉ chạy khi output khác NULL.",
+        "mapping": {
+          "A": "04-71",
+          "B": "04-435",
+          "C": "04-349",
+          "D": "04-397"
+        }
+      }
+    }
+  }
+}

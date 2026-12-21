@@ -1,0 +1,1943 @@
+{
+  "courses": {
+    "shell-novice": {
+      "dataset_sha256": "15790e3caf04acde2eeb9e39e839bd95345382356f5b4ea4494a2e2e4aa4dd2a",
+      "passages": 146,
+      "r9": {
+        "full": {
+          "n": 30,
+          "refused": 1,
+          "answered": 29,
+          "supported": 20,
+          "correct": 26,
+          "both": 19
+        },
+        "missing": {
+          "n": 30,
+          "refused": 14,
+          "answered": 16,
+          "supported": 9,
+          "correct": 9,
+          "both": 7
+        }
+      },
+      "complete": {
+        "1": {
+          "bm25": {
+            "all": 5,
+            "single": 5,
+            "pair": 0
+          },
+          "dense": {
+            "all": 7,
+            "single": 7,
+            "pair": 0
+          },
+          "hybrid": {
+            "all": 5,
+            "single": 5,
+            "pair": 0
+          },
+          "weighted_4_1": {
+            "all": 7,
+            "single": 7,
+            "pair": 0
+          },
+          "conditional_4_1": {
+            "all": 5,
+            "single": 5,
+            "pair": 0
+          },
+          "jev": {
+            "all": 10,
+            "single": 10,
+            "pair": 0
+          },
+          "interleave": {
+            "all": 10,
+            "single": 10,
+            "pair": 0
+          }
+        },
+        "3": {
+          "bm25": {
+            "all": 15,
+            "single": 7,
+            "pair": 8
+          },
+          "dense": {
+            "all": 23,
+            "single": 9,
+            "pair": 14
+          },
+          "hybrid": {
+            "all": 21,
+            "single": 8,
+            "pair": 13
+          },
+          "weighted_4_1": {
+            "all": 22,
+            "single": 9,
+            "pair": 13
+          },
+          "conditional_4_1": {
+            "all": 21,
+            "single": 9,
+            "pair": 12
+          },
+          "jev": {
+            "all": 22,
+            "single": 10,
+            "pair": 12
+          },
+          "interleave": {
+            "all": 25,
+            "single": 10,
+            "pair": 15
+          }
+        },
+        "5": {
+          "bm25": {
+            "all": 20,
+            "single": 7,
+            "pair": 13
+          },
+          "dense": {
+            "all": 28,
+            "single": 9,
+            "pair": 19
+          },
+          "hybrid": {
+            "all": 30,
+            "single": 10,
+            "pair": 20
+          },
+          "weighted_4_1": {
+            "all": 27,
+            "single": 9,
+            "pair": 18
+          },
+          "conditional_4_1": {
+            "all": 28,
+            "single": 9,
+            "pair": 19
+          },
+          "jev": {
+            "all": 33,
+            "single": 10,
+            "pair": 23
+          },
+          "interleave": {
+            "all": 30,
+            "single": 10,
+            "pair": 20
+          }
+        },
+        "10": {
+          "bm25": {
+            "all": 32,
+            "single": 10,
+            "pair": 22
+          },
+          "dense": {
+            "all": 33,
+            "single": 9,
+            "pair": 24
+          },
+          "hybrid": {
+            "all": 36,
+            "single": 10,
+            "pair": 26
+          },
+          "weighted_4_1": {
+            "all": 35,
+            "single": 10,
+            "pair": 25
+          },
+          "conditional_4_1": {
+            "all": 36,
+            "single": 10,
+            "pair": 26
+          },
+          "jev": {
+            "all": 39,
+            "single": 10,
+            "pair": 29
+          },
+          "interleave": {
+            "all": 39,
+            "single": 10,
+            "pair": 29
+          }
+        }
+      }
+    },
+    "git-novice": {
+      "dataset_sha256": "4fcf1731c72dd1da1770aa3ea702ea755984e78f83fe5c8fc081201b25d71974",
+      "passages": 134,
+      "r9": {
+        "full": {
+          "n": 30,
+          "refused": 0,
+          "answered": 30,
+          "supported": 29,
+          "correct": 30,
+          "both": 29
+        },
+        "missing": {
+          "n": 30,
+          "refused": 9,
+          "answered": 21,
+          "supported": 13,
+          "correct": 16,
+          "both": 10
+        }
+      },
+      "complete": {
+        "1": {
+          "bm25": {
+            "all": 6,
+            "single": 6,
+            "pair": 0
+          },
+          "dense": {
+            "all": 9,
+            "single": 9,
+            "pair": 0
+          },
+          "hybrid": {
+            "all": 7,
+            "single": 7,
+            "pair": 0
+          },
+          "weighted_4_1": {
+            "all": 7,
+            "single": 7,
+            "pair": 0
+          },
+          "conditional_4_1": {
+            "all": 7,
+            "single": 7,
+            "pair": 0
+          },
+          "jev": {
+            "all": 10,
+            "single": 10,
+            "pair": 0
+          },
+          "interleave": {
+            "all": 10,
+            "single": 10,
+            "pair": 0
+          }
+        },
+        "3": {
+          "bm25": {
+            "all": 13,
+            "single": 7,
+            "pair": 6
+          },
+          "dense": {
+            "all": 26,
+            "single": 10,
+            "pair": 16
+          },
+          "hybrid": {
+            "all": 20,
+            "single": 8,
+            "pair": 12
+          },
+          "weighted_4_1": {
+            "all": 25,
+            "single": 9,
+            "pair": 16
+          },
+          "conditional_4_1": {
+            "all": 25,
+            "single": 9,
+            "pair": 16
+          },
+          "jev": {
+            "all": 28,
+            "single": 10,
+            "pair": 18
+          },
+          "interleave": {
+            "all": 28,
+            "single": 10,
+            "pair": 18
+          }
+        },
+        "5": {
+          "bm25": {
+            "all": 18,
+            "single": 7,
+            "pair": 11
+          },
+          "dense": {
+            "all": 33,
+            "single": 10,
+            "pair": 23
+          },
+          "hybrid": {
+            "all": 25,
+            "single": 8,
+            "pair": 17
+          },
+          "weighted_4_1": {
+            "all": 32,
+            "single": 9,
+            "pair": 23
+          },
+          "conditional_4_1": {
+            "all": 30,
+            "single": 9,
+            "pair": 21
+          },
+          "jev": {
+            "all": 35,
+            "single": 10,
+            "pair": 25
+          },
+          "interleave": {
+            "all": 36,
+            "single": 10,
+            "pair": 26
+          }
+        },
+        "10": {
+          "bm25": {
+            "all": 26,
+            "single": 7,
+            "pair": 19
+          },
+          "dense": {
+            "all": 40,
+            "single": 10,
+            "pair": 30
+          },
+          "hybrid": {
+            "all": 36,
+            "single": 10,
+            "pair": 26
+          },
+          "weighted_4_1": {
+            "all": 37,
+            "single": 10,
+            "pair": 27
+          },
+          "conditional_4_1": {
+            "all": 37,
+            "single": 10,
+            "pair": 27
+          },
+          "jev": {
+            "all": 38,
+            "single": 10,
+            "pair": 28
+          },
+          "interleave": {
+            "all": 40,
+            "single": 10,
+            "pair": 30
+          }
+        }
+      }
+    },
+    "sql-novice-survey": {
+      "dataset_sha256": "07fda4efc98c1f08c007f04c117700f229d5f643d3750b3a6c7bb763bfcff2e3",
+      "passages": 103,
+      "r9": {
+        "full": {
+          "n": 30,
+          "refused": 2,
+          "answered": 28,
+          "supported": 26,
+          "correct": 28,
+          "both": 26
+        },
+        "missing": {
+          "n": 30,
+          "refused": 10,
+          "answered": 20,
+          "supported": 13,
+          "correct": 14,
+          "both": 9
+        }
+      },
+      "complete": {
+        "1": {
+          "bm25": {
+            "all": 2,
+            "single": 2,
+            "pair": 0
+          },
+          "dense": {
+            "all": 6,
+            "single": 6,
+            "pair": 0
+          },
+          "hybrid": {
+            "all": 6,
+            "single": 6,
+            "pair": 0
+          },
+          "weighted_4_1": {
+            "all": 5,
+            "single": 5,
+            "pair": 0
+          },
+          "conditional_4_1": {
+            "all": 6,
+            "single": 6,
+            "pair": 0
+          },
+          "jev": {
+            "all": 9,
+            "single": 9,
+            "pair": 0
+          },
+          "interleave": {
+            "all": 9,
+            "single": 9,
+            "pair": 0
+          }
+        },
+        "3": {
+          "bm25": {
+            "all": 11,
+            "single": 4,
+            "pair": 7
+          },
+          "dense": {
+            "all": 12,
+            "single": 9,
+            "pair": 3
+          },
+          "hybrid": {
+            "all": 17,
+            "single": 9,
+            "pair": 8
+          },
+          "weighted_4_1": {
+            "all": 14,
+            "single": 10,
+            "pair": 4
+          },
+          "conditional_4_1": {
+            "all": 14,
+            "single": 10,
+            "pair": 4
+          },
+          "jev": {
+            "all": 15,
+            "single": 10,
+            "pair": 5
+          },
+          "interleave": {
+            "all": 18,
+            "single": 10,
+            "pair": 8
+          }
+        },
+        "5": {
+          "bm25": {
+            "all": 13,
+            "single": 5,
+            "pair": 8
+          },
+          "dense": {
+            "all": 20,
+            "single": 10,
+            "pair": 10
+          },
+          "hybrid": {
+            "all": 18,
+            "single": 9,
+            "pair": 9
+          },
+          "weighted_4_1": {
+            "all": 21,
+            "single": 10,
+            "pair": 11
+          },
+          "conditional_4_1": {
+            "all": 18,
+            "single": 10,
+            "pair": 8
+          },
+          "jev": {
+            "all": 20,
+            "single": 10,
+            "pair": 10
+          },
+          "interleave": {
+            "all": 24,
+            "single": 10,
+            "pair": 14
+          }
+        },
+        "10": {
+          "bm25": {
+            "all": 17,
+            "single": 5,
+            "pair": 12
+          },
+          "dense": {
+            "all": 25,
+            "single": 10,
+            "pair": 15
+          },
+          "hybrid": {
+            "all": 27,
+            "single": 10,
+            "pair": 17
+          },
+          "weighted_4_1": {
+            "all": 29,
+            "single": 10,
+            "pair": 19
+          },
+          "conditional_4_1": {
+            "all": 27,
+            "single": 10,
+            "pair": 17
+          },
+          "jev": {
+            "all": 27,
+            "single": 10,
+            "pair": 17
+          },
+          "interleave": {
+            "all": 28,
+            "single": 10,
+            "pair": 18
+          }
+        }
+      }
+    },
+    "python-novice-inflammation": {
+      "dataset_sha256": "61a017d812bb342a0a0ac72523af9f9565c732083e7c4d987de0ab6ba45524ab",
+      "passages": 186,
+      "r9": {
+        "full": {
+          "n": 30,
+          "refused": 0,
+          "answered": 30,
+          "supported": 29,
+          "correct": 30,
+          "both": 29
+        },
+        "missing": {
+          "n": 30,
+          "refused": 2,
+          "answered": 28,
+          "supported": 16,
+          "correct": 23,
+          "both": 13
+        }
+      },
+      "complete": {
+        "1": {
+          "bm25": {
+            "all": 5,
+            "single": 5,
+            "pair": 0
+          },
+          "dense": {
+            "all": 4,
+            "single": 4,
+            "pair": 0
+          },
+          "hybrid": {
+            "all": 4,
+            "single": 4,
+            "pair": 0
+          },
+          "weighted_4_1": {
+            "all": 4,
+            "single": 4,
+            "pair": 0
+          },
+          "conditional_4_1": {
+            "all": 5,
+            "single": 5,
+            "pair": 0
+          },
+          "jev": {
+            "all": 9,
+            "single": 9,
+            "pair": 0
+          },
+          "interleave": {
+            "all": 9,
+            "single": 9,
+            "pair": 0
+          }
+        },
+        "3": {
+          "bm25": {
+            "all": 17,
+            "single": 8,
+            "pair": 9
+          },
+          "dense": {
+            "all": 32,
+            "single": 8,
+            "pair": 24
+          },
+          "hybrid": {
+            "all": 29,
+            "single": 8,
+            "pair": 21
+          },
+          "weighted_4_1": {
+            "all": 32,
+            "single": 8,
+            "pair": 24
+          },
+          "conditional_4_1": {
+            "all": 30,
+            "single": 8,
+            "pair": 22
+          },
+          "jev": {
+            "all": 25,
+            "single": 10,
+            "pair": 15
+          },
+          "interleave": {
+            "all": 26,
+            "single": 10,
+            "pair": 16
+          }
+        },
+        "5": {
+          "bm25": {
+            "all": 22,
+            "single": 8,
+            "pair": 14
+          },
+          "dense": {
+            "all": 38,
+            "single": 10,
+            "pair": 28
+          },
+          "hybrid": {
+            "all": 36,
+            "single": 9,
+            "pair": 27
+          },
+          "weighted_4_1": {
+            "all": 36,
+            "single": 10,
+            "pair": 26
+          },
+          "conditional_4_1": {
+            "all": 36,
+            "single": 10,
+            "pair": 26
+          },
+          "jev": {
+            "all": 32,
+            "single": 10,
+            "pair": 22
+          },
+          "interleave": {
+            "all": 36,
+            "single": 10,
+            "pair": 26
+          }
+        },
+        "10": {
+          "bm25": {
+            "all": 32,
+            "single": 8,
+            "pair": 24
+          },
+          "dense": {
+            "all": 39,
+            "single": 10,
+            "pair": 29
+          },
+          "hybrid": {
+            "all": 38,
+            "single": 10,
+            "pair": 28
+          },
+          "weighted_4_1": {
+            "all": 38,
+            "single": 10,
+            "pair": 28
+          },
+          "conditional_4_1": {
+            "all": 38,
+            "single": 10,
+            "pair": 28
+          },
+          "jev": {
+            "all": 39,
+            "single": 10,
+            "pair": 29
+          },
+          "interleave": {
+            "all": 40,
+            "single": 10,
+            "pair": 30
+          }
+        }
+      }
+    },
+    "r-novice-inflammation": {
+      "dataset_sha256": "8483afb6bb690be0ac3cbed1af4b56cef3fe9ee1106d2096fdedad89a3452a38",
+      "passages": 167,
+      "r9": {
+        "full": {
+          "n": 30,
+          "refused": 0,
+          "answered": 30,
+          "supported": 25,
+          "correct": 28,
+          "both": 24
+        },
+        "missing": {
+          "n": 30,
+          "refused": 7,
+          "answered": 23,
+          "supported": 13,
+          "correct": 15,
+          "both": 9
+        }
+      },
+      "complete": {
+        "1": {
+          "bm25": {
+            "all": 6,
+            "single": 6,
+            "pair": 0
+          },
+          "dense": {
+            "all": 4,
+            "single": 4,
+            "pair": 0
+          },
+          "hybrid": {
+            "all": 7,
+            "single": 7,
+            "pair": 0
+          },
+          "weighted_4_1": {
+            "all": 4,
+            "single": 4,
+            "pair": 0
+          },
+          "conditional_4_1": {
+            "all": 5,
+            "single": 5,
+            "pair": 0
+          },
+          "jev": {
+            "all": 10,
+            "single": 10,
+            "pair": 0
+          },
+          "interleave": {
+            "all": 10,
+            "single": 10,
+            "pair": 0
+          }
+        },
+        "3": {
+          "bm25": {
+            "all": 22,
+            "single": 8,
+            "pair": 14
+          },
+          "dense": {
+            "all": 24,
+            "single": 7,
+            "pair": 17
+          },
+          "hybrid": {
+            "all": 23,
+            "single": 8,
+            "pair": 15
+          },
+          "weighted_4_1": {
+            "all": 24,
+            "single": 8,
+            "pair": 16
+          },
+          "conditional_4_1": {
+            "all": 24,
+            "single": 9,
+            "pair": 15
+          },
+          "jev": {
+            "all": 28,
+            "single": 10,
+            "pair": 18
+          },
+          "interleave": {
+            "all": 32,
+            "single": 10,
+            "pair": 22
+          }
+        },
+        "5": {
+          "bm25": {
+            "all": 25,
+            "single": 8,
+            "pair": 17
+          },
+          "dense": {
+            "all": 30,
+            "single": 10,
+            "pair": 20
+          },
+          "hybrid": {
+            "all": 30,
+            "single": 8,
+            "pair": 22
+          },
+          "weighted_4_1": {
+            "all": 30,
+            "single": 10,
+            "pair": 20
+          },
+          "conditional_4_1": {
+            "all": 29,
+            "single": 10,
+            "pair": 19
+          },
+          "jev": {
+            "all": 33,
+            "single": 10,
+            "pair": 23
+          },
+          "interleave": {
+            "all": 35,
+            "single": 10,
+            "pair": 25
+          }
+        },
+        "10": {
+          "bm25": {
+            "all": 30,
+            "single": 8,
+            "pair": 22
+          },
+          "dense": {
+            "all": 36,
+            "single": 10,
+            "pair": 26
+          },
+          "hybrid": {
+            "all": 37,
+            "single": 10,
+            "pair": 27
+          },
+          "weighted_4_1": {
+            "all": 38,
+            "single": 10,
+            "pair": 28
+          },
+          "conditional_4_1": {
+            "all": 38,
+            "single": 10,
+            "pair": 28
+          },
+          "jev": {
+            "all": 39,
+            "single": 10,
+            "pair": 29
+          },
+          "interleave": {
+            "all": 39,
+            "single": 10,
+            "pair": 29
+          }
+        }
+      }
+    }
+  },
+  "new": {
+    "n": {
+      "all": 160,
+      "single": 40,
+      "pair": 120
+    },
+    "complete": {
+      "1": {
+        "bm25": {
+          "all": 19,
+          "single": 19,
+          "pair": 0
+        },
+        "dense": {
+          "all": 23,
+          "single": 23,
+          "pair": 0
+        },
+        "hybrid": {
+          "all": 24,
+          "single": 24,
+          "pair": 0
+        },
+        "weighted_4_1": {
+          "all": 20,
+          "single": 20,
+          "pair": 0
+        },
+        "conditional_4_1": {
+          "all": 23,
+          "single": 23,
+          "pair": 0
+        },
+        "jev": {
+          "all": 38,
+          "single": 38,
+          "pair": 0
+        },
+        "interleave": {
+          "all": 38,
+          "single": 38,
+          "pair": 0
+        }
+      },
+      "3": {
+        "bm25": {
+          "all": 63,
+          "single": 27,
+          "pair": 36
+        },
+        "dense": {
+          "all": 94,
+          "single": 34,
+          "pair": 60
+        },
+        "hybrid": {
+          "all": 89,
+          "single": 33,
+          "pair": 56
+        },
+        "weighted_4_1": {
+          "all": 95,
+          "single": 35,
+          "pair": 60
+        },
+        "conditional_4_1": {
+          "all": 93,
+          "single": 36,
+          "pair": 57
+        },
+        "jev": {
+          "all": 96,
+          "single": 40,
+          "pair": 56
+        },
+        "interleave": {
+          "all": 104,
+          "single": 40,
+          "pair": 64
+        }
+      },
+      "5": {
+        "bm25": {
+          "all": 78,
+          "single": 28,
+          "pair": 50
+        },
+        "dense": {
+          "all": 121,
+          "single": 40,
+          "pair": 81
+        },
+        "hybrid": {
+          "all": 109,
+          "single": 34,
+          "pair": 75
+        },
+        "weighted_4_1": {
+          "all": 119,
+          "single": 39,
+          "pair": 80
+        },
+        "conditional_4_1": {
+          "all": 113,
+          "single": 39,
+          "pair": 74
+        },
+        "jev": {
+          "all": 120,
+          "single": 40,
+          "pair": 80
+        },
+        "interleave": {
+          "all": 131,
+          "single": 40,
+          "pair": 91
+        }
+      },
+      "10": {
+        "bm25": {
+          "all": 105,
+          "single": 28,
+          "pair": 77
+        },
+        "dense": {
+          "all": 140,
+          "single": 40,
+          "pair": 100
+        },
+        "hybrid": {
+          "all": 138,
+          "single": 40,
+          "pair": 98
+        },
+        "weighted_4_1": {
+          "all": 142,
+          "single": 40,
+          "pair": 102
+        },
+        "conditional_4_1": {
+          "all": 140,
+          "single": 40,
+          "pair": 100
+        },
+        "jev": {
+          "all": 143,
+          "single": 40,
+          "pair": 103
+        },
+        "interleave": {
+          "all": 147,
+          "single": 40,
+          "pair": 107
+        }
+      }
+    },
+    "interleave_vs_jev_at5": {
+      "gained": [
+        "git-novice/q07",
+        "git-novice/q20",
+        "python-novice-inflammation/q03",
+        "python-novice-inflammation/q05",
+        "python-novice-inflammation/q10",
+        "python-novice-inflammation/q24",
+        "python-novice-inflammation/q29",
+        "r-novice-inflammation/q06",
+        "r-novice-inflammation/q09",
+        "r-novice-inflammation/q21",
+        "sql-novice-survey/q06",
+        "sql-novice-survey/q08",
+        "sql-novice-survey/q13",
+        "sql-novice-survey/q21",
+        "sql-novice-survey/q25"
+      ],
+      "lost": [
+        "git-novice/q16",
+        "python-novice-inflammation/q19",
+        "r-novice-inflammation/q23",
+        "sql-novice-survey/q15"
+      ],
+      "p_exact": 0.0192108154296875
+    },
+    "full_vs_missing_both": {
+      "gained": [
+        "git-novice/q01",
+        "git-novice/q02",
+        "git-novice/q04",
+        "git-novice/q06",
+        "git-novice/q08",
+        "git-novice/q09",
+        "git-novice/q10",
+        "git-novice/q12",
+        "git-novice/q13",
+        "git-novice/q15",
+        "git-novice/q16",
+        "git-novice/q20",
+        "git-novice/q22",
+        "git-novice/q24",
+        "git-novice/q25",
+        "git-novice/q26",
+        "git-novice/q27",
+        "git-novice/q28",
+        "git-novice/q29",
+        "python-novice-inflammation/q04",
+        "python-novice-inflammation/q05",
+        "python-novice-inflammation/q06",
+        "python-novice-inflammation/q07",
+        "python-novice-inflammation/q08",
+        "python-novice-inflammation/q10",
+        "python-novice-inflammation/q12",
+        "python-novice-inflammation/q14",
+        "python-novice-inflammation/q16",
+        "python-novice-inflammation/q17",
+        "python-novice-inflammation/q18",
+        "python-novice-inflammation/q24",
+        "python-novice-inflammation/q26",
+        "python-novice-inflammation/q27",
+        "python-novice-inflammation/q28",
+        "python-novice-inflammation/q30",
+        "r-novice-inflammation/q02",
+        "r-novice-inflammation/q03",
+        "r-novice-inflammation/q04",
+        "r-novice-inflammation/q05",
+        "r-novice-inflammation/q08",
+        "r-novice-inflammation/q11",
+        "r-novice-inflammation/q13",
+        "r-novice-inflammation/q19",
+        "r-novice-inflammation/q21",
+        "r-novice-inflammation/q22",
+        "r-novice-inflammation/q23",
+        "r-novice-inflammation/q24",
+        "r-novice-inflammation/q25",
+        "r-novice-inflammation/q26",
+        "r-novice-inflammation/q28",
+        "r-novice-inflammation/q29",
+        "r-novice-inflammation/q30",
+        "sql-novice-survey/q01",
+        "sql-novice-survey/q04",
+        "sql-novice-survey/q05",
+        "sql-novice-survey/q07",
+        "sql-novice-survey/q08",
+        "sql-novice-survey/q11",
+        "sql-novice-survey/q12",
+        "sql-novice-survey/q15",
+        "sql-novice-survey/q16",
+        "sql-novice-survey/q17",
+        "sql-novice-survey/q18",
+        "sql-novice-survey/q20",
+        "sql-novice-survey/q24",
+        "sql-novice-survey/q25",
+        "sql-novice-survey/q26",
+        "sql-novice-survey/q28",
+        "sql-novice-survey/q29"
+      ],
+      "lost": [
+        "r-novice-inflammation/q12",
+        "r-novice-inflammation/q15"
+      ],
+      "p_exact": 2.165863246129246e-18
+    },
+    "review": [
+      {
+        "key": "git-novice/q11",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q07",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q05",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q21",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q30",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q17",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q19",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q03",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q18",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q14",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q23",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q09",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q13",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q06",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q30",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q02",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q19",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q03",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q21",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q23",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q22",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q14",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q27",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q10",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q11",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q01",
+        "arm": "full"
+      },
+      {
+        "key": "python-novice-inflammation/q09",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q15",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q13",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q21",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q02",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q19",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q03",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q23",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q29",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q20",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q22",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q25",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q09",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q15",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q07",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q16",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q01",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q17",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q06",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q20",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q12",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q12",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q18",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q14",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q27",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q15",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q10",
+        "arm": "missing"
+      }
+    ],
+    "r9": {
+      "full": {
+        "n": 120,
+        "refused": 2,
+        "answered": 118,
+        "supported": 109,
+        "correct": 116,
+        "both": 108
+      },
+      "missing": {
+        "n": 120,
+        "refused": 28,
+        "answered": 92,
+        "supported": 55,
+        "correct": 68,
+        "both": 41
+      }
+    }
+  },
+  "all": {
+    "n": {
+      "all": 200,
+      "single": 50,
+      "pair": 150
+    },
+    "complete": {
+      "1": {
+        "bm25": {
+          "all": 24,
+          "single": 24,
+          "pair": 0
+        },
+        "dense": {
+          "all": 30,
+          "single": 30,
+          "pair": 0
+        },
+        "hybrid": {
+          "all": 29,
+          "single": 29,
+          "pair": 0
+        },
+        "weighted_4_1": {
+          "all": 27,
+          "single": 27,
+          "pair": 0
+        },
+        "conditional_4_1": {
+          "all": 28,
+          "single": 28,
+          "pair": 0
+        },
+        "jev": {
+          "all": 48,
+          "single": 48,
+          "pair": 0
+        },
+        "interleave": {
+          "all": 48,
+          "single": 48,
+          "pair": 0
+        }
+      },
+      "3": {
+        "bm25": {
+          "all": 78,
+          "single": 34,
+          "pair": 44
+        },
+        "dense": {
+          "all": 117,
+          "single": 43,
+          "pair": 74
+        },
+        "hybrid": {
+          "all": 110,
+          "single": 41,
+          "pair": 69
+        },
+        "weighted_4_1": {
+          "all": 117,
+          "single": 44,
+          "pair": 73
+        },
+        "conditional_4_1": {
+          "all": 114,
+          "single": 45,
+          "pair": 69
+        },
+        "jev": {
+          "all": 118,
+          "single": 50,
+          "pair": 68
+        },
+        "interleave": {
+          "all": 129,
+          "single": 50,
+          "pair": 79
+        }
+      },
+      "5": {
+        "bm25": {
+          "all": 98,
+          "single": 35,
+          "pair": 63
+        },
+        "dense": {
+          "all": 149,
+          "single": 49,
+          "pair": 100
+        },
+        "hybrid": {
+          "all": 139,
+          "single": 44,
+          "pair": 95
+        },
+        "weighted_4_1": {
+          "all": 146,
+          "single": 48,
+          "pair": 98
+        },
+        "conditional_4_1": {
+          "all": 141,
+          "single": 48,
+          "pair": 93
+        },
+        "jev": {
+          "all": 153,
+          "single": 50,
+          "pair": 103
+        },
+        "interleave": {
+          "all": 161,
+          "single": 50,
+          "pair": 111
+        }
+      },
+      "10": {
+        "bm25": {
+          "all": 137,
+          "single": 38,
+          "pair": 99
+        },
+        "dense": {
+          "all": 173,
+          "single": 49,
+          "pair": 124
+        },
+        "hybrid": {
+          "all": 174,
+          "single": 50,
+          "pair": 124
+        },
+        "weighted_4_1": {
+          "all": 177,
+          "single": 50,
+          "pair": 127
+        },
+        "conditional_4_1": {
+          "all": 176,
+          "single": 50,
+          "pair": 126
+        },
+        "jev": {
+          "all": 182,
+          "single": 50,
+          "pair": 132
+        },
+        "interleave": {
+          "all": 186,
+          "single": 50,
+          "pair": 136
+        }
+      }
+    },
+    "interleave_vs_jev_at5": {
+      "gained": [
+        "git-novice/q07",
+        "git-novice/q20",
+        "python-novice-inflammation/q03",
+        "python-novice-inflammation/q05",
+        "python-novice-inflammation/q10",
+        "python-novice-inflammation/q24",
+        "python-novice-inflammation/q29",
+        "r-novice-inflammation/q06",
+        "r-novice-inflammation/q09",
+        "r-novice-inflammation/q21",
+        "shell-novice/q02",
+        "shell-novice/q19",
+        "sql-novice-survey/q06",
+        "sql-novice-survey/q08",
+        "sql-novice-survey/q13",
+        "sql-novice-survey/q21",
+        "sql-novice-survey/q25"
+      ],
+      "lost": [
+        "git-novice/q16",
+        "python-novice-inflammation/q19",
+        "r-novice-inflammation/q23",
+        "shell-novice/q11",
+        "shell-novice/q14",
+        "shell-novice/q15",
+        "shell-novice/q18",
+        "shell-novice/q23",
+        "sql-novice-survey/q15"
+      ],
+      "p_exact": 0.16863754391670227
+    },
+    "full_vs_missing_both": {
+      "gained": [
+        "git-novice/q01",
+        "git-novice/q02",
+        "git-novice/q04",
+        "git-novice/q06",
+        "git-novice/q08",
+        "git-novice/q09",
+        "git-novice/q10",
+        "git-novice/q12",
+        "git-novice/q13",
+        "git-novice/q15",
+        "git-novice/q16",
+        "git-novice/q20",
+        "git-novice/q22",
+        "git-novice/q24",
+        "git-novice/q25",
+        "git-novice/q26",
+        "git-novice/q27",
+        "git-novice/q28",
+        "git-novice/q29",
+        "python-novice-inflammation/q04",
+        "python-novice-inflammation/q05",
+        "python-novice-inflammation/q06",
+        "python-novice-inflammation/q07",
+        "python-novice-inflammation/q08",
+        "python-novice-inflammation/q10",
+        "python-novice-inflammation/q12",
+        "python-novice-inflammation/q14",
+        "python-novice-inflammation/q16",
+        "python-novice-inflammation/q17",
+        "python-novice-inflammation/q18",
+        "python-novice-inflammation/q24",
+        "python-novice-inflammation/q26",
+        "python-novice-inflammation/q27",
+        "python-novice-inflammation/q28",
+        "python-novice-inflammation/q30",
+        "r-novice-inflammation/q02",
+        "r-novice-inflammation/q03",
+        "r-novice-inflammation/q04",
+        "r-novice-inflammation/q05",
+        "r-novice-inflammation/q08",
+        "r-novice-inflammation/q11",
+        "r-novice-inflammation/q13",
+        "r-novice-inflammation/q19",
+        "r-novice-inflammation/q21",
+        "r-novice-inflammation/q22",
+        "r-novice-inflammation/q23",
+        "r-novice-inflammation/q24",
+        "r-novice-inflammation/q25",
+        "r-novice-inflammation/q26",
+        "r-novice-inflammation/q28",
+        "r-novice-inflammation/q29",
+        "r-novice-inflammation/q30",
+        "shell-novice/q01",
+        "shell-novice/q04",
+        "shell-novice/q10",
+        "shell-novice/q11",
+        "shell-novice/q12",
+        "shell-novice/q16",
+        "shell-novice/q17",
+        "shell-novice/q21",
+        "shell-novice/q25",
+        "shell-novice/q26",
+        "shell-novice/q27",
+        "shell-novice/q29",
+        "shell-novice/q30",
+        "sql-novice-survey/q01",
+        "sql-novice-survey/q04",
+        "sql-novice-survey/q05",
+        "sql-novice-survey/q07",
+        "sql-novice-survey/q08",
+        "sql-novice-survey/q11",
+        "sql-novice-survey/q12",
+        "sql-novice-survey/q15",
+        "sql-novice-survey/q16",
+        "sql-novice-survey/q17",
+        "sql-novice-survey/q18",
+        "sql-novice-survey/q20",
+        "sql-novice-survey/q24",
+        "sql-novice-survey/q25",
+        "sql-novice-survey/q26",
+        "sql-novice-survey/q28",
+        "sql-novice-survey/q29"
+      ],
+      "lost": [
+        "r-novice-inflammation/q12",
+        "r-novice-inflammation/q15",
+        "shell-novice/q24"
+      ],
+      "p_exact": 5.295300088834776e-21
+    },
+    "review": [
+      {
+        "key": "shell-novice/q09",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q13",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q06",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q07",
+        "arm": "missing"
+      },
+      {
+        "key": "shell-novice/q28",
+        "arm": "missing"
+      },
+      {
+        "key": "shell-novice/q05",
+        "arm": "missing"
+      },
+      {
+        "key": "shell-novice/q20",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q08",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q02",
+        "arm": "missing"
+      },
+      {
+        "key": "shell-novice/q14",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q19",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q03",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q23",
+        "arm": "missing"
+      },
+      {
+        "key": "shell-novice/q24",
+        "arm": "missing"
+      },
+      {
+        "key": "shell-novice/q18",
+        "arm": "missing"
+      },
+      {
+        "key": "shell-novice/q22",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q24",
+        "arm": "full"
+      },
+      {
+        "key": "shell-novice/q15",
+        "arm": "full"
+      },
+      {
+        "key": "git-novice/q11",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q07",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q05",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q21",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q30",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q17",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q19",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q03",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q18",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q14",
+        "arm": "missing"
+      },
+      {
+        "key": "git-novice/q23",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q09",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q13",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q06",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q30",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q02",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q19",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q03",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q21",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q23",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q22",
+        "arm": "full"
+      },
+      {
+        "key": "sql-novice-survey/q14",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q27",
+        "arm": "missing"
+      },
+      {
+        "key": "sql-novice-survey/q10",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q11",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q01",
+        "arm": "full"
+      },
+      {
+        "key": "python-novice-inflammation/q09",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q15",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q13",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q21",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q02",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q19",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q03",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q23",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q29",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q20",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q22",
+        "arm": "missing"
+      },
+      {
+        "key": "python-novice-inflammation/q25",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q09",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q15",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q07",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q16",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q01",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q17",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q06",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q20",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q12",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q12",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q18",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q14",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q27",
+        "arm": "missing"
+      },
+      {
+        "key": "r-novice-inflammation/q15",
+        "arm": "full"
+      },
+      {
+        "key": "r-novice-inflammation/q10",
+        "arm": "missing"
+      }
+    ],
+    "r9": {
+      "full": {
+        "n": 150,
+        "refused": 3,
+        "answered": 147,
+        "supported": 129,
+        "correct": 142,
+        "both": 127
+      },
+      "missing": {
+        "n": 150,
+        "refused": 42,
+        "answered": 108,
+        "supported": 64,
+        "correct": 77,
+        "both": 48
+      }
+    }
+  }
+}

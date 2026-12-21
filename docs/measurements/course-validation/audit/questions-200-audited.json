@@ -1,0 +1,3171 @@
+[
+  {
+    "course": "shell-novice",
+    "id": "q01",
+    "required": [
+      "01-125",
+      "05-641"
+    ],
+    "query": "Nếu mỗi mẫu ban đầu của Nelle đo đủ số protein nêu trong phần giới thiệu, với tốc độ mỗi tệp của ví dụ vòng lặp thì trung bình một giây xử lý bao nhiêu giá trị protein?",
+    "answer": "300 / 5 = 60 giá trị mỗi giây",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q02",
+    "required": [
+      "01-125",
+      "05-554"
+    ],
+    "query": "Chương trình giả định xử lý mẫu đo 300 protein của Nelle nhận hai loại tệp nào làm đối số?",
+    "answer": "goostats.sh nhận dữ liệu thô và tệp lưu thống kê",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-125",
+        "05-554"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q03",
+    "required": [
+      "02-830",
+      "05-593"
+    ],
+    "query": "Tệp kết quả mà vòng lặp echo dự kiến cho ví dụ mã NENE01729A được đặt tên gì và mã gốc liên kết đến sổ nào?",
+    "answer": "stats-NENE01729A.txt, sổ ghi thông tin thu mẫu",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-830",
+        "05-593"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q04",
+    "required": [
+      "02-830",
+      "04-675"
+    ],
+    "query": "Trong thư mục lưu cả 1520 tệp theo phần tổ chức dữ liệu của Nelle, tên thư mục và hai tệp đuôi Z nào được phát hiện bằng ls?",
+    "answer": "north-pacific-gyre, NENE01971Z.txt và NENE02040Z.txt",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q05",
+    "required": [
+      "04-615",
+      "04-675"
+    ],
+    "query": "Trong bước kiểm tra dữ liệu của Nelle, nếu tệp chuẩn dài như NENE02043B.txt trong kết quả tail, tệp bất thường sáng thứ Hai dài bao nhiêu dòng?",
+    "answer": "300 - 60 = 240 dòng",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "disjoint",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q06",
+    "required": [
+      "05-641",
+      "05-710"
+    ],
+    "query": "Nếu đối số cuối của lệnh vừa chạy là tệp thống kê mà Nelle mở ở terminal thứ hai để kiểm tra, dùng phím tắt lịch sử nào với less và nó sẽ mở tệp gì?",
+    "answer": "less !$ mở stats-NENE01729B.txt",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "05-641",
+        "05-710"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q07",
+    "required": [
+      "05-554",
+      "06-392"
+    ],
+    "query": "Tên script bọc vòng lặp tính thống kê của Nelle là gì và hai đối số theo chức năng của chương trình con goostats.sh là gì?",
+    "answer": "do-stats.sh, tệp thô và tệp thống kê",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "05-554",
+        "06-392"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q08",
+    "required": [
+      "02-143",
+      "02-348"
+    ],
+    "query": "How can I request human-readable sizes alongside the classification marks of ls, and which mark identifies a link?",
+    "answer": "ls -lhF, @",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-143",
+        "02-348"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q09",
+    "required": [
+      "02-376",
+      "02-348"
+    ],
+    "query": "Trong ví dụ liệt kê ngược theo thời gian, muốn tệp sửa gần nhất ở cuối và kích thước kiểu 5.3K thì kết hợp các cờ ls nào?",
+    "answer": "ls -rtlh",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-348",
+        "02-376"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q10",
+    "required": [
+      "02-508",
+      "02-143"
+    ],
+    "query": "Để hiện cả thư mục cha ẩn trong danh sách có phân loại và nhận ra cả tệp thực thi, dùng lệnh nào và nhìn dấu gì ở tệp thực thi?",
+    "answer": "ls -Fa, dấu *",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q11",
+    "required": [
+      "02-642",
+      "02-508"
+    ],
+    "query": "After using cd .. in the lesson to reach the shell-lesson-data directory, what is its printed absolute path and which shortcut jumps back to the previous location?",
+    "answer": "/Users/nelle/Desktop/shell-lesson-data, cd -",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q12",
+    "required": [
+      "02-205",
+      "02-642"
+    ],
+    "query": "Khi man không có mục cho lệnh đổi thư mục, dùng trợ giúp nào và nhập gì để nhảy qua lại giữa hai nơi vừa ghé?",
+    "answer": "help cd, cd -",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q13",
+    "required": [
+      "03-40",
+      "03-352"
+    ],
+    "query": "Trong bài tạo thư mục bắt đầu từ shell-lesson-data, đường dẫn tương đối đầy đủ của bản nháp sau lần đổi tên đầu tiên trong thesis là gì?",
+    "answer": "exercise-data/writing/thesis/quotes.txt",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "03-352",
+        "03-40"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q14",
+    "required": [
+      "03-352",
+      "03-389"
+    ],
+    "query": "The draft was first renamed inside thesis and then moved to a dot destination. What were its initial and final paths relative to the working directory?",
+    "answer": "thesis/draft.txt to quotes.txt",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "03-352"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q15",
+    "required": [
+      "03-486",
+      "02-376"
+    ],
+    "query": "Muốn sao chép đệ quy thesis theo tên đích mẫu rồi liệt kê nội dung bản sao sao cho mục mới sửa nhất ở cuối, dùng hai lệnh nào?",
+    "answer": "cp -r thesis thesis_backup và ls -rt thesis_backup",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-376",
+        "03-486"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q16",
+    "required": [
+      "03-249",
+      "02-348"
+    ],
+    "query": "How many bytes should the newly touched my_file.txt contain, and which additional option to the long listing makes sizes like 5369 easier to read?",
+    "answer": "0 bytes, -h",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q17",
+    "required": [
+      "03-788",
+      "04-76"
+    ],
+    "query": "Trong bảng wc -l của bài bộ lọc, tổng số dòng của ba phân tử khớp mẫu ???ane.pdb ở bài ký tự đại diện là bao nhiêu?",
+    "answer": "cubane 20 + ethane 12 + octane 30 = 62",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q18",
+    "required": [
+      "03-732",
+      "04-76"
+    ],
+    "query": "Trong ví dụ alkanes, hai tệp mà wildcard p*.pdb chọn có tổng cộng bao nhiêu dòng theo bảng wc -l?",
+    "answer": "pentane 21 + propane 15 = 36",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q19",
+    "required": [
+      "03-788",
+      "04-31"
+    ],
+    "query": "Which files match ???ane.pdb in the wildcard lesson and how many bytes does wc report for cubane.pdb?",
+    "answer": "cubane.pdb, ethane.pdb, octane.pdb; 1158 bytes",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "disjoint",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q20",
+    "required": [
+      "03-732",
+      "06-243"
+    ],
+    "query": "Compare the line count of minotaur.dat in the sorted.sh example to the shorter file selected by p*.pdb in the wildcard lesson. What is the difference?",
+    "answer": "163 - 15 = 148 lines",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "03-732",
+        "06-243"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q21",
+    "required": [
+      "04-76",
+      "06-203"
+    ],
+    "query": "Áp dụng cú pháp middle.sh có chú thích end_line và num_lines để lấy ba dòng cuối của pentane.pdb, dùng số dòng trong bảng wc -l, cần gọi lệnh nào?",
+    "answer": "bash middle.sh pentane.pdb 21 3",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q22",
+    "required": [
+      "07-594",
+      "06-203"
+    ],
+    "query": "Dựa trên kết quả đếm tất cả tệp txt bằng find, dùng script middle.sh dạng ba đối số để lấy hai dòng cuối của writing/haiku.txt từ exercise-data thế nào nếu script đã nằm ở đây?",
+    "answer": "bash middle.sh writing/haiku.txt 11 2",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q23",
+    "required": [
+      "07-135",
+      "07-594"
+    ],
+    "query": "Trong haiku.txt có bao nhiêu dòng không chứa từ the khi bỏ qua hoa thường, dựa vào số dòng từ wc kết hợp find và kết quả grep -n -w -i?",
+    "answer": "11 - 3 = 8 dòng",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "07-135",
+        "07-594"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q24",
+    "required": [
+      "07-135",
+      "07-175"
+    ],
+    "query": "Which line is present in both the case-sensitive inverted whole-word search for the and the case-insensitive positive whole-word search in haiku.txt?",
+    "answer": "Line 1",
+    "category": "multi",
+    "review_arms": [
+      "missing",
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "07-135",
+        "07-175"
+      ]
+    ]
+  },
+  {
+    "course": "shell-novice",
+    "id": "q25",
+    "required": [
+      "07-496",
+      "07-594"
+    ],
+    "query": "Trong exercise-data, số thư mục kể cả dấu chấm nhiều hơn số tệp văn bản do wc kết hợp find liệt kê bao nhiêu?",
+    "answer": "5 - 3 = 2",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q26",
+    "required": [
+      "07-552",
+      "07-594"
+    ],
+    "query": "What file does the unquoted find pattern expand to in the lesson, and how many lines of that file appear in the recursive wc output?",
+    "answer": "numbers.txt, 5 lines",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q27",
+    "required": [
+      "07-436",
+      "07-594"
+    ],
+    "query": "Hãy liệt kê bốn thư mục con dưới exercise-data và tính tổng số dòng của hai tệp txt trong writing từ ví dụ wc kết hợp find.",
+    "answer": "animal-counts, creatures, alkanes, writing; 21022 + 11 = 21033 dòng",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q28",
+    "required": [
+      "03-221",
+      "06-29"
+    ],
+    "query": "Which nano command creates the script introduced in alkanes for selecting the middle of a file, and which shortcut writes it out?",
+    "answer": "nano middle.sh, Control-O",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q29",
+    "required": [
+      "05-678",
+      "05-710"
+    ],
+    "query": "Using the history lesson, how would I rerun entry 456 specifically and how would I repeat the immediately preceding command regardless of number?",
+    "answer": "!456 and !!",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q30",
+    "required": [
+      "06-301",
+      "07-323"
+    ],
+    "query": "Trong hai script xử lý dữ liệu động vật, cut chọn cột nào để liệt kê loài duy nhất và chọn hai cột nào để giữ ngày cùng số lượng?",
+    "answer": "Cột 2 và các cột 1,3",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q31",
+    "required": [
+      "02-182"
+    ],
+    "query": "Lệnh clear kèm cờ nào để tránh xóa bộ đệm cuộn trong Bash?",
+    "answer": "clear -x",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q32",
+    "required": [
+      "02-872"
+    ],
+    "query": "Khi Nelle đã gõ chữ g trong thư mục dữ liệu, tiền tố chung nào được Tab hoàn thành trước khi phải liệt kê các lựa chọn?",
+    "answer": "goo",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q33",
+    "required": [
+      "03-131"
+    ],
+    "query": "Which two separators does the file naming advice suggest instead of spaces?",
+    "answer": "Hyphen and underscore",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q34",
+    "required": [
+      "03-1046"
+    ],
+    "query": "Trong lời giải bài thư mục ngày 2016-05-20, hai thư mục con nào nằm dưới data trong phương án dùng mkdir -p?",
+    "answer": "raw và processed",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q35",
+    "required": [
+      "04-323"
+    ],
+    "query": "Which redirection operator preserves the original hello when writing another line to testfile02.txt?",
+    "answer": ">>",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q36",
+    "required": [
+      "05-437"
+    ],
+    "query": "Trong vòng lặp duyệt red dragon.dat và purple unicorn.dat, head lấy bao nhiêu dòng trước khi chuyển cho tail?",
+    "answer": "100",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q37",
+    "required": [
+      "06-599"
+    ],
+    "query": "Which misspelled loop variable explains the empty echo in the debugging example?",
+    "answer": "datfile",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q38",
+    "required": [
+      "07-280"
+    ],
+    "query": "Trong mẫu grep -E dùng để tìm chữ o ở vị trí thứ hai, dấu nào neo đầu dòng?",
+    "answer": "^",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q39",
+    "required": [
+      "05-121"
+    ],
+    "query": "When the shell itself prints a greater-than sign during a loop, what is it expecting?",
+    "answer": "More input",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "shell-novice",
+    "id": "q40",
+    "required": [
+      "07-100"
+    ],
+    "query": "Khi tìm cụm is not trong haiku.txt, bài học dùng cờ nào để khớp nguyên từ?",
+    "answer": "-w",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q01",
+    "required": [
+      "01-50",
+      "01-65"
+    ],
+    "query": "Hệ thống quản lý phiên bản phân tán khác hệ thống tập trung thế nào và một kho lưu trữ chứa những gì?",
+    "answer": "Không cần máy chủ tập trung; kho lưu trữ gồm toàn bộ lịch sử commit và siêu dữ liệu.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q02",
+    "required": [
+      "01-87",
+      "01-111"
+    ],
+    "query": "Trong trình soạn thảo văn bản truyền thống, điều gì xảy ra khi chấp nhận Track Changes và làm sao khôi phục bản cũ đã bị sửa hỏng?",
+    "answer": "Bạn sẽ mất lịch sử thay đổi, và chỉ khôi phục được bản cũ nếu đã lưu bản sao.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q03",
+    "required": [
+      "02-1",
+      "02-32"
+    ],
+    "query": "Cờ --global trong git config có tác dụng gì và nên đặt user.email thế nào nếu muốn giữ riêng tư email trên GitHub?",
+    "answer": "Cờ --global áp dụng cho mọi dự án; dùng địa chỉ ID+username@users.noreply.github.com để giữ riêng tư email.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-1",
+        "02-32"
+      ],
+      [
+        "02-197",
+        "02-32"
+      ]
+    ]
+  },
+  {
+    "course": "git-novice",
+    "id": "q04",
+    "required": [
+      "02-53",
+      "02-154"
+    ],
+    "query": "What core.autocrlf values are recommended for Windows versus macOS/Linux, and which command safely views all global Git settings?",
+    "answer": "Use true on Windows and input on macOS/Linux; view global settings safely with git config --list --global.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q05",
+    "required": [
+      "02-107",
+      "02-140"
+    ],
+    "query": "Từ phiên bản Git nào có thể đặt nhánh mặc định là main bằng init.defaultBranch, và vì sao cần cấu hình thủ công này?",
+    "answer": "Từ Git 2.28+, vì Git vẫn mặc định master trong khi GitHub và GitLab chuyển sang main từ 2020.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "disjoint",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q06",
+    "required": [
+      "02-107",
+      "02-197"
+    ],
+    "query": "Cách thoát trình soạn thảo Vim không lưu thay đổi khác gì so với cách thoát trang hướng dẫn git --help?",
+    "answer": "Trong Vim nhấn Esc, gõ :q! rồi Enter; trong hướng dẫn git --help chỉ cần nhấn Q.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q07",
+    "required": [
+      "03-1",
+      "03-47"
+    ],
+    "query": "Lệnh git init tạo thư mục ẩn nào, làm sao để nhìn thấy nó và điều gì xảy ra nếu xóa nó?",
+    "answer": "Nó tạo thư mục .git, xem bằng ls -a, và xóa nó sẽ mất toàn bộ lịch sử dự án.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "disjoint",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q08",
+    "required": [
+      "03-106",
+      "03-161"
+    ],
+    "query": "Why should you avoid nested Git repositories, and how do you undo an accidental git init inside a desserts subdirectory?",
+    "answer": "Outer repos interfere with inner ones; remove the nested .git folder via rm -rf desserts/.git after checking pwd.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q09",
+    "required": [
+      "03-127",
+      "04-99"
+    ],
+    "query": "Kết quả của git status khác nhau thế nào khi chạy ngoài kho Git so với khi có tệp mới chưa được theo dõi trong kho?",
+    "answer": "Ngoài kho báo lỗi Not a git repository; trong kho liệt kê tệp mới ở mục Untracked files.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q10",
+    "required": [
+      "04-33",
+      "04-191"
+    ],
+    "query": "Trình soạn thảo core.editor có bắt buộc dùng khi chỉnh sửa tệp thường không, và khi nào git commit tự mở nó?",
+    "answer": "Không bắt buộc khi sửa tệp thường; git commit tự mở core.editor khi bạn không dùng cờ -m.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q11",
+    "required": [
+      "04-152",
+      "04-212"
+    ],
+    "query": "Lệnh git commit và git log hiển thị mã định danh commit khác nhau ra sao, và git log sắp xếp lịch sử theo thứ tự nào?",
+    "answer": "git commit hiện mã ngắn, còn git log hiện mã đầy đủ theo thứ tự thời gian đảo ngược.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "04-212"
+      ]
+    ]
+  },
+  {
+    "course": "git-novice",
+    "id": "q12",
+    "required": [
+      "04-329",
+      "04-371"
+    ],
+    "query": "Why does Git require staging with git add before committing, and why is manual staging preferred over git commit -a?",
+    "answer": "Staging lets you commit logical portions; manual staging avoids accidentally committing forgotten changes like git commit -a can.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q13",
+    "required": [
+      "04-398",
+      "04-448"
+    ],
+    "query": "Ký hiệu - và + trong git diff nghĩa là gì, và git diff khác git diff --staged ở điểm nào?",
+    "answer": "Dấu - là xóa, + là thêm; git diff so bản làm việc với staging, --staged so staging với commit cuối.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q14",
+    "required": [
+      "04-498",
+      "04-545"
+    ],
+    "query": "Khi đầu ra git log quá dài, Git dùng công cụ gì để hiển thị, và làm sao để tìm kiếm hoặc giới hạn số commit?",
+    "answer": "Git dùng pager; nhấn / để tìm từ khóa, hoặc dùng git log -N để giới hạn số commit hiển thị.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "04-498",
+        "04-545"
+      ]
+    ]
+  },
+  {
+    "course": "git-novice",
+    "id": "q15",
+    "required": [
+      "04-589",
+      "04-618"
+    ],
+    "query": "Lệnh git log --oneline --graph hiển thị thông tin gì, và một thông điệp commit tốt cần đáp ứng những tiêu chí nào?",
+    "answer": "Hiển thị đồ thị gọn kèm HEAD và nhánh; thông điệp tốt phải ngắn, mô tả rõ và dạng mệnh lệnh.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q16",
+    "required": [
+      "04-661",
+      "04-694"
+    ],
+    "query": "How does Git handle related edits across multiple files compared to word processors, and how can you stage two files together?",
+    "answer": "Git groups multi-file edits into one commit; stage them together via git add file1 file2 or separate git add commands.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q17",
+    "required": [
+      "05-1",
+      "05-94"
+    ],
+    "query": "HEAD trong Git chỉ điều gì, và git show HEAD~2 cho kết quả khác git diff HEAD~2 như thế nào?",
+    "answer": "HEAD là commit mới nhất; git show hiện nội dung commit đó, còn git diff so với bản làm việc.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "05-94"
+      ]
+    ]
+  },
+  {
+    "course": "git-novice",
+    "id": "q18",
+    "required": [
+      "05-128",
+      "05-181"
+    ],
+    "query": "Mã định danh commit đầy đủ dài bao nhiêu ký tự, thường viết tắt mấy ký tự, và dùng cờ nào với git restore để khôi phục theo mã đó?",
+    "answer": "Mã đầy đủ dài 40 ký tự, thường dùng khoảng 7 ký tự đầu cùng cờ -s trong git restore.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "05-128",
+        "05-181"
+      ],
+      [
+        "05-128",
+        "05-300"
+      ],
+      [
+        "05-128",
+        "05-329"
+      ]
+    ]
+  },
+  {
+    "course": "git-novice",
+    "id": "q19",
+    "required": [
+      "05-224",
+      "05-329"
+    ],
+    "query": "Khi muốn khôi phục tất cả tệp về trạng thái cũ bằng git restore cần truyền tham số gì, và lệnh này khác git revert ra sao?",
+    "answer": "Dùng . kèm mã commit trước lỗi; git restore khôi phục cục bộ, git revert tạo commit mới đảo lỗi.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "05-329"
+      ]
+    ]
+  },
+  {
+    "course": "git-novice",
+    "id": "q20",
+    "required": [
+      "05-401",
+      "05-469"
+    ],
+    "query": "What does git commit save if a file is edited after git add, and how do you discard changes that are already staged?",
+    "answer": "It commits only the staged version; unstage first with git restore --staged, then run git restore on the file.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q21",
+    "required": [
+      "05-507",
+      "05-546"
+    ],
+    "query": "Khi dự án có nhiều tệp và thông điệp commit mơ hồ, làm sao chỉ xem lịch sử của guacamole.md kèm chi tiết thay đổi từng commit?",
+    "answer": "Dùng git log guacamole.md để lọc tệp và thêm --patch (git log --patch guacamole.md) để xem cả diff.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "disjoint",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q22",
+    "required": [
+      "06-54",
+      "06-108"
+    ],
+    "query": "Vì sao nên commit tệp .gitignore, và dùng lệnh nào để xem các tệp đang bị bỏ qua hoặc ép Git theo dõi một tệp bị bỏ qua?",
+    "answer": "Để đồng đội dùng chung quy tắc; xem tệp bỏ qua bằng git status --ignored, ép thêm bằng git add -f.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q23",
+    "required": [
+      "06-203",
+      "06-316"
+    ],
+    "query": "Quy tắc **/*.csv trong .gitignore có tác dụng gì, và điều gì xảy ra nếu thêm !*.csv ngay sau *.csv?",
+    "answer": "**/*.csv bỏ qua mọi .csv ở mọi cấp thư mục; !*.csv phủ định lại nên tất cả vẫn được theo dõi.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "06-316"
+      ]
+    ]
+  },
+  {
+    "course": "git-novice",
+    "id": "q24",
+    "required": [
+      "07-31",
+      "07-510"
+    ],
+    "query": "Why should a new GitHub repository be left empty when linking an existing local repository, and what error occurs if a README is added?",
+    "answer": "A README creates an initial commit, causing git pull to fail with fatal: refusing to merge unrelated histories.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q25",
+    "required": [
+      "07-87",
+      "07-114"
+    ],
+    "query": "Lệnh nào liên kết kho cục bộ với kho từ xa bằng tên mặc định origin, và lệnh nào kiểm tra lại đường dẫn fetch và push đã cấu hình?",
+    "answer": "Dùng git remote add origin kèm URL để liên kết và git remote -v kiểm tra fetch, push.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q26",
+    "required": [
+      "07-142",
+      "07-205"
+    ],
+    "query": "Làm sao kiểm tra các cặp khóa SSH hiện có trên máy, và tạo khóa mới bằng thuật toán nào cho hệ thống mới và hệ thống cũ?",
+    "answer": "Kiểm tra bằng ls -al ~/.ssh; tạo bằng ed25519 cho hệ thống mới hoặc rsa 4096-bit cho hệ thống cũ.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q27",
+    "required": [
+      "07-229",
+      "07-270"
+    ],
+    "query": "Trong cặp khóa SSH vừa tạo, tệp nào tuyệt đối không được chia sẻ và lỗi nào xảy ra khi chạy ssh -T git@github.com trước khi tải khóa công khai lên GitHub?",
+    "answer": "Không chia sẻ khóa riêng không có đuôi .pub; chạy ssh -T trước đó sẽ báo Permission denied (publickey).",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q28",
+    "required": [
+      "07-305",
+      "07-374"
+    ],
+    "query": "What does git push origin main do, and what extra benefit does adding the -u flag provide?",
+    "answer": "It pushes local commits to GitHub; -u sets the upstream branch so future git pull commands need no arguments.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q29",
+    "required": [
+      "07-341",
+      "07-374"
+    ],
+    "query": "Khi git push lỗi do mạng proxy hoặc bị trình quản lý mật khẩu hệ điều hành chặn nhập trên terminal, cần xử lý thế nào?",
+    "answer": "Cấu hình http.proxy và https.proxy cho mạng proxy, còn chạy unset SSH_ASKPASS để nhập thông tin xác thực trên terminal.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q30",
+    "required": [
+      "07-404",
+      "07-468"
+    ],
+    "query": "Sự khác biệt giữa git commit, git push và git pull trong việc đồng bộ kho cục bộ với kho từ xa là gì?",
+    "answer": "git commit lưu cục bộ, git push đẩy lên kho từ xa, còn git pull tải từ xa về cục bộ.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q31",
+    "required": [
+      "01-35"
+    ],
+    "query": "Hệ thống quản lý phiên bản theo dõi sự phát triển của một tài liệu theo cơ chế nào?",
+    "answer": "Nó lưu bản gốc rồi ghi từng thay đổi riêng biệt để tua lại hoặc tạo phiên bản khác nhau.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q32",
+    "required": [
+      "02-85"
+    ],
+    "query": "What command configures nano as the global text editor in Git?",
+    "answer": "Run git config --global core.editor \"nano -w\".",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q33",
+    "required": [
+      "04-61"
+    ],
+    "query": "Trong Markdown, làm thế nào để tạo danh sách gạch đầu dòng, danh sách đánh số và danh sách con?",
+    "answer": "Dùng * cho gạch đầu dòng, 1. cho danh sách đánh số, và thụt lề để tạo danh sách con.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q34",
+    "required": [
+      "04-295"
+    ],
+    "query": "Dòng thứ hai trong kết quả git diff (như index df0654a..315bf3a) biểu thị thông tin gì?",
+    "answer": "Nó cho biết hai nhãn phiên bản duy nhất do máy tính tạo ra mà Git đang so sánh.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q35",
+    "required": [
+      "05-279"
+    ],
+    "query": "Vì sao nên tách phần mở đầu và kết luận của tài liệu thành các tệp riêng khi dùng Git?",
+    "answer": "Vì Git hoàn tác theo từng tệp, giúp khôi phục một phần mà không làm mất sửa đổi ở phần khác.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q36",
+    "required": [
+      "06-150"
+    ],
+    "query": "Given pictures/cake and pictures/pizza, what line in .gitignore ignores only the cake subfolder?",
+    "answer": "Add pictures/cake/ to .gitignore.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q37",
+    "required": [
+      "06-254"
+    ],
+    "query": "Quy tắc .gitignore ngắn nhất để bỏ qua mọi tệp .dat trong pictures/data/location/gps mà vẫn giữ info.txt là gì?",
+    "answer": "Thêm dòng pictures/data/location/gps/*.dat vào tệp .gitignore.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q38",
+    "required": [
+      "07-171"
+    ],
+    "query": "Khi khóa SSH có tên tùy chỉnh hoặc nằm ngoài vị trí mặc định, làm sao để Git dùng đúng khóa khi đẩy lên GitHub?",
+    "answer": "Thêm mục Host github.com kèm IdentityFile và IdentitiesOnly yes vào tệp ~/.ssh/config.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q39",
+    "required": [
+      "07-443"
+    ],
+    "query": "Hai cách tải tệp trực tiếp lên kho lưu trữ qua trình duyệt GitHub mà không dùng dòng lệnh là gì?",
+    "answer": "Nhấn nút Upload files trên thanh công cụ hoặc kéo thả tệp từ máy tính vào cây thư mục.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "git-novice",
+    "id": "q40",
+    "required": [
+      "08-1"
+    ],
+    "query": "How does a repository Owner grant a Collaborator access on GitHub, and how can a solo learner practice collaboration?",
+    "answer": "Go to Settings, Collaborators, Add people, and enter their username; solo learners can use a second terminal window.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q01",
+    "required": [
+      "01-67",
+      "01-123"
+    ],
+    "query": "Người có tên riêng Valentina đã đo đại lượng gì trong lần khảo sát 752, và giá trị là bao nhiêu?",
+    "answer": "Bà đo độ mặn (sal), giá trị 41.6.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q02",
+    "required": [
+      "01-98",
+      "01-123"
+    ],
+    "query": "Số đo bức xạ cao nhất (11.25) được ghi ở địa điểm nào và vào ngày nào?",
+    "answer": "Ở DR-1, ngày 1932-03-22 (lần khảo sát 844).",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-123",
+        "01-98"
+      ],
+      [
+        "07-357"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q03",
+    "required": [
+      "01-98",
+      "01-123"
+    ],
+    "query": "Tại địa điểm MSK-4, có tổng cộng bao nhiêu số đo được ghi lại?",
+    "answer": "Có 3 số đo, đều thuộc lần khảo sát 837.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q04",
+    "required": [
+      "01-194",
+      "09-95"
+    ],
+    "query": "Which data type does Survey.taken have, and which constraints does the improved Survey definition add to it?",
+    "answer": "It is an integer; the improved definition adds not null and a foreign key referencing Visited(id).",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q05",
+    "required": [
+      "05-1",
+      "01-149"
+    ],
+    "query": "Lệnh nào giúp SQLite hiển thị NULL dưới dạng '-null-', và có bao nhiêu mục như vậy trong bảng Visited và Survey?",
+    "answer": "Lệnh .nullvalue -null-; có ba mục: một trong Visited, hai trong Survey.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q06",
+    "required": [
+      "03-265",
+      "04-80"
+    ],
+    "query": "Hai số đo độ mặn nằm ngoài khoảng 0–1 là của ai, và sau khi chia cho 100 thì còn bao nhiêu?",
+    "answer": "Của Valentina Roerich; sau khi chia còn 0.416 và 0.225.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q07",
+    "required": [
+      "06-46",
+      "06-107"
+    ],
+    "query": "Có tổng cộng bao nhiêu số đo độ mặn, và bao nhiêu số đo trong đó không vượt quá 1.0?",
+    "answer": "Có 9 số đo độ mặn, trong đó 7 số đo không vượt quá 1.0.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q08",
+    "required": [
+      "04-127",
+      "04-148"
+    ],
+    "query": "Which operator does the corrected salinity list solution use, and does it remove duplicate rows?",
+    "answer": "It uses UNION, which removes duplicates by applying SELECT DISTINCT to the results.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q09",
+    "required": [
+      "07-71",
+      "01-123"
+    ],
+    "query": "Nếu nối Site với Survey mà không có điều kiện, kết quả có bao nhiêu bản ghi và bao nhiêu trường?",
+    "answer": "Có 63 bản ghi (3 × 21) và 7 trường (3 + 4).",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-123",
+        "07-71"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q10",
+    "required": [
+      "07-196",
+      "01-67"
+    ],
+    "query": "Khóa chính của bảng Person là gì, và giá trị khóa của Anderson Lake là gì?",
+    "answer": "Khóa chính là Person.id; giá trị của Anderson Lake là 'lake'.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-67",
+        "07-196"
+      ],
+      [
+        "07-196",
+        "07-231"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q11",
+    "required": [
+      "08-36",
+      "09-95"
+    ],
+    "query": "Bộ giá trị nào định danh duy nhất mỗi phép đo, và nó được khai báo thế nào trong định nghĩa Survey cải tiến?",
+    "answer": "Bộ (taken, person, quant), khai báo bằng primary key(taken, person, quant).",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q12",
+    "required": [
+      "10-92",
+      "01-67"
+    ],
+    "query": "What would get_name('survey.db', 'roe') return?",
+    "answer": "It would return \"Valentina Roerich\".",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q13",
+    "required": [
+      "03-177",
+      "01-98"
+    ],
+    "query": "Nếu dùng điều kiện name LIKE 'DR%' trên bảng Site, những địa điểm nào sẽ được trả về?",
+    "answer": "DR-1 và DR-3; MSK-4 không khớp.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-392",
+        "03-177"
+      ],
+      [
+        "01-98",
+        "03-177"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q14",
+    "required": [
+      "04-183",
+      "01-98"
+    ],
+    "query": "Hàm instr(name, '-') sẽ trả về giá trị nào cho địa điểm MSK-4?",
+    "answer": "Trả về 4, vì dấu gạch ngang là ký tự thứ tư.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q15",
+    "required": [
+      "04-51",
+      "01-123"
+    ],
+    "query": "Ai đo nhiệt độ trong lần khảo sát 752, và giá trị đó đổi sang độ C là bao nhiêu?",
+    "answer": "Anderson Lake (lake) đo; giá trị đổi ra là -26.67 °C.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q16",
+    "required": [
+      "06-206",
+      "01-67"
+    ],
+    "query": "Which scientist had the highest average radiation reading, and what is their full name?",
+    "answer": "Roe, with an average of 11.25; her full name is Valentina Roerich.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q17",
+    "required": [
+      "06-239",
+      "01-67"
+    ],
+    "query": "Nhà khoa học nào có nhiều số đo độ mặn nhất, và tên đầy đủ của người đó là gì?",
+    "answer": "Anderson Lake, với 4 số đo độ mặn.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q18",
+    "required": [
+      "07-285",
+      "09-148"
+    ],
+    "query": "Truy vấn tìm địa điểm mà người tên Frank từng đến chỉ trả về DR-3; vì sao Frank Danforth không đóng góp kết quả nào?",
+    "answer": "Vì Frank Danforth không thực hiện phép đo nào trong Survey.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q19",
+    "required": [
+      "05-33",
+      "06-46"
+    ],
+    "query": "Ngày thăm sớm nhất là ngày nào, và bản ghi Visited nào không có ngày?",
+    "answer": "Sớm nhất là 1927-02-08; bản ghi 752 tại DR-3 không có ngày.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "05-102"
+      ],
+      [
+        "05-33"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q20",
+    "required": [
+      "03-265",
+      "01-98"
+    ],
+    "query": "Which site does the corrected \"within 48 degrees of the equator\" query return?",
+    "answer": "Only DR-3, whose latitude is -47.15.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q21",
+    "required": [
+      "02-135",
+      "02-234"
+    ],
+    "query": "Nếu sắp xếp danh sách nhà khoa học theo họ giảm dần, ai đứng đầu?",
+    "answer": "Valentina Roerich đứng đầu.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q22",
+    "required": [
+      "08-57",
+      "06-239"
+    ],
+    "query": "Trung bình độ mặn của Roerich là bao nhiêu, và vì sao con số này khó diễn giải?",
+    "answer": "Là 32.05; vì không lưu đơn vị nên không rõ là ppm, ppt hay bất thường thật.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "04-80",
+        "08-57"
+      ],
+      [
+        "06-239",
+        "08-57"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q23",
+    "required": [
+      "09-123",
+      "01-98"
+    ],
+    "query": "Lệnh UPDATE sửa tọa độ MSK-4 khác với giá trị ban đầu thế nào?",
+    "answer": "Mỗi tọa độ tăng 1 độ: lat từ -48.87 thành -47.87, long từ -123.4 thành -122.40.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "09-123"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q24",
+    "required": [
+      "09-199",
+      "05-173"
+    ],
+    "query": "After replacing null persons with 'unknown', how many rows would quant = 'sal' AND person != 'lake' return?",
+    "answer": "Five rows, because record 735's salinity row now matches.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q25",
+    "required": [
+      "10-1",
+      "10-74"
+    ],
+    "query": "Với truy vấn chọn lat và long, cursor.fetchall trả về gì và mỗi phần tử có mấy thành phần?",
+    "answer": "Trả về một danh sách các tuple, mỗi tuple có hai phần tử: lat và long.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q26",
+    "required": [
+      "01-224",
+      "09-36"
+    ],
+    "query": "Khi mở newsurvey.db mà không có .sqliterc, cần chạy lại những lệnh nào, và trên Linux tệp đó nằm ở đâu?",
+    "answer": "Chạy .mode column và .header on; tệp nằm ở /Users/<yourusername>/.sqliterc.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q27",
+    "required": [
+      "02-202",
+      "01-67"
+    ],
+    "query": "Những nhà khoa học nào đã biết tên từng đo nhiệt độ?",
+    "answer": "Frank Pabodie và Anderson Lake; ngoài ra có một số đo không rõ người đo.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-67",
+        "02-202"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q28",
+    "required": [
+      "07-153",
+      "05-102"
+    ],
+    "query": "Which test does the three-table join use to exclude missing dates, and why not use dated != NULL?",
+    "answer": "It uses Visited.dated IS NOT NULL; comparing with != NULL yields null, so no rows are returned.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q29",
+    "required": [
+      "01-194",
+      "09-66"
+    ],
+    "query": "Cột reading trong Survey có kiểu dữ liệu gì, và kiểu đó dùng để lưu loại giá trị nào?",
+    "answer": "Kiểu real, dùng để lưu số dấu phẩy động.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q30",
+    "required": [
+      "04-1",
+      "07-231"
+    ],
+    "query": "Nếu tăng 5% các số đo bức xạ tại DR-1, ta được những giá trị nào?",
+    "answer": "Được 10.311, 8.19 và 11.8125.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "07-231"
+      ],
+      [
+        "07-357"
+      ]
+    ]
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q31",
+    "required": [
+      "01-40"
+    ],
+    "query": "SQL là viết tắt của cụm từ nào?",
+    "answer": "Structured Query Language.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q32",
+    "required": [
+      "01-295"
+    ],
+    "query": "What does the \"...>\" prompt mean in SQLite?",
+    "answer": "SQLite is waiting for more input or a terminating semicolon.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q33",
+    "required": [
+      "03-75"
+    ],
+    "query": "SQLite lưu ngày tháng dưới những dạng nào?",
+    "answer": "Văn bản ISO-8601, số thực (ngày Julian) hoặc số nguyên (Unix time).",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q34",
+    "required": [
+      "05-1"
+    ],
+    "query": "Null có giống số 0, False hay chuỗi rỗng không?",
+    "answer": "Không; null là một giá trị đặc biệt mang nghĩa \"không có gì ở đây\".",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q35",
+    "required": [
+      "08-1"
+    ],
+    "query": "Vì sao nên lưu tên riêng và họ ở hai cột riêng?",
+    "answer": "Vì tách tên theo khoảng trắng không đáng tin, như với \"Eloise St. Cyr\".",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q36",
+    "required": [
+      "09-172"
+    ],
+    "query": "In a hybrid storage model, what goes in files and what goes in the database?",
+    "answer": "The actual data goes in files; the database stores metadata such as file names and modification dates.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q37",
+    "required": [
+      "10-74"
+    ],
+    "query": "Vì sao không nên mở rồi đóng kết nối cho từng thao tác?",
+    "answer": "Vì tạo kết nối tốn thời gian; thường giữ một kết nối suốt vòng đời chương trình.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q38",
+    "required": [
+      "09-247"
+    ],
+    "query": "Nhược điểm của việc lưu tệp dump trong hệ thống quản lý phiên bản là gì?",
+    "answer": "Tạo ra khác biệt giả giữa các commit, vì bản ghi không có thứ tự cố định.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q39",
+    "required": [
+      "06-107"
+    ],
+    "query": "Khi phải tổng hợp một trường mà không được chỉ cách, hệ quản trị cơ sở dữ liệu làm gì?",
+    "answer": "Nó chọn một giá trị thực bất kỳ từ tập đầu vào, có thể là giá trị đầu hoặc cuối.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "sql-novice-survey",
+    "id": "q40",
+    "required": [
+      "07-99"
+    ],
+    "query": "How do ON and WHERE compare in this lesson?",
+    "answer": "They are very similar and interchangeable here; they differ only for outer joins.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q01",
+    "required": [
+      "01-42",
+      "01-123"
+    ],
+    "query": "Nếu gán weight_kg = 60.3 rồi chạy print('weight in pounds:', 2.2 * weight_kg), hàm type(weight_kg) trả về gì và weight_kg có đổi không?",
+    "answer": "type(weight_kg) trả về <class 'float'> và giá trị weight_kg không đổi, vẫn là 60.3.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-123"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q02",
+    "required": [
+      "01-80",
+      "02-289"
+    ],
+    "query": "Dấu ngoặc đơn () có vai trò gì khi gọi hàm trong Python, kể cả với hàm không nhận đối số như time.ctime()?",
+    "answer": "Dấu ngoặc đơn kích hoạt hàm thực thi; nếu bỏ qua, kể cả hàm không đối số cũng không chạy.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "disjoint",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q03",
+    "required": [
+      "01-183",
+      "02-335"
+    ],
+    "query": "Ngoài hàm dựng sẵn help(), trong IPython hoặc Jupyter Notebook có cách nhanh nào khác để xem giải thích về một hàm?",
+    "answer": "Thêm dấu hỏi chấm ? ngay sau tên hàm, ví dụ numpy.cumprod?, cho kết quả tương đương help().",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-335"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q04",
+    "required": [
+      "01-231",
+      "01-254"
+    ],
+    "query": "How do generative AI responses differ from StackOverflow answers, and why might novice questions give a false impression of AI reliability?",
+    "answer": "AI generates likely text unlike human StackOverflow answers; common novice problems are well-represented in training data, overstating reliability.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q05",
+    "required": [
+      "01-292",
+      "04-123"
+    ],
+    "query": "Vì sao thay đổi weight_kg không ảnh hưởng weight_lb, nhưng sửa phần tử của hot_salsa sau khi gán hot_salsa = mild_salsa lại đổi cả hai?",
+    "answer": "weight_kg và weight_lb gắn với hai giá trị riêng, còn hai biến danh sách cùng trỏ vào một vùng nhớ.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q06",
+    "required": [
+      "02-119",
+      "02-165"
+    ],
+    "query": "Mảng data có kiểu phần tử là gì, chứa bao nhiêu bệnh nhân và số ngày đo của mỗi người là bao nhiêu?",
+    "answer": "Mảng chứa số thực float64, gồm 60 bệnh nhân theo hàng và 40 ngày đo viêm theo cột.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q07",
+    "required": [
+      "02-186",
+      "02-221"
+    ],
+    "query": "Khi hiển thị mảng 2 chiều, phần tử [0, 0] nằm ở góc nào và data[29, 19] tương ứng hàng, cột thứ mấy?",
+    "answer": "Phần tử [0, 0] ở góc trên bên trái; do đánh số từ 0, data[29, 19] là hàng 30, cột 20.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q08",
+    "required": [
+      "02-235",
+      "02-262"
+    ],
+    "query": "In NumPy slicing, how does Python treat omitted bounds, and how many rows does data[:3, 36:] select?",
+    "answer": "Omitted bounds default to 0 and the axis end; data[:3, 36:] selects 3 rows, indices 0 through 2.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q09",
+    "required": [
+      "02-411",
+      "02-428"
+    ],
+    "query": "Để tính giá trị viêm lớn nhất của từng bệnh nhân và trung bình từng ngày, ta chọn axis nào và nhận mảng kích thước ra sao?",
+    "answer": "Dùng axis=1 cho từng bệnh nhân có dạng (60,), và axis=0 cho từng ngày có dạng (40,).",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-428"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q10",
+    "required": [
+      "02-529",
+      "04-405"
+    ],
+    "query": "So sánh lát cắt [-3:] trên chuỗi element và lát cắt có đối số thứ ba như primes[0:12:3]?",
+    "answer": "[-3:] lấy ba ký tự cuối bất kể độ dài; đối số thứ ba đặt bước nhảy lấy phần tử cách đều.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q11",
+    "required": [
+      "02-580",
+      "02-638"
+    ],
+    "query": "Vì sao không thể ghép ngang trực tiếp A[:, 0] bằng numpy.hstack, và có những cách nào tạo mảng 3x2 gồm cột đầu và cuối của A?",
+    "answer": "A[:, 0] thành mảng 1 chiều; hãy dùng lát cắt A[:, :1] cùng hstack hoặc numpy.delete xóa cột giữa.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-638"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q12",
+    "required": [
+      "02-693",
+      "02-728"
+    ],
+    "query": "Why does numpy.diff(data, axis=1) produce an array of shape (60, 39) for a (60, 40) inflammation dataset?",
+    "answer": "numpy.diff() computes consecutive differences along the day axis (axis=1), yielding one fewer element per row than the 40 columns.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q13",
+    "required": [
+      "02-760",
+      "02-791"
+    ],
+    "query": "Sự khác biệt giữa numpy.max(numpy.diff(data, axis=1), axis=1) và khi bọc thêm numpy.absolute() là gì?",
+    "answer": "Thiếu numpy.absolute() chỉ lấy mức tăng lớn nhất; thêm nó lấy độ lớn thay đổi cực đại cả khi giảm.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-760"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q14",
+    "required": [
+      "03-38",
+      "03-65"
+    ],
+    "query": "Hai hàm imshow() và plot() trong matplotlib.pyplot được dùng để vẽ loại biểu đồ nào cho dữ liệu viêm?",
+    "answer": "imshow() vẽ bản đồ nhiệt của toàn mảng, còn plot() vẽ biểu đồ đường cho trung bình, cực đại, cực tiểu.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q15",
+    "required": [
+      "03-95",
+      "03-114"
+    ],
+    "query": "Khi nhóm 3 biểu đồ con bằng add_subplot(1, 3, ...), vai trò của fig.tight_layout() và savefig() là gì?",
+    "answer": "add_subplot xếp 1 hàng 3 cột; tight_layout() tránh biểu đồ bị ép sát, còn savefig() lưu hình ra tệp ảnh.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "03-114"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q16",
+    "required": [
+      "03-159",
+      "02-38"
+    ],
+    "query": "What happens if you import matplotlib.pyplot as plt and then call matplotlib.pyplot.plot(...), and why should we only import needed libraries?",
+    "answer": "Calling matplotlib.pyplot.plot(...) fails because you must consistently use plt; importing unnecessary libraries can complicate and slow down programs.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q17",
+    "required": [
+      "03-182",
+      "03-249"
+    ],
+    "query": "Vì sao đường cực tiểu có dạng xiên thay vì bậc thang, và dùng tham số hay phương thức nào để chỉnh dạng đường và giới hạn trục tung?",
+    "answer": "Do nội suy đường thẳng giữa các điểm; dùng drawstyle='steps-mid' vẽ bậc thang và set_ylim() chỉnh giới hạn trục tung.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q18",
+    "required": [
+      "03-114",
+      "03-317"
+    ],
+    "query": "Để chuyển 3 biểu đồ con từ xếp ngang sang xếp chồng dọc lên nhau, cần thay đổi tham số của figure() và add_subplot() thế nào?",
+    "answer": "Đổi figsize từ (10.0, 3.0) sang (3.0, 10.0) và đổi add_subplot từ (1, 3, i) sang (3, 1, i).",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q19",
+    "required": [
+      "04-33",
+      "04-55"
+    ],
+    "query": "Danh sách trong Python khác mảng NumPy ở cách sử dụng và khác chuỗi ở khả năng thay đổi phần tử như thế nào?",
+    "answer": "Danh sách có sẵn không cần thư viện như NumPy, và cho phép sửa phần tử trực tiếp khác với chuỗi.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "04-33",
+        "04-55"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q20",
+    "required": [
+      "04-95",
+      "04-155"
+    ],
+    "query": "What is the trade-off of modifying mutable structures like lists in place compared to creating modified copies?",
+    "answer": "In-place modification is harder to understand due to aliasing pitfalls, but much more efficient than copying large data structures.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "04-155"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q21",
+    "required": [
+      "04-174",
+      "04-211"
+    ],
+    "query": "Với danh sách lồng nhau veg, chỉ số kép veg[1][2] truy cập phần tử nào và danh sách Python có bắt buộc chứa cùng kiểu dữ liệu không?",
+    "answer": "veg[1][2] lấy 'peppers' ở hàng 1, cột 2; danh sách Python có thể chứa nhiều kiểu dữ liệu khác nhau.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "04-211"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q22",
+    "required": [
+      "04-485",
+      "04-523"
+    ],
+    "query": "Hiện tượng nạp chồng toán tử thể hiện ra sao với counts * 2 khi counts = [2, 4, 6, 8, 10]?",
+    "answer": "Toán tử * nhân bản và nối danh sách thành [2, 4, 6, 8, 10, 2, 4, 6, 8, 10], tương đương counts + counts.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "04-485"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q23",
+    "required": [
+      "05-33",
+      "05-66"
+    ],
+    "query": "Vì sao dùng nhiều lệnh print riêng lẻ cho từng chỉ số danh sách là cách làm kém hiệu quả, và lỗi gì xảy ra nếu danh sách ngắn hơn dự kiến?",
+    "answer": "Cách này khó mở rộng, khó bảo trì, dễ hỏng và gây lỗi IndexError khi danh sách ngắn hơn dự kiến.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "05-33",
+        "05-66"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q24",
+    "required": [
+      "05-147",
+      "05-219"
+    ],
+    "query": "How does Python mark the body of a for loop, and what happens to the loop variable after the loop finishes?",
+    "answer": "Python uses a colon and indentation to define the body; the loop variable remains accessible afterward holding its final value.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q25",
+    "required": [
+      "05-166",
+      "05-219"
+    ],
+    "query": "So với việc viết vòng lặp for tự cộng dồn biến length, hàm dựng sẵn len() có ưu điểm gì?",
+    "answer": "len() chạy nhanh hơn nhiều, dễ đọc hơn và đo được độ dài của nhiều loại đối tượng khác nhau.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "05-219"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q26",
+    "required": [
+      "05-365",
+      "05-397"
+    ],
+    "query": "Hàm enumerate() trả về gì trong mỗi lần lặp, và vòng lặp tính đa thức với x = 5, coefs = [2, 4, 3] cho kết quả bao nhiêu?",
+    "answer": "enumerate() trả về từng cặp (chỉ số, giá trị); giá trị đa thức thu được là 97.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q27",
+    "required": [
+      "06-1",
+      "06-35"
+    ],
+    "query": "Ký tự đại diện * và ? trong glob.glob() khác nhau thế nào, và vì sao cần dùng thêm sorted() trên kết quả trả về?",
+    "answer": "* khớp không hoặc nhiều ký tự, ? khớp một ký tự; cần sorted() vì glob.glob() trả về thứ tự tùy ý.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q28",
+    "required": [
+      "06-109",
+      "06-228"
+    ],
+    "query": "What anomalies appeared in inflammation-03.csv, and how did Dr. Maverick explain it and the other datasets?",
+    "answer": "It had sporadic zeros and an all-zero patient; Dr. Maverick admitted reusing this flawed trial and fabricating the other datasets.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q29",
+    "required": [
+      "07-67",
+      "07-116"
+    ],
+    "query": "Trong câu lệnh điều kiện Python, toán tử kiểm tra bằng nhau là gì và điều kiện kết hợp bằng and khác or ra sao?",
+    "answer": "Dùng == để so sánh bằng; and cần cả hai vế đúng, còn or chỉ cần ít nhất một vế đúng.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "07-116",
+        "07-67"
+      ],
+      [
+        "07-551"
+      ]
+    ]
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q30",
+    "required": [
+      "07-35",
+      "07-188"
+    ],
+    "query": "Nếu bỏ nhánh else trong cấu trúc if-elif-else kiểm tra dữ liệu viêm, Python sẽ làm gì khi dữ liệu bình thường và lợi ích là gì?",
+    "answer": "Python không làm gì khi dữ liệu bình thường, giúp chỉ hiện thông báo khi phát hiện bất thường.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q31",
+    "required": [
+      "01-209"
+    ],
+    "query": "Vì sao cần cẩn thận khi sao chép và dán mã nguồn tìm thấy trên mạng như StackOverflow?",
+    "answer": "Sao chép mã của người khác rất rủi ro trừ khi bạn hiểu chính xác đoạn mã đó làm gì.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q32",
+    "required": [
+      "01-242"
+    ],
+    "query": "What environmental costs are associated with large language models used in generative AI tools?",
+    "answer": "They have much higher energy and water use than other technologies during both training and inference.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q33",
+    "required": [
+      "01-322"
+    ],
+    "query": "Trong Python, cách gán nhiều giá trị cho nhiều biến trên một dòng được viết như thế nào?",
+    "answer": "Tách các tên biến và các giá trị tương ứng bằng dấu phẩy ở hai vế của dấu =.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q34",
+    "required": [
+      "02-64"
+    ],
+    "query": "Hàm numpy.loadtxt nhận hai tham số nào và chúng cần thuộc kiểu dữ liệu gì?",
+    "answer": "Tên tệp cần đọc (fname) và ký tự phân tách (delimiter), cả hai đều phải là chuỗi ký tự.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q35",
+    "required": [
+      "02-335"
+    ],
+    "query": "Trong tập dữ liệu viêm đầu tiên, giá trị viêm lớn nhất, nhỏ nhất và độ lệch chuẩn là bao nhiêu?",
+    "answer": "Lớn nhất là 20.0, nhỏ nhất là 0.0 và độ lệch chuẩn khoảng 4.6138.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q36",
+    "required": [
+      "04-280"
+    ],
+    "query": "How can you copy a simple Python list so that appending to the copy does not alter the original?",
+    "answer": "Use the list() function, such as primes = list(odds), to create an independent copy.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q37",
+    "required": [
+      "04-442"
+    ],
+    "query": "Để lấy mọi ký tự cách nhau một vị trí trong chuỗi beatles bằng lát cắt có chỉ số đầu và cuối, ta viết thế nào?",
+    "answer": "Dùng lát cắt có bước nhảy bằng 2: beatles[0:35:2].",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q38",
+    "required": [
+      "05-253"
+    ],
+    "query": "Hàm range(3, 10, 2) tạo ra dãy số nào và ý nghĩa của ba tham số là gì?",
+    "answer": "Tạo dãy 3, 5, 7, 9 với số bắt đầu 3, dừng trước 10 và bước nhảy 2.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q39",
+    "required": [
+      "06-172"
+    ],
+    "query": "Để tạo bộ dữ liệu tổng hợp trung bình từ tất cả các tệp viêm, ta xử lý mảng composite_data trong và sau vòng lặp thế nào?",
+    "answer": "Cộng dồn từng mảng data vào composite_data trong vòng lặp, rồi chia cho len(filenames) sau vòng lặp.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "python-novice-inflammation",
+    "id": "q40",
+    "required": [
+      "07-1"
+    ],
+    "query": "Why does running an if block immediately followed by print('done') fail in the standard Python prompt?",
+    "answer": "It raises a syntax error because the standard Python prompt expects only one top-level statement per invocation.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q01",
+    "required": [
+      "01-84",
+      "01-103"
+    ],
+    "query": "Khi đọc inflammation-01.csv, tên cột tự sinh khác nhau thế nào giữa header = FALSE và để header mặc định?",
+    "answer": "header = FALSE cho V1 đến V40; mặc định header = TRUE lấy dòng đầu làm tên, như X0, X0.1, X1.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-103",
+        "01-84"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q02",
+    "required": [
+      "01-127",
+      "02-557"
+    ],
+    "query": "Để đọc commadec.txt, cần đổi hai đối số nào của read.csv so với giá trị mặc định?",
+    "answer": "Đổi sep từ \",\" thành \";\" và dec từ \".\" thành \",\"; hoặc dùng read.csv2.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q03",
+    "required": [
+      "01-220",
+      "01-244"
+    ],
+    "query": "Nếu weight_kg là 57.5, gán weight_lb <- 2.2 * weight_kg rồi đổi weight_kg thành 100, weight_lb bằng bao nhiêu?",
+    "answer": "Vẫn là 126.5, vì R chỉ lưu giá trị, không tự cập nhật như bảng tính.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q04",
+    "required": [
+      "01-454",
+      "01-502"
+    ],
+    "query": "Why might mean(dat[1, ]) fail, and which built-in function efficiently computes every patient's row mean?",
+    "answer": "It returns NA with a warning without as.numeric; rowMeans computes row-wise means efficiently.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q05",
+    "required": [
+      "01-478",
+      "01-502"
+    ],
+    "query": "Hàm summary tính những thống kê nào cho mỗi cột, và lệnh nào tính viêm trung bình cho từng ngày?",
+    "answer": "Min, tứ phân vị thứ nhất, trung vị, trung bình, tứ phân vị thứ ba, max; dùng apply(dat, 2, mean).",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q06",
+    "required": [
+      "01-372",
+      "01-540"
+    ],
+    "query": "dat[5, ] chọn những gì, và animal[-1] trả về kết quả nào?",
+    "answer": "dat[5, ] chọn mọi cột của hàng 5; animal[-1] bỏ phần tử đầu, còn \"o\" \"n\" \"k\" \"e\" \"y\".",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "01-372",
+        "01-540"
+      ],
+      [
+        "01-540",
+        "10-81"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q07",
+    "required": [
+      "01-320",
+      "01-572"
+    ],
+    "query": "dat[30, 20] lấy giá trị ở vị trí nào, và lệnh nào tìm viêm tối đa của bệnh nhân 5 từ ngày 3 đến 7?",
+    "answer": "Hàng 30, cột 20; dùng max(dat[5, 3:7]).",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "disjoint",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q08",
+    "required": [
+      "01-652",
+      "01-665"
+    ],
+    "query": "What patterns in the average, maximum, and minimum daily inflammation plots made the data look suspicious?",
+    "answer": "Average rose and fell roughly linearly, maximum rose and fell perfectly smoothly, minimum looked like a step function.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q09",
+    "required": [
+      "03-171",
+      "01-597"
+    ],
+    "query": "seq(3) trả về gì, và seq(2, 60, 2) dùng để chọn những bệnh nhân nào trong bài sửa dữ liệu?",
+    "answer": "seq(3) trả về 1 2 3; seq(2, 60, 2) chọn các bệnh nhân số chẵn 2, 4, ..., 60.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "disjoint",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q10",
+    "required": [
+      "02-37",
+      "02-79"
+    ],
+    "query": "Dựa trên công thức của hai hàm thành phần, fahrenheit_to_kelvin(32.0) trả về bao nhiêu?",
+    "answer": "273.15, vì 32°F đổi ra 0°C, rồi cộng 273.15 để ra Kelvin.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-37",
+        "02-79"
+      ],
+      [
+        "08-74"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q11",
+    "required": [
+      "02-199",
+      "02-527"
+    ],
+    "query": "Theo quy tắc khớp đối số của R, vì sao mySum(input_1 = 1, 3) cho kết quả 4?",
+    "answer": "input_1 khớp theo tên và nhận 1, sau đó 3 khớp theo vị trí vào input_2; 1 + 3 = 4.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q12",
+    "required": [
+      "02-238",
+      "02-500"
+    ],
+    "query": "What does center(c(5, 5, 5, 5)) return once midpoint defaults to 0?",
+    "answer": "c(0, 0, 0, 0), since each value minus the mean 5, plus midpoint 0, equals zero.",
+    "category": "multi",
+    "review_arms": [
+      "full",
+      "missing"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q13",
+    "required": [
+      "02-300",
+      "02-324"
+    ],
+    "query": "Hàm nào so sánh hai độ lệch chuẩn mà vẫn cho phép sai số làm tròn, và cần sửa gì để center bỏ qua NA?",
+    "answer": "all.equal; thêm na.rm = TRUE vào lệnh mean bên trong center.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q14",
+    "required": [
+      "02-418",
+      "02-589"
+    ],
+    "query": "Gọi rescale(v) không kèm đối số phụ thì bản có lower và upper cho kết quả khác bản gốc không?",
+    "answer": "Không, vẫn ra khoảng 0 đến 1 vì mặc định lower = 0 và upper = 1.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-384",
+        "02-589"
+      ],
+      [
+        "02-418",
+        "02-589"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q15",
+    "required": [
+      "02-459",
+      "02-557"
+    ],
+    "query": "Vì sao read.csv(\"data/inflammation-01.csv\", FALSE) chạy được còn read.csv(FALSE, \"data/inflammation-01.csv\") báo lỗi?",
+    "answer": "Đối số khớp theo vị trí: thứ nhất là file, thứ hai là header; lệnh sau gán FALSE cho file.",
+    "category": "multi",
+    "review_arms": [
+      "missing",
+      "full"
+    ],
+    "audit_status": "partial",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q16",
+    "required": [
+      "02-361",
+      "02-589"
+    ],
+    "query": "Where should simple comments documenting a function go, and which package helps generate formal .Rd documentation?",
+    "answer": "At the beginning of the function; roxygen2 turns documentation written beside the code into .Rd files.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-361"
+      ],
+      [
+        "02-589",
+        "08-122"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q17",
+    "required": [
+      "02-152",
+      "03-151"
+    ],
+    "query": "Hàm edges dùng hàm dựng sẵn nào để lấy phần tử cuối, và hàm đó có ưu điểm gì so với tự viết vòng lặp đếm?",
+    "answer": "Hàm length; chạy nhanh hơn, dễ đọc hơn và dùng được cho nhiều loại đối tượng.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "02-152",
+        "03-151"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q18",
+    "required": [
+      "03-48",
+      "03-86"
+    ],
+    "query": "Với best_practice[-6], bản print_words dùng sáu lệnh print in khác bản dùng vòng for thế nào?",
+    "answer": "Bản sáu lệnh in thêm NA cho phần tử bị thiếu; bản vòng for chỉ in năm từ hiện có.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "03-48",
+        "03-86"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q19",
+    "required": [
+      "03-132",
+      "03-151"
+    ],
+    "query": "Sau vòng lặp đếm nguyên âm, len bằng bao nhiêu và biến v có còn tồn tại không?",
+    "answer": "len bằng 5; v vẫn tồn tại sau vòng lặp và giữ giá trị cuối là \"u\".",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q20",
+    "required": [
+      "03-171",
+      "03-229"
+    ],
+    "query": "What do total(c(4, 8, 15, 16, 23, 42)) and expo(2, 4) return?",
+    "answer": "108 and 16, respectively.",
+    "category": "multi",
+    "review_arms": [
+      "full"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "03-229"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q21",
+    "required": [
+      "03-291",
+      "03-313"
+    ],
+    "query": "Lệnh list.files nào liệt kê các tệp csv trong thư mục data kèm đường dẫn, và giá trị mặc định của path là gì?",
+    "answer": "list.files(path = \"data\", pattern = \"csv\", full.names = TRUE); path mặc định là \".\".",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q22",
+    "required": [
+      "03-362",
+      "04-435"
+    ],
+    "query": "Về việc lưu kết quả, analyze_all phiên bản mới khác phiên bản cũ thế nào?",
+    "answer": "Bản mới tạo tên tệp pdf trong thư mục results và truyền vào output; bản cũ chỉ vẽ biểu đồ.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q23",
+    "required": [
+      "04-39",
+      "04-71"
+    ],
+    "query": "Vì sao nên lưu biểu đồ ra pdf bằng mã thay vì lưu thủ công, và hàm nào dừng ghi vào pdf?",
+    "answer": "12 tệp tạo ra 36 biểu đồ, lưu thủ công vừa tẻ nhạt vừa dễ sai; dev.off() dừng ghi.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q24",
+    "required": [
+      "04-147",
+      "04-183"
+    ],
+    "query": "What does sign(-3) return, and what does the condition 1 > 0 && -1 > 0 evaluate to?",
+    "answer": "sign(-3) returns -1; the condition is FALSE because && requires both parts to be true.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q25",
+    "required": [
+      "04-183",
+      "04-219"
+    ],
+    "query": "Vì sao không nên viết if (a == NA), và nên thay bằng gì?",
+    "answer": "So sánh với NA trả về NA nên if báo lỗi; hãy dùng is.na(a).",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q26",
+    "required": [
+      "04-219",
+      "04-283"
+    ],
+    "query": "Với dat[, 10], threshold = 10 và use_boxplot = FALSE, plot_dist phiên bản mới vẽ gì, khác bản đầu thế nào?",
+    "answer": "Bản mới vẽ histogram; bản đầu luôn vẽ boxplot khi độ dài vượt ngưỡng.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q27",
+    "required": [
+      "04-349",
+      "04-397"
+    ],
+    "query": "Gọi analyze(\"data/inflammation-01.csv\") mà không truyền output thì có lưu pdf không, vì sao?",
+    "answer": "Không; output mặc định là NULL nên !is.null(output) là FALSE và biểu đồ hiển thị bình thường.",
+    "category": "multi",
+    "review_arms": [
+      "missing"
+    ],
+    "audit_status": "exact",
+    "candidate_sets": [
+      [
+        "04-349"
+      ]
+    ]
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q28",
+    "required": [
+      "04-474",
+      "01-652"
+    ],
+    "query": "Which plot argument draws lines instead of points, and what does the x-axis show when plotting avg_day_inflammation?",
+    "answer": "type = \"l\"; the x-axis is the vector index, corresponding to the 40 treatment days.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q29",
+    "required": [
+      "05-92",
+      "05-222"
+    ],
+    "query": "Khi chạy Rscript print-args.R, phần tử đầu tiên của commandArgs là gì, và cách nào chỉ lấy các đối số do người dùng truyền?",
+    "answer": "Đường dẫn đến tệp thực thi R; dùng commandArgs(trailingOnly = TRUE).",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q30",
+    "required": [
+      "05-281",
+      "05-317"
+    ],
+    "query": "readings-05.R dùng gì để tránh lỗi im lặng, và gói nào hỗ trợ xử lý các cờ dòng lệnh phức tạp?",
+    "answer": "Dùng stopifnot để kiểm tra action hợp lệ trước khi xử lý; gói argparse.",
+    "category": "multi",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q31",
+    "required": [
+      "05-180"
+    ],
+    "query": "Vì sao thêm phép nhân bằng * vào arith.R lại gây lỗi?",
+    "answer": "Vì * là ký tự đại diện có nghĩa đặc biệt trong shell, dẫn đến lỗi \"invalid input\".",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q32",
+    "required": [
+      "05-348"
+    ],
+    "query": "What does count-stdin.R use to read standard input, and which function stores each line?",
+    "answer": "It uses file(\"stdin\") and passes it to readLines, which stores each line as a vector element.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q33",
+    "required": [
+      "01-732"
+    ],
+    "query": "Khóa học khuyên gì về việc dùng AI tạo sinh trong workshop?",
+    "answer": "Nên tránh, vì đáp án dễ tìm trên mạng và người học cần tự rèn kiến thức nền.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q34",
+    "required": [
+      "05-68"
+    ],
+    "query": "Hàm sessionInfo cho biết những thông tin gì?",
+    "answer": "Phiên bản R, loại máy tính đang dùng và phiên bản các gói đã nạp.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q35",
+    "required": [
+      "01-64"
+    ],
+    "query": "Tạo script mới trong RStudio qua menu nào và nên lưu với tên gì?",
+    "answer": "Vào File > New File > R script, rồi lưu thành \"script.R\".",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q36",
+    "required": [
+      "04-397"
+    ],
+    "query": "Why create a separate results directory, and which R function can create it?",
+    "answer": "Keeping output apart from data and code is good practice; dir.create(\"results\") creates it.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q37",
+    "required": [
+      "01-180"
+    ],
+    "query": "Ngày nay đa số lập trình viên R đặt tên biến theo quy ước nào?",
+    "answer": "Bắt đầu bằng chữ thường, tách từ bằng dấu gạch dưới, chỉ dùng chữ thường, gạch dưới và số.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q38",
+    "required": [
+      "05-257"
+    ],
+    "query": "Thực tế nên quản lý các phiên bản readings-01.R, readings-02.R, readings-03.R thế nào?",
+    "answer": "Dùng một tệp readings.R và commit vào quản lý phiên bản mỗi khi cải tiến chạy được.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q39",
+    "required": [
+      "02-527"
+    ],
+    "query": "R khớp đối số với đối số hình thức theo ba cách nào, theo thứ tự nào?",
+    "answer": "Theo tên đầy đủ, rồi theo tên một phần, cuối cùng theo vị trí.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  },
+  {
+    "course": "r-novice-inflammation",
+    "id": "q40",
+    "required": [
+      "03-313"
+    ],
+    "query": "In the pattern \"inflammation-[0-9]{2}.csv\", what does [0-9]{2} match?",
+    "answer": "Two digits, each between 0 and 9, forming the variable part of the filenames.",
+    "category": "single",
+    "review_arms": [],
+    "audit_status": "unreviewed",
+    "candidate_sets": null
+  }
+]

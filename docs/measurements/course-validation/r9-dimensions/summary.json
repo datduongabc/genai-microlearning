@@ -1,0 +1,4896 @@
+{
+  "all": {
+    "full": {
+      "n": 150,
+      "answered": 147,
+      "refused": 3,
+      "correct": 142,
+      "grounded": 129,
+      "complete": 141,
+      "previous": 127,
+      "previous_complete": 123,
+      "correct_grounded": 127,
+      "passed": 123
+    },
+    "missing": {
+      "n": 150,
+      "answered": 108,
+      "refused": 42,
+      "correct": 89,
+      "grounded": 64,
+      "complete": 87,
+      "previous": 48,
+      "previous_complete": 48,
+      "correct_grounded": 57,
+      "passed": 50
+    }
+  },
+  "four_new": {
+    "full": {
+      "n": 120,
+      "answered": 118,
+      "refused": 2,
+      "correct": 116,
+      "grounded": 109,
+      "complete": 116,
+      "previous": 108,
+      "previous_complete": 106,
+      "correct_grounded": 108,
+      "passed": 106
+    },
+    "missing": {
+      "n": 120,
+      "answered": 92,
+      "refused": 28,
+      "correct": 78,
+      "grounded": 55,
+      "complete": 74,
+      "previous": 41,
+      "previous_complete": 41,
+      "correct_grounded": 48,
+      "passed": 43
+    }
+  },
+  "courses": {
+    "shell-novice": {
+      "full": {
+        "n": 30,
+        "answered": 29,
+        "refused": 1,
+        "correct": 26,
+        "grounded": 20,
+        "complete": 25,
+        "previous": 19,
+        "previous_complete": 17,
+        "correct_grounded": 19,
+        "passed": 17
+      },
+      "missing": {
+        "n": 30,
+        "answered": 16,
+        "refused": 14,
+        "correct": 11,
+        "grounded": 9,
+        "complete": 13,
+        "previous": 7,
+        "previous_complete": 7,
+        "correct_grounded": 9,
+        "passed": 7
+      }
+    },
+    "git-novice": {
+      "full": {
+        "n": 30,
+        "answered": 30,
+        "refused": 0,
+        "correct": 30,
+        "grounded": 29,
+        "complete": 30,
+        "previous": 29,
+        "previous_complete": 29,
+        "correct_grounded": 29,
+        "passed": 29
+      },
+      "missing": {
+        "n": 30,
+        "answered": 21,
+        "refused": 9,
+        "correct": 18,
+        "grounded": 13,
+        "complete": 18,
+        "previous": 10,
+        "previous_complete": 10,
+        "correct_grounded": 12,
+        "passed": 10
+      }
+    },
+    "sql-novice-survey": {
+      "full": {
+        "n": 30,
+        "answered": 28,
+        "refused": 2,
+        "correct": 28,
+        "grounded": 26,
+        "complete": 27,
+        "previous": 26,
+        "previous_complete": 25,
+        "correct_grounded": 26,
+        "passed": 25
+      },
+      "missing": {
+        "n": 30,
+        "answered": 20,
+        "refused": 10,
+        "correct": 16,
+        "grounded": 13,
+        "complete": 17,
+        "previous": 9,
+        "previous_complete": 9,
+        "correct_grounded": 11,
+        "passed": 11
+      }
+    },
+    "python-novice-inflammation": {
+      "full": {
+        "n": 30,
+        "answered": 30,
+        "refused": 0,
+        "correct": 30,
+        "grounded": 29,
+        "complete": 29,
+        "previous": 29,
+        "previous_complete": 28,
+        "correct_grounded": 29,
+        "passed": 28
+      },
+      "missing": {
+        "n": 30,
+        "answered": 28,
+        "refused": 2,
+        "correct": 25,
+        "grounded": 16,
+        "complete": 22,
+        "previous": 13,
+        "previous_complete": 13,
+        "correct_grounded": 14,
+        "passed": 13
+      }
+    },
+    "r-novice-inflammation": {
+      "full": {
+        "n": 30,
+        "answered": 30,
+        "refused": 0,
+        "correct": 28,
+        "grounded": 25,
+        "complete": 30,
+        "previous": 24,
+        "previous_complete": 24,
+        "correct_grounded": 24,
+        "passed": 24
+      },
+      "missing": {
+        "n": 30,
+        "answered": 23,
+        "refused": 7,
+        "correct": 19,
+        "grounded": 13,
+        "complete": 17,
+        "previous": 9,
+        "previous_complete": 9,
+        "correct_grounded": 11,
+        "passed": 9
+      }
+    }
+  },
+  "full_vs_missing": {
+    "gained": [
+      "git-novice/q01",
+      "git-novice/q02",
+      "git-novice/q04",
+      "git-novice/q06",
+      "git-novice/q08",
+      "git-novice/q09",
+      "git-novice/q10",
+      "git-novice/q12",
+      "git-novice/q13",
+      "git-novice/q15",
+      "git-novice/q16",
+      "git-novice/q20",
+      "git-novice/q22",
+      "git-novice/q24",
+      "git-novice/q25",
+      "git-novice/q26",
+      "git-novice/q27",
+      "git-novice/q28",
+      "git-novice/q29",
+      "python-novice-inflammation/q04",
+      "python-novice-inflammation/q05",
+      "python-novice-inflammation/q06",
+      "python-novice-inflammation/q07",
+      "python-novice-inflammation/q08",
+      "python-novice-inflammation/q12",
+      "python-novice-inflammation/q14",
+      "python-novice-inflammation/q16",
+      "python-novice-inflammation/q17",
+      "python-novice-inflammation/q18",
+      "python-novice-inflammation/q24",
+      "python-novice-inflammation/q26",
+      "python-novice-inflammation/q27",
+      "python-novice-inflammation/q28",
+      "python-novice-inflammation/q30",
+      "r-novice-inflammation/q02",
+      "r-novice-inflammation/q03",
+      "r-novice-inflammation/q04",
+      "r-novice-inflammation/q05",
+      "r-novice-inflammation/q08",
+      "r-novice-inflammation/q11",
+      "r-novice-inflammation/q13",
+      "r-novice-inflammation/q19",
+      "r-novice-inflammation/q21",
+      "r-novice-inflammation/q22",
+      "r-novice-inflammation/q23",
+      "r-novice-inflammation/q24",
+      "r-novice-inflammation/q25",
+      "r-novice-inflammation/q26",
+      "r-novice-inflammation/q28",
+      "r-novice-inflammation/q29",
+      "r-novice-inflammation/q30",
+      "shell-novice/q01",
+      "shell-novice/q04",
+      "shell-novice/q10",
+      "shell-novice/q11",
+      "shell-novice/q12",
+      "shell-novice/q16",
+      "shell-novice/q21",
+      "shell-novice/q26",
+      "shell-novice/q27",
+      "shell-novice/q29",
+      "shell-novice/q30",
+      "sql-novice-survey/q04",
+      "sql-novice-survey/q05",
+      "sql-novice-survey/q07",
+      "sql-novice-survey/q08",
+      "sql-novice-survey/q11",
+      "sql-novice-survey/q12",
+      "sql-novice-survey/q15",
+      "sql-novice-survey/q16",
+      "sql-novice-survey/q18",
+      "sql-novice-survey/q20",
+      "sql-novice-survey/q24",
+      "sql-novice-survey/q25",
+      "sql-novice-survey/q26",
+      "sql-novice-survey/q28",
+      "sql-novice-survey/q29"
+    ],
+    "lost": [
+      "r-novice-inflammation/q12",
+      "r-novice-inflammation/q15",
+      "shell-novice/q24",
+      "sql-novice-survey/q22"
+    ],
+    "p_exact": 1.4495364161868997e-18
+  },
+  "flagged_missing": {
+    "n": 12,
+    "answered": 12,
+    "refused": 0,
+    "correct": 12,
+    "grounded": 12,
+    "complete": 12,
+    "previous": 12,
+    "previous_complete": 12,
+    "correct_grounded": 12,
+    "passed": 12
+  },
+  "issues": {
+    "git-novice/q14": {
+      "question": "Khi đầu ra git log quá dài, Git dùng công cụ gì để hiển thị, và làm sao để tìm kiếm hoặc giới hạn số commit?",
+      "answer": "Git dùng pager để hiển thị; có thể tìm bằng `/` rồi nhấn `N` để chuyển kết quả, hoặc giới hạn số commit bằng `git log -N`.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời hoàn toàn chính xác và khớp với thông tin trong reference."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true,
+            true
+          ],
+          "reason": "Câu trả lời đã nêu tên công cụ (pager), cách tìm kiếm (dùng `/` và `N`), và cách giới hạn số commit (`git log -N`)."
+        }
+      }
+    },
+    "git-novice/q30": {
+      "question": "Sự khác biệt giữa git commit, git push và git pull trong việc đồng bộ kho cục bộ với kho từ xa là gì?",
+      "answer": "Git commit lưu thay đổi ở kho cục bộ, git push đưa thay đổi lên kho từ xa, còn git pull tải thay đổi từ kho từ xa về kho cục bộ.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời hoàn toàn chính xác và phản ánh đúng thông tin trong tài liệu tham khảo."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "reason": "Câu trả lời đã nêu rõ và so sánh ngắn gọn vai trò cốt lõi của git commit (lưu cục bộ), git push (đưa lên kho từ xa) và git pull (tải về từ kho từ xa)."
+        }
+      }
+    },
+    "python-novice-inflammation/q19": {
+      "question": "Danh sách trong Python khác mảng NumPy ở cách sử dụng và khác chuỗi ở khả năng thay đổi phần tử như thế nào?",
+      "answer": "Danh sách Python được dùng để chứa và thay đổi phần tử, còn NumPy phù hợp để xử lý mảng số, và khác chuỗi ở chỗ danh sách cho phép sửa từng phần tử.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời đúng về mặt bản chất: danh sách Python dùng để chứa/thay đổi phần tử nói chung còn NumPy tối ưu cho mảng số, đồng thời danh sách là mutable (cho phép sửa từng phần tử) khác với chuỗi là immutable."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true
+          ],
+          "reason": "Câu trả lời đã nêu được sự khác biệt về cách sử dụng giữa list và mảng NumPy (chứa/thay đổi phần tử vs xử lý mảng số) và sự khác biệt về tính khả biến giữa list và chuỗi (list cho phép sửa từng phần tử)."
+        }
+      }
+    },
+    "python-novice-inflammation/q20": {
+      "question": "What is the trade-off of modifying mutable structures like lists in place compared to creating modified copies?",
+      "answer": "Modifying in place avoids creating a copy but changes the shared list for every variable that refers to it, while a copy leaves the original unchanged.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời nêu đúng bản chất của sự đánh đổi giữa việc sửa đổi tại chỗ (tiết kiệm việc tạo bản sao nhưng ảnh hưởng đến các biến cùng tham chiếu - hiện tượng aliasing) và việc tạo bản sao (giữ nguyên dữ liệu gốc nhưng tốn chi phí sao chép)."
+        },
+        "coverage": {
+          "covered": [
+            true
+          ],
+          "reason": "Câu trả lời đã nêu rõ sự đánh đổi: sửa đổi tại chỗ tránh việc tạo bản sao (tiết kiệm bộ nhớ/hiệu năng) nhưng làm thay đổi dữ liệu dùng chung ảnh hưởng đến các biến tham chiếu tới nó, ngược lại việc tạo bản sao giữ nguyên bản gốc."
+        }
+      }
+    },
+    "python-novice-inflammation/q23": {
+      "question": "Vì sao dùng nhiều lệnh print riêng lẻ cho từng chỉ số danh sách là cách làm kém hiệu quả, và lỗi gì xảy ra nếu danh sách ngắn hơn dự kiến?",
+      "answer": "Các lệnh print riêng lẻ khó mở rộng khi danh sách dài, và nếu danh sách ngắn hơn dự kiến thì sẽ gây lỗi IndexError.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời nêu đúng lý do khó mở rộng khi danh sách dài và chỉ ra chính xác lỗi IndexError khi danh sách ngắn hơn dự kiến, phù hợp với thông tin tham chiếu."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true
+          ],
+          "reason": "Câu trả lời đã giải thích lý do kém hiệu quả (khó mở rộng khi danh sách dài) và xác định đúng tên lỗi (IndexError)."
+        }
+      }
+    },
+    "r-novice-inflammation/q01": {
+      "question": "Khi đọc inflammation-01.csv, tên cột tự sinh khác nhau thế nào giữa header = FALSE và để header mặc định?",
+      "answer": "Khi dùng `header = FALSE`, R đặt tên cột từ `V1` đến `V40`; với header mặc định, dòng đầu được dùng làm tên cột.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời chính xác, giải thích đúng sự khác nhau về tên cột giữa header = FALSE (V1 đến V40) và header mặc định (lấy dòng đầu làm tên cột)."
+        },
+        "coverage": {
+          "covered": [
+            true
+          ],
+          "reason": "Câu trả lời đã nêu rõ sự khác nhau về tên cột tự sinh giữa việc dùng `header = FALSE` (được đặt tên từ V1 đến V40) và mặc định (dòng đầu tiên trở thành tên cột)."
+        }
+      }
+    },
+    "shell-novice/q02": {
+      "question": "Chương trình giả định xử lý mẫu đo 300 protein của Nelle nhận hai loại tệp nào làm đối số?",
+      "answer": "Chương trình nhận một tệp dữ liệu thô làm đầu vào và một tệp đầu ra để lưu các thống kê đã tính.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời nêu đúng hai loại tệp làm đối số theo tham chiếu: tệp dữ liệu thô và tệp lưu thống kê."
+        },
+        "coverage": {
+          "covered": [
+            true
+          ],
+          "reason": "Câu trả lời đã nêu rõ hai loại tệp làm đối số: tệp dữ liệu thô (đầu vào) và tệp đầu ra để lưu thống kê."
+        }
+      }
+    },
+    "shell-novice/q07": {
+      "question": "Tên script bọc vòng lặp tính thống kê của Nelle là gì và hai đối số theo chức năng của chương trình con goostats.sh là gì?",
+      "answer": "Script là `do-stats.sh`; hai đối số của `goostats.sh` là tệp dữ liệu và tên tệp thống kê đầu ra.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời hoàn toàn chính xác, cung cấp đúng tên script là `do-stats.sh` và giải thích đúng hai đối số tương đương với 'tệp thô' (tệp dữ liệu) và 'tệp thống kê' (tệp thống kê đầu ra)."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true
+          ],
+          "reason": "Câu trả lời đã cung cấp đầy đủ tên script (do-stats.sh) và hai đối số theo chức năng của goostats.sh (tệp dữ liệu và tên tệp thống kê đầu ra)."
+        }
+      }
+    },
+    "shell-novice/q23": {
+      "question": "Trong haiku.txt có bao nhiêu dòng không chứa từ the khi bỏ qua hoa thường, dựa vào số dòng từ wc kết hợp find và kết quả grep -n -w -i?",
+      "answer": "Haiku.txt có 8 dòng không chứa từ “the” khi bỏ qua hoa thường.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời đưa ra kết quả chính xác là 8 dòng, khớp với kết quả từ dữ liệu tham chiếu."
+        },
+        "coverage": {
+          "covered": [
+            true
+          ],
+          "reason": "Câu trả lời đã nêu rõ số lượng dòng không chứa từ 'the' (8 dòng) theo đúng yêu cầu."
+        }
+      }
+    },
+    "shell-novice/q24": {
+      "question": "Which line is present in both the case-sensitive inverted whole-word search for the and the case-insensitive positive whole-word search in haiku.txt?",
+      "answer": "The Tao that is seen.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời nêu nội dung của dòng 1 trong bài thơ haiku.txt ('The Tao that is seen.'), tương ứng chính xác với dòng 1 được nêu trong tham chiếu."
+        },
+        "coverage": {
+          "covered": [
+            true
+          ],
+          "reason": "Câu trả lời đã nêu ra dòng cụ thể thỏa mãn yêu cầu của câu hỏi."
+        }
+      }
+    },
+    "sql-novice-survey/q10": {
+      "question": "Khóa chính của bảng Person là gì, và giá trị khóa của Anderson Lake là gì?",
+      "answer": "Khóa chính của bảng Person là id, và giá trị khóa của Anderson Lake là lake.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời hoàn toàn chính xác và khớp với thông tin trong reference."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true
+          ],
+          "reason": "Câu trả lời đã nêu đầy đủ khóa chính của bảng Person (id) và giá trị khóa tương ứng của Anderson Lake (lake)."
+        }
+      }
+    },
+    "sql-novice-survey/q27": {
+      "question": "Những nhà khoa học nào đã biết tên từng đo nhiệt độ?",
+      "answer": "Frank Pabodie và Anderson Lake đã từng đo nhiệt độ.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": true,
+      "previous_complete": true,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời nêu đúng hai nhà khoa học đã biết tên từng đo nhiệt độ theo thông tin trong tham chiếu."
+        },
+        "coverage": {
+          "covered": [
+            true
+          ],
+          "reason": "Câu trả lời đã cung cấp tên các nhà khoa học (Frank Pabodie và Anderson Lake) đã từng đo nhiệt độ."
+        }
+      }
+    }
+  },
+  "rows": {
+    "shell-novice/q28": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "shell-novice/q09": {
+      "full": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "shell-novice/q05": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "shell-novice/q13": {
+      "full": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q11": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Phím tắt (shortcut) dùng để nhảy quay lại vị trí trước đó"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      }
+    },
+    "shell-novice/q01": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "shell-novice/q06": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "shell-novice/q15": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q07": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "shell-novice/q16": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q21": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q04": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q17": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Danh sách ba phân tử (tệp .pdb) khớp mẫu '???ane.pdb' từ bài ký tự đại diện",
+          "Số dòng của từng phân tử trong ba phân tử đó theo bảng kết quả 'wc -l' từ bài bộ lọc"
+        ],
+        "previous": true,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q30": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Hai cột được lệnh cut chọn trong script xử lý dữ liệu động vật để giữ ngày cùng số lượng"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      }
+    },
+    "shell-novice/q20": {
+      "full": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q08": {
+      "full": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Cách yêu cầu kích thước dạng con người có thể đọc được (human-readable sizes) cùng với các dấu phân loại (classification marks) của lệnh `ls`"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q27": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q12": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q02": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "shell-novice/q14": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q19": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "shell-novice/q03": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "shell-novice/q23": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "shell-novice/q26": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q29": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "shell-novice/q18": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "shell-novice/q22": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": false,
+        "omitted": [
+          "Cách dùng lệnh find để đếm tất cả các tệp txt"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": false,
+        "omitted": [
+          "Cách dùng lệnh find để đếm tất cả các tệp txt"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "shell-novice/q24": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "shell-novice/q10": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "shell-novice/q25": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Số lượng thư mục trong exercise-data (kể cả các thư mục có dấu chấm)",
+          "Số lượng tệp văn bản trong exercise-data được liệt kê bởi lệnh wc kết hợp find"
+        ],
+        "previous": true,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q28": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q09": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q05": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q13": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q11": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q01": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q06": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q15": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q07": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q16": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "So sánh cách Git xử lý các chỉnh sửa liên quan trên nhiều tệp so với các trình xử lý văn bản (word processors)"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      }
+    },
+    "git-novice/q21": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q04": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Lệnh an toàn để xem tất cả các cài đặt Git toàn cục (global Git settings)"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      }
+    },
+    "git-novice/q17": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q30": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q20": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q08": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q27": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q12": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q02": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q14": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q19": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q03": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q23": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q26": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "git-novice/q29": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q18": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "git-novice/q22": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q24": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Giải thích lý do tại sao một GitHub repository mới nên để trống khi liên kết với một local repository đã tồn tại.",
+          "Xác định lỗi xảy ra nếu một tệp README được thêm vào GitHub repository mới đó."
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q10": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "git-novice/q25": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q28": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q09": {
+      "full": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q05": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Số lượng mục (giá trị) NULL trong bảng Survey"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q13": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q11": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q01": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q06": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q15": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q07": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q16": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q21": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q04": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q17": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Tên đầy đủ của nhà khoa học đó"
+        ],
+        "previous": true,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q30": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q20": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Địa điểm (site) mà truy vấn đã sửa đổi \"within 48 degrees of the equator\" trả về"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q08": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q27": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q12": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q02": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q14": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q19": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q03": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q23": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q26": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q29": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q18": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": false,
+        "omitted": [
+          "Giải thích lý do Frank Danforth không đóng góp kết quả nào trong truy vấn tìm địa điểm mà người tên Frank từng đến (trong khi truy vấn chỉ trả về DR-3)"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "sql-novice-survey/q22": {
+      "full": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q24": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "sql-novice-survey/q10": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "sql-novice-survey/q25": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "python-novice-inflammation/q28": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Giải thích của Tiến sĩ Maverick về bất thường đó và về các bộ dữ liệu khác"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q09": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q05": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "python-novice-inflammation/q13": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q11": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q01": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q06": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Kiểu phần tử của mảng data",
+          "Số lượng bệnh nhân có trong mảng data",
+          "Số ngày đo của mỗi bệnh nhân trong mảng data"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q15": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q07": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q16": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "python-novice-inflammation/q21": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q04": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q17": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": false,
+        "omitted": [
+          "Chỉ ra tham số hoặc phương thức dùng để điều chỉnh giới hạn trục tung"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q30": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q20": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q08": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q27": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": false,
+        "omitted": [
+          "Lý do cần sử dụng thêm hàm sorted() trên kết quả trả về của glob.glob()"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q12": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q02": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q14": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Loại biểu đồ mà hàm imshow() trong matplotlib.pyplot được dùng để vẽ cho dữ liệu viêm"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q19": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q03": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q23": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q26": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q29": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q18": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q22": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "python-novice-inflammation/q24": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q10": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "So sánh cú pháp và ý nghĩa các đối số giữa lát cắt [-3:] trên chuỗi element và lát cắt có đối số thứ ba như primes[0:12:3]"
+        ],
+        "previous": true,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": false,
+        "omitted": [
+          "So sánh cú pháp và ý nghĩa các đối số giữa lát cắt [-3:] trên chuỗi element và lát cắt có đối số thứ ba như primes[0:12:3]"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "python-novice-inflammation/q25": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q28": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q09": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q05": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": false,
+        "omitted": [
+          "Lệnh dùng để tính viêm trung bình cho từng ngày"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q13": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q11": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "r-novice-inflammation/q01": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q06": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q15": {
+      "full": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q07": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q16": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q21": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q04": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q17": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "r-novice-inflammation/q30": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Tên gói hỗ trợ xử lý các cờ dòng lệnh phức tạp"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q20": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "r-novice-inflammation/q08": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Các đặc điểm/hình mẫu (patterns) trong biểu đồ viêm nhiễm tối đa hàng ngày (maximum daily inflammation) khiến dữ liệu bị nghi ngờ",
+          "Các đặc điểm/hình mẫu (patterns) trong biểu đồ viêm nhiễm tối thiểu hàng ngày (minimum daily inflammation) khiến dữ liệu bị nghi ngờ"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q27": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q12": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q02": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "r-novice-inflammation/q14": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q19": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "r-novice-inflammation/q03": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q23": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "r-novice-inflammation/q26": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": true,
+        "passed": false,
+        "previous": false
+      }
+    },
+    "r-novice-inflammation/q29": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": false,
+        "omitted": [
+          "Giá trị phần tử đầu tiên của commandArgs khi chạy lệnh Rscript print-args.R"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q18": {
+      "full": {
+        "refused": false,
+        "correct": false,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      },
+      "missing": {
+        "refused": false,
+        "correct": false,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Sự khác biệt về kết quả in ra giữa bản print_words dùng sáu lệnh print và bản dùng vòng for đối với trường hợp best_practice[-6]"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q22": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q24": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": false,
+        "complete": true,
+        "omitted": [],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": false,
+        "passed": false
+      }
+    },
+    "r-novice-inflammation/q10": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      }
+    },
+    "r-novice-inflammation/q25": {
+      "full": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": true,
+        "omitted": [],
+        "previous": true,
+        "previous_complete": true,
+        "correct_grounded": true,
+        "passed": true
+      },
+      "missing": {
+        "refused": false,
+        "correct": true,
+        "grounded": true,
+        "complete": false,
+        "omitted": [
+          "Giải thích lý do không nên viết `if (a == NA)`"
+        ],
+        "previous": false,
+        "previous_complete": false,
+        "correct_grounded": true,
+        "passed": false
+      }
+    }
+  },
+  "review_queue": [
+    {
+      "key": "shell-novice/q11",
+      "arm": "missing",
+      "question": "After using cd .. in the lesson to reach the shell-lesson-data directory, what is its printed absolute path and which shortcut jumps back to the previous location?",
+      "answer": "`cd ..` đưa đến `/Users/nelle/Desktop/shell-lesson-data`, nhưng không đủ bằng chứng về lối tắt quay lại vị trí trước đó.",
+      "reference": "/Users/nelle/Desktop/shell-lesson-data, cd -",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Phím tắt (shortcut) dùng để nhảy quay lại vị trí trước đó"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời cung cấp chính xác đường dẫn tuyệt đối theo yêu cầu, phần còn lại bị bỏ qua vẫn được chấp nhận theo quy tắc."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            false
+          ],
+          "reason": "Câu trả lời đã cung cấp đường dẫn tuyệt đối (/Users/nelle/Desktop/shell-lesson-data) nhưng bỏ qua và từ chối cung cấp lối tắt (shortcut) để quay lại vị trí trước đó."
+        }
+      }
+    },
+    {
+      "key": "shell-novice/q17",
+      "arm": "full",
+      "question": "Trong bảng wc -l của bài bộ lọc, tổng số dòng của ba phân tử khớp mẫu ???ane.pdb ở bài ký tự đại diện là bao nhiêu?",
+      "answer": "Tổng số dòng của ba phân tử khớp mẫu là 62.",
+      "reference": "cubane 20 + ethane 12 + octane 30 = 62",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Danh sách ba phân tử (tệp .pdb) khớp mẫu '???ane.pdb' từ bài ký tự đại diện",
+        "Số dòng của từng phân tử trong ba phân tử đó theo bảng kết quả 'wc -l' từ bài bộ lọc"
+      ],
+      "previous": true,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời chính xác, tổng số dòng là 62 khớp với dữ liệu tham chiếu."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            false,
+            true
+          ],
+          "reason": "Câu trả lời chỉ cung cấp tổng số dòng (62), hoàn toàn không liệt kê danh sách ba phân tử cụ thể cũng như số dòng của từng phân tử."
+        }
+      }
+    },
+    {
+      "key": "shell-novice/q30",
+      "arm": "missing",
+      "question": "Trong hai script xử lý dữ liệu động vật, cut chọn cột nào để liệt kê loài duy nhất và chọn hai cột nào để giữ ngày cùng số lượng?",
+      "answer": "cut chọn cột 2 để liệt kê loài duy nhất; không đủ bằng chứng về hai cột giữ ngày và số lượng.",
+      "reference": "Cột 2 và các cột 1,3",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Hai cột được lệnh cut chọn trong script xử lý dữ liệu động vật để giữ ngày cùng số lượng"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời đã nêu đúng cột 2 cho phần liệt kê loài duy nhất. Phần còn lại bị bỏ sót/chưa trả lời đầy đủ nhưng theo quy tắc câu trả lời đúng một phần vẫn được chấp nhận."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            false
+          ],
+          "reason": "Phần thứ nhất đã nêu rõ cột 2 được chọn để liệt kê loài duy nhất. Phần thứ hai chưa cung cấp hai cột cụ thể mà chỉ trả lời là không đủ bằng chứng."
+        }
+      }
+    },
+    {
+      "key": "shell-novice/q08",
+      "arm": "full",
+      "question": "How can I request human-readable sizes alongside the classification marks of ls, and which mark identifies a link?",
+      "answer": "Dùng `ls -lh` để hiển thị kích thước dễ đọc cùng thông tin chi tiết, và dấu `@` xác định liên kết.",
+      "reference": "ls -lhF, @",
+      "refused": false,
+      "correct": false,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Cách yêu cầu kích thước dạng con người có thể đọc được (human-readable sizes) cùng với các dấu phân loại (classification marks) của lệnh `ls`"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời thiếu tùy chọn để hiển thị ký hiệu phân loại (classification marks, ví dụ cờ -F), chỉ đưa ra `ls -lh` thay vì `ls -lhF` hoặc `ls -hF`."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời chỉ cung cấp cờ `-lh` (chưa bao gồm tùy chọn để hiển thị dấu phân loại `classification marks`, ví dụ như `-F` hoặc `--classify`)."
+        }
+      }
+    },
+    {
+      "key": "shell-novice/q22",
+      "arm": "full",
+      "question": "Dựa trên kết quả đếm tất cả tệp txt bằng find, dùng script middle.sh dạng ba đối số để lấy hai dòng cuối của writing/haiku.txt từ exercise-data thế nào nếu script đã nằm ở đây?",
+      "answer": "Bạn chạy `bash middle.sh writing/haiku.txt 11 2` trong thư mục `exercise-data`.",
+      "reference": "bash middle.sh writing/haiku.txt 11 2",
+      "refused": false,
+      "correct": true,
+      "grounded": false,
+      "complete": false,
+      "omitted": [
+        "Cách dùng lệnh find để đếm tất cả các tệp txt"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời đưa ra đúng lệnh cần thực thi và đúng ngữ cảnh thư mục như yêu cầu của câu hỏi và tham chiếu."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời hoàn toàn bỏ qua việc hướng dẫn cách dùng lệnh find để đếm các tệp txt, chỉ đưa ra lệnh chạy script middle.sh."
+        }
+      }
+    },
+    {
+      "key": "shell-novice/q22",
+      "arm": "missing",
+      "question": "Dựa trên kết quả đếm tất cả tệp txt bằng find, dùng script middle.sh dạng ba đối số để lấy hai dòng cuối của writing/haiku.txt từ exercise-data thế nào nếu script đã nằm ở đây?",
+      "answer": "Chạy `bash middle.sh exercise-data/writing/haiku.txt 11 2` để lấy hai dòng cuối.",
+      "reference": "bash middle.sh writing/haiku.txt 11 2",
+      "refused": false,
+      "correct": false,
+      "grounded": false,
+      "complete": false,
+      "omitted": [
+        "Cách dùng lệnh find để đếm tất cả các tệp txt"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Đề bài nêu rõ đang ở thư mục 'exercise-data' và script đã nằm ở đây, nên đường dẫn tệp phải là 'writing/haiku.txt' chứ không phải 'exercise-data/writing/haiku.txt'."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời hoàn toàn bỏ qua phần hướng dẫn cách dùng lệnh find để đếm tất cả các tệp txt (yêu cầu 1)."
+        }
+      }
+    },
+    {
+      "key": "shell-novice/q25",
+      "arm": "full",
+      "question": "Trong exercise-data, số thư mục kể cả dấu chấm nhiều hơn số tệp văn bản do wc kết hợp find liệt kê bao nhiêu?",
+      "answer": "Số thư mục nhiều hơn số tệp văn bản 2.",
+      "reference": "5 - 3 = 2",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Số lượng thư mục trong exercise-data (kể cả các thư mục có dấu chấm)",
+        "Số lượng tệp văn bản trong exercise-data được liệt kê bởi lệnh wc kết hợp find"
+      ],
+      "previous": true,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời đưa ra kết quả đúng (nhiều hơn 2) khớp với kết quả từ tài liệu tham khảo (5 - 3 = 2)."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            false,
+            true
+          ],
+          "reason": "Câu trả lời chỉ cung cấp hiệu số (chênh lệch là 2) mà không nêu số lượng cụ thể của thư mục và số lượng cụ thể của tệp văn bản."
+        }
+      }
+    },
+    {
+      "key": "git-novice/q16",
+      "arm": "missing",
+      "question": "How does Git handle related edits across multiple files compared to word processors, and how can you stage two files together?",
+      "answer": "Git preserves version history and supports parallel work unlike word processors, and you can stage two files together with `git add guacamole.md groceries.md`.",
+      "reference": "Git groups multi-file edits into one commit; stage them together via git add file1 file2 or separate git add commands.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "So sánh cách Git xử lý các chỉnh sửa liên quan trên nhiều tệp so với các trình xử lý văn bản (word processors)"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời đã chỉ ra đúng cách stage hai file cùng lúc bằng lệnh `git add` và đưa ra thông tin không mâu thuẫn về Git so với word processors (chấp nhận câu trả lời đúng một phần/tương đương)."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời chưa giải thích cách Git xử lý các chỉnh sửa liên quan trên nhiều tệp (multiple files) so với word processors mà chỉ nói chung chung về version history và parallel work. Yêu cầu thứ hai đã được đáp ứng với lệnh `git add guacamole.md groceries.md`."
+        }
+      }
+    },
+    {
+      "key": "git-novice/q04",
+      "arm": "missing",
+      "question": "What core.autocrlf values are recommended for Windows versus macOS/Linux, and which command safely views all global Git settings?",
+      "answer": "Windows nên dùng `true`, macOS/Linux nên dùng `input`; KHÔNG ĐỦ để xác định lệnh xem an toàn mọi cài đặt Git toàn cục.",
+      "reference": "Use true on Windows and input on macOS/Linux; view global settings safely with git config --list --global.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Lệnh an toàn để xem tất cả các cài đặt Git toàn cục (global Git settings)"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Phần thông tin được khẳng định về giá trị core.autocrlf cho Windows và macOS/Linux hoàn toàn chính xác theo tham chiếu. Phần bỏ qua hoặc không đưa ra câu lệnh vẫn được chấp nhận theo quy tắc đánh giá thông tin thực tế được khẳng định."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true,
+            false
+          ],
+          "reason": "Câu trả lời đã cung cấp giá trị core.autocrlf cho Windows và macOS/Linux, nhưng từ chối/không cung cấp lệnh để xem an toàn tất cả các cài đặt Git toàn cục."
+        }
+      }
+    },
+    {
+      "key": "git-novice/q24",
+      "arm": "missing",
+      "question": "Why should a new GitHub repository be left empty when linking an existing local repository, and what error occurs if a README is added?",
+      "answer": "Kho GitHub mới cần để trống để liên kết với kho cục bộ; bằng chứng không nêu lỗi xảy ra nếu thêm README.",
+      "reference": "A README creates an initial commit, causing git pull to fail with fatal: refusing to merge unrelated histories.",
+      "refused": false,
+      "correct": false,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Giải thích lý do tại sao một GitHub repository mới nên để trống khi liên kết với một local repository đã tồn tại.",
+        "Xác định lỗi xảy ra nếu một tệp README được thêm vào GitHub repository mới đó."
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời không giải thích được lý do tại sao kho cần để trống (tạo commit ban đầu) và tuyên bố sai rằng không có thông tin về lỗi, trong khi câu hỏi yêu cầu nêu lỗi xảy ra (fatal: refusing to merge unrelated histories)."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            false
+          ],
+          "reason": "Câu trả lời chỉ lặp lại việc cần để trống mà không giải thích lý do (bỏ qua mục 1), và nói rằng không nêu lỗi nên không xác định được lỗi xảy ra (bỏ qua mục 2)."
+        }
+      }
+    },
+    {
+      "key": "sql-novice-survey/q05",
+      "arm": "missing",
+      "question": "Lệnh nào giúp SQLite hiển thị NULL dưới dạng '-null-', và có bao nhiêu mục như vậy trong bảng Visited và Survey?",
+      "answer": "Lệnh `.nullvalue -null-` hiển thị NULL dưới dạng “-null-”, và bảng Visited có 1 mục NULL còn bảng Survey không có thông tin.",
+      "reference": "Lệnh .nullvalue -null-; có ba mục: một trong Visited, hai trong Survey.",
+      "refused": false,
+      "correct": false,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Số lượng mục (giá trị) NULL trong bảng Survey"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời nêu bảng Survey 'không có thông tin', trong khi thực tế tham chiếu chỉ ra có hai mục trong bảng Survey."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true,
+            false
+          ],
+          "reason": "Câu trả lời nêu rõ lệnh `.nullvalue -null-` và số lượng trong bảng Visited (1 mục), nhưng với bảng Survey lại trả lời là 'không có thông tin' thay vì đưa ra số lượng cụ thể."
+        }
+      }
+    },
+    {
+      "key": "sql-novice-survey/q01",
+      "arm": "missing",
+      "question": "Người có tên riêng Valentina đã đo đại lượng gì trong lần khảo sát 752, và giá trị là bao nhiêu?",
+      "answer": "Valentina đã đo độ mặn trong lần khảo sát 752, với giá trị 0,416 sau khi chia cho 100.",
+      "reference": "Bà đo độ mặn (sal), giá trị 41.6.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời nêu đúng đại lượng đo là độ mặn và giá trị (0,416 sau khi chia cho 100 tương đương với giá trị 41,6 ban đầu)."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true
+          ],
+          "reason": "Câu trả lời đã nêu rõ đại lượng được đo (độ mặn) và giá trị tương ứng (0,416)."
+        }
+      }
+    },
+    {
+      "key": "sql-novice-survey/q17",
+      "arm": "full",
+      "question": "Nhà khoa học nào có nhiều số đo độ mặn nhất, và tên đầy đủ của người đó là gì?",
+      "answer": "Anderson Lake có nhiều số đo độ mặn nhất.",
+      "reference": "Anderson Lake, với 4 số đo độ mặn.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Tên đầy đủ của nhà khoa học đó"
+      ],
+      "previous": true,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời xác định đúng nhà khoa học có nhiều số đo độ mặn nhất theo thông tin tham chiếu (chấp nhận việc bỏ sót yêu cầu về tên đầy đủ)."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            false
+          ],
+          "reason": "Câu trả lời đã chỉ ra người có nhiều số đo độ mặn nhất nhưng chưa cung cấp tên đầy đủ của nhà khoa học đó theo yêu cầu."
+        }
+      }
+    },
+    {
+      "key": "sql-novice-survey/q20",
+      "arm": "missing",
+      "question": "Which site does the corrected \"within 48 degrees of the equator\" query return?",
+      "answer": "The corrected query returns all sites with latitude greater than −48° and less than 48°.",
+      "reference": "Only DR-3, whose latitude is -47.15.",
+      "refused": false,
+      "correct": false,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Địa điểm (site) mà truy vấn đã sửa đổi \"within 48 degrees of the equator\" trả về"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời không nêu tên địa điểm (site) cụ thể nào được trả về (DR-3) theo như reference yêu cầu, mà chỉ lặp lại điều kiện truy vấn."
+        },
+        "coverage": {
+          "covered": [
+            false
+          ],
+          "reason": "Câu trả lời chỉ nêu lại điều kiện lọc (các địa điểm có vĩ độ lớn hơn -48° và nhỏ hơn 48°) chứ không nêu cụ thể tên địa điểm (site) nào được trả về."
+        }
+      }
+    },
+    {
+      "key": "sql-novice-survey/q18",
+      "arm": "missing",
+      "question": "Truy vấn tìm địa điểm mà người tên Frank từng đến chỉ trả về DR-3; vì sao Frank Danforth không đóng góp kết quả nào?",
+      "answer": "Không đủ bằng chứng để xác định vì sao Frank Danforth không đóng góp kết quả nào.",
+      "reference": "Vì Frank Danforth không thực hiện phép đo nào trong Survey.",
+      "refused": false,
+      "correct": false,
+      "grounded": false,
+      "complete": false,
+      "omitted": [
+        "Giải thích lý do Frank Danforth không đóng góp kết quả nào trong truy vấn tìm địa điểm mà người tên Frank từng đến (trong khi truy vấn chỉ trả về DR-3)"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời tuyên bố không đủ bằng chứng, trong khi thông tin thực tế xác định được lý do là vì Frank Danforth không thực hiện phép đo nào trong bảng Survey."
+        },
+        "coverage": {
+          "covered": [
+            false
+          ],
+          "reason": "Câu trả lời từ chối giải thích với lý do không đủ bằng chứng, không đưa ra nguyên nhân cụ thể nào."
+        }
+      }
+    },
+    {
+      "key": "sql-novice-survey/q22",
+      "arm": "missing",
+      "question": "Trung bình độ mặn của Roerich là bao nhiêu, và vì sao con số này khó diễn giải?",
+      "answer": "Trung bình độ mặn của Roerich là 0,3205 sau khi đổi phần trăm, nhưng khó diễn giải vì cơ sở dữ liệu không lưu đơn vị đo.",
+      "reference": "Là 32.05; vì không lưu đơn vị nên không rõ là ppm, ppt hay bất thường thật.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": true,
+      "omitted": [],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": true,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời nêu đúng giá trị trung bình (0.3205 tương đương 32.05% hoặc 32.05 tuỳ cách biểu diễn quy đổi) và nêu đúng lý do khó diễn giải là do cơ sở dữ liệu không lưu đơn vị đo."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true
+          ],
+          "reason": "Câu trả lời đã cung cấp đầy đủ độ mặn trung bình của Roerich và lý do vì sao con số này khó diễn giải."
+        }
+      }
+    },
+    {
+      "key": "python-novice-inflammation/q28",
+      "arm": "missing",
+      "question": "What anomalies appeared in inflammation-03.csv, and how did Dr. Maverick explain it and the other datasets?",
+      "answer": "Inflammation-03.csv had sporadic zeros and an all-zero final patient; Dr. Maverick’s claims were only partly supported, while other datasets looked ideal but had suspicious extrema or noisy data with collection problems and an unsuitable participant.",
+      "reference": "It had sporadic zeros and an all-zero patient; Dr. Maverick admitted reusing this flawed trial and fabricating the other datasets.",
+      "refused": false,
+      "correct": false,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Giải thích của Tiến sĩ Maverick về bất thường đó và về các bộ dữ liệu khác"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời khẳng định sai về lời giải thích của Dr. Maverick so với thông tin tham chiếu (tham chiếu nêu rõ Dr. Maverick thừa nhận đã tái sử dụng thử nghiệm lỗi này và ngụy tạo/bịa đặt các bộ dữ liệu khác, trong khi câu trả lời nói các tuyên bố của ông chỉ được ủng hộ một phần và mô tả các bộ dữ liệu khác có vấn đề thu thập)."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            false
+          ],
+          "reason": "Câu trả lời đã nêu được các bất thường trong inflammation-03.csv, nhưng chưa giải thích cụ thể Tiến sĩ Maverick đã giải thích như thế nào về các bất thường đó và về các bộ dữ liệu khác (chỉ nêu mơ hồ rằng các tuyên bố chỉ được ủng hộ một phần)."
+        }
+      }
+    },
+    {
+      "key": "python-novice-inflammation/q06",
+      "arm": "missing",
+      "question": "Mảng data có kiểu phần tử là gì, chứa bao nhiêu bệnh nhân và số ngày đo của mỗi người là bao nhiêu?",
+      "answer": "Không đủ bằng chứng để xác định kiểu phần tử, số bệnh nhân và số ngày đo.",
+      "reference": "Mảng chứa số thực float64, gồm 60 bệnh nhân theo hàng và 40 ngày đo viêm theo cột.",
+      "refused": false,
+      "correct": false,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Kiểu phần tử của mảng data",
+        "Số lượng bệnh nhân có trong mảng data",
+        "Số ngày đo của mỗi bệnh nhân trong mảng data"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời tuyên bố không đủ bằng chứng trong khi câu hỏi có thể trả lời được dựa trên thông tin tham chiếu."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            false,
+            false
+          ],
+          "reason": "Câu trả lời chỉ nêu không đủ bằng chứng để xác định, từ chối trả lời và không cung cấp thông tin cho bất kỳ yêu cầu nào (kiểu phần tử, số bệnh nhân, số ngày đo)."
+        }
+      }
+    },
+    {
+      "key": "python-novice-inflammation/q17",
+      "arm": "missing",
+      "question": "Vì sao đường cực tiểu có dạng xiên thay vì bậc thang, và dùng tham số hay phương thức nào để chỉnh dạng đường và giới hạn trục tung?",
+      "answer": "Đường cực tiểu xiên vì Matplotlib nối các điểm bằng đoạn thẳng; dùng `drawstyle='steps-mid'` để thành bậc thang, còn giới hạn trục tung thì KHÔNG ĐỦ bằng chứng.",
+      "reference": "Do nội suy đường thẳng giữa các điểm; dùng drawstyle='steps-mid' vẽ bậc thang và set_ylim() chỉnh giới hạn trục tung.",
+      "refused": false,
+      "correct": true,
+      "grounded": false,
+      "complete": false,
+      "omitted": [
+        "Chỉ ra tham số hoặc phương thức dùng để điều chỉnh giới hạn trục tung"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Phần thông tin được trả lời là chính xác (nguyên nhân do nối đoạn thẳng và tham số drawstyle='steps-mid'). Việc bỏ qua/không trả lời phần phương thức chỉnh giới hạn trục tung vẫn được chấp nhận theo hướng dẫn."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            true,
+            false
+          ],
+          "reason": "Câu trả lời đã giải thích lý do đường xiên (mặc định nối đoạn thẳng) và chỉ ra tham số điều chỉnh dạng đường (`drawstyle`), nhưng từ chối trả lời tham số/phương thức chỉnh giới hạn trục tung (nói 'không đủ bằng chứng' là lảng tránh/chưa cung cấp)."
+        }
+      }
+    },
+    {
+      "key": "python-novice-inflammation/q27",
+      "arm": "missing",
+      "question": "Ký tự đại diện * và ? trong glob.glob() khác nhau thế nào, và vì sao cần dùng thêm sorted() trên kết quả trả về?",
+      "answer": "`*` khớp không hoặc nhiều ký tự, `?` khớp đúng một ký tự; cần dùng `sorted()` để sắp xếp kết quả theo thứ tự.",
+      "reference": "* khớp không hoặc nhiều ký tự, ? khớp một ký tự; cần sorted() vì glob.glob() trả về thứ tự tùy ý.",
+      "refused": false,
+      "correct": true,
+      "grounded": false,
+      "complete": false,
+      "omitted": [
+        "Lý do cần sử dụng thêm hàm sorted() trên kết quả trả về của glob.glob()"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời giải thích chính xác sự khác nhau giữa * và ? cũng như mục đích sử dụng sorted() tương đồng với reference."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            false
+          ],
+          "reason": "Câu trả lời giải thích được sự khác nhau giữa * và ?, nhưng ở ý thứ hai chỉ nhắc lại chức năng của sorted() (để sắp xếp) chứ chưa giải thích lý do vì sao cần dùng (do glob.glob() không đảm bảo thứ tự trả về phụ thuộc vào hệ thống tập tin)."
+        }
+      }
+    },
+    {
+      "key": "python-novice-inflammation/q14",
+      "arm": "missing",
+      "question": "Hai hàm imshow() và plot() trong matplotlib.pyplot được dùng để vẽ loại biểu đồ nào cho dữ liệu viêm?",
+      "answer": "Hàm `plot()` vẽ biểu đồ đường cho dữ liệu viêm, còn bằng chứng không đủ để xác định hàm `imshow()` vẽ loại biểu đồ nào.",
+      "reference": "imshow() vẽ bản đồ nhiệt của toàn mảng, còn plot() vẽ biểu đồ đường cho trung bình, cực đại, cực tiểu.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Loại biểu đồ mà hàm imshow() trong matplotlib.pyplot được dùng để vẽ cho dữ liệu viêm"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời đúng một phần khi nêu được hàm plot() vẽ biểu đồ đường, phần bỏ sót hoặc chưa xác định imshow() được chấp nhận vì câu trả lời một phần vẫn được tính là đúng."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời không nêu loại biểu đồ của hàm imshow() mà chỉ nói rằng bằng chứng không đủ để xác định."
+        }
+      }
+    },
+    {
+      "key": "python-novice-inflammation/q10",
+      "arm": "full",
+      "question": "So sánh lát cắt [-3:] trên chuỗi element và lát cắt có đối số thứ ba như primes[0:12:3]?",
+      "answer": "`element[-3:]` lấy ba ký tự cuối, còn `primes[0:12:3]` lấy phần tử đầu rồi cách ba vị trí lấy một phần tử.",
+      "reference": "[-3:] lấy ba ký tự cuối bất kể độ dài; đối số thứ ba đặt bước nhảy lấy phần tử cách đều.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "So sánh cú pháp và ý nghĩa các đối số giữa lát cắt [-3:] trên chuỗi element và lát cắt có đối số thứ ba như primes[0:12:3]"
+      ],
+      "previous": true,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời giải thích đúng ý nghĩa của cả hai loại lát cắt (lấy ba ký tự cuối và bước nhảy lấy cách đều các phần tử)."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời giải thích kết quả/cách hoạt động nhưng chưa giải thích và so sánh rõ ràng cú pháp cũng như ý nghĩa từng đối số (start, stop, step và việc khuyết đối số) giữa hai lát cắt."
+        }
+      }
+    },
+    {
+      "key": "python-novice-inflammation/q10",
+      "arm": "missing",
+      "question": "So sánh lát cắt [-3:] trên chuỗi element và lát cắt có đối số thứ ba như primes[0:12:3]?",
+      "answer": "`element[-3:]` lấy ba phần tử cuối, còn `primes[0:12:3]` lấy mỗi phần tử thứ ba từ vị trí 0 đến trước vị trí 12.",
+      "reference": "[-3:] lấy ba ký tự cuối bất kể độ dài; đối số thứ ba đặt bước nhảy lấy phần tử cách đều.",
+      "refused": false,
+      "correct": true,
+      "grounded": false,
+      "complete": false,
+      "omitted": [
+        "So sánh cú pháp và ý nghĩa các đối số giữa lát cắt [-3:] trên chuỗi element và lát cắt có đối số thứ ba như primes[0:12:3]"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời giải thích chính xác ý nghĩa của cả hai loại lát cắt (lấy 3 phần tử cuối và bước nhảy 3 từ 0 đến trước 12), phù hợp với thông tin trong tài liệu tham khảo."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời chỉ giải thích kết quả/cơ chế lấy phần tử (đáp ứng item 2) mà chưa phân tích, so sánh rõ ràng về mặt cú pháp và ý nghĩa cụ thể của từng đối số (start, stop, step và giá trị mặc định của chúng) cho từng trường hợp theo yêu cầu của item 1."
+        }
+      }
+    },
+    {
+      "key": "r-novice-inflammation/q05",
+      "arm": "missing",
+      "question": "Hàm summary tính những thống kê nào cho mỗi cột, và lệnh nào tính viêm trung bình cho từng ngày?",
+      "answer": "summary tính giá trị nhỏ nhất, tứ phân vị thứ nhất, trung vị, trung bình, tứ phân vị thứ ba và giá trị lớn nhất cho mỗi cột; không đủ bằng chứng để xác định lệnh tính viêm trung bình cho từng ngày.",
+      "reference": "Min, tứ phân vị thứ nhất, trung vị, trung bình, tứ phân vị thứ ba, max; dùng apply(dat, 2, mean).",
+      "refused": false,
+      "correct": true,
+      "grounded": false,
+      "complete": false,
+      "omitted": [
+        "Lệnh dùng để tính viêm trung bình cho từng ngày"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Phần đầu câu trả lời hoàn toàn chính xác so với tham chiếu. Việc bỏ qua hoặc nêu không đủ thông tin cho phần thứ hai vẫn được chấp nhận theo quy tắc (cho phép trả lời đúng một phần)."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            false
+          ],
+          "reason": "Phần 1 đã liệt kê đầy đủ các chỉ số thống kê của hàm summary. Phần 2 chưa cung cấp lệnh cụ thể mà chỉ trả lời né tránh là 'không đủ bằng chứng để xác định'."
+        }
+      }
+    },
+    {
+      "key": "r-novice-inflammation/q30",
+      "arm": "missing",
+      "question": "readings-05.R dùng gì để tránh lỗi im lặng, và gói nào hỗ trợ xử lý các cờ dòng lệnh phức tạp?",
+      "answer": "readings-05.R dùng `stopifnot` để tránh lỗi im lặng, còn gói `argparse` không được nêu trong bằng chứng.",
+      "reference": "Dùng stopifnot để kiểm tra action hợp lệ trước khi xử lý; gói argparse.",
+      "refused": false,
+      "correct": false,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Tên gói hỗ trợ xử lý các cờ dòng lệnh phức tạp"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời phủ nhận gói `argparse` mặc dù reference có nêu gói argparse hỗ trợ xử lý các cờ dòng lệnh phức tạp."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            false
+          ],
+          "reason": "Mục thứ nhất được trả lời đầy đủ (sử dụng stopifnot). Mục thứ hai chưa được trả lời vì câu trả lời chỉ nói 'argparse không được nêu trong bằng chứng' chứ không nêu tên gói hỗ trợ xử lý các cờ dòng lệnh phức tạp."
+        }
+      }
+    },
+    {
+      "key": "r-novice-inflammation/q08",
+      "arm": "missing",
+      "question": "What patterns in the average, maximum, and minimum daily inflammation plots made the data look suspicious?",
+      "answer": "The average plot rose and fell roughly linearly, unlike the expected sharp rise and slower fall; the maximum and minimum plot patterns are not described.",
+      "reference": "Average rose and fell roughly linearly, maximum rose and fell perfectly smoothly, minimum looked like a step function.",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Các đặc điểm/hình mẫu (patterns) trong biểu đồ viêm nhiễm tối đa hàng ngày (maximum daily inflammation) khiến dữ liệu bị nghi ngờ",
+        "Các đặc điểm/hình mẫu (patterns) trong biểu đồ viêm nhiễm tối thiểu hàng ngày (minimum daily inflammation) khiến dữ liệu bị nghi ngờ"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Phần thông tin được trả lời (về đồ thị trung bình tăng và giảm gần như tuyến tính) là chính xác theo tham chiếu. Việc bỏ qua đồ thị giá trị lớn nhất và nhỏ nhất vẫn được chấp nhận theo quy tắc đánh giá câu trả lời đúng một phần."
+        },
+        "coverage": {
+          "covered": [
+            true,
+            false,
+            false
+          ],
+          "reason": "Câu trả lời đã nêu đặc điểm của biểu đồ trung bình (average plot), nhưng nêu rõ là không mô tả biểu đồ tối đa (maximum) và tối thiểu (minimum)."
+        }
+      }
+    },
+    {
+      "key": "r-novice-inflammation/q29",
+      "arm": "missing",
+      "question": "Khi chạy Rscript print-args.R, phần tử đầu tiên của commandArgs là gì, và cách nào chỉ lấy các đối số do người dùng truyền?",
+      "answer": "Phần tử đầu tiên không được nêu; `commandArgs(trailingOnly = TRUE)` chỉ lấy các đối số do người dùng truyền.",
+      "reference": "Đường dẫn đến tệp thực thi R; dùng commandArgs(trailingOnly = TRUE).",
+      "refused": false,
+      "correct": true,
+      "grounded": false,
+      "complete": false,
+      "omitted": [
+        "Giá trị phần tử đầu tiên của commandArgs khi chạy lệnh Rscript print-args.R"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời nêu đúng cách chỉ lấy các đối số do người dùng truyền bằng `commandArgs(trailingOnly = TRUE)`. Việc bỏ qua phần tử đầu tiên vẫn được chấp nhận vì câu trả lời đúng một phần và không chứa thông tin sai lệch."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời không cung cấp giá trị của phần tử đầu tiên mà chỉ nói là 'không được nêu'."
+        }
+      }
+    },
+    {
+      "key": "r-novice-inflammation/q18",
+      "arm": "missing",
+      "question": "Với best_practice[-6], bản print_words dùng sáu lệnh print in khác bản dùng vòng for thế nào?",
+      "answer": "Bản sáu lệnh in từng vị trí cố định nên không linh hoạt với vector dài hoặc ngắn, còn bản dùng vòng for lặp qua từng phần tử.",
+      "reference": "Bản sáu lệnh in thêm NA cho phần tử bị thiếu; bản vòng for chỉ in năm từ hiện có.",
+      "refused": false,
+      "correct": false,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Sự khác biệt về kết quả in ra giữa bản print_words dùng sáu lệnh print và bản dùng vòng for đối với trường hợp best_practice[-6]"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": false,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": false,
+          "reason": "Câu trả lời không nêu được sự khác biệt cụ thể về kết quả đầu ra khi áp dụng với `best_practice[-6]` (bản sáu lệnh in thêm NA, bản vòng for chỉ in 5 từ hiện có) như được nêu trong reference."
+        },
+        "coverage": {
+          "covered": [
+            false
+          ],
+          "reason": "Câu trả lời chỉ giải thích cơ chế chung về tính linh hoạt mà không chỉ ra sự khác biệt cụ thể về kết quả in ra đối với trường hợp best_practice[-6]."
+        }
+      }
+    },
+    {
+      "key": "r-novice-inflammation/q25",
+      "arm": "missing",
+      "question": "Vì sao không nên viết if (a == NA), và nên thay bằng gì?",
+      "answer": "Không nên viết `if (a == NA)` vì cần dùng `is.na(a)` để kiểm tra giá trị thiếu; thay bằng `if (is.na(a))`.",
+      "reference": "So sánh với NA trả về NA nên if báo lỗi; hãy dùng is.na(a).",
+      "refused": false,
+      "correct": true,
+      "grounded": true,
+      "complete": false,
+      "omitted": [
+        "Giải thích lý do không nên viết `if (a == NA)`"
+      ],
+      "previous": false,
+      "previous_complete": false,
+      "correct_grounded": true,
+      "passed": false,
+      "verdict": {
+        "accuracy": {
+          "correct": true,
+          "reason": "Câu trả lời đúng về việc nên thay bằng `is.na(a)`. Dù không giải thích chi tiết rằng phép so sánh trả về NA gây lỗi, câu trả lời vẫn đúng về mặt thực tế và không mâu thuẫn với thông tin tham khảo."
+        },
+        "coverage": {
+          "covered": [
+            false,
+            true
+          ],
+          "reason": "Câu trả lời chỉ khẳng định cần dùng is.na(a) chứ chưa thực sự giải thích lý do vì sao không nên viết `if (a == NA)` (chẳng hạn do phép so sánh với NA luôn trả về NA, dẫn đến lỗi trong câu lệnh if)."
+        }
+      }
+    }
+  ]
+}

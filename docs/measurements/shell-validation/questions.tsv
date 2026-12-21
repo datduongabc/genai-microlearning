@@ -1,0 +1,41 @@
+evidence	query	answer
+01-125 05-641	Nếu mỗi mẫu ban đầu của Nelle đo đủ số protein nêu trong phần giới thiệu, với tốc độ mỗi tệp của ví dụ vòng lặp thì trung bình một giây xử lý bao nhiêu giá trị protein?	300 / 5 = 60 giá trị mỗi giây
+01-125 05-554	Chương trình giả định xử lý mẫu đo 300 protein của Nelle nhận hai loại tệp nào làm đối số?	goostats.sh nhận dữ liệu thô và tệp lưu thống kê
+02-830 05-593	Tệp kết quả mà vòng lặp echo dự kiến cho ví dụ mã NENE01729A được đặt tên gì và mã gốc liên kết đến sổ nào?	stats-NENE01729A.txt, sổ ghi thông tin thu mẫu
+02-830 04-675	Trong thư mục lưu cả 1520 tệp theo phần tổ chức dữ liệu của Nelle, tên thư mục và hai tệp đuôi Z nào được phát hiện bằng ls?	north-pacific-gyre, NENE01971Z.txt và NENE02040Z.txt
+04-615 04-675	Trong bước kiểm tra dữ liệu của Nelle, nếu tệp chuẩn dài như NENE02043B.txt trong kết quả tail, tệp bất thường sáng thứ Hai dài bao nhiêu dòng?	300 - 60 = 240 dòng
+05-641 05-710	Nếu đối số cuối của lệnh vừa chạy là tệp thống kê mà Nelle mở ở terminal thứ hai để kiểm tra, dùng phím tắt lịch sử nào với less và nó sẽ mở tệp gì?	less !$ mở stats-NENE01729B.txt
+05-554 06-392	Tên script bọc vòng lặp tính thống kê của Nelle là gì và hai đối số theo chức năng của chương trình con goostats.sh là gì?	do-stats.sh, tệp thô và tệp thống kê
+02-143 02-348	How can I request human-readable sizes alongside the classification marks of ls, and which mark identifies a link?	ls -lhF, @
+02-376 02-348	Trong ví dụ liệt kê ngược theo thời gian, muốn tệp sửa gần nhất ở cuối và kích thước kiểu 5.3K thì kết hợp các cờ ls nào?	ls -rtlh
+02-508 02-143	Để hiện cả thư mục cha ẩn trong danh sách có phân loại và nhận ra cả tệp thực thi, dùng lệnh nào và nhìn dấu gì ở tệp thực thi?	ls -Fa, dấu *
+02-642 02-508	After using cd .. in the lesson to reach the shell-lesson-data directory, what is its printed absolute path and which shortcut jumps back to the previous location?	/Users/nelle/Desktop/shell-lesson-data, cd -
+02-205 02-642	Khi man không có mục cho lệnh đổi thư mục, dùng trợ giúp nào và nhập gì để nhảy qua lại giữa hai nơi vừa ghé?	help cd, cd -
+03-40 03-352	Trong bài tạo thư mục bắt đầu từ shell-lesson-data, đường dẫn tương đối đầy đủ của bản nháp sau lần đổi tên đầu tiên trong thesis là gì?	exercise-data/writing/thesis/quotes.txt
+03-352 03-389	The draft was first renamed inside thesis and then moved to a dot destination. What were its initial and final paths relative to the working directory?	thesis/draft.txt to quotes.txt
+03-486 02-376	Muốn sao chép đệ quy thesis theo tên đích mẫu rồi liệt kê nội dung bản sao sao cho mục mới sửa nhất ở cuối, dùng hai lệnh nào?	cp -r thesis thesis_backup và ls -rt thesis_backup
+03-249 02-348	How many bytes should the newly touched my_file.txt contain, and which additional option to the long listing makes sizes like 5369 easier to read?	0 bytes, -h
+03-788 04-76	Trong bảng wc -l của bài bộ lọc, tổng số dòng của ba phân tử khớp mẫu ???ane.pdb ở bài ký tự đại diện là bao nhiêu?	cubane 20 + ethane 12 + octane 30 = 62
+03-732 04-76	Trong ví dụ alkanes, hai tệp mà wildcard p*.pdb chọn có tổng cộng bao nhiêu dòng theo bảng wc -l?	pentane 21 + propane 15 = 36
+03-788 04-31	Which files match ???ane.pdb in the wildcard lesson and how many bytes does wc report for cubane.pdb?	cubane.pdb, ethane.pdb, octane.pdb; 1158 bytes
+03-732 06-243	Compare the line count of minotaur.dat in the sorted.sh example to the shorter file selected by p*.pdb in the wildcard lesson. What is the difference?	163 - 15 = 148 lines
+04-76 06-203	Áp dụng cú pháp middle.sh có chú thích end_line và num_lines để lấy ba dòng cuối của pentane.pdb, dùng số dòng trong bảng wc -l, cần gọi lệnh nào?	bash middle.sh pentane.pdb 21 3
+07-594 06-203	Dựa trên kết quả đếm tất cả tệp txt bằng find, dùng script middle.sh dạng ba đối số để lấy hai dòng cuối của writing/haiku.txt từ exercise-data thế nào nếu script đã nằm ở đây?	bash middle.sh writing/haiku.txt 11 2
+07-135 07-594	Trong haiku.txt có bao nhiêu dòng không chứa từ the khi bỏ qua hoa thường, dựa vào số dòng từ wc kết hợp find và kết quả grep -n -w -i?	11 - 3 = 8 dòng
+07-135 07-175	Which line is present in both the case-sensitive inverted whole-word search for the and the case-insensitive positive whole-word search in haiku.txt?	Line 1
+07-496 07-594	Trong exercise-data, số thư mục kể cả dấu chấm nhiều hơn số tệp văn bản do wc kết hợp find liệt kê bao nhiêu?	5 - 3 = 2
+07-552 07-594	What file does the unquoted find pattern expand to in the lesson, and how many lines of that file appear in the recursive wc output?	numbers.txt, 5 lines
+07-436 07-594	Hãy liệt kê bốn thư mục con dưới exercise-data và tính tổng số dòng của hai tệp txt trong writing từ ví dụ wc kết hợp find.	animal-counts, creatures, alkanes, writing; 21022 + 11 = 21033 dòng
+03-221 06-29	Which nano command creates the script introduced in alkanes for selecting the middle of a file, and which shortcut writes it out?	nano middle.sh, Control-O
+05-678 05-710	Using the history lesson, how would I rerun entry 456 specifically and how would I repeat the immediately preceding command regardless of number?	!456 and !!
+06-301 07-323	Trong hai script xử lý dữ liệu động vật, cut chọn cột nào để liệt kê loài duy nhất và chọn hai cột nào để giữ ngày cùng số lượng?	Cột 2 và các cột 1,3
+02-182	Lệnh clear kèm cờ nào để tránh xóa bộ đệm cuộn trong Bash?	clear -x
+02-872	Khi Nelle đã gõ chữ g trong thư mục dữ liệu, tiền tố chung nào được Tab hoàn thành trước khi phải liệt kê các lựa chọn?	goo
+03-131	Which two separators does the file naming advice suggest instead of spaces?	Hyphen and underscore
+03-1046	Trong lời giải bài thư mục ngày 2016-05-20, hai thư mục con nào nằm dưới data trong phương án dùng mkdir -p?	raw và processed
+04-323	Which redirection operator preserves the original hello when writing another line to testfile02.txt?	>>
+05-437	Trong vòng lặp duyệt red dragon.dat và purple unicorn.dat, head lấy bao nhiêu dòng trước khi chuyển cho tail?	100
+06-599	Which misspelled loop variable explains the empty echo in the debugging example?	datfile
+07-280	Trong mẫu grep -E dùng để tìm chữ o ở vị trí thứ hai, dấu nào neo đầu dòng?	^
+05-121	When the shell itself prints a greater-than sign during a loop, what is it expecting?	More input
+07-100	Khi tìm cụm is not trong haiku.txt, bài học dùng cờ nào để khớp nguyên từ?	-w

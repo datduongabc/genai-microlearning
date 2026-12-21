@@ -1,0 +1,41 @@
+evidence	query	answer
+01-67 01-123	Người có tên riêng Valentina đã đo đại lượng gì trong lần khảo sát 752, và giá trị là bao nhiêu?	Bà đo độ mặn (sal), giá trị 41.6.
+01-98 01-123	Số đo bức xạ cao nhất (11.25) được ghi ở địa điểm nào và vào ngày nào?	Ở DR-1, ngày 1932-03-22 (lần khảo sát 844).
+01-98 01-123	Tại địa điểm MSK-4, có tổng cộng bao nhiêu số đo được ghi lại?	Có 3 số đo, đều thuộc lần khảo sát 837.
+01-194 09-95	Which data type does Survey.taken have, and which constraints does the improved Survey definition add to it?	It is an integer; the improved definition adds not null and a foreign key referencing Visited(id).
+05-1 01-149	Lệnh nào giúp SQLite hiển thị NULL dưới dạng '-null-', và có bao nhiêu mục như vậy trong bảng Visited và Survey?	Lệnh .nullvalue -null-; có ba mục: một trong Visited, hai trong Survey.
+03-265 04-80	Hai số đo độ mặn nằm ngoài khoảng 0–1 là của ai, và sau khi chia cho 100 thì còn bao nhiêu?	Của Valentina Roerich; sau khi chia còn 0.416 và 0.225.
+06-46 06-107	Có tổng cộng bao nhiêu số đo độ mặn, và bao nhiêu số đo trong đó không vượt quá 1.0?	Có 9 số đo độ mặn, trong đó 7 số đo không vượt quá 1.0.
+04-127 04-148	Which operator does the corrected salinity list solution use, and does it remove duplicate rows?	It uses UNION, which removes duplicates by applying SELECT DISTINCT to the results.
+07-71 01-123	Nếu nối Site với Survey mà không có điều kiện, kết quả có bao nhiêu bản ghi và bao nhiêu trường?	Có 63 bản ghi (3 × 21) và 7 trường (3 + 4).
+07-196 01-67	Khóa chính của bảng Person là gì, và giá trị khóa của Anderson Lake là gì?	Khóa chính là Person.id; giá trị của Anderson Lake là 'lake'.
+08-36 09-95	Bộ giá trị nào định danh duy nhất mỗi phép đo, và nó được khai báo thế nào trong định nghĩa Survey cải tiến?	Bộ (taken, person, quant), khai báo bằng primary key(taken, person, quant).
+10-92 01-67	What would get_name('survey.db', 'roe') return?	It would return "Valentina Roerich".
+03-177 01-98	Nếu dùng điều kiện name LIKE 'DR%' trên bảng Site, những địa điểm nào sẽ được trả về?	DR-1 và DR-3; MSK-4 không khớp.
+04-183 01-98	Hàm instr(name, '-') sẽ trả về giá trị nào cho địa điểm MSK-4?	Trả về 4, vì dấu gạch ngang là ký tự thứ tư.
+04-51 01-123	Ai đo nhiệt độ trong lần khảo sát 752, và giá trị đó đổi sang độ C là bao nhiêu?	Anderson Lake (lake) đo; giá trị đổi ra là -26.67 °C.
+06-206 01-67	Which scientist had the highest average radiation reading, and what is their full name?	Roe, with an average of 11.25; her full name is Valentina Roerich.
+06-239 01-67	Nhà khoa học nào có nhiều số đo độ mặn nhất, và tên đầy đủ của người đó là gì?	Anderson Lake, với 4 số đo độ mặn.
+07-285 09-148	Truy vấn tìm địa điểm mà người tên Frank từng đến chỉ trả về DR-3; vì sao Frank Danforth không đóng góp kết quả nào?	Vì Frank Danforth không thực hiện phép đo nào trong Survey.
+05-33 06-46	Ngày thăm sớm nhất là ngày nào, và bản ghi Visited nào không có ngày?	Sớm nhất là 1927-02-08; bản ghi 752 tại DR-3 không có ngày.
+03-265 01-98	Which site does the corrected "within 48 degrees of the equator" query return?	Only DR-3, whose latitude is -47.15.
+02-135 02-234	Nếu sắp xếp danh sách nhà khoa học theo họ giảm dần, ai đứng đầu?	Valentina Roerich đứng đầu.
+08-57 06-239	Trung bình độ mặn của Roerich là bao nhiêu, và vì sao con số này khó diễn giải?	Là 32.05; vì không lưu đơn vị nên không rõ là ppm, ppt hay bất thường thật.
+09-123 01-98	Lệnh UPDATE sửa tọa độ MSK-4 khác với giá trị ban đầu thế nào?	Mỗi tọa độ tăng 1 độ: lat từ -48.87 thành -47.87, long từ -123.4 thành -122.40.
+09-199 05-173	After replacing null persons with 'unknown', how many rows would quant = 'sal' AND person != 'lake' return?	Five rows, because record 735's salinity row now matches.
+10-1 10-74	Với truy vấn chọn lat và long, cursor.fetchall trả về gì và mỗi phần tử có mấy thành phần?	Trả về một danh sách các tuple, mỗi tuple có hai phần tử: lat và long.
+01-224 09-36	Khi mở newsurvey.db mà không có .sqliterc, cần chạy lại những lệnh nào, và trên Linux tệp đó nằm ở đâu?	Chạy .mode column và .header on; tệp nằm ở /Users/<yourusername>/.sqliterc.
+02-202 01-67	Những nhà khoa học nào đã biết tên từng đo nhiệt độ?	Frank Pabodie và Anderson Lake; ngoài ra có một số đo không rõ người đo.
+07-153 05-102	Which test does the three-table join use to exclude missing dates, and why not use dated != NULL?	It uses Visited.dated IS NOT NULL; comparing with != NULL yields null, so no rows are returned.
+01-194 09-66	Cột reading trong Survey có kiểu dữ liệu gì, và kiểu đó dùng để lưu loại giá trị nào?	Kiểu real, dùng để lưu số dấu phẩy động.
+04-1 07-231	Nếu tăng 5% các số đo bức xạ tại DR-1, ta được những giá trị nào?	Được 10.311, 8.19 và 11.8125.
+01-40	SQL là viết tắt của cụm từ nào?	Structured Query Language.
+01-295	What does the "...>" prompt mean in SQLite?	SQLite is waiting for more input or a terminating semicolon.
+03-75	SQLite lưu ngày tháng dưới những dạng nào?	Văn bản ISO-8601, số thực (ngày Julian) hoặc số nguyên (Unix time).
+05-1	Null có giống số 0, False hay chuỗi rỗng không?	Không; null là một giá trị đặc biệt mang nghĩa "không có gì ở đây".
+08-1	Vì sao nên lưu tên riêng và họ ở hai cột riêng?	Vì tách tên theo khoảng trắng không đáng tin, như với "Eloise St. Cyr".
+09-172	In a hybrid storage model, what goes in files and what goes in the database?	The actual data goes in files; the database stores metadata such as file names and modification dates.
+10-74	Vì sao không nên mở rồi đóng kết nối cho từng thao tác?	Vì tạo kết nối tốn thời gian; thường giữ một kết nối suốt vòng đời chương trình.
+09-247	Nhược điểm của việc lưu tệp dump trong hệ thống quản lý phiên bản là gì?	Tạo ra khác biệt giả giữa các commit, vì bản ghi không có thứ tự cố định.
+06-107	Khi phải tổng hợp một trường mà không được chỉ cách, hệ quản trị cơ sở dữ liệu làm gì?	Nó chọn một giá trị thực bất kỳ từ tập đầu vào, có thể là giá trị đầu hoặc cuối.
+07-99	How do ON and WHERE compare in this lesson?	They are very similar and interchangeable here; they differ only for outer joins.

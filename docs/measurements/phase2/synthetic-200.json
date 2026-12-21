@@ -1,0 +1,2293 @@
+{
+  "sources": {
+    "database": "Gemini 4 Neon Medium",
+    "network": "Claude Opus 5.5 Medium",
+    "algorithms": "Gemini 4 Neon Medium",
+    "statistics": "Claude Opus 5.5 Medium",
+    "audio": "Gemini 4 Neon Medium"
+  },
+  "passages": {
+    "p001": "Máy chủ ảo Cánh Buồm được sao lưu toàn bộ mỗi ngày lúc hai giờ sáng sang trung tâm dữ liệu dự phòng.",
+    "p002": "Máy quét cầm tay ở kho Sen lưu danh mục mã vạch bằng cây tiền tố giúp gợi ý nhanh tên sản phẩm khi gõ.",
+    "p003": "Dây chuyền Mây-09 là bộ phận mới nhất trong Phân Xưởng Tự Động chuyên lắp ráp hộp quà tặng nhiều ngăn của kho Sen.",
+    "p004": "Giảng viên nhấn mạnh rằng nếu loại bỏ một lô bình hoa thực chất đạt chuẩn thì xưởng đã mắc sai lầm loại một trong kiểm định.",
+    "p005": "Kết quả đo tại phòng thí nghiệm cho thấy tấm Bông Khoáng K3 dày 10 cm đạt hệ số hút âm 0,92 ở 500 Hz.",
+    "p006": "Phương án chấp nhận cho đĩa men hoa lam quy định lấy 50 đĩa, chấp nhận lô nếu số đĩa lỗi không vượt quá 2.",
+    "p007": "Thiết bị quét Sứa-08 được cấp phát cho Đội Kiểm Kê Nhanh chuyên rà soát đơn hoàn trả vào mỗi sáng thứ hai.",
+    "p008": "Tại cổng Bắc kho hàng Sen, công nhân xếp thùng gốm theo ngăn xếp để lấy thùng đặt sau cùng ra kiểm tra trước.",
+    "p009": "Theo bảng thông số học phần, điểm truy cập AX-700 phục vụ tối đa 120 thiết bị đồng thời trước khi suy giảm chất lượng.",
+    "p010": "Để khớp nhịp bản phối, độ trễ nốt đen tính theo D = 60000 / BPM mili giây; ca khúc mẫu có BPM = 120.",
+    "p011": "Ấm trà men nâu được thử bằng cách đổ nước sôi rồi nhúng nước lạnh nhằm đánh giá khả năng chịu sốc nhiệt của thân ấm.",
+    "p012": "Mọi phiên ghi guitar thùng tại phòng thu Trúc dùng mức lấy mẫu 96 kHz nhằm bảo toàn độ mảnh của bồi âm.",
+    "p013": "Hai Au University stores network device configuration backups in a Git repository, and every change requires approval from two senior engineers.",
+    "p014": "Nhóm sinh viên kiểm định xem độ dày trung bình thành bát có đạt 4 milimét không, sử dụng mức ý nghĩa 0,05 theo quy định.",
+    "p015": "Bộ khuếch đại tai nghe kiểm âm cung cấp sáu ngõ ra độc lập giúp từng nhạc công tự chỉnh âm lượng theo dõi.",
+    "p016": "Máy nén Đèn Hổ Phách luôn được cài thời gian nhả 120 ms để giữ độ nảy tự nhiên cho nhịp trống.",
+    "p017": "Với bản phối ballad, giảng viên đặt độ trễ trước vang 35 ms giúp phụ âm đầu tách bạch khỏi đuôi vang phòng.",
+    "p018": "Phòng Công nghệ Hải Âu đang khảo sát cường độ sóng để bổ sung điểm truy cập ở khu sân vận động phía Nam.",
+    "p019": "Trong bài tập về độ trễ, khung Ethernet S = 12000 bit gửi qua cổng R = 1000000 bit mỗi giây; độ trễ truyền t = S / R.",
+    "p020": "Micro cài áo của giảng viên kết nối với đầu thu không dây kênh B chạy trên băng tần UHF-2.",
+    "p021": "Bài giảng lưu ý men tro gốc rơm dễ gây lỗi co men, nên sản phẩm dùng loại men này phải kiểm tra co men từng chiếc.",
+    "p022": "Trong bảng DAU_SACH, tài liệu Từ điển SQL thực hành được phân loại vào mã thể loại THAM_KHAO.",
+    "p023": "Khóa tập huấn thống kê giúp công nhân đọc biểu đồ kiểm soát và nhận biết chuỗi bảy điểm liên tiếp nằm cùng một phía.",
+    "p024": "Bốn bức tường của phòng thu phụ Bến Đò được bọc toàn bộ bằng tấm tiêu âm Bông Khoáng K3 dày 10 cm.",
+    "p025": "Băng thông chia đều cho mỗi sinh viên trong phòng thi trực tuyến Hải Âu là b = B / N, với B = 600 Mbps và N = 40.",
+    "p026": "To list every Sao Mai library member including those with zero borrowing records, queries apply a LEFT JOIN from DOC_GIA to PHIEU_MUON.",
+    "p027": "Khối lượng trung bình TB = (x1 + x2 + x3 + x4) / 4. Bốn bình trà nặng 410, 420, 400 và 430 gam.",
+    "p028": "Hệ thống lưu sơ đồ ô của Nhóm Vật Tư Tĩnh bằng mảng tĩnh giúp truy cập trực tiếp trong thời gian hằng số.",
+    "p029": "Trong bài thực hành, số vết nứt xuất hiện trên mỗi tấm gạch gốm được mô hình hóa bằng phân phối Poisson với trung bình ổn định.",
+    "p030": "Khu thực phẩm khô của kho Sen dùng đống cực tiểu theo ngày hết hạn giúp xuất nhanh lô hàng sắp quá hạn nhất.",
+    "p031": "Mức bồi thường mất sách theo tien_boi_thuong = gia_bia * he_so + phi_xu_ly, với gia_bia = 120000 đồng, he_so = 2 và phi_xu_ly = 15000 đồng.",
+    "p032": "Kỹ sư lưu trữ của phòng thu Trúc xuất toàn bộ tệp gốc chưa nén ở độ sâu 24 bit để duy trì khoảng động rộng.",
+    "p033": "Bảng THE_LOAI quy định mọi sách thuộc mã THAM_KHAO có thời hạn mượn về nhà là 0 ngày và chỉ đọc tại chỗ.",
+    "p034": "Để chặn tiếng chũm chọe lọt vào micro trống lẫy, học viên đặt ngưỡng cổng tạp âm ở mức -28 dBFS.",
+    "p035": "Nhóm thực hành N3 của học phần Mạng máy tính được giao bài tập mô phỏng tấn công từ chối dịch vụ.",
+    "p036": "Trong bảng BAN_SAO_SACH, tất cả bản sao của đầu sách Lý thuyết chuẩn hóa đều gắn mã khu vực lưu trữ KHU_CNTT.",
+    "p037": "Theo quy chuẩn nội bộ phòng thu Trúc, không gian dành cho nhóm nhạc cụ dây mộc duy trì thời gian vang RT60 ở 0,65 giây.",
+    "p038": "The brickwall limiter in Truc Studio's mastering chain uses a 2.5 ms lookahead window to catch fast transients without audible clipping.",
+    "p039": "Học viên lớp trộn nâng cao áp dụng quy trình nén song song chuẩn Trúc cho toàn bộ nhóm bộ gõ trong bài Tiếng Chuông.",
+    "p040": "Giáo trình học phần Mạng máy tính tại Hải Âu gồm mười hai chương, kèm bài thực hành cấu hình định tuyến và VLAN.",
+    "p041": "Thí nghiệm của lớp cho thấy đất sét mỏ Đồi Thông có độ co ngót trung bình 8% sau khi nung hoàn chỉnh.",
+    "p042": "Nhóm kiểm tra B áp dụng lấy mẫu hệ thống, cứ mỗi 15 sản phẩm trên băng chuyền thì chọn một sản phẩm để đo.",
+    "p043": "Theo quy trình mới, khi một lô chậu gốm vượt ngưỡng lỗi, chỉ tổ trưởng chất lượng mới được ký phiếu loại bỏ lô đó.",
+    "p044": "Sau khi chèn bản ghi vào CHI_TIET_MUON, trigger trg_cap_nhat_ban_sao tự động đổi tình trạng bản sao tương ứng sang DA_MUON.",
+    "p045": "Hệ số tải bảng băm kho Sen tính theo L = n / m với n = 360 mã và m = 450 ngăn.",
+    "p046": "Quy tắc xưởng: mọi lô nung có nhiệt độ đỉnh dưới 1200 độ C phải kiểm tra lại độ bền uốn trước khi xuất kho.",
+    "p047": "Lô bình Sen Hồng sản xuất tuần này được tổ kế hoạch xếp vào nhóm lô cỡ trung theo sổ tay kiểm tra của xưởng.",
+    "p048": "Mạng giám sát GS-2 được cấp nguồn PoE từ bộ lưu điện chạy được bốn mươi phút khi mất điện lưới.",
+    "p049": "Chính sách QoS của Hải Âu giới hạn mỗi tài khoản thuộc nhóm người dùng Lam ở băng thông 50 megabit mỗi giây.",
+    "p050": "Cảm biến Gió-12 vừa được bổ sung vào Mạng Giám Sát Nhiệt đặt dọc trần nhà xưởng phía tây của kho hàng Sen.",
+    "p051": "For flowerpot compressive strength, the workshop uses a one-sided test because only strength falling below the standard causes customer complaints.",
+    "p052": "Kỹ thuật viên nối dây cho Mạng Giám Sát Nhiệt bằng thuật toán Kruskal nhằm tạo cây khung nhỏ nhất tiết kiệm cáp đồng.",
+    "p053": "Độ hút nước của gạch nung được xác định bằng cách cân mẫu khô, ngâm nước 24 giờ, rồi cân lại để so sánh khối lượng.",
+    "p054": "Tỷ lệ trúng đệm tính theo ty_le_trung = (truy_cap_ram / tong_truy_cap) * 100, với truy_cap_ram = 920 và tong_truy_cap = 1000.",
+    "p055": "Truc Studio's analog tape simulator adds subtle third-order harmonics while capping the usable dynamic range at 72 dB during vocal tracking.",
+    "p056": "The Hai Au University network operations center monitors campus links with Zabbix and alerts engineers when packet loss exceeds two percent.",
+    "p057": "Hội nghị khoa học Biển Xanh tổ chức tại Hải Âu dùng mạng không dây tạm thời có SSID HaiAu-Event.",
+    "p058": "Theo công thức f_Nyquist = f_s / 2, tệp thực hành của phòng thu Trúc có tần số lấy mẫu f_s = 48000 Hz.",
+    "p059": "Khi nhân viên lập phiếu mới, bảng PHIEU_MUON tự động gán giá trị mặc định DANG_MUON cho cột trang_thai trước khi sách được trả.",
+    "p060": "Kỹ thuật thu song tấu sáo trúc kiểu AB bố trí cặp micro điện dung cách nhau 45 cm để tạo trường âm tự nhiên.",
+    "p061": "Mọi cổng thuộc Tuyến Ưu Tiên đều điều phối xe bằng đống cực đại dựa trên điểm khẩn cấp do điều độ viên gán.",
+    "p062": "Khi dùng hai micro trên và dưới trống lẫy, kênh micro mặt dưới luôn được đảo pha 180 độ để tránh triệt tiêu dải trầm.",
+    "p063": "Hệ thống ghi nhận phiếu mượn PM-2026-15 đang gắn với đầu sách có mã đặt trước mở trong bảng DAT_TRUOC.",
+    "p064": "Dự án thu âm Sương Sớm chạy toàn bộ đường tín hiệu qua bộ chuyển đổi Giao Hòa ở bộ đệm 64 mẫu.",
+    "p065": "Bảng KHU_VUC_LUU_TRU xác định khu vực KHU_CNTT nằm tại tầng 3 tòa nhà chính dành riêng cho tài liệu tin học.",
+    "p066": "Lịch trình quản trị cơ sở dữ liệu kích hoạt nhóm sao lưu BK_DEM tự động chạy vào lúc 02 giờ 30 phút sáng hằng ngày.",
+    "p067": "Tính bước sóng bằng L = c / f mét, dùng tốc độ âm c = 340 m/s và tần số f = 68 Hz.",
+    "p068": "Cửa hàng Phố Cổ đặt năm trăm bộ ấm chén và yêu cầu toàn bộ đơn hàng thuộc hạng chất lượng A.",
+    "p069": "Mọi sản phẩm bàn giao cho hệ thống phát thanh kỹ thuật số đều được chuẩn hóa độ lớn tích hợp ở mức -16 LUFS.",
+    "p070": "Mạng con của khoa Hàng hải tại Hải Âu sử dụng dải địa chỉ 10.30.16.0/24, cổng mặc định là 10.30.16.1.",
+    "p071": "Trong khóa thực hành phòng thu Trúc, kỹ sư Minh Quân phụ trách vận hành bàn trộn tương tự Sen Vàng.",
+    "p072": "Xe tải chở rau củ vào kho Sen được điều phối bằng hàng đợi vòng nhằm đảm bảo xe đến sớm luôn bốc hàng trước.",
+    "p073": "Số lần so sánh tối đa khi tìm nhị phân ở kho Sen là K = log2(n) + 1 với n = 64 kệ.",
+    "p074": "Các trạm gắn với Băng Chuyền Chính chạy thuật toán sắp xếp cơ số để phân loại nhanh mã thùng gồm sáu chữ số.",
+    "p075": "Kỹ sư Đỗ Hoàng Nam được phân công trực sự cố mạng cho khu nhà Sao Mai trong học kỳ này.",
+    "p076": "Ở chặng hoàn thiện bản phát trực tuyến, bộ giới hạn đỉnh thực chốt trần ở -1,0 dBTP nhằm ngăn méo khi mã hóa.",
+    "p077": "Máy chủ Sóc-01 giữ vai trò nút chính trong Cụm Tra Cứu lưu trữ lịch sử xuất nhập kho suốt năm năm qua.",
+    "p078": "Khi hoạt động với bộ đệm 64 mẫu, bộ chuyển đổi Giao Hòa đạt độ trễ vòng lặp ổn định là 3,4 ms.",
+    "p079": "Toàn bộ thiết bị đặt tại khu Tây được hiệu chuẩn định kỳ vào sáng thứ năm để giảm sai số đo kích thước phôi.",
+    "p080": "Trong sơ đồ kho Sen, kệ Lam-04 trực thuộc phân khu Đông Lạnh chuyên chứa dược phẩm và vắc xin cần bảo quản sâu.",
+    "p081": "Giảng đường Hải Đăng ở Hải Âu được lắp điểm truy cập không dây dòng AX-700 trên trần, mỗi phòng một thiết bị.",
+    "p082": "Số liệu ba năm cho thấy sản phẩm nung trong ca đêm có tỷ lệ lỗi trung bình 6%, được dùng làm giá trị tham chiếu.",
+    "p083": "Toàn bộ các kệ thuộc phân khu Đông Lạnh chỉ chấp nhận tìm kiếm nhị phân sau khi sắp xếp tăng dần theo số lô.",
+    "p084": "Số tuyến nối hai chiều giữa mọi cặp trạm kho Sen tính bằng E = V * (V - 1) / 2 với V = 9 trạm.",
+    "p085": "Phòng máy thư viện Hải Âu được gán VLAN 40, giúp tách lưu lượng sinh viên tra cứu khỏi lưu lượng hành chính của nhà trường.",
+    "p086": "Bảng NHAN_VIEN phân công chị Lê Thu Hà đảm nhận vai trò THU_THU_QUAY phụ trách tiếp nhận mượn trả hàng ngày.",
+    "p087": "Dùng công thức L_out = T + (L_in - T)/R với ngưỡng T = -20 dB, tín hiệu L_in = -8 dB và R = 4.",
+    "p088": "Lịch vận hành tại Phân Xưởng Tự Động luôn áp dụng sắp xếp tô pô nhằm đảm bảo công đoạn trước hoàn tất đúng thứ tự.",
+    "p089": "Hệ thống quản lý kho Sen lưu mã kiện hàng trong bảng băm dùng phương pháp nối kết để tra cứu vị trí kệ.",
+    "p090": "Lọ hoa Trúc Xanh được tạo hình bằng phương pháp đổ rót hồ vào khuôn thạch cao thay vì vuốt tay trên bàn xoay.",
+    "p091": "Mô đun định tuyến xe nâng kho Sen cập nhật vị trí mỗi hai giây và gửi cảnh báo khi pin tụt dưới mức an toàn.",
+    "p092": "Với tượng gốm đặt trên năm kệ phơi, giảng viên hướng dẫn lấy mẫu phân tầng theo từng kệ vì độ ẩm mỗi kệ khác nhau.",
+    "p093": "Để tìm kiện hàng có khối lượng gần mức chuẩn, phần mềm kho Sen duy trì cây AVL tự cân bằng sau mỗi thao tác.",
+    "p094": "Students found a correlation coefficient of 0.72 between greenware moisture content and cracking rate, suggesting wetter pieces crack more often.",
+    "p095": "Tuyến cáp nối phòng hội thảo Ngọc Trai với tủ mạng tầng ba dùng cáp xoắn đôi loại Cat6A.",
+    "p096": "Bộ chuyển mạch lõi Hải Âu được cấu hình dự phòng kép, hai thiết bị đồng bộ trạng thái qua hai đường cáp quang riêng.",
+    "p097": "Độ trễ bộ đệm tính bằng t = (B / f_s) * 1000 mili giây, với B = 128 mẫu và f_s = 32000 Hz.",
+    "p098": "Bộ bát đĩa Sen Trắng được kiểm tra độ trắng bằng máy đo màu, mỗi lô chọn ngẫu nhiên mười bộ để đo.",
+    "p099": "Hải Âu chỉ cho phép bài tập mô phỏng tấn công từ chối dịch vụ chạy trên mạng cô lập Sandbox-7, không kết nối Internet.",
+    "p100": "Do dữ liệu trong Kho Lưu Trữ Cũ chưa được lập chỉ mục nên nhân viên chỉ dùng tìm kiếm tuần tự khi tra cứu.",
+    "p101": "Hồ sơ trong bảng DOC_GIA ghi nhận bạn đọc Trần Minh Quân thuộc hạng thẻ NGHIEN_CUU từ đầu học kỳ mùa thu năm nay.",
+    "p102": "Tại Đại học Hải Âu, khách tham quan kết nối mạng không dây qua SSID HaiAu-Guest, được cách ly khỏi mạng nội bộ của giảng viên.",
+    "p103": "Phòng điều khiển Trúc hiệu chuẩn cặp loa kiểm âm chính bằng nhiễu hồng ở mức 79 dB SPL tại vị trí ngồi nghe.",
+    "p104": "Lò Rồng Đông của xưởng chỉ vận hành vào ca đêm do cần tận dụng điện giá thấp sau mười giờ tối.",
+    "p105": "Buồng thu Gió được phòng thu Trúc xây dựng riêng để đạt chuẩn tiêu âm dành cho nhóm nhạc cụ dây mộc.",
+    "p106": "Sao Mai security policy retains administrative audit log entries for 24 months in cold storage before automated purging removes expired records.",
+    "p107": "Trong bài tập nhóm, sinh viên Lan nhận thấy dữ liệu khối lượng bát canh mà cô thu thập có phân bố lệch phải rõ rệt.",
+    "p108": "Bài học kiểm soát dải trầm quy định đặt tỷ lệ nén 4:1 cho kênh guitar bass nhằm giữ lực đánh ổn định.",
+    "p109": "Bảng DOC_GIA tại thư viện Sao Mai dùng cột ma_doc_gia làm khóa chính duy nhất để định danh và ngăn trùng lặp hồ sơ bạn đọc.",
+    "p110": "Bộ chuyển mạch lõi của khuôn viên Hải Âu đặt tại tầng hầm tòa Bạch Dương, nơi có điều hòa và nguồn điện dự phòng riêng.",
+    "p111": "Cơ sở dữ liệu tồn kho Sen tự động sao lưu vào nửa đêm và đồng bộ bản sao dự phòng sang hai trung tâm khác nhau.",
+    "p112": "Khóa ngoại ma_dau_sach trong bảng BAN_SAO_SACH thiết lập ON DELETE RESTRICT để ngăn hệ thống xóa đầu sách khi vẫn còn bản sao lưu kho.",
+    "p113": "At Hai Au University, IPv6 is enabled only in the Engineering building, where each subnet receives a /64 prefix from the campus block.",
+    "p114": "Analytics engineers at Sen Warehouse apply a sliding window over timestamped scan logs to detect the busiest sixty-minute picking interval.",
+    "p115": "When downsampling 24-bit masters to 16-bit compact discs, Truc Studio applies triangular TPDF dithering to eliminate quantization distortion in quiet fade-outs.",
+    "p116": "Hiệu suất liên kết ký túc xá Rạng Đông lúc cao điểm tính bằng U = L / C × 100%, với L = 850 Mbps và C = 1000 Mbps.",
+    "p117": "Chị Mai là kiểm định viên phụ trách dòng đĩa trang trí Hoa Cúc từ đầu năm nay.",
+    "p118": "Phòng thu Trúc xếp ca khúc Chiều Phố vào nhóm sản phẩm bàn giao cho hệ thống phát thanh kỹ thuật số.",
+    "p119": "Theo cam kết dịch vụ của Hải Âu, sự cố mạng ở khu nhà Sao Mai phải được khắc phục trong vòng bốn giờ kể từ khi tiếp nhận.",
+    "p120": "Nghệ nhân Lực chuyên làm chum gốm và chỉ sử dụng men tro gốc rơm do chính tổ của anh tự pha chế.",
+    "p121": "Bảng SACH_TAC_GIA cho thấy tác giả Nguyễn Hoài Nam chỉ đồng biên soạn một đầu sách duy nhất mang mã DS-772.",
+    "p122": "Máy chủ DHCP cấp địa chỉ cho ký túc xá Hải Âu với thời gian thuê tám giờ để thu hồi nhanh địa chỉ không dùng.",
+    "p123": "Chính sách phạt trễ trong bảng CHINH_SACH_NHOM cấp cho nhóm CAO_HOC thời gian ân hạn 3 ngày trước khi tính phí.",
+    "p124": "Sinh viên Phạm Thu Hà ở phòng 312 ký túc xá Rạng Đông, khu được gán VLAN 72 cho mạng có dây.",
+    "p125": "Cây đàn dương cầm đặt ở góc đông phòng thu lớn được lên dây định kỳ mỗi hai tuần trước các buổi thu hòa tấu.",
+    "p126": "Mật khẩu của SSID HaiAu-Event được đổi mới sau mỗi ba ngày và in trên thẻ đại biểu.",
+    "p127": "Khảo sát quý hai ghi nhận men đỏ đồng có tỷ lệ lệch màu cao nhất, vượt xa men xanh rêu và men vàng tro.",
+    "p128": "Tuyến cáp quang giữa tòa Bạch Dương và cổng Tây dài L = 2000 mét; độ trễ lan truyền d = L / v với v = 200000000 mét/giây.",
+    "p129": "Đội ngũ kỹ thuật định kỳ cập nhật bản vá bảo mật cho hệ quản trị cơ sở dữ liệu quan hệ vào cuối mỗi quý.",
+    "p130": "Dòng bình Mai Vàng năm nay được sản xuất riêng cho đơn hàng xuất khẩu sang thị trường Nhật Bản.",
+    "p131": "Ở lò nung số hai, nhân viên ghi nhiệt độ mỗi 30 phút để vẽ biểu đồ kiểm soát và phát hiện sớm dao động.",
+    "p132": "Máy xoay phôi M3 được chuyển sang khu Tây của xưởng sau đợt sắp xếp lại mặt bằng tháng trước.",
+    "p133": "Các tòa nhà học tập ở Hải Âu nối với nhau bằng cáp quang đơn mode, chạy dọc hào kỹ thuật dưới đường Sao Biển.",
+    "p134": "During Mid-Side mastering at Truc Studio, engineers high-pass the Side channel below 140 Hz so low bass stays centered and phase-coherent.",
+    "p135": "Để theo dõi tỷ lệ cốc bị méo miệng qua từng ca, lớp học sử dụng biểu đồ p vì cỡ mẫu mỗi ca thay đổi.",
+    "p136": "Trong bảng DAT_TRUOC, yêu cầu DT-88 được bạn đọc đăng ký mức ưu tiên KHOA_LUAN cho kỳ bảo vệ tốt nghiệp.",
+    "p137": "Dòng đĩa trang trí Hoa Cúc được giám sát đường kính bằng cặp biểu đồ trung bình và độ rộng với nhóm con năm đĩa.",
+    "p138": "Trạm Kiểm-07 nằm ở cuối nhánh Băng Chuyền Chính nơi tiếp nhận thùng hàng đã dán nhãn tự động từ khu đóng gói.",
+    "p139": "Trong bảng NHA_XUAT_BAN, đơn vị có mã NXB_MIEN_TRUNG đăng ký trụ sở chính tại thành phố Đà Nẵng.",
+    "p140": "Quy tắc nghiệp vụ của thủ tục gia hạn nêu rõ phiếu mượn không đủ điều kiện gia hạn nếu đầu sách có yêu cầu đặt trước mở.",
+    "p141": "Tổ đóng container kho Sen áp dụng quy hoạch động bài toán cái túi nhằm tối đa hóa giá trị hàng không vượt tải trọng.",
+    "p142": "Địa chỉ ô mảng kho Sen tính bằng A = base + i * s với base = 1000, i = 15 và s = 8.",
+    "p143": "Do đặc tính thanh thép cộng hưởng, hộp vang Lò Xo Cổ chỉ tái tạo tín hiệu trong dải tần từ 150 Hz đến 4,5 kHz.",
+    "p144": "Theo ghi chép của xưởng Gốm Thanh Hà, lô bình men ngọc có 4% sản phẩm bị bọt khí, thấp hơn mức cảnh báo.",
+    "p145": "Nhân viên quầy gọi thủ tục sp_xu_ly_tra_sach để cập nhật ngày trả thực tế, giải phóng bản sao và hoàn tất giao dịch trong một bước.",
+    "p146": "Thời gian tải bản ghi bài giảng ở thư viện Hải Âu tính bằng T = D / B, với D = 1200 megabit và B = 100 megabit mỗi giây.",
+    "p147": "Kỹ sư kho Sen dùng cấu trúc tập hợp rời nhau để kiểm tra nhanh hai khu kệ có còn thông lối khi bảo trì.",
+    "p148": "Bộ điều khiển tại Vùng Phân Loại Nặng dùng cây phân đoạn để tính nhanh tổng khối lượng hàng trên từng đoạn băng tải.",
+    "p149": "Khi ghép micro ruy-băng thụ động, tiền khuếch đại dòng Lam cần chuyển sang mức trở kháng 1200 ohm để tránh suy hao dải cao.",
+    "p150": "To update daily crate counts and query prefix inventory totals across aisles quickly, Sen Warehouse maintains a compact Fenwick tree.",
+    "p151": "Khi cần tìm kệ trống gần trạm đóng gói nhất theo số ngã rẽ ít nhất, kho Sen áp dụng duyệt theo chiều rộng.",
+    "p152": "Phiếu nhập sáng nay phân loại lô hàng Trà-88 vào nhóm Hàng Dễ Vỡ do đóng trong bình thủy tinh mỏng nhiều lớp.",
+    "p153": "Trên switch phân phối Hải Âu, VLAN 72 được áp danh sách kiểm soát chặn mọi lưu lượng chia sẻ tệp ngang hàng.",
+    "p154": "Hệ thống học trực tuyến của Hải Âu chạy trên máy chủ ảo mang tên Cánh Buồm, phục vụ khoảng tám nghìn sinh viên.",
+    "p155": "Phòng thu Trúc mở cửa đón học viên thực hành từ 8 giờ sáng đến 21 giờ tối tất cả các ngày trong tuần.",
+    "p156": "Cuối ngày, bộ phận kế toán kho Sen sắp xếp danh sách hóa đơn lớn bằng sắp xếp trộn vì thuật toán này ổn định.",
+    "p157": "Ở Hải Âu, mọi thiết bị IoT phải đăng ký địa chỉ MAC với phòng Công nghệ trước khi được cấp cổng mạng.",
+    "p158": "An analysis of variance showed that inconsistent glaze viscosity, not operator skill, was the main source of variation in plate glaze thickness.",
+    "p159": "Sổ tay phòng thu cảnh báo các thiết bị băng tần UHF-2 dễ bị nhiễu xuyên điều chế nếu đặt gần bộ phát 620 MHz.",
+    "p160": "Ban quản lý kho Sen xếp khu Dệt-05 vào Nhóm Vật Tư Tĩnh vì số lượng ô chứa cuộn vải không thay đổi quanh năm.",
+    "p161": "Độ chọn lọc truy vấn lọc sách quá hạn trên bảng PHIEU_MUON xác định bằng do_chon_loc = so_dong_thoa / tong_so_dong, trong đó so_dong_thoa = 150 và tong_so_dong = 3000.",
+    "p162": "Bình men rạn cổ được kiểm tra độ đồng đều của vết rạn bằng cách so sánh với bảng mẫu chuẩn dưới đèn ánh sáng trắng.",
+    "p163": "After switching from pine wood to dried lychee wood, the climbing kiln's scrap rate dropped from 9 percent to 3 percent.",
+    "p164": "Lò nung điện mới cho nhiệt độ đồng đều hơn, nhờ đó phương sai độ cứng men giữa các vị trí trong lò giảm đáng kể.",
+    "p165": "Trong phiên thu thuyết minh giọng nam, bộ khử âm xuýt được định tâm tại 6,2 kHz để làm dịu tiếng gió gắt.",
+    "p166": "Để tăng tốc tra cứu sách theo mã quốc tế, cột isbn trong bảng DAU_SACH được gắn chỉ mục duy nhất B-Tree không cho phép trùng.",
+    "p167": "In the Hai Au network course, the final lab exam requires students to troubleshoot a broken spanning tree topology within forty-five minutes.",
+    "p168": "Nhằm biểu diễn quan hệ nhiều-nhiều giữa sách và tác giả, bảng SACH_TAC_GIA khai báo cặp cột (ma_dau_sach, ma_tac_gia) làm khóa chính phức hợp.",
+    "p169": "Buồng thu Mây đặt bộ lọc thông cao ở 85 Hz để triệt rung nền điều hòa khi ghi giọng nữ cao.",
+    "p170": "Đường truyền Internet chính của Hải Âu do nhà cung cấp Sóng Xanh cung cấp, tốc độ đối xứng mười gigabit mỗi giây.",
+    "p171": "Để lùi giọng bè bài Mưa Rừng về phía sau, giảng viên chèn bộ lọc thông thấp Butterworth bậc hai lên bus này.",
+    "p172": "Quy trình lập phiếu mượn vận hành ở mức cô lập READ COMMITTED nhằm ngăn đọc dữ liệu bẩn mà vẫn giữ hiệu năng cao.",
+    "p173": "During simultaneous reservation requests, the Sao Mai database executes SELECT FOR UPDATE on the target copy row to prevent double allocation.",
+    "p174": "Maintenance leads at Sen Warehouse pick the maximum non-overlapping forklift inspection slots using a greedy rule that always selects the earliest finish time.",
+    "p175": "Anh Tuấn mới được điều về nhóm kiểm tra B, phụ trách dây chuyền tráng men chén cơm trong ca sáng.",
+    "p176": "Công thức phạt quá hạn là tien_phat = so_ngay_tre * don_gia_phat; với so_ngay_tre = 6 và don_gia_phat = 5000 đồng mỗi ngày.",
+    "p177": "Lô tượng Di Lặc tháng này được tạo hình hoàn toàn từ đất sét mỏ Đồi Thông do nhà cung cấp mới giao.",
+    "p178": "Bảng DOC_GIA lưu thông tin sinh viên Phạm Gia Bảo thuộc nhóm đối tượng CAO_HOC tại trường liên kết.",
+    "p179": "The Hai Au campus network blocks outbound SMTP on port 25 from student devices to prevent infected laptops from sending spam.",
+    "p180": "Instead of physically deleting inactive reader accounts, the Sao Mai schema toggles the boolean column da_xoa_mem to preserve historical loan references.",
+    "p181": "Phần mềm trên máy của Đội Kiểm Kê Nhanh tích hợp bộ lọc Bloom nhằm phát hiện sớm mã đơn đã quét trùng trước đó.",
+    "p182": "Khách tham quan Hải Âu nhận mã truy cập Wi-Fi tại quầy lễ tân tòa hành chính sau khi xuất trình giấy tờ tùy thân.",
+    "p183": "Tính tốc độ bit R = (f_s * b * C) / 1000 kbps cho bản thu f_s = 48000 Hz, b = 24 bit, C = 2.",
+    "p184": "Tủ hồ sơ Hạc-06 thuộc Kho Lưu Trữ Cũ nơi cất giữ biên bản kiểm kê giấy đã số hóa từ giai đoạn đầu.",
+    "p185": "Tài liệu vận hành quy định chế độ nhân bản BAO_CAO_DOC có ngưỡng độ trễ đồng bộ tối đa là 15 giây.",
+    "p186": "Robot vận chuyển trong kho Sen chạy thuật toán Dijkstra trên đồ thị lối đi có trọng số dương để chọn tuyến ngắn nhất.",
+    "p187": "Trong phiên phối khí của nhóm Đêm Trắng, kênh trống cái được đưa thẳng qua máy nén Đèn Hổ Phách.",
+    "p188": "Bàn trộn tương tự Sen Vàng trang bị mạch cân bằng ba băng với dải trung bán tham số định tâm tại 1,8 kHz.",
+    "p189": "Với sản phẩm đổ rót khuôn thạch cao, kiểm định viên phải đo độ dày thành tại ba điểm: cổ, thân và đáy.",
+    "p190": "The class reported a 95 percent confidence interval of 8.2 to 8.6 centimeters for the mean mouth diameter of wine jars.",
+    "p191": "Câu lạc bộ Thể thao điện tử Hải Âu được xếp vào nhóm người dùng Lam khi đăng ký phòng sinh hoạt có mạng.",
+    "p192": "Mọi thiết bị thuộc đội Xe Nhẹ đều dùng thuật toán A sao với hàm ước lượng khoảng cách Manhattan để tránh góc cua.",
+    "p193": "Quy trình nén song song chuẩn Trúc hòa trộn 25% tín hiệu nén mạnh vào 75% tín hiệu gốc để tăng độ dày.",
+    "p194": "Cấu hình lưu trữ vật lý ánh xạ phân vùng P_2025 sang vùng bảng ts_luu_tru_cu đặt trên ổ đĩa dung lượng lớn.",
+    "p195": "Quy chuẩn thi công của Hải Âu giới hạn mỗi đoạn cáp Cat6A ở 90 mét, để dự phòng dây nhảy ở hai đầu.",
+    "p196": "Bảng PHIEU_MUON được phân vùng theo năm mượn, trong đó toàn bộ giao dịch năm 2025 thuộc phân vùng P_2025.",
+    "p197": "Kế hoạch bảo trì xếp bảng NHAT_KY_TRUY_CAP vào nhóm sao lưu định kỳ mang tên BK_DEM của hệ thống.",
+    "p198": "Sai số chuẩn SE = s / sqrt(n). Độ dày đáy chậu có độ lệch chuẩn s = 0,6 milimét với n = 36 chậu.",
+    "p199": "Bên trong khuôn viên Hải Âu, các bộ định tuyến phân phối tuyến đường bằng OSPF với toàn bộ thiết bị nằm trong vùng 0.",
+    "p200": "Mọi micro dòng Trúc-04 đều sử dụng mạch khuếch đại FET bên trong nên bắt buộc cấp nguồn ảo 48 V mới hoạt động.",
+    "p201": "Đoàn xe kéo nội bộ kho Sen được mô hình bằng danh sách liên kết đôi để thêm hoặc tách toa ở hai đầu.",
+    "p202": "Thông số kỹ thuật của đồng hồ chủ Xung Bạc ghi nhận mức nhiễu pha rất thấp, chỉ ở ngưỡng 12 pico giây.",
+    "p203": "Before peak season, Sen Warehouse planners run the Floyd-Warshall algorithm to precompute shortest transfer distances between every pair of loading docks.",
+    "p204": "Truc Studio's secondary control room sets its subwoofer crossover at 80 Hz so nearfield monitors avoid mechanical excursion on deep kick drums.",
+    "p205": "Số lỗi kỳ vọng E = n × p. Dây chuyền đĩa men lục có p = 0,08 và mỗi ca sản xuất n = 250 đĩa.",
+    "p206": "Robot Cò-02 được biên chế vào đội Xe Nhẹ phụ trách gom hàng lẻ giữa các dãy kệ hẹp ở tầng trệt kho Sen.",
+    "p207": "For accent-insensitive full-text search across Vietnamese book titles, the Sao Mai catalog maintains a GIN index over normalized tsvector columns.",
+    "p208": "Hệ thống camera an ninh cổng Đông của Hải Âu truyền hình ảnh qua mạng giám sát mang mã GS-2.",
+    "p209": "Khi hệ thống báo lỗi khóa chết kéo dài, thủ thư cần gửi phiếu sự cố trên cổng hỗ trợ để quản trị viên xử lý.",
+    "p210": "Thầy Lê Quang Vinh làm việc tại khoa Hàng hải, nên máy tính của thầy được kết nối vào mạng con của khoa này.",
+    "p211": "Mạng con phòng lab C305 của Hải Âu dùng tiền tố /26, số host khả dụng H = 2^(32-n) - 2 với n = 26.",
+    "p212": "Thư viện Sao Mai tạo khung nhìn vw_phieu_qua_han kết nối DOC_GIA với PHIEU_MUON nhằm hiển thị ngay các phiếu chưa trả vượt hạn.",
+    "p213": "During inspection of the Hoang Hon coffee mug line, students examined 120 random mugs and found 7 with fine crazing on the glaze.",
+    "p214": "Toàn bộ thiết bị số trong tệp phiên Hòa Tấu 09 nhận tín hiệu đồng bộ từ bộ đồng hồ chủ Xung Bạc.",
+    "p215": "Chi nhánh CN_BAC kết nối về máy chủ trung tâm Sao Mai thông qua chế độ nhân bản BAO_CAO_DOC.",
+    "p216": "Quy chuẩn phân hạng của xưởng quy định hàng hạng chất lượng A chỉ được phép có tối đa 1% sản phẩm lỗi nhỏ.",
+    "p217": "Theo sổ tay kiểm tra, mọi lô cỡ trung đều phải lấy mẫu ngẫu nhiên 80 sản phẩm trước khi đưa ra kết luận.",
+    "p218": "Bảng QUY_DINH_THE quy định mỗi thành viên hạng thẻ NGHIEN_CUU được mượn tối đa 8 cuốn sách trong cùng một thời điểm.",
+    "p219": "Hệ thống thư viện dùng nhóm kết nối ứng dụng nhằm tái sử dụng phiên làm việc và hạn chế quá tải vào giờ cao điểm.",
+    "p220": "Chính sách phân quyền SQL chỉ cấp quyền SELECT và INSERT trên bảng PHIEU_PHAT cho vai trò THU_THU_QUAY, cấm hoàn toàn lệnh DELETE.",
+    "p221": "Mỗi máy thuộc Cụm Tra Cứu tổ chức chỉ mục trên ổ cứng bằng cây B cộng bậc sáu mươi tư để giảm đọc đĩa.",
+    "p222": "Tòa Hoa Sen của Hải Âu chứa các phòng thí nghiệm sinh học, nên toàn bộ ổ mạng trong tòa được xếp vào vùng an ninh Hổ Phách.",
+    "p223": "Bảng PHIEU_PHAT khai báo cột so_tien_phat theo kiểu DECIMAL(10,0) để lưu chính xác số tiền phạt tính bằng đồng mà không bị sai số dấu phẩy động.",
+    "p224": "In Truc Studio's acoustics module, severe comb filtering occurs when a delayed copy combines with the direct signal between 1 and 15 ms.",
+    "p225": "Bản ghi đầu sách DS-772 trong bảng DAU_SACH khai báo cột ma_ngon_ngu bằng VI-EN vì nội dung trình bày song ngữ.",
+    "p226": "Giới hạn kiểm soát trên UCL = TB + 3 × σ. Đường kính nắp hũ có TB = 50 milimét và σ = 2 milimét.",
+    "p227": "Trong tài liệu lý thuyết lọc số của phòng thu Trúc, bộ lọc Butterworth bậc hai luôn tạo độ dốc suy giảm 12 dB mỗi quãng tám.",
+    "p228": "Phòng Công nghệ Hải Âu bảo trì định kỳ hệ thống mạng vào đêm thứ Bảy, từ một giờ đến bốn giờ sáng.",
+    "p229": "Tại bàn trộn chính, đường gửi hiệu ứng 3 được đấu dây cố định sang hộp vang cơ học Lò Xo Cổ.",
+    "p230": "Mọi sản phẩm gốm xuất khẩu sang Nhật Bản phải xét nghiệm hàm lượng chì thôi nhiễm trên mẫu ngẫu nhiên từ mỗi lô.",
+    "p231": "Cơ chế giữ chỗ tự động của thư viện cho phép các yêu cầu mức KHOA_LUAN giữ sách trong 48 giờ sau khi gửi thông báo.",
+    "p232": "Trong học phần Mạng máy tính, sinh viên Hải Âu thực hành cấu hình thiết bị tại phòng lab C204 bằng bộ định tuyến Cisco.",
+    "p233": "Bản ghi bản sao BS-409 tham chiếu tới đầu sách có mã nhà xuất bản NXB_MIEN_TRUNG trong bảng DAU_SACH.",
+    "p234": "Trong ca đêm tại kho Sen, cổng Nam-03 được chỉ định làm Tuyến Ưu Tiên cho các chuyến giao hàng hỏa tốc nội thành.",
+    "p235": "Dung lượng thô của bảng CHI_TIET_MUON tính theo dung_luong = so_dong * kich_thuoc_dong, biết so_dong = 40000 và kich_thuoc_dong = 64 byte.",
+    "p236": "Mạng HaiAu-Staff yêu cầu xác thực WPA2-Enterprise qua máy chủ RADIUS, mỗi giảng viên đăng nhập bằng tài khoản email công vụ.",
+    "p237": "Theo quy định Hải Âu, thiết bị trong vùng an ninh Hổ Phách chỉ được truy cập từ xa thông qua kết nối VPN có xác thực hai lớp.",
+    "p238": "Điểm z = (x − μ) / σ. Chiều cao bình cao cổ có μ = 250, σ = 4 milimét, mẫu đo x = 262.",
+    "p239": "Sen Warehouse caches frequently requested shelf coordinates in an LRU cache built from a hash map and a doubly linked list.",
+    "p240": "Quy định kho Sen yêu cầu mọi lô thuộc nhóm Hàng Dễ Vỡ chỉ được xếp vào ngăn xếp cao tối đa ba tầng.",
+    "p241": "Giáo trình khuyên khi dữ liệu có phân bố lệch phải, nên báo cáo trung vị thay vì trung bình để mô tả giá trị điển hình.",
+    "p242": "Toàn bộ dây micro XLR tại phòng thu Trúc đều dùng lõi đồng chống nhiễu cân bằng nhằm hạn chế tiếng ù điện lưới.",
+    "p243": "Tường lửa biên của Hải Âu chặn cổng 23 từ Internet vì giao thức Telnet truyền mật khẩu dạng văn bản rõ.",
+    "p244": "Máy in mạng ở văn phòng khoa Kinh tế Hải Âu thuộc loại thiết bị IoT theo danh mục tài sản của trường.",
+    "p245": "Ca chiều ngày thứ bảy, lò Phượng Hoàng nung lô gạch lát có nhiệt độ đỉnh đo được là 1180 độ C.",
+    "p246": "Lược đồ bảng DAU_SACH áp dụng ràng buộc CHECK yêu cầu nam_xuat_ban luôn lớn hơn hoặc bằng 1900 để tránh sai sót khi nhập liệu.",
+    "p247": "Nhánh băng tải Lúa-11 thuộc Vùng Phân Loại Nặng chuyên chuyển bao gạo xuất khẩu từ khu cân sang bãi tập kết.",
+    "p248": "The materialized view summarizing monthly borrowing statistics refreshes every Sunday night so weekday catalog queries avoid expensive aggregate scans.",
+    "p249": "Khóa tập huấn thực tập sinh kho Sen tổ chức vào thứ sáu gồm bài thực hành mô phỏng đồ thị lối đi và đo tốc độ.",
+    "p250": "Tách địa chỉ nhà xuất bản sang bảng NHA_XUAT_BAN giúp loại bỏ phụ thuộc bắc cầu trong DAU_SACH và đưa lược đồ đạt dạng chuẩn 3NF.",
+    "p251": "Học viên thu bản độc tấu đàn tranh Lá Rơi bằng chiếc micro tụ điện màng nhỏ mang mã Trúc-04.",
+    "p252": "Sau giờ đóng cửa, thiết bị bay không người lái kho Sen quét mã QR trên kệ cao để đối chiếu tồn kho tự động.",
+    "p253": "Hai Au students must reconnect to the captive portal every twelve hours, because portal sessions expire automatically to free licenses.",
+    "p254": "Sen Warehouse schedules active truck dock reservations inside a red-black tree because frequent insertions and deletions require fewer rotations than stricter trees.",
+    "p255": "Sinh viên Hải Âu cấu hình máy chủ DNS nội bộ là 10.20.0.53 để phân giải tên miền các hệ thống học trực tuyến.",
+    "p256": "Vị trí băng chuyền vòng kho Sen tính theo P = (s + k) mod C với s = 11, k = 9 và C = 16.",
+    "p257": "Tỷ lệ lỗi mẫu p = x / n. Lô chén men rạn có x = 12 chén lỗi trong n = 300 chén kiểm tra.",
+    "p258": "Ở đống nhị phân kho Sen đánh số từ 0, con phải có vị trí R = 2 * i + 2 với i = 14.",
+    "p259": "Máy chủ cơ sở dữ liệu chính thư viện Sao Mai đặt tại tầng hầm và chỉ nhận kết nối qua mạng nội bộ.",
+    "p260": "Số trang dữ liệu bảng DAU_SACH tính bằng so_trang = tong_so_dong / dong_moi_trang, với tong_so_dong = 12000 và dong_moi_trang = 80."
+  },
+  "questions": [
+    {
+      "id": "database-01",
+      "subject": "database",
+      "category": "single",
+      "query": "Cột nào đóng vai trò khóa chính trong bảng DOC_GIA của thư viện Sao Mai?",
+      "answer": "ma_doc_gia",
+      "required": [
+        "p109"
+      ]
+    },
+    {
+      "id": "database-02",
+      "subject": "database",
+      "category": "single",
+      "query": "Giá trị mặc định của cột trang_thai khi tạo mới một bản ghi trong bảng PHIEU_MUON là gì?",
+      "answer": "DANG_MUON",
+      "required": [
+        "p059"
+      ]
+    },
+    {
+      "id": "database-03",
+      "subject": "database",
+      "category": "single",
+      "query": "Thư viện Sao Mai áp dụng hành động ràng buộc nào khi xóa đầu sách còn bản sao trong bảng BAN_SAO_SACH?",
+      "answer": "ON DELETE RESTRICT",
+      "required": [
+        "p112"
+      ]
+    },
+    {
+      "id": "database-04",
+      "subject": "database",
+      "category": "single",
+      "query": "Việc tách bảng NHA_XUAT_BAN riêng khỏi bảng DAU_SACH giúp lược đồ thư viện Sao Mai đạt dạng chuẩn nào?",
+      "answer": "Dạng chuẩn 3NF",
+      "required": [
+        "p250"
+      ]
+    },
+    {
+      "id": "database-05",
+      "subject": "database",
+      "category": "single",
+      "query": "Hệ quản trị cơ sở dữ liệu tạo loại chỉ mục nào trên cột isbn của bảng DAU_SACH?",
+      "answer": "Chỉ mục duy nhất B-Tree",
+      "required": [
+        "p166"
+      ]
+    },
+    {
+      "id": "database-06",
+      "subject": "database",
+      "category": "single",
+      "query": "Bảng trung gian SACH_TAC_GIA sử dụng cặp cột nào làm khóa chính phức hợp?",
+      "answer": "(ma_dau_sach, ma_tac_gia)",
+      "required": [
+        "p168"
+      ]
+    },
+    {
+      "id": "database-07",
+      "subject": "database",
+      "category": "single",
+      "query": "Ràng buộc CHECK trên cột nam_xuat_ban trong bảng DAU_SACH yêu cầu giá trị tối thiểu là năm nào?",
+      "answer": "1900",
+      "required": [
+        "p246"
+      ]
+    },
+    {
+      "id": "database-08",
+      "subject": "database",
+      "category": "single",
+      "query": "Trigger nào tự động chuyển trạng thái bản sao sách sang DA_MUON sau khi thêm chi tiết mượn?",
+      "answer": "trg_cap_nhat_ban_sao",
+      "required": [
+        "p044"
+      ]
+    },
+    {
+      "id": "database-09",
+      "subject": "database",
+      "category": "single",
+      "query": "Khung nhìn nào được xây dựng để thủ thư theo dõi nhanh danh sách phiếu mượn quá hạn?",
+      "answer": "vw_phieu_qua_han",
+      "required": [
+        "p212"
+      ]
+    },
+    {
+      "id": "database-10",
+      "subject": "database",
+      "category": "single",
+      "query": "Giao dịch lập phiếu mượn tại thư viện Sao Mai chạy ở mức cô lập nào để tránh đọc dữ liệu bẩn?",
+      "answer": "READ COMMITTED",
+      "required": [
+        "p172"
+      ]
+    },
+    {
+      "id": "database-11",
+      "subject": "database",
+      "category": "single",
+      "query": "Cột so_tien_phat trong bảng PHIEU_PHAT sử dụng kiểu dữ liệu nào để tránh sai số làm tròn?",
+      "answer": "DECIMAL(10,0)",
+      "required": [
+        "p223"
+      ]
+    },
+    {
+      "id": "database-12",
+      "subject": "database",
+      "category": "single",
+      "query": "Thủ tục lưu trữ nào xử lý trọn gói nghiệp vụ trả sách và đóng phiếu mượn tại quầy?",
+      "answer": "sp_xu_ly_tra_sach",
+      "required": [
+        "p145"
+      ]
+    },
+    {
+      "id": "database-13",
+      "subject": "database",
+      "category": "multi",
+      "query": "Bạn đọc Trần Minh Quân được phép mượn tối đa bao nhiêu cuốn sách cùng lúc?",
+      "answer": "8 cuốn",
+      "required": [
+        "p101",
+        "p218"
+      ]
+    },
+    {
+      "id": "database-14",
+      "subject": "database",
+      "category": "multi",
+      "query": "Bản sao của đầu sách Lý thuyết chuẩn hóa hiện được xếp ở tầng mấy của thư viện Sao Mai?",
+      "answer": "Tầng 3",
+      "required": [
+        "p036",
+        "p065"
+      ]
+    },
+    {
+      "id": "database-15",
+      "subject": "database",
+      "category": "multi",
+      "query": "Nhân viên Lê Thu Hà có được quyền xóa bản ghi trong bảng PHIEU_PHAT hay không?",
+      "answer": "Không được quyền xóa",
+      "required": [
+        "p086",
+        "p220"
+      ]
+    },
+    {
+      "id": "database-16",
+      "subject": "database",
+      "category": "multi",
+      "query": "Đầu sách của bản sao BS-409 do nhà xuất bản đặt trụ sở tại thành phố nào phát hành?",
+      "answer": "Đà Nẵng",
+      "required": [
+        "p233",
+        "p139"
+      ]
+    },
+    {
+      "id": "database-17",
+      "subject": "database",
+      "category": "multi",
+      "query": "Phiếu mượn PM-2026-15 có đủ điều kiện gia hạn trực tuyến theo quy định của thư viện không?",
+      "answer": "Không đủ điều kiện",
+      "required": [
+        "p063",
+        "p140"
+      ]
+    },
+    {
+      "id": "database-18",
+      "subject": "database",
+      "category": "multi",
+      "query": "Bạn đọc có thể mượn đầu sách Từ điển SQL thực hành về nhà trong bao nhiêu ngày?",
+      "answer": "0 ngày (chỉ đọc tại chỗ)",
+      "required": [
+        "p022",
+        "p033"
+      ]
+    },
+    {
+      "id": "database-19",
+      "subject": "database",
+      "category": "multi",
+      "query": "Bảng NHAT_KY_TRUY_CAP của thư viện Sao Mai được sao lưu vào lúc mấy giờ mỗi ngày?",
+      "answer": "02 giờ 30 phút sáng",
+      "required": [
+        "p197",
+        "p066"
+      ]
+    },
+    {
+      "id": "database-20",
+      "subject": "database",
+      "category": "multi",
+      "query": "Bạn đọc Phạm Gia Bảo được hưởng thời gian ân hạn trả sách tối đa bao nhiêu ngày?",
+      "answer": "3 ngày",
+      "required": [
+        "p178",
+        "p123"
+      ]
+    },
+    {
+      "id": "database-21",
+      "subject": "database",
+      "category": "multi",
+      "query": "Dữ liệu phiếu mượn lập vào tháng 11 năm 2025 được lưu trên vùng bảng lưu trữ nào?",
+      "answer": "ts_luu_tru_cu",
+      "required": [
+        "p196",
+        "p194"
+      ]
+    },
+    {
+      "id": "database-22",
+      "subject": "database",
+      "category": "multi",
+      "query": "Yêu cầu đặt trước DT-88 sẽ tự động hết hiệu lực giữ sách sau bao nhiêu giờ kể từ lúc báo tin?",
+      "answer": "48 giờ",
+      "required": [
+        "p136",
+        "p231"
+      ]
+    },
+    {
+      "id": "database-23",
+      "subject": "database",
+      "category": "multi",
+      "query": "Đầu sách duy nhất do tác giả Nguyễn Hoài Nam đồng biên soạn tại thư viện có mã ngôn ngữ nào?",
+      "answer": "VI-EN",
+      "required": [
+        "p121",
+        "p225"
+      ]
+    },
+    {
+      "id": "database-24",
+      "subject": "database",
+      "category": "multi",
+      "query": "Cơ sở dữ liệu tại chi nhánh CN_BAC chấp nhận độ trễ đồng bộ tối đa bao nhiêu giây?",
+      "answer": "15 giây",
+      "required": [
+        "p215",
+        "p185"
+      ]
+    },
+    {
+      "id": "database-25",
+      "subject": "database",
+      "category": "cross",
+      "query": "Phép kết nối nào được dùng khi thống kê tất cả bạn đọc kể cả người chưa từng mượn sách?",
+      "answer": "LEFT JOIN",
+      "required": [
+        "p026"
+      ]
+    },
+    {
+      "id": "database-26",
+      "subject": "database",
+      "category": "cross",
+      "query": "Câu lệnh SQL nào được dùng để khóa dòng bản sao sách khi hai bạn đọc cùng đặt trước một lúc?",
+      "answer": "SELECT FOR UPDATE",
+      "required": [
+        "p173"
+      ]
+    },
+    {
+      "id": "database-27",
+      "subject": "database",
+      "category": "cross",
+      "query": "Hệ thống thư viện Sao Mai lưu giữ bản ghi nhật ký kiểm toán thao tác quản trị trong bao lâu?",
+      "answer": "24 tháng",
+      "required": [
+        "p106"
+      ]
+    },
+    {
+      "id": "database-28",
+      "subject": "database",
+      "category": "cross",
+      "query": "Loại chỉ mục nào hỗ trợ tìm kiếm toàn văn không dấu trên cột tiêu đề sách của thư viện?",
+      "answer": "GIN",
+      "required": [
+        "p207"
+      ]
+    },
+    {
+      "id": "database-29",
+      "subject": "database",
+      "category": "cross",
+      "query": "Cột đánh dấu xóa mềm nào được dùng thay vì xóa vật lý hồ sơ bạn đọc đã ngừng hoạt động?",
+      "answer": "da_xoa_mem",
+      "required": [
+        "p180"
+      ]
+    },
+    {
+      "id": "database-30",
+      "subject": "database",
+      "category": "cross",
+      "query": "Khung nhìn vật chất hóa thống kê lượt mượn theo tháng được làm mới với tần suất như thế nào?",
+      "answer": "Mỗi tối Chủ nhật",
+      "required": [
+        "p248"
+      ]
+    },
+    {
+      "id": "database-31",
+      "subject": "database",
+      "category": "formula",
+      "query": "Với 6 ngày quá hạn, tổng tiền phạt mà hệ thống tính cho phiếu mượn đó là bao nhiêu?",
+      "answer": "30000 đồng",
+      "required": [
+        "p176"
+      ]
+    },
+    {
+      "id": "database-32",
+      "subject": "database",
+      "category": "formula",
+      "query": "Ước tính dung lượng thô của bảng CHI_TIET_MUON là bao nhiêu byte?",
+      "answer": "2560000 byte",
+      "required": [
+        "p235"
+      ]
+    },
+    {
+      "id": "database-33",
+      "subject": "database",
+      "category": "formula",
+      "query": "Độ chọn lọc của truy vấn lọc sách quá hạn trên bảng PHIEU_MUON bằng bao nhiêu?",
+      "answer": "0.05",
+      "required": [
+        "p161"
+      ]
+    },
+    {
+      "id": "database-34",
+      "subject": "database",
+      "category": "formula",
+      "query": "Bảng DAU_SACH cần bao nhiêu trang dữ liệu để lưu trữ toàn bộ bản ghi hiện tại?",
+      "answer": "150 trang",
+      "required": [
+        "p260"
+      ]
+    },
+    {
+      "id": "database-35",
+      "subject": "database",
+      "category": "formula",
+      "query": "Tỷ lệ trúng bộ nhớ đệm của máy chủ cơ sở dữ liệu thư viện đạt bao nhiêu phần trăm?",
+      "answer": "92%",
+      "required": [
+        "p054"
+      ]
+    },
+    {
+      "id": "database-36",
+      "subject": "database",
+      "category": "formula",
+      "query": "Bạn đọc làm mất cuốn sách giá bìa 120000 đồng phải bồi thường tổng cộng bao nhiêu tiền?",
+      "answer": "255000 đồng",
+      "required": [
+        "p031"
+      ]
+    },
+    {
+      "id": "database-37",
+      "subject": "database",
+      "category": "unknown",
+      "query": "Địa chỉ IP nội bộ của máy chủ cơ sở dữ liệu chính tại thư viện Sao Mai là gì?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "database-38",
+      "subject": "database",
+      "category": "unknown",
+      "query": "Hệ quản trị cơ sở dữ liệu quan hệ tại thư viện Sao Mai đang chạy chính xác phiên bản số mấy?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "database-39",
+      "subject": "database",
+      "category": "unknown",
+      "query": "Tham số cấu hình giới hạn số kết nối đồng thời tối đa của cơ sở dữ liệu Sao Mai bằng bao nhiêu?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "database-40",
+      "subject": "database",
+      "category": "unknown",
+      "query": "Số điện thoại trực sự cố của quản trị viên cơ sở dữ liệu thư viện Sao Mai là số nào?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "network-01",
+      "subject": "network",
+      "category": "single",
+      "query": "SSID của mạng không dây dành cho khách tham quan tại Đại học Hải Âu là gì?",
+      "answer": "HaiAu-Guest",
+      "required": [
+        "p102"
+      ]
+    },
+    {
+      "id": "network-02",
+      "subject": "network",
+      "category": "single",
+      "query": "Phòng máy thư viện Hải Âu được gán VLAN số mấy?",
+      "answer": "VLAN 40",
+      "required": [
+        "p085"
+      ]
+    },
+    {
+      "id": "network-03",
+      "subject": "network",
+      "category": "single",
+      "query": "Bộ chuyển mạch lõi của khuôn viên Hải Âu được đặt ở đâu?",
+      "answer": "Tầng hầm tòa Bạch Dương",
+      "required": [
+        "p110"
+      ]
+    },
+    {
+      "id": "network-04",
+      "subject": "network",
+      "category": "single",
+      "query": "Thời gian thuê địa chỉ DHCP ở ký túc xá Hải Âu kéo dài bao lâu?",
+      "answer": "Tám giờ",
+      "required": [
+        "p122"
+      ]
+    },
+    {
+      "id": "network-05",
+      "subject": "network",
+      "category": "single",
+      "query": "Các tòa nhà học tập ở Hải Âu được nối với nhau bằng loại cáp nào?",
+      "answer": "Cáp quang đơn mode",
+      "required": [
+        "p133"
+      ]
+    },
+    {
+      "id": "network-06",
+      "subject": "network",
+      "category": "single",
+      "query": "Sinh viên Hải Âu cần khai báo địa chỉ máy chủ DNS nội bộ nào?",
+      "answer": "10.20.0.53",
+      "required": [
+        "p255"
+      ]
+    },
+    {
+      "id": "network-07",
+      "subject": "network",
+      "category": "single",
+      "query": "Mạng HaiAu-Staff dùng phương thức xác thực nào?",
+      "answer": "WPA2-Enterprise qua máy chủ RADIUS",
+      "required": [
+        "p236"
+      ]
+    },
+    {
+      "id": "network-08",
+      "subject": "network",
+      "category": "single",
+      "query": "Hệ thống mạng Hải Âu được bảo trì định kỳ vào khung giờ nào?",
+      "answer": "Đêm thứ Bảy, từ 1 giờ đến 4 giờ sáng",
+      "required": [
+        "p228"
+      ]
+    },
+    {
+      "id": "network-09",
+      "subject": "network",
+      "category": "single",
+      "query": "Tường lửa biên của Hải Âu chặn cổng nào từ Internet vì lý do bảo mật mật khẩu?",
+      "answer": "Cổng 23 (Telnet)",
+      "required": [
+        "p243"
+      ]
+    },
+    {
+      "id": "network-10",
+      "subject": "network",
+      "category": "single",
+      "query": "Các bộ định tuyến trong khuôn viên Hải Âu dùng giao thức định tuyến nào?",
+      "answer": "OSPF",
+      "required": [
+        "p199"
+      ]
+    },
+    {
+      "id": "network-11",
+      "subject": "network",
+      "category": "single",
+      "query": "Nhà cung cấp nào cung cấp đường truyền Internet chính cho Hải Âu?",
+      "answer": "Sóng Xanh",
+      "required": [
+        "p170"
+      ]
+    },
+    {
+      "id": "network-12",
+      "subject": "network",
+      "category": "single",
+      "query": "Sinh viên học phần Mạng máy tính thực hành cấu hình thiết bị ở phòng nào?",
+      "answer": "Phòng lab C204",
+      "required": [
+        "p232"
+      ]
+    },
+    {
+      "id": "network-13",
+      "subject": "network",
+      "category": "multi",
+      "query": "Muốn truy cập từ xa thiết bị mạng ở tòa Hoa Sen thì phải dùng phương thức gì?",
+      "answer": "VPN có xác thực hai lớp",
+      "required": [
+        "p222",
+        "p237"
+      ]
+    },
+    {
+      "id": "network-14",
+      "subject": "network",
+      "category": "multi",
+      "query": "Máy tính của thầy Lê Quang Vinh dùng cổng mặc định nào?",
+      "answer": "10.30.16.1",
+      "required": [
+        "p210",
+        "p070"
+      ]
+    },
+    {
+      "id": "network-15",
+      "subject": "network",
+      "category": "multi",
+      "query": "Mỗi phòng ở giảng đường Hải Đăng phục vụ tối đa bao nhiêu thiết bị không dây đồng thời?",
+      "answer": "120 thiết bị",
+      "required": [
+        "p081",
+        "p009"
+      ]
+    },
+    {
+      "id": "network-16",
+      "subject": "network",
+      "category": "multi",
+      "query": "Mỗi tài khoản của câu lạc bộ Thể thao điện tử Hải Âu được giới hạn băng thông bao nhiêu?",
+      "answer": "50 megabit mỗi giây",
+      "required": [
+        "p191",
+        "p049"
+      ]
+    },
+    {
+      "id": "network-17",
+      "subject": "network",
+      "category": "multi",
+      "query": "Hệ thống học trực tuyến của Hải Âu được sao lưu toàn bộ vào lúc nào?",
+      "answer": "Hai giờ sáng mỗi ngày",
+      "required": [
+        "p154",
+        "p001"
+      ]
+    },
+    {
+      "id": "network-18",
+      "subject": "network",
+      "category": "multi",
+      "query": "Loại lưu lượng nào bị chặn trên mạng có dây ở phòng của sinh viên Phạm Thu Hà?",
+      "answer": "Chia sẻ tệp ngang hàng",
+      "required": [
+        "p124",
+        "p153"
+      ]
+    },
+    {
+      "id": "network-19",
+      "subject": "network",
+      "category": "multi",
+      "query": "Tuyến cáp tới phòng hội thảo Ngọc Trai được phép dài tối đa bao nhiêu mét?",
+      "answer": "90 mét",
+      "required": [
+        "p095",
+        "p195"
+      ]
+    },
+    {
+      "id": "network-20",
+      "subject": "network",
+      "category": "multi",
+      "query": "Máy in mạng ở văn phòng khoa Kinh tế phải làm thủ tục gì trước khi được cấp cổng mạng?",
+      "answer": "Đăng ký địa chỉ MAC với phòng Công nghệ",
+      "required": [
+        "p244",
+        "p157"
+      ]
+    },
+    {
+      "id": "network-21",
+      "subject": "network",
+      "category": "multi",
+      "query": "Nhóm thực hành N3 phải chạy bài tập được giao trên mạng nào?",
+      "answer": "Mạng cô lập Sandbox-7",
+      "required": [
+        "p035",
+        "p099"
+      ]
+    },
+    {
+      "id": "network-22",
+      "subject": "network",
+      "category": "multi",
+      "query": "Khi mất điện lưới, camera an ninh cổng Đông duy trì hoạt động được bao lâu?",
+      "answer": "Bốn mươi phút",
+      "required": [
+        "p208",
+        "p048"
+      ]
+    },
+    {
+      "id": "network-23",
+      "subject": "network",
+      "category": "multi",
+      "query": "Mật khẩu Wi-Fi của hội nghị khoa học Biển Xanh được đổi bao lâu một lần?",
+      "answer": "Ba ngày một lần",
+      "required": [
+        "p057",
+        "p126"
+      ]
+    },
+    {
+      "id": "network-24",
+      "subject": "network",
+      "category": "multi",
+      "query": "Kỹ sư Đỗ Hoàng Nam phải khắc phục sự cố mạng trong thời hạn bao lâu?",
+      "answer": "Bốn giờ kể từ khi tiếp nhận",
+      "required": [
+        "p075",
+        "p119"
+      ]
+    },
+    {
+      "id": "network-25",
+      "subject": "network",
+      "category": "cross",
+      "query": "Trung tâm vận hành mạng Hải Âu dùng phần mềm nào để giám sát các liên kết?",
+      "answer": "Zabbix",
+      "required": [
+        "p056"
+      ]
+    },
+    {
+      "id": "network-26",
+      "subject": "network",
+      "category": "cross",
+      "query": "Tòa nhà nào ở Hải Âu đã được bật IPv6?",
+      "answer": "Tòa Kỹ thuật",
+      "required": [
+        "p113"
+      ]
+    },
+    {
+      "id": "network-27",
+      "subject": "network",
+      "category": "cross",
+      "query": "Sinh viên Hải Âu phải đăng nhập lại cổng xác thực sau bao lâu?",
+      "answer": "Mười hai giờ",
+      "required": [
+        "p253"
+      ]
+    },
+    {
+      "id": "network-28",
+      "subject": "network",
+      "category": "cross",
+      "query": "Chiều đi từ thiết bị sinh viên Hải Âu bị chặn ở cổng nào để chống thư rác?",
+      "answer": "Cổng 25 (SMTP)",
+      "required": [
+        "p179"
+      ]
+    },
+    {
+      "id": "network-29",
+      "subject": "network",
+      "category": "cross",
+      "query": "Bài thi thực hành cuối kỳ học phần mạng ở Hải Âu cho sinh viên bao nhiêu thời gian?",
+      "answer": "45 phút",
+      "required": [
+        "p167"
+      ]
+    },
+    {
+      "id": "network-30",
+      "subject": "network",
+      "category": "cross",
+      "query": "Mỗi thay đổi cấu hình thiết bị mạng ở Hải Âu cần bao nhiêu người phê duyệt?",
+      "answer": "Hai kỹ sư cấp cao",
+      "required": [
+        "p013"
+      ]
+    },
+    {
+      "id": "network-31",
+      "subject": "network",
+      "category": "formula",
+      "query": "Mạng con phòng lab C305 có bao nhiêu host khả dụng?",
+      "answer": "62",
+      "required": [
+        "p211"
+      ]
+    },
+    {
+      "id": "network-32",
+      "subject": "network",
+      "category": "formula",
+      "query": "Tải bản ghi bài giảng ở thư viện Hải Âu mất bao nhiêu giây?",
+      "answer": "12 giây",
+      "required": [
+        "p146"
+      ]
+    },
+    {
+      "id": "network-33",
+      "subject": "network",
+      "category": "formula",
+      "query": "Độ trễ lan truyền trên tuyến cáp quang từ tòa Bạch Dương tới cổng Tây là bao nhiêu?",
+      "answer": "0,00001 giây (10 micro giây)",
+      "required": [
+        "p128"
+      ]
+    },
+    {
+      "id": "network-34",
+      "subject": "network",
+      "category": "formula",
+      "query": "Hiệu suất sử dụng liên kết ký túc xá Rạng Đông lúc cao điểm là bao nhiêu?",
+      "answer": "85%",
+      "required": [
+        "p116"
+      ]
+    },
+    {
+      "id": "network-35",
+      "subject": "network",
+      "category": "formula",
+      "query": "Mỗi sinh viên trong phòng thi trực tuyến Hải Âu được chia bao nhiêu băng thông?",
+      "answer": "15 Mbps",
+      "required": [
+        "p025"
+      ]
+    },
+    {
+      "id": "network-36",
+      "subject": "network",
+      "category": "formula",
+      "query": "Độ trễ truyền của khung Ethernet trong bài tập về độ trễ là bao nhiêu?",
+      "answer": "0,012 giây (12 mili giây)",
+      "required": [
+        "p019"
+      ]
+    },
+    {
+      "id": "network-37",
+      "subject": "network",
+      "category": "unknown",
+      "query": "Bộ chuyển mạch lõi của Hải Âu do hãng nào sản xuất?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "network-38",
+      "subject": "network",
+      "category": "unknown",
+      "query": "Khách tham quan phải trả bao nhiêu tiền để dùng Wi-Fi tại Hải Âu?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "network-39",
+      "subject": "network",
+      "category": "unknown",
+      "query": "Toàn khuôn viên Hải Âu hiện có bao nhiêu điểm truy cập không dây?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "network-40",
+      "subject": "network",
+      "category": "unknown",
+      "query": "Giảng viên nào biên soạn giáo trình học phần Mạng máy tính tại Hải Âu?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "algorithms-01",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Ở cổng Bắc kho hàng Sen, thùng gốm nào được công nhân lấy ra kiểm tra đầu tiên?",
+      "answer": "Thùng đặt sau cùng",
+      "required": [
+        "p008"
+      ]
+    },
+    {
+      "id": "algorithms-02",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Cấu trúc dữ liệu nào giúp kho Sen sắp xếp thứ tự bốc hàng cho xe chở rau củ?",
+      "answer": "Hàng đợi vòng",
+      "required": [
+        "p072"
+      ]
+    },
+    {
+      "id": "algorithms-03",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Bảng băm lưu mã kiện hàng tại kho Sen xử lý đụng độ theo kỹ thuật gì?",
+      "answer": "Phương pháp nối kết",
+      "required": [
+        "p089"
+      ]
+    },
+    {
+      "id": "algorithms-04",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Khu thực phẩm khô kho Sen dựa vào tiêu chí nào để xây dựng đống cực tiểu?",
+      "answer": "Ngày hết hạn",
+      "required": [
+        "p030"
+      ]
+    },
+    {
+      "id": "algorithms-05",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Phần mềm kho Sen sử dụng loại cây nào để tra cứu kiện hàng theo khối lượng gần chuẩn?",
+      "answer": "Cây AVL",
+      "required": [
+        "p093"
+      ]
+    },
+    {
+      "id": "algorithms-06",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Cây tiền tố trên máy quét cầm tay kho Sen phục vụ mục đích gì?",
+      "answer": "Gợi ý nhanh tên sản phẩm khi gõ",
+      "required": [
+        "p002"
+      ]
+    },
+    {
+      "id": "algorithms-07",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Thuật toán tìm đường nào được robot vận chuyển kho Sen áp dụng trên đồ thị lối đi?",
+      "answer": "Thuật toán Dijkstra",
+      "required": [
+        "p186"
+      ]
+    },
+    {
+      "id": "algorithms-08",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Kho Sen dùng phép duyệt đồ thị nào để tìm kệ trống có ít ngã rẽ nhất?",
+      "answer": "Duyệt theo chiều rộng",
+      "required": [
+        "p151"
+      ]
+    },
+    {
+      "id": "algorithms-09",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Vì sao bộ phận kế toán kho Sen chọn sắp xếp trộn cho danh sách hóa đơn cuối ngày?",
+      "answer": "Vì thuật toán này ổn định",
+      "required": [
+        "p156"
+      ]
+    },
+    {
+      "id": "algorithms-10",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Cấu trúc tập hợp rời nhau hỗ trợ kỹ sư kho Sen kiểm tra điều gì lúc bảo trì?",
+      "answer": "Hai khu kệ có còn thông lối",
+      "required": [
+        "p147"
+      ]
+    },
+    {
+      "id": "algorithms-11",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Mô hình dữ liệu nào biểu diễn đoàn xe kéo nội bộ kho Sen để dễ tách toa hai đầu?",
+      "answer": "Danh sách liên kết đôi",
+      "required": [
+        "p201"
+      ]
+    },
+    {
+      "id": "algorithms-12",
+      "subject": "algorithms",
+      "category": "single",
+      "query": "Mục tiêu của tổ đóng container kho Sen khi giải bài toán cái túi bằng quy hoạch động là gì?",
+      "answer": "Tối đa hóa giá trị hàng không vượt tải trọng",
+      "required": [
+        "p141"
+      ]
+    },
+    {
+      "id": "algorithms-13",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Để áp dụng tìm kiếm nhị phân trên kệ Lam-04, dữ liệu cần được sắp xếp theo điều kiện nào?",
+      "answer": "Tăng dần theo số lô",
+      "required": [
+        "p080",
+        "p083"
+      ]
+    },
+    {
+      "id": "algorithms-14",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Robot Cò-02 sử dụng hàm ước lượng nào trong thuật toán tìm đường của mình?",
+      "answer": "Khoảng cách Manhattan",
+      "required": [
+        "p206",
+        "p192"
+      ]
+    },
+    {
+      "id": "algorithms-15",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Lô hàng Trà-88 được phép xếp cao tối đa bao nhiêu tầng trong ngăn xếp?",
+      "answer": "Ba tầng",
+      "required": [
+        "p152",
+        "p240"
+      ]
+    },
+    {
+      "id": "algorithms-16",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Trạm Kiểm-07 dùng thuật toán sắp xếp nào để phân loại mã thùng?",
+      "answer": "Sắp xếp cơ số",
+      "required": [
+        "p138",
+        "p074"
+      ]
+    },
+    {
+      "id": "algorithms-17",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Cổng Nam-03 điều phối xe giao hàng dựa trên cấu trúc dữ liệu nào?",
+      "answer": "Đống cực đại",
+      "required": [
+        "p234",
+        "p061"
+      ]
+    },
+    {
+      "id": "algorithms-18",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Máy chủ Sóc-01 sử dụng chỉ mục cây B cộng có bậc bao nhiêu?",
+      "answer": "Sáu mươi tư",
+      "required": [
+        "p077",
+        "p221"
+      ]
+    },
+    {
+      "id": "algorithms-19",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Thời gian truy cập trực tiếp sơ đồ ô tại khu Dệt-05 có độ phức tạp như thế nào?",
+      "answer": "Thời gian hằng số",
+      "required": [
+        "p160",
+        "p028"
+      ]
+    },
+    {
+      "id": "algorithms-20",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Thuật toán nào đảm bảo thứ tự công đoạn trên dây chuyền Mây-09?",
+      "answer": "Sắp xếp tô pô",
+      "required": [
+        "p003",
+        "p088"
+      ]
+    },
+    {
+      "id": "algorithms-21",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Cảm biến Gió-12 được kết nối dây theo thuật toán cây khung nhỏ nhất nào?",
+      "answer": "Thuật toán Kruskal",
+      "required": [
+        "p050",
+        "p052"
+      ]
+    },
+    {
+      "id": "algorithms-22",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Nhân viên phải dùng cách tìm kiếm nào khi tra cứu biên bản ở tủ hồ sơ Hạc-06?",
+      "answer": "Tìm kiếm tuần tự",
+      "required": [
+        "p184",
+        "p100"
+      ]
+    },
+    {
+      "id": "algorithms-23",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Cấu trúc xác suất nào trên thiết bị quét Sứa-08 giúp phát hiện mã đơn quét trùng?",
+      "answer": "Bộ lọc Bloom",
+      "required": [
+        "p007",
+        "p181"
+      ]
+    },
+    {
+      "id": "algorithms-24",
+      "subject": "algorithms",
+      "category": "multi",
+      "query": "Cấu trúc dữ liệu nào tính tổng khối lượng hàng trên nhánh băng tải Lúa-11?",
+      "answer": "Cây phân đoạn",
+      "required": [
+        "p247",
+        "p148"
+      ]
+    },
+    {
+      "id": "algorithms-25",
+      "subject": "algorithms",
+      "category": "cross",
+      "query": "Bộ nhớ đệm LRU lưu tọa độ kệ hay dùng tại kho Sen được ghép từ hai cấu trúc nào?",
+      "answer": "Bảng băm và danh sách liên kết đôi",
+      "required": [
+        "p239"
+      ]
+    },
+    {
+      "id": "algorithms-26",
+      "subject": "algorithms",
+      "category": "cross",
+      "query": "Kho Sen chạy thuật toán nào trước mùa cao điểm để tính trước khoảng cách ngắn nhất giữa mọi cặp bến bốc hàng?",
+      "answer": "Thuật toán Floyd-Warshall",
+      "required": [
+        "p203"
+      ]
+    },
+    {
+      "id": "algorithms-27",
+      "subject": "algorithms",
+      "category": "cross",
+      "query": "Kỹ sư phân tích kho Sen dùng kỹ thuật gì trên nhật ký quét để tìm khung sáu mươi phút lấy hàng bận nhất?",
+      "answer": "Cửa sổ trượt",
+      "required": [
+        "p114"
+      ]
+    },
+    {
+      "id": "algorithms-28",
+      "subject": "algorithms",
+      "category": "cross",
+      "query": "Cấu trúc nào giúp kho Sen cập nhật số thùng hằng ngày và truy vấn nhanh tổng tồn kho tiền tố theo dãy?",
+      "answer": "Cây Fenwick",
+      "required": [
+        "p150"
+      ]
+    },
+    {
+      "id": "algorithms-29",
+      "subject": "algorithms",
+      "category": "cross",
+      "query": "Tại sao kho Sen lưu lịch đặt bến xe tải trong cây đỏ đen thay vì cây cân bằng chặt hơn?",
+      "answer": "Vì cần ít phép xoay hơn khi thêm và xóa thường xuyên",
+      "required": [
+        "p254"
+      ]
+    },
+    {
+      "id": "algorithms-30",
+      "subject": "algorithms",
+      "category": "cross",
+      "query": "Quy tắc tham lam chọn lịch kiểm tra xe nâng không trùng nhau tại kho Sen ưu tiên khung giờ nào?",
+      "answer": "Khung giờ kết thúc sớm nhất",
+      "required": [
+        "p174"
+      ]
+    },
+    {
+      "id": "algorithms-31",
+      "subject": "algorithms",
+      "category": "formula",
+      "query": "Hệ số tải L của bảng băm kho Sen là bao nhiêu?",
+      "answer": "0.8",
+      "required": [
+        "p045"
+      ]
+    },
+    {
+      "id": "algorithms-32",
+      "subject": "algorithms",
+      "category": "formula",
+      "query": "Địa chỉ bộ nhớ A của phần tử mảng ở chỉ số 15 là bao nhiêu?",
+      "answer": "1120",
+      "required": [
+        "p142"
+      ]
+    },
+    {
+      "id": "algorithms-33",
+      "subject": "algorithms",
+      "category": "formula",
+      "query": "Chỉ số R của nút con phải ứng với nút cha i = 14 là bao nhiêu?",
+      "answer": "30",
+      "required": [
+        "p258"
+      ]
+    },
+    {
+      "id": "algorithms-34",
+      "subject": "algorithms",
+      "category": "formula",
+      "query": "Tổng số tuyến nối hai chiều E giữa 9 trạm kết nối đầy đủ kho Sen là bao nhiêu?",
+      "answer": "36",
+      "required": [
+        "p084"
+      ]
+    },
+    {
+      "id": "algorithms-35",
+      "subject": "algorithms",
+      "category": "formula",
+      "query": "Vị trí P trên băng chuyền vòng kho Sen sau khi dịch chuyển là bao nhiêu?",
+      "answer": "4",
+      "required": [
+        "p256"
+      ]
+    },
+    {
+      "id": "algorithms-36",
+      "subject": "algorithms",
+      "category": "formula",
+      "query": "Số lần so sánh tối đa K khi tìm kiếm nhị phân trên 64 kệ kho Sen là bao nhiêu?",
+      "answer": "7",
+      "required": [
+        "p073"
+      ]
+    },
+    {
+      "id": "algorithms-37",
+      "subject": "algorithms",
+      "category": "unknown",
+      "query": "Mô đun định tuyến xe nâng kho Sen được lập trình bằng ngôn ngữ nào?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "algorithms-38",
+      "subject": "algorithms",
+      "category": "unknown",
+      "query": "Chi phí thuê máy chủ hằng tháng cho cơ sở dữ liệu tồn kho Sen là bao nhiêu?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "algorithms-39",
+      "subject": "algorithms",
+      "category": "unknown",
+      "query": "Ai là kỹ sư trưởng trực tiếp giảng dạy khóa tập huấn thực tập sinh kho Sen?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "algorithms-40",
+      "subject": "algorithms",
+      "category": "unknown",
+      "query": "Thiết bị bay không người lái kho Sen có thể hoạt động liên tục tối đa bao nhiêu phút mỗi lần sạc?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "statistics-01",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Theo ghi chép của xưởng Gốm Thanh Hà, lô bình men ngọc có bao nhiêu phần trăm sản phẩm bị bọt khí?",
+      "answer": "4%",
+      "required": [
+        "p144"
+      ]
+    },
+    {
+      "id": "statistics-02",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Ở lò nung số hai, nhiệt độ được ghi lại bao lâu một lần?",
+      "answer": "Mỗi 30 phút",
+      "required": [
+        "p131"
+      ]
+    },
+    {
+      "id": "statistics-03",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Với tượng gốm đặt trên năm kệ phơi, lớp được hướng dẫn dùng cách lấy mẫu nào?",
+      "answer": "Lấy mẫu phân tầng theo từng kệ",
+      "required": [
+        "p092"
+      ]
+    },
+    {
+      "id": "statistics-04",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Số vết nứt trên mỗi tấm gạch gốm trong bài thực hành được mô hình hóa bằng phân phối nào?",
+      "answer": "Phân phối Poisson",
+      "required": [
+        "p029"
+      ]
+    },
+    {
+      "id": "statistics-05",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Khi kiểm định độ dày trung bình thành bát, nhóm sinh viên dùng mức ý nghĩa bao nhiêu?",
+      "answer": "0,05",
+      "required": [
+        "p014"
+      ]
+    },
+    {
+      "id": "statistics-06",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Thử ấm trà men nâu bằng nước sôi rồi nhúng nước lạnh nhằm đánh giá điều gì?",
+      "answer": "Khả năng chịu sốc nhiệt của thân ấm",
+      "required": [
+        "p011"
+      ]
+    },
+    {
+      "id": "statistics-07",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Khi một lô chậu gốm vượt ngưỡng lỗi, ai được ký phiếu loại bỏ lô đó?",
+      "answer": "Tổ trưởng chất lượng",
+      "required": [
+        "p043"
+      ]
+    },
+    {
+      "id": "statistics-08",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Lớp học dùng biểu đồ nào để theo dõi tỷ lệ cốc bị méo miệng qua từng ca?",
+      "answer": "Biểu đồ p",
+      "required": [
+        "p135"
+      ]
+    },
+    {
+      "id": "statistics-09",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Loại bỏ một lô bình hoa thực chất đạt chuẩn là mắc loại sai lầm nào?",
+      "answer": "Sai lầm loại một",
+      "required": [
+        "p004"
+      ]
+    },
+    {
+      "id": "statistics-10",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Trong khảo sát quý hai, màu men nào có tỷ lệ lệch màu cao nhất?",
+      "answer": "Men đỏ đồng",
+      "required": [
+        "p127"
+      ]
+    },
+    {
+      "id": "statistics-11",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Phương án chấp nhận cho đĩa men hoa lam cho phép tối đa bao nhiêu đĩa lỗi trong mẫu?",
+      "answer": "2 đĩa",
+      "required": [
+        "p006"
+      ]
+    },
+    {
+      "id": "statistics-12",
+      "subject": "statistics",
+      "category": "single",
+      "query": "Độ hút nước của gạch nung được xác định như thế nào?",
+      "answer": "Cân mẫu khô, ngâm nước 24 giờ rồi cân lại",
+      "required": [
+        "p053"
+      ]
+    },
+    {
+      "id": "statistics-13",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Lô bình Sen Hồng tuần này phải lấy mẫu bao nhiêu sản phẩm?",
+      "answer": "80 sản phẩm",
+      "required": [
+        "p047",
+        "p217"
+      ]
+    },
+    {
+      "id": "statistics-14",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Chum gốm của nghệ nhân Lực phải được kiểm tra lỗi gì cho từng chiếc?",
+      "answer": "Lỗi co men",
+      "required": [
+        "p120",
+        "p021"
+      ]
+    },
+    {
+      "id": "statistics-15",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Tỷ lệ lỗi tham chiếu áp dụng cho sản phẩm của lò Rồng Đông là bao nhiêu?",
+      "answer": "6%",
+      "required": [
+        "p104",
+        "p082"
+      ]
+    },
+    {
+      "id": "statistics-16",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Chị Mai giám sát đường kính sản phẩm mình phụ trách bằng cặp biểu đồ nào?",
+      "answer": "Biểu đồ trung bình và biểu đồ độ rộng",
+      "required": [
+        "p117",
+        "p137"
+      ]
+    },
+    {
+      "id": "statistics-17",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Đơn hàng của cửa hàng Phố Cổ được phép có tối đa bao nhiêu phần trăm sản phẩm lỗi nhỏ?",
+      "answer": "1%",
+      "required": [
+        "p068",
+        "p216"
+      ]
+    },
+    {
+      "id": "statistics-18",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Máy xoay phôi M3 được hiệu chuẩn định kỳ vào lúc nào?",
+      "answer": "Sáng thứ năm",
+      "required": [
+        "p132",
+        "p079"
+      ]
+    },
+    {
+      "id": "statistics-19",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Lô tượng Di Lặc tháng này có độ co ngót trung bình bao nhiêu sau khi nung?",
+      "answer": "8%",
+      "required": [
+        "p177",
+        "p041"
+      ]
+    },
+    {
+      "id": "statistics-20",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Anh Tuấn lấy mẫu hệ thống trên băng chuyền với bước nhảy bao nhiêu?",
+      "answer": "Cứ 15 sản phẩm chọn 1",
+      "required": [
+        "p175",
+        "p042"
+      ]
+    },
+    {
+      "id": "statistics-21",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Dòng bình Mai Vàng năm nay bắt buộc phải qua xét nghiệm gì?",
+      "answer": "Xét nghiệm hàm lượng chì thôi nhiễm",
+      "required": [
+        "p130",
+        "p230"
+      ]
+    },
+    {
+      "id": "statistics-22",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Lô gạch lát nung ở lò Phượng Hoàng chiều thứ bảy cần làm gì trước khi xuất kho?",
+      "answer": "Kiểm tra lại độ bền uốn",
+      "required": [
+        "p245",
+        "p046"
+      ]
+    },
+    {
+      "id": "statistics-23",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Sinh viên Lan nên dùng đại lượng nào để mô tả khối lượng điển hình của bát canh?",
+      "answer": "Trung vị",
+      "required": [
+        "p107",
+        "p241"
+      ]
+    },
+    {
+      "id": "statistics-24",
+      "subject": "statistics",
+      "category": "multi",
+      "query": "Độ dày thành lọ hoa Trúc Xanh được đo tại những vị trí nào?",
+      "answer": "Cổ, thân và đáy",
+      "required": [
+        "p090",
+        "p189"
+      ]
+    },
+    {
+      "id": "statistics-25",
+      "subject": "statistics",
+      "category": "cross",
+      "query": "Trong mẫu kiểm tra dòng ly cà phê Hoàng Hôn, bao nhiêu chiếc bị rạn men?",
+      "answer": "7 chiếc",
+      "required": [
+        "p213"
+      ]
+    },
+    {
+      "id": "statistics-26",
+      "subject": "statistics",
+      "category": "cross",
+      "query": "Vì sao xưởng dùng kiểm định một phía cho độ bền nén của chậu cây?",
+      "answer": "Vì chỉ độ bền thấp hơn tiêu chuẩn mới gây khiếu nại",
+      "required": [
+        "p051"
+      ]
+    },
+    {
+      "id": "statistics-27",
+      "subject": "statistics",
+      "category": "cross",
+      "query": "Khoảng tin cậy 95% cho đường kính miệng trung bình của bình rượu là bao nhiêu?",
+      "answer": "Từ 8,2 đến 8,6 cm",
+      "required": [
+        "p190"
+      ]
+    },
+    {
+      "id": "statistics-28",
+      "subject": "statistics",
+      "category": "cross",
+      "query": "Theo phân tích phương sai, nguồn biến động chính của độ dày men trên đĩa là gì?",
+      "answer": "Độ nhớt men không đồng đều",
+      "required": [
+        "p158"
+      ]
+    },
+    {
+      "id": "statistics-29",
+      "subject": "statistics",
+      "category": "cross",
+      "query": "Sau khi chuyển từ củi thông sang củi vải khô, tỷ lệ phế phẩm của lò bầu còn bao nhiêu?",
+      "answer": "3%",
+      "required": [
+        "p163"
+      ]
+    },
+    {
+      "id": "statistics-30",
+      "subject": "statistics",
+      "category": "cross",
+      "query": "Hệ số tương quan giữa độ ẩm phôi và tỷ lệ nứt mà sinh viên tìm được là bao nhiêu?",
+      "answer": "0,72",
+      "required": [
+        "p094"
+      ]
+    },
+    {
+      "id": "statistics-31",
+      "subject": "statistics",
+      "category": "formula",
+      "query": "Tỷ lệ lỗi mẫu của lô chén men rạn là bao nhiêu?",
+      "answer": "0,04 (4%)",
+      "required": [
+        "p257"
+      ]
+    },
+    {
+      "id": "statistics-32",
+      "subject": "statistics",
+      "category": "formula",
+      "query": "Khối lượng trung bình của bốn bình trà là bao nhiêu?",
+      "answer": "415 gam",
+      "required": [
+        "p027"
+      ]
+    },
+    {
+      "id": "statistics-33",
+      "subject": "statistics",
+      "category": "formula",
+      "query": "Sai số chuẩn của độ dày đáy chậu là bao nhiêu?",
+      "answer": "0,1 milimét",
+      "required": [
+        "p198"
+      ]
+    },
+    {
+      "id": "statistics-34",
+      "subject": "statistics",
+      "category": "formula",
+      "query": "Mỗi ca, dây chuyền đĩa men lục kỳ vọng có bao nhiêu đĩa lỗi?",
+      "answer": "20 đĩa",
+      "required": [
+        "p205"
+      ]
+    },
+    {
+      "id": "statistics-35",
+      "subject": "statistics",
+      "category": "formula",
+      "query": "Điểm z của chiếc bình cao cổ đo được 262 milimét là bao nhiêu?",
+      "answer": "3",
+      "required": [
+        "p238"
+      ]
+    },
+    {
+      "id": "statistics-36",
+      "subject": "statistics",
+      "category": "formula",
+      "query": "Giới hạn kiểm soát trên cho đường kính nắp hũ là bao nhiêu?",
+      "answer": "56 milimét",
+      "required": [
+        "p226"
+      ]
+    },
+    {
+      "id": "statistics-37",
+      "subject": "statistics",
+      "category": "unknown",
+      "query": "Giá bán mỗi chiếc bình men rạn cổ của xưởng là bao nhiêu?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "statistics-38",
+      "subject": "statistics",
+      "category": "unknown",
+      "query": "Lò nung điện mới của xưởng tiêu thụ bao nhiêu kilowatt giờ mỗi mẻ?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "statistics-39",
+      "subject": "statistics",
+      "category": "unknown",
+      "query": "Có bao nhiêu công nhân tham gia khóa tập huấn thống kê của xưởng?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "statistics-40",
+      "subject": "statistics",
+      "category": "unknown",
+      "query": "Bộ bát đĩa Sen Trắng được bảo hành trong bao lâu?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "audio-01",
+      "subject": "audio",
+      "category": "single",
+      "query": "Khi thu giọng nữ cao tại buồng thu Mây của phòng thu Trúc, kỹ sư cắt tần số trầm từ mốc nào?",
+      "answer": "85 Hz",
+      "required": [
+        "p169"
+      ]
+    },
+    {
+      "id": "audio-02",
+      "subject": "audio",
+      "category": "single",
+      "query": "Phòng thu Trúc chọn tần số lấy mẫu bao nhiêu cho bản thu guitar thùng?",
+      "answer": "96 kHz",
+      "required": [
+        "p012"
+      ]
+    },
+    {
+      "id": "audio-03",
+      "subject": "audio",
+      "category": "single",
+      "query": "Độ sâu bit tiêu chuẩn khi lưu trữ bản gốc chưa nén của phòng thu Trúc là mấy bit?",
+      "answer": "24 bit",
+      "required": [
+        "p032"
+      ]
+    },
+    {
+      "id": "audio-04",
+      "subject": "audio",
+      "category": "single",
+      "query": "Bộ tiền khuếch đại dòng Lam được chỉnh trở kháng đầu vào bao nhiêu khi ghép micro ruy-băng?",
+      "answer": "1200 ohm",
+      "required": [
+        "p149"
+      ]
+    },
+    {
+      "id": "audio-05",
+      "subject": "audio",
+      "category": "single",
+      "query": "Tỷ lệ nén mặc định cho đường tiếng guitar bass trong giáo trình phòng thu Trúc là bao nhiêu?",
+      "answer": "4:1",
+      "required": [
+        "p108"
+      ]
+    },
+    {
+      "id": "audio-06",
+      "subject": "audio",
+      "category": "single",
+      "query": "Thời gian trễ trước vang nào được áp dụng cho giọng hát ballad để chữ hát rõ nét?",
+      "answer": "35 ms",
+      "required": [
+        "p017"
+      ]
+    },
+    {
+      "id": "audio-07",
+      "subject": "audio",
+      "category": "single",
+      "query": "Bộ khử âm xuýt cho giọng đọc nam tại phòng thu Trúc tập trung xử lý quanh tần số nào?",
+      "answer": "6,2 kHz",
+      "required": [
+        "p165"
+      ]
+    },
+    {
+      "id": "audio-08",
+      "subject": "audio",
+      "category": "single",
+      "query": "Mức trần đỉnh thực nào được chọn ở bước hoàn thiện bản nhạc phát trực tuyến?",
+      "answer": "-1,0 dBTP",
+      "required": [
+        "p076"
+      ]
+    },
+    {
+      "id": "audio-09",
+      "subject": "audio",
+      "category": "single",
+      "query": "Hai micro điện dung đặt cách nhau bao xa khi thu song tấu sáo trúc theo kiểu AB?",
+      "answer": "45 cm",
+      "required": [
+        "p060"
+      ]
+    },
+    {
+      "id": "audio-10",
+      "subject": "audio",
+      "category": "single",
+      "query": "Ngưỡng mở cổng tạp âm cho trống lẫy trong bài thực hành phòng thu Trúc là bao nhiêu?",
+      "answer": "-28 dBFS",
+      "required": [
+        "p034"
+      ]
+    },
+    {
+      "id": "audio-11",
+      "subject": "audio",
+      "category": "single",
+      "query": "Kỹ sư phải thực hiện thao tác pha nào với micro đặt dưới mặt trống lẫy?",
+      "answer": "Đảo pha 180 độ",
+      "required": [
+        "p062"
+      ]
+    },
+    {
+      "id": "audio-12",
+      "subject": "audio",
+      "category": "single",
+      "query": "Loa kiểm âm chính ở phòng điều khiển Trúc được hiệu chuẩn ở mức áp suất âm bao nhiêu?",
+      "answer": "79 dB SPL",
+      "required": [
+        "p103"
+      ]
+    },
+    {
+      "id": "audio-13",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Độ trễ vòng lặp của hệ thống chuyển đổi dùng trong dự án Sương Sớm là bao nhiêu?",
+      "answer": "3,4 ms",
+      "required": [
+        "p064",
+        "p078"
+      ]
+    },
+    {
+      "id": "audio-14",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Dải trung bán tham số của bàn trộn do kỹ sư Minh Quân phụ trách nằm ở tần số nào?",
+      "answer": "1,8 kHz",
+      "required": [
+        "p071",
+        "p188"
+      ]
+    },
+    {
+      "id": "audio-15",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Buồng thu Gió của phòng thu Trúc được thiết kế với thời gian vang RT60 là bao lâu?",
+      "answer": "0,65 giây",
+      "required": [
+        "p105",
+        "p037"
+      ]
+    },
+    {
+      "id": "audio-16",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Thời gian nhả của máy nén đang xử lý kênh trống cái cho nhóm Đêm Trắng là bao nhiêu?",
+      "answer": "120 ms",
+      "required": [
+        "p187",
+        "p016"
+      ]
+    },
+    {
+      "id": "audio-17",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Micro dùng để thu bản đàn tranh Lá Rơi cần mức nguồn ảo bao nhiêu vôn?",
+      "answer": "48 V",
+      "required": [
+        "p251",
+        "p200"
+      ]
+    },
+    {
+      "id": "audio-18",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Bản hoàn thiện của ca khúc Chiều Phố phải đạt mức độ lớn tích hợp bao nhiêu?",
+      "answer": "-16 LUFS",
+      "required": [
+        "p118",
+        "p069"
+      ]
+    },
+    {
+      "id": "audio-19",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Vật liệu tiêu âm lắp trong phòng phụ Bến Đò có hệ số hút âm tại 500 Hz là bao nhiêu?",
+      "answer": "0,92",
+      "required": [
+        "p024",
+        "p005"
+      ]
+    },
+    {
+      "id": "audio-20",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Bộ lọc thông thấp trên bus giọng bè của bài Mưa Rừng có độ dốc cắt là bao nhiêu?",
+      "answer": "12 dB mỗi quãng tám",
+      "required": [
+        "p171",
+        "p227"
+      ]
+    },
+    {
+      "id": "audio-21",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Độ nhiễu pha của bộ đồng hồ số đang đồng bộ cho tệp phiên Hòa Tấu 09 là bao nhiêu?",
+      "answer": "12 pico giây",
+      "required": [
+        "p214",
+        "p202"
+      ]
+    },
+    {
+      "id": "audio-22",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Dải tần đáp ứng của thiết bị nối vào đường gửi hiệu ứng 3 là khoảng nào?",
+      "answer": "150 Hz đến 4,5 kHz",
+      "required": [
+        "p229",
+        "p143"
+      ]
+    },
+    {
+      "id": "audio-23",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Trong bài tập Tiếng Chuông, tín hiệu đã nén chiếm tỷ lệ trộn bao nhiêu phần trăm?",
+      "answer": "25%",
+      "required": [
+        "p039",
+        "p193"
+      ]
+    },
+    {
+      "id": "audio-24",
+      "subject": "audio",
+      "category": "multi",
+      "query": "Đầu thu không dây kênh B cần tránh đặt gần nguồn phát ở tần số nào?",
+      "answer": "620 MHz",
+      "required": [
+        "p020",
+        "p159"
+      ]
+    },
+    {
+      "id": "audio-25",
+      "subject": "audio",
+      "category": "cross",
+      "query": "Máy mô phỏng băng từ của phòng thu Trúc cho dải động tối đa bao nhiêu decibel?",
+      "answer": "72 dB",
+      "required": [
+        "p055"
+      ]
+    },
+    {
+      "id": "audio-26",
+      "subject": "audio",
+      "category": "cross",
+      "query": "Hiệu ứng lọc lược xuất hiện rõ khi độ trễ giữa hai bản sao tín hiệu nằm trong khoảng nào?",
+      "answer": "1 đến 15 ms",
+      "required": [
+        "p224"
+      ]
+    },
+    {
+      "id": "audio-27",
+      "subject": "audio",
+      "category": "cross",
+      "query": "Khi xử lý âm thanh nổi kiểu Mid-Side, kênh Side được cắt trầm dưới tần số bao nhiêu để giữ pha vững?",
+      "answer": "140 Hz",
+      "required": [
+        "p134"
+      ]
+    },
+    {
+      "id": "audio-28",
+      "subject": "audio",
+      "category": "cross",
+      "query": "Bộ giới hạn tường gạch ở phòng thu Trúc dùng thời gian nhìn trước bao nhiêu để bắt đỉnh đột ngột?",
+      "answer": "2,5 ms",
+      "required": [
+        "p038"
+      ]
+    },
+    {
+      "id": "audio-29",
+      "subject": "audio",
+      "category": "cross",
+      "query": "Phòng thu Trúc dùng loại nhiễu định dạng nào khi giảm xuống 16 bit để ghi đĩa CD?",
+      "answer": "Nhiễu tam giác TPDF",
+      "required": [
+        "p115"
+      ]
+    },
+    {
+      "id": "audio-30",
+      "subject": "audio",
+      "category": "cross",
+      "query": "Bộ phân tần loa siêu trầm trong phòng kiểm âm phụ cắt giao điểm ở tần số bao nhiêu?",
+      "answer": "80 Hz",
+      "required": [
+        "p204"
+      ]
+    },
+    {
+      "id": "audio-31",
+      "subject": "audio",
+      "category": "formula",
+      "query": "Tần số Nyquist của tệp âm thanh lấy mẫu ở 48000 Hz trong bài tập phòng thu Trúc là bao nhiêu?",
+      "answer": "24000 Hz",
+      "required": [
+        "p058"
+      ]
+    },
+    {
+      "id": "audio-32",
+      "subject": "audio",
+      "category": "formula",
+      "query": "Độ trễ một chiều của bộ đệm 128 mẫu ở tần số 32000 Hz bằng bao nhiêu mili giây?",
+      "answer": "4 ms",
+      "required": [
+        "p097"
+      ]
+    },
+    {
+      "id": "audio-33",
+      "subject": "audio",
+      "category": "formula",
+      "query": "Tốc độ bit của bản thu âm thanh nổi 48000 Hz, 24 bit tại phòng thu Trúc là bao nhiêu kbps?",
+      "answer": "2304 kbps",
+      "required": [
+        "p183"
+      ]
+    },
+    {
+      "id": "audio-34",
+      "subject": "audio",
+      "category": "formula",
+      "query": "Mức tín hiệu đầu ra của máy nén khi đầu vào đạt -8 dB ở bài thực hành là bao nhiêu?",
+      "answer": "-17 dB",
+      "required": [
+        "p087"
+      ]
+    },
+    {
+      "id": "audio-35",
+      "subject": "audio",
+      "category": "formula",
+      "query": "Thời gian trễ một nốt đen cho ca khúc nhịp 120 BPM tại phòng thu Trúc là bao nhiêu?",
+      "answer": "500 ms",
+      "required": [
+        "p010"
+      ]
+    },
+    {
+      "id": "audio-36",
+      "subject": "audio",
+      "category": "formula",
+      "query": "Bước sóng của sóng đứng 68 Hz trong buồng thu Trúc dài bao nhiêu mét?",
+      "answer": "5 m",
+      "required": [
+        "p067"
+      ]
+    },
+    {
+      "id": "audio-37",
+      "subject": "audio",
+      "category": "unknown",
+      "query": "Chi phí thuê phòng thu Trúc mỗi giờ cho lớp thực hành ngoài giờ là bao nhiêu?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "audio-38",
+      "subject": "audio",
+      "category": "unknown",
+      "query": "Cây đàn dương cầm trong phòng thu lớn của phòng thu Trúc được sản xuất vào năm nào?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "audio-39",
+      "subject": "audio",
+      "category": "unknown",
+      "query": "Độ méo hài tổng của bộ khuếch đại tai nghe kiểm âm tại phòng thu Trúc là bao nhiêu phần trăm?",
+      "answer": null,
+      "required": []
+    },
+    {
+      "id": "audio-40",
+      "subject": "audio",
+      "category": "unknown",
+      "query": "Chiều dài tối đa của dây micro XLR nối từ buồng thu đến tủ máy phòng thu Trúc là bao nhiêu mét?",
+      "answer": null,
+      "required": []
+    }
+  ]
+}

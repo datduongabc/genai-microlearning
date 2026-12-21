@@ -1,0 +1,1051 @@
+{
+  "dataset_sha256": "e8d7ae9349018acfb6b65f180bde48447b164bd5a7b986231e8a627c9e19da6a",
+  "metrics": {
+    "bm25": {
+      "1": {
+        "k": 1,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.6416666666666667,
+            "all_at_k": 0.4777777777777778,
+            "mrr_at_k": 0.8055555555555556
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.7166666666666667,
+            "all_at_k": 0.7166666666666667,
+            "mrr_at_k": 0.7166666666666667
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.49166666666666664,
+            "all_at_k": 0.0,
+            "mrr_at_k": 0.9833333333333333
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9666666666666667,
+            "mrr_at_k": 0.9666666666666667
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.49166666666666664,
+            "all_at_k": 0.0,
+            "mrr_at_k": 0.9833333333333333
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.0,
+            "all_at_k": 0.0,
+            "mrr_at_k": 0.0
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 0.9333333333333333,
+            "all_at_k": 0.9333333333333333,
+            "mrr_at_k": 0.9333333333333333
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "3": {
+        "k": 3,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.8138888888888889,
+            "all_at_k": 0.7888888888888889,
+            "mrr_at_k": 0.8212962962962962
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.7583333333333333,
+            "all_at_k": 0.7583333333333333,
+            "mrr_at_k": 0.736111111111111
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.925,
+            "all_at_k": 0.85,
+            "mrr_at_k": 0.9916666666666667
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 0.9805555555555555
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.925,
+            "all_at_k": 0.85,
+            "mrr_at_k": 0.9916666666666667
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.03333333333333333,
+            "all_at_k": 0.03333333333333333,
+            "mrr_at_k": 0.016666666666666666
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 0.9666666666666667
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "5": {
+        "k": 5,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.8416666666666667,
+            "all_at_k": 0.8388888888888889,
+            "mrr_at_k": 0.8224074074074073
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.7666666666666667,
+            "all_at_k": 0.7666666666666667,
+            "mrr_at_k": 0.7377777777777778
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 0.9916666666666667
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 0.9805555555555555
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 0.9916666666666667
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.06666666666666667,
+            "all_at_k": 0.06666666666666667,
+            "mrr_at_k": 0.02333333333333333
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 0.9666666666666667
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "10": {
+        "k": 10,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.8416666666666667,
+            "all_at_k": 0.8388888888888889,
+            "mrr_at_k": 0.8224074074074073
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.7666666666666667,
+            "all_at_k": 0.7666666666666667,
+            "mrr_at_k": 0.7377777777777778
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 0.9916666666666667
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 0.9805555555555555
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 0.9916666666666667
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.06666666666666667,
+            "all_at_k": 0.06666666666666667,
+            "mrr_at_k": 0.02333333333333333
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 0.9666666666666667
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      }
+    },
+    "dense": {
+      "1": {
+        "k": 1,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.8194444444444444,
+            "all_at_k": 0.6555555555555556,
+            "mrr_at_k": 0.9833333333333333
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.9833333333333333,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 0.9833333333333333
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.49166666666666664,
+            "all_at_k": 0.0,
+            "mrr_at_k": 0.9833333333333333
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.49166666666666664,
+            "all_at_k": 0.0,
+            "mrr_at_k": 0.9833333333333333
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.9333333333333333,
+            "all_at_k": 0.9333333333333333,
+            "mrr_at_k": 0.9333333333333333
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "3": {
+        "k": 3,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.9722222222222222,
+            "all_at_k": 0.95,
+            "mrr_at_k": 0.987962962962963
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9916666666666667,
+            "mrr_at_k": 0.9861111111111112
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9333333333333333,
+            "all_at_k": 0.8666666666666667,
+            "mrr_at_k": 0.9916666666666667
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9333333333333333,
+            "all_at_k": 0.8666666666666667,
+            "mrr_at_k": 0.9916666666666667
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9666666666666667,
+            "mrr_at_k": 0.9444444444444444
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "5": {
+        "k": 5,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.9833333333333333,
+            "all_at_k": 0.9722222222222222,
+            "mrr_at_k": 0.987962962962963
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9916666666666667,
+            "mrr_at_k": 0.9861111111111112
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9333333333333333,
+            "mrr_at_k": 0.9916666666666667
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9333333333333333,
+            "mrr_at_k": 0.9916666666666667
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9666666666666667,
+            "mrr_at_k": 0.9444444444444444
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "10": {
+        "k": 10,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.9972222222222222,
+            "all_at_k": 0.9944444444444445,
+            "mrr_at_k": 0.9887566137566138
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 0.9873015873015873
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 0.9916666666666667
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 0.9916666666666667
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 0.9492063492063492
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      }
+    },
+    "hybrid": {
+      "1": {
+        "k": 1,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.6722222222222223,
+            "all_at_k": 0.5055555555555555,
+            "mrr_at_k": 0.8388888888888889
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.7583333333333333,
+            "all_at_k": 0.7583333333333333,
+            "mrr_at_k": 0.7583333333333333
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.5,
+            "all_at_k": 0.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.5,
+            "all_at_k": 0.0,
+            "mrr_at_k": 1.0
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.03333333333333333,
+            "all_at_k": 0.03333333333333333,
+            "mrr_at_k": 0.03333333333333333
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "3": {
+        "k": 3,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.8333333333333334,
+            "all_at_k": 0.8222222222222222,
+            "mrr_at_k": 0.8407407407407408
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.7666666666666667,
+            "all_at_k": 0.7666666666666667,
+            "mrr_at_k": 0.7611111111111111
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9333333333333333,
+            "mrr_at_k": 1.0
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9333333333333333,
+            "mrr_at_k": 1.0
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.06666666666666667,
+            "all_at_k": 0.06666666666666667,
+            "mrr_at_k": 0.04444444444444444
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "5": {
+        "k": 5,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.8472222222222222,
+            "all_at_k": 0.8444444444444444,
+            "mrr_at_k": 0.8418518518518519
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.775,
+            "all_at_k": 0.775,
+            "mrr_at_k": 0.7627777777777778
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 1.0
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 1.0
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.1,
+            "all_at_k": 0.1,
+            "mrr_at_k": 0.05111111111111111
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "10": {
+        "k": 10,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.8694444444444445,
+            "all_at_k": 0.8666666666666667,
+            "mrr_at_k": 0.844567901234568
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 0.8083333333333333,
+            "all_at_k": 0.8083333333333333,
+            "mrr_at_k": 0.7668518518518518
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 1.0
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9916666666666667,
+            "all_at_k": 0.9833333333333333,
+            "mrr_at_k": 1.0
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 0.23333333333333334,
+            "all_at_k": 0.23333333333333334,
+            "mrr_at_k": 0.0674074074074074
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      }
+    },
+    "jev": {
+      "1": {
+        "k": 1,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.8083333333333333,
+            "all_at_k": 0.6666666666666666,
+            "mrr_at_k": 0.95
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.425,
+            "all_at_k": 0.0,
+            "mrr_at_k": 0.85
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.425,
+            "all_at_k": 0.0,
+            "mrr_at_k": 0.85
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "3": {
+        "k": 3,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.9111111111111111,
+            "all_at_k": 0.8333333333333334,
+            "mrr_at_k": 0.9675925925925927
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.7333333333333333,
+            "all_at_k": 0.5,
+            "mrr_at_k": 0.9027777777777779
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.7333333333333333,
+            "all_at_k": 0.5,
+            "mrr_at_k": 0.9027777777777779
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "5": {
+        "k": 5,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.9555555555555556,
+            "all_at_k": 0.9111111111111111,
+            "mrr_at_k": 0.9703703703703704
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.8666666666666667,
+            "all_at_k": 0.7333333333333333,
+            "mrr_at_k": 0.9111111111111112
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.8666666666666667,
+            "all_at_k": 0.7333333333333333,
+            "mrr_at_k": 0.9111111111111112
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      },
+      "10": {
+        "k": 10,
+        "scores": {
+          "overall": {
+            "n": 180,
+            "recall_at_k": 0.9888888888888889,
+            "all_at_k": 0.9777777777777777,
+            "mrr_at_k": 0.9703703703703704
+          },
+          "single": {
+            "n": 120,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9333333333333333,
+            "mrr_at_k": 0.9111111111111112
+          }
+        },
+        "categories": {
+          "single": {
+            "n": 60,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "multi": {
+            "n": 60,
+            "recall_at_k": 0.9666666666666667,
+            "all_at_k": 0.9333333333333333,
+            "mrr_at_k": 0.9111111111111112
+          },
+          "cross": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          },
+          "formula": {
+            "n": 30,
+            "recall_at_k": 1.0,
+            "all_at_k": 1.0,
+            "mrr_at_k": 1.0
+          }
+        },
+        "unknown": {
+          "n": 20,
+          "empty_rankings": 0
+        }
+      }
+    }
+  },
+  "jev_vs_hybrid_complete": {
+    "1": {
+      "gained": [
+        "algorithms-25",
+        "algorithms-26",
+        "algorithms-27",
+        "algorithms-28",
+        "algorithms-29",
+        "algorithms-30",
+        "audio-25",
+        "audio-26",
+        "audio-28",
+        "audio-29",
+        "audio-30",
+        "database-25",
+        "database-26",
+        "database-27",
+        "database-28",
+        "database-29",
+        "database-30",
+        "network-25",
+        "network-26",
+        "network-27",
+        "network-28",
+        "network-29",
+        "network-30",
+        "statistics-25",
+        "statistics-26",
+        "statistics-27",
+        "statistics-28",
+        "statistics-29",
+        "statistics-30"
+      ],
+      "lost": [],
+      "mcnemar_exact": 3.725290298461914e-09
+    },
+    "3": {
+      "gained": [
+        "algorithms-25",
+        "algorithms-26",
+        "algorithms-27",
+        "algorithms-28",
+        "algorithms-29",
+        "algorithms-30",
+        "audio-25",
+        "audio-26",
+        "audio-28",
+        "audio-30",
+        "database-14",
+        "database-19",
+        "database-25",
+        "database-26",
+        "database-27",
+        "database-28",
+        "database-29",
+        "database-30",
+        "network-25",
+        "network-26",
+        "network-27",
+        "network-28",
+        "network-29",
+        "network-30",
+        "statistics-23",
+        "statistics-25",
+        "statistics-26",
+        "statistics-27",
+        "statistics-28",
+        "statistics-29",
+        "statistics-30"
+      ],
+      "lost": [
+        "algorithms-13",
+        "algorithms-14",
+        "algorithms-16",
+        "algorithms-17",
+        "algorithms-19",
+        "algorithms-20",
+        "algorithms-21",
+        "algorithms-23",
+        "audio-14",
+        "audio-16",
+        "audio-18",
+        "audio-22",
+        "audio-23",
+        "database-22",
+        "network-13",
+        "network-14",
+        "network-16",
+        "network-17",
+        "network-18",
+        "network-24",
+        "statistics-14",
+        "statistics-15",
+        "statistics-16",
+        "statistics-17",
+        "statistics-18",
+        "statistics-20",
+        "statistics-21",
+        "statistics-22",
+        "statistics-24"
+      ],
+      "mcnemar_exact": 0.8974218269914305
+    },
+    "5": {
+      "gained": [
+        "algorithms-26",
+        "algorithms-27",
+        "algorithms-28",
+        "algorithms-29",
+        "algorithms-30",
+        "audio-25",
+        "audio-26",
+        "audio-28",
+        "audio-30",
+        "database-14",
+        "database-25",
+        "database-26",
+        "database-27",
+        "database-28",
+        "database-29",
+        "database-30",
+        "network-25",
+        "network-26",
+        "network-27",
+        "network-28",
+        "network-29",
+        "network-30",
+        "statistics-25",
+        "statistics-26",
+        "statistics-27",
+        "statistics-28",
+        "statistics-29",
+        "statistics-30"
+      ],
+      "lost": [
+        "algorithms-13",
+        "algorithms-14",
+        "algorithms-20",
+        "audio-14",
+        "audio-16",
+        "audio-18",
+        "audio-22",
+        "network-17",
+        "network-18",
+        "network-24",
+        "statistics-14",
+        "statistics-15",
+        "statistics-17",
+        "statistics-20",
+        "statistics-21",
+        "statistics-22"
+      ],
+      "mcnemar_exact": 0.09614175442061423
+    },
+    "10": {
+      "gained": [
+        "algorithms-26",
+        "algorithms-27",
+        "algorithms-28",
+        "algorithms-29",
+        "algorithms-30",
+        "audio-25",
+        "audio-26",
+        "audio-28",
+        "audio-30",
+        "database-14",
+        "database-25",
+        "database-26",
+        "database-27",
+        "database-28",
+        "database-29",
+        "network-25",
+        "network-27",
+        "network-28",
+        "network-29",
+        "network-30",
+        "statistics-25",
+        "statistics-28",
+        "statistics-29",
+        "statistics-30"
+      ],
+      "lost": [
+        "algorithms-20",
+        "audio-18",
+        "statistics-14",
+        "statistics-15"
+      ],
+      "mcnemar_exact": 0.00017999112606048584
+    }
+  }
+}
