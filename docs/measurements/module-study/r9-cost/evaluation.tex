@@ -1,0 +1,166 @@
+\chapter{Evidence retrieval and verification}
+\label{ch:r9-evaluation}
+
+A lecturer deciding whether to publish a lesson needs to know which statements deserve a closer look. We studied three questions. Did retrieval return all the passages assigned to a question? Did source access change the frequency of warnings in generated modules? Finally, how much time and money did an additional automated reviewer cost, and which errors did it catch?
+
+The archived experiments use AI-authored questions and labels. Results are reported separately for each sample because the units of analysis differ.
+
+\section{Retrieving a complete set of passages}
+
+A query counted as covered at rank five only if all its assigned passage identifiers appeared among the first five results. This criterion penalizes a ranking that retrieves one part of a two-part answer and misses the other. It can also penalize an alternative passage that conveys the same information.
+
+We first evaluated 200 synthetic questions over 260 synthetic passages. Twenty questions had no assigned answer. All retrievers returned candidates for these questions, so we excluded them from coverage and drew no conclusions about the ability of a chatbot to abstain. We then evaluated a separate set of 200 AI-authored questions over five Software Carpentry lessons covering the Unix shell, Git, SQL, Python and R. Each course contributed 40 questions, including 30 with two assigned passages.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{Questions with all assigned passages in the top five.}\label{tab:r9-coverage}
+\begin{tabular}{lrrr}
+\hline
+Method & Synthetic & Course material & Two-passage course items \\
+ & /180 & /200 & /150 \\
+\hline
+BM25 & 151 & 98 & 63 \\
+Dense retrieval & 175 & 149 & 100 \\
+Hybrid retrieval & 152 & 139 & 95 \\
+Hybrid with Jev reranking & 164 & 153 & 103 \\
+\hline
+\end{tabular}
+\end{minipage}
+\end{center}
+
+Table~\ref{tab:r9-coverage} compares complete coverage. Dense retrieval used 768-dimensional Gemini Embedding 001 vectors. The hybrid method combined dense and BM25 results by reciprocal rank fusion with a constant of 60. Jev rescored the first 30 hybrid candidates. On the synthetic set, reranking increased complete coverage for Vietnamese queries over English passages from 3/30 to 30/30, but reduced two-passage coverage from 59/60 to 44/60. The aggregate gain therefore concealed a loss on a different task.
+
+\clearpage
+\section{Evidence removal and module review}
+
+On the course material, alternating unique results from the reranked and hybrid lists, starting with the reranked list, covered 161/200 questions. Compared with reranking alone, 17 questions gained coverage and nine lost it. The two-sided exact McNemar test gave $p=0.169$. The Unix shell results had already been inspected before the study expanded to the other courses. The comparison was exploratory.
+
+For the 150 two-passage questions, GPT-6 Luna received either both assigned passages and a third passage, or a context in which another retrieved passage replaced one assigned passage. Gemini 3.8 Flash evaluated correctness and evidential support separately. Under the original answer-level rule, 127/150 answers met both conditions with both assigned passages, compared with 48/150 after replacement. The denominator includes abstentions. In one shell question, the replacement repeated the required line counts. Removing an identifier therefore did not always remove the fact needed to answer.
+
+\subsection{Paired comparison of generated modules}
+
+We used 20 archived modules generated with the \texttt{gemini-fast} alias. For each of ten topics, one module used retrieval-augmented generation (RAG) and one used no retrieval. The two judges received the same reference passages for each pair. They reviewed 274 content statements, 71 segments of worked examples, 120 quiz items and 40 practice items. Answers and explanations counted separately. The analysis excluded 80 deliberately substituted answers.
+
+For each topic we subtracted the warning rate without retrieval from the rate with retrieval. We averaged these differences with equal weight per topic and resampled ten intact pairs with replacement 20,000 times. The intervals below use the 2.5th and 97.5th percentiles.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{Mean warning rates across ten matched module pairs.}\label{tab:r9-paired}
+\begin{tabular}{lrrr}
+\hline
+Judge & RAG & No RAG & Difference in percentage points (95\% interval) \\
+\hline
+Claude Haiku 5.5 & 7.24\% & 21.73\% & $-14.49$ [$-19.87$, $-9.80$] \\
+Gemini 3.8 Flash & 9.94\% & 27.15\% & $-17.21$ [$-22.28$, $-11.45$] \\
+\hline
+\end{tabular}
+\end{minipage}
+\end{center}
+
+Table~\ref{tab:r9-paired} summarizes the paired estimates. The largest reduction occurred in lesson content. For quizzes the judges disagreed on the direction of the change, and both intervals included zero. Across all components the judges agreed on 443/505 decisions (87.72\%, Cohen's $\kappa=0.550$). In 43 of 62 disagreements they selected the same passage. A lecturer may therefore need to examine the inference drawn from a passage even when both judges locate it.
+
+\clearpage
+\section{Testing the explanation checker}
+
+In two archived quiz explanations a judge treated the generation code S1 as the position of a passage in the review packet. These positions change when the system selects evidence again. We compared three approaches on 64 short synthetic statements. With the original instructions, Claude raised two false warnings and Gemini raised four among 32 supported statements. A longer instruction reduced these counts to zero and one. Removing explicit attribution codes before review reduced both counts to zero. Each method flagged all 32 deliberately unsupported or false statements. We used these development results to select preprocessing.
+
+\subsection{Frozen comparison}
+
+We then froze 100 new AI-authored explanations from 25 scenarios. Each scenario contributed two quiz and two practice questions. The provisional key marked 50 explanations as supported, 32 as giving an incorrect answer, and 18 as giving a correct answer with faulty reasoning. All 18 reasoning errors were in practice items. Each request presented four explanations from different scenarios with their questions, choices, selected answers and source passages. The judges did not receive the labels.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{Agreement with the provisional key on the 100 frozen explanations.}\label{tab:r9-holdout}
+\begin{tabular}{llrrr}
+\hline
+Judge & Input & False warnings /50 & Misses /50 & Correct /100 \\
+\hline
+Claude & Original & 5 & 0 & 95 \\
+Claude & Processed & 2 & 0 & 98 \\
+Gemini & Original & 2 & 2 & 96 \\
+Gemini & Processed & 0 & 1 & 99 \\
+\hline
+\end{tabular}
+\end{minipage}
+\end{center}
+
+In Table~\ref{tab:r9-holdout}, both judges gained three percentage points in accuracy. Paired bootstrap intervals over 25 scenarios were [0, 6] points for Claude and [0, 7] for Gemini. Both intervals included zero. The experiment reused identical requests across conditions, so it does not quantify run-to-run variation.
+
+\subsection{A correction after inspecting the results}
+
+In two practice explanations, preprocessing replaced a state name with a reference to the source material. We restricted the replacement to explicit attributions and bracketed codes. A regression test now checks that the state names survive. Rechecking the affected batches left the binary decisions unchanged. The next experiment measured this corrected implementation on the same material. It provides a new timing observation but no independent validation of the correction.
+
+\clearpage
+\section{Cost and latency of a second judge}
+
+On 21 December 2026 we submitted the 25 batches sequentially. Within each batch we called Claude Haiku 5.5 and Gemini 3.8 Flash concurrently through OpenRouter, with provider fallback disabled. All 50 requests returned valid results on the first attempt. We recorded the cost reported for each request and measured elapsed time at the client through response validation. The parallel duration covered both calls. The individual durations came from the same concurrent run.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{Client timing and reported cost for 25 batches of four explanations.}\label{tab:r9-cost}
+\begin{tabular}{lrrr}
+\hline
+Configuration & USD per 100 items & Median (s/batch) & 95th percentile (s/batch) \\
+\hline
+Claude & 0.01458 & 4.338 & 5.790 \\
+Gemini & 0.03138 & 2.913 & 3.379 \\
+Both in parallel & 0.04596 & 4.338 & 5.790 \\
+\hline
+\end{tabular}
+\end{minipage}
+\end{center}
+
+The 95th percentile in Table~\ref{tab:r9-cost} is the 24th observation in each ordered sample of 25. The cost excludes retrieval, hosting and lecturer time. A full module includes other components and may use a longer context. These times describe four explanations per request and do not estimate the response time of the complete application.
+
+\subsection{Choosing a review policy}
+
+We applied five rules to the same paired responses. A false warning flags an explanation labelled as supported. A miss accepts an incorrect or unsupported explanation. The last rule defers disagreements to a lecturer. Its counts cover only the decisions made automatically.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{Automatic decisions and deferrals for the same 100 explanations.}\label{tab:r9-policies}
+\begin{tabular}{lrrrr}
+\hline
+Rule & Correct / decided & False warnings & Misses & Deferred \\
+\hline
+Claude alone & 98/100 & 2 & 0 & 0 \\
+Gemini alone & 99/100 & 0 & 1 & 0 \\
+Either flags & 98/100 & 2 & 0 & 0 \\
+Both flag & 99/100 & 0 & 1 & 0 \\
+Defer disagreements & 97/97 & 0 & 0 & 3 \\
+\hline
+\end{tabular}
+\end{minipage}
+\end{center}
+
+In Table~\ref{tab:r9-policies}, every Gemini warning was also a Claude warning. Combining the two automatically therefore reproduced one judge's decisions at a higher cost. Claude had the lowest measured cost and missed no seeded errors. Gemini responded faster. Asking both judges provided a separate signal for prioritizing manual review.
+
+\clearpage
+\section{Error analysis and limits of the evidence}
+
+Three examples explain the trade-off between the policies. Each error below follows the provisional key. The item identifiers refer to the frozen explanation set.
+
+\begin{description}
+\item[T05.4] The proposed answer added 80 minutes to 14:45 and obtained 15:55. The correct time is 16:05, five minutes after the deadline. Gemini accepted the calculation and Claude flagged it. Requiring both judges to flag would let the error through.
+\item[T13.2] The inequality $z>18$ excludes 18. Claude rejected the explanation because it included the marker (S7). The filter recognizes only S1 through S5 in that parenthesized form. A lecturer can separate the correct inequality from the unresolved reference.
+\item[T14.4] The instruction about reversing two numbers could mean reversing the division order or swapping the values of two variables first. Claude adopted a different reading from the key. The disagreement suggests revising the question before attributing the entire error to the judge.
+\end{description}
+
+\subsection{Implications for deployment}
+
+A single judge remains the simpler default. When missing an error is especially costly, the observed results favor Claude. When interactive delay matters more, they favor Gemini. The system should retain its existing check against self-review by the generator family. The measurements do not establish that either judge is generally superior.
+
+An instructor could review disagreements first when two judges are available. The 3/100 deferral rate in the synthetic experiment was lower than the 62/505 disagreement rate in the archived modules. These samples differ in both component mix and difficulty. The lower rate should not be used as a staffing estimate. The 97 agreed decisions could still contain shared errors under an independent human reference.
+
+\subsection{Independent assessment}
+
+A blinded form covers all 62 disagreements in the archived sample and 66 sampled agreements. It asks separately about factual correctness and support in the supplied material. The planned analysis weights each stratum by the inverse sampling probability. Independent instructor ratings remain outstanding. Neither the automated scores nor the timing experiment measured student learning gains.
+
+\subsection{Reproducibility}
+
+The repository stores the synthetic rankings under \texttt{docs/measurements/phase2} and the Software Carpentry rankings, lesson revisions and attribution under \texttt{course-validation} in the same directory. The module data are under \texttt{module-study}. The folders \texttt{audit}, \texttt{r9-dev}, \texttt{r9-holdout} and \texttt{r9-cost} contain the paired ratings, development trial, frozen comparison and timing records, respectively. The timing run used the explanation preprocessing from commit \texttt{0f7c3b7}. The script \texttt{scripts.r9\_cost} replays the recorded responses without a provider request.
