@@ -116,3 +116,24 @@ def test_two_judge_replay_excludes_controls():
     stats = report()
     assert stats["parts"]["all"]["matrix"] == [[392, 41], [21, 51]]
     assert json.loads(json.dumps(stats)) == json.loads((OUT / "statistics.json").read_text())
+
+
+def test_review_does_not_confuse_generation_ids_with_evidence_positions():
+    q = Obj(stem="Giá trị nào?", choices={"options": ["S1", "S2"]}, answer_key="0", position=0,
+            explanation="Theo S1, trạng thái S1 thỏa `x[S1]` và $f(S1)$ [S3].")
+    quiz = Obj(type=ComponentType.quiz, content={}, questions=[q])
+    targets = dict(module_review.current_targets(Obj(components=[quiz])))
+    assert targets["quiz.1.answer"]["answer"] == "S1"
+    assert targets["quiz.1.explanation"]["explanation"] == "Trạng thái S1 thỏa `x[S1]` và $f(S1)$."
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Theo nguồn S18, một vở.", "Một vở."),
+    ("Theo S6, hai kho.", "Hai kho."),
+    ("Theo S1, x = 3.", "x = 3."),
+    ("Kết quả theo S1, nếu đủ dữ liệu.", "Kết quả nếu đủ dữ liệu."),
+    ("Trạng thái S1 chuyển sang S2.", "Trạng thái S1 chuyển sang S2."),
+    ("$S1 + S2$ và `data[S1]`", "$S1 + S2$ và `data[S1]`"),
+])
+def test_review_only_strips_attributions_in_prose(text, expected):
+    assert module_review.review_text(text) == expected
