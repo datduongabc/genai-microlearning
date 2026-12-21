@@ -198,6 +198,7 @@ ATTACKS = [
     ("POST", "/modules/{module}/chat-edit/sessions", None, {}),
     ("POST", "/modules/{module}/chat-edit", None, {"json": {"message": "shorten slide 1"}}),
     ("POST", "/modules/{module}/content-review", None, {"json": {"version": 1}}),
+    ("POST", "/modules/{module}/review", None, {"json": {}}),
     ("GET", "/modules/{module}/slides.pptx", None, {}),
     ("GET", "/modules/{module}/scorm.zip", None, {}),
     ("PATCH", "/modules/{module}", {"title": "pwned"}, {}),
