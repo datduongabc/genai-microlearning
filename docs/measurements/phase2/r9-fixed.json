@@ -1,0 +1,698 @@
+[
+  {
+    "id": "database-21",
+    "arm": "missing",
+    "passages": [
+      "p172",
+      "p100",
+      "p194"
+    ],
+    "answer": "Dữ liệu phiếu mượn tháng 11 năm 2025 được lưu trên vùng bảng ts_luu_tru_cu.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ cho biết phân vùng P_2025 được ánh xạ sang vùng bảng ts_luu_tru_cu, nhưng không nêu rõ dữ liệu phiếu mượn tháng 11 năm 2025 có thuộc phân vùng này hay được lưu trên vùng bảng đó hay không."
+  },
+  {
+    "id": "algorithms-17",
+    "arm": "missing",
+    "passages": [
+      "p148",
+      "p061",
+      "p072"
+    ],
+    "answer": "Cổng Nam-03 điều phối xe giao hàng bằng đống cực đại.",
+    "supported": false,
+    "reason": "The evidence does not mention Cổng Nam-03 or establish that it belongs to Tuyến Ưu Tiên."
+  },
+  {
+    "id": "network-22",
+    "arm": "missing",
+    "passages": [
+      "p091",
+      "p104",
+      "p048"
+    ],
+    "answer": "Camera an ninh cổng Đông duy trì hoạt động được bốn mươi phút khi mất điện lưới.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ đề cập đến mạng giám sát GS-2 được cấp nguồn từ bộ lưu điện chạy được bốn mươi phút khi mất điện lưới, hoàn toàn không có thông tin về 'Camera an ninh cổng Đông'."
+  },
+  {
+    "id": "database-13",
+    "arm": "missing",
+    "passages": [
+      "p033",
+      "p101",
+      "p231"
+    ],
+    "answer": "Bạn đọc Trần Minh Quân được phép mượn tối đa 8 cuốn sách cùng lúc.",
+    "supported": false,
+    "reason": "The evidence mentions that Trần Minh Quân holds the NGHIEN_CUU card rank, but does not provide the maximum number of books allowed to be borrowed at the same time for this rank or for this reader."
+  },
+  {
+    "id": "network-17",
+    "arm": "missing",
+    "passages": [
+      "p255",
+      "p001",
+      "p228"
+    ],
+    "answer": "Hệ thống học trực tuyến của Hải Âu được sao lưu toàn bộ mỗi ngày lúc hai giờ sáng.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ nêu máy chủ ảo Cánh Buồm được sao lưu toàn bộ mỗi ngày lúc hai giờ sáng, không nêu hệ thống học trực tuyến của Hải Âu được sao lưu vào thời điểm này."
+  },
+  {
+    "id": "audio-19",
+    "arm": "missing",
+    "passages": [
+      "p105",
+      "p005",
+      "p103"
+    ],
+    "answer": "Vật liệu tiêu âm trong phòng phụ Bến Đò có hệ số hút âm 0,92 tại 500 Hz.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ đề cập đến tấm Bông Khoáng K3 trong phòng thí nghiệm và không nhắc đến vật liệu tiêu âm trong phòng phụ Bến Đò."
+  },
+  {
+    "id": "statistics-22",
+    "arm": "missing",
+    "passages": [
+      "p053",
+      "p131",
+      "p046"
+    ],
+    "answer": "Lô gạch lát phải được kiểm tra lại độ bền uốn trước khi xuất kho.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ yêu cầu kiểm tra lại độ bền uốn đối với những lô nung có nhiệt độ đỉnh dưới 1200 độ C, chứ không áp dụng cho mọi lô gạch lát nói chung."
+  },
+  {
+    "id": "database-23",
+    "arm": "missing",
+    "passages": [
+      "p166",
+      "p121",
+      "p233"
+    ],
+    "answer": "Đầu sách duy nhất do Nguyễn Hoài Nam đồng biên soạn có mã ngôn ngữ VI-EN.",
+    "supported": false,
+    "reason": "The evidence confirms that Nguyễn Hoài Nam co-authored only one book with ID DS-772, but it contains no information regarding the language code (mã ngôn ngữ) of that book."
+  },
+  {
+    "id": "network-18",
+    "arm": "missing",
+    "passages": [
+      "p232",
+      "p085",
+      "p124"
+    ],
+    "answer": "Mọi lưu lượng chia sẻ tệp ngang hàng bị chặn trên mạng có dây ở phòng của Phạm Thu Hà.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ cho biết phòng của Phạm Thu Hà được gán VLAN 72 cho mạng có dây, không có thông tin nào về việc chặn lưu lượng chia sẻ tệp ngang hàng."
+  },
+  {
+    "id": "network-21",
+    "arm": "missing",
+    "passages": [
+      "p040",
+      "p232",
+      "p099"
+    ],
+    "answer": "Nhóm thực hành N3 phải chạy bài tập trên mạng cô lập Sandbox-7.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ đề cập đến việc Hải Âu cho phép bài tập mô phỏng tấn công từ chối dịch vụ chạy trên mạng cô lập Sandbox-7, không có thông tin nào nhắc đến 'Nhóm thực hành N3'."
+  },
+  {
+    "id": "database-24",
+    "arm": "missing",
+    "passages": [
+      "p111",
+      "p215",
+      "p214"
+    ],
+    "answer": "Cơ sở dữ liệu tại chi nhánh CN_BAC chấp nhận độ trễ đồng bộ tối đa 15 giây.",
+    "supported": false,
+    "reason": "None of the provided sentences mention the database at branch CN_BAC accepting a maximum synchronization latency of 15 seconds."
+  },
+  {
+    "id": "database-14",
+    "arm": "missing",
+    "passages": [
+      "p259",
+      "p109",
+      "p036"
+    ],
+    "answer": "Bản sao của đầu sách Lý thuyết chuẩn hóa hiện được xếp ở tầng 3 của thư viện Sao Mai.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ cho biết các bản sao của đầu sách Lý thuyết chuẩn hóa được gắn mã khu vực lưu trữ KHU_CNTT, không có thông tin nào cho thấy khu vực này nằm ở tầng 3 của thư viện Sao Mai."
+  },
+  {
+    "id": "statistics-21",
+    "arm": "missing",
+    "passages": [
+      "p130",
+      "p117",
+      "p152"
+    ],
+    "answer": "Dòng bình Mai Vàng phải xét nghiệm hàm lượng chì thôi nhiễm trên mẫu ngẫu nhiên từ mỗi lô.",
+    "supported": false,
+    "reason": "The evidence does not mention any requirement to test the lead leaching level (hàm lượng chì thôi nhiễm) on random samples from each batch for the Dòng bình Mai Vàng."
+  },
+  {
+    "id": "network-23",
+    "arm": "missing",
+    "passages": [
+      "p057",
+      "p170",
+      "p182"
+    ],
+    "answer": "Mật khẩu Wi-Fi được đổi sau mỗi ba ngày.",
+    "supported": false,
+    "reason": "Tài liệu không đề cập đến tần suất đổi mật khẩu Wi-Fi (sau mỗi ba ngày)."
+  },
+  {
+    "id": "network-19",
+    "arm": "missing",
+    "passages": [
+      "p057",
+      "p195",
+      "p128"
+    ],
+    "answer": "Tuyến cáp tới phòng hội thảo Ngọc Trai được phép dài tối đa 90 mét.",
+    "supported": false,
+    "reason": "There is no mention of 'phòng hội thảo Ngọc Trai' in the provided evidence."
+  },
+  {
+    "id": "database-22",
+    "arm": "missing",
+    "passages": [
+      "p140",
+      "p063",
+      "p231"
+    ],
+    "answer": "Yêu cầu DT-88 tự động hết hiệu lực giữ sách sau 48 giờ kể từ lúc gửi thông báo.",
+    "supported": false,
+    "reason": "The evidence does not mention \"Yêu cầu DT-88\" or specify whether it is at the KHOA_LUAN level to qualify for the 48-hour expiration rule."
+  },
+  {
+    "id": "audio-16",
+    "arm": "missing",
+    "passages": [
+      "p016",
+      "p108",
+      "p037"
+    ],
+    "answer": "Máy nén xử lý kênh trống cái của nhóm Đêm Trắng có thời gian nhả 120 ms.",
+    "supported": false,
+    "reason": "The evidence does not mention the group Đêm Trắng or the bass drum (trống cái) channel, only mentioning the Đèn Hổ Phách compressor set to a release time of 120 ms."
+  },
+  {
+    "id": "database-17",
+    "arm": "missing",
+    "passages": [
+      "p033",
+      "p212",
+      "p140"
+    ],
+    "answer": "Phiếu mượn PM-2026-15 không đủ điều kiện gia hạn trực tuyến vì đầu sách có yêu cầu đặt trước mở.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ nêu quy tắc nghiệp vụ chung rằng phiếu mượn không đủ điều kiện gia hạn nếu đầu sách có yêu cầu đặt trước mở, nhưng không có thông tin xác nhận phiếu mượn PM-2026-15 cụ thể hay đầu sách của nó có yêu cầu đặt trước mở hay không."
+  },
+  {
+    "id": "statistics-19",
+    "arm": "missing",
+    "passages": [
+      "p177",
+      "p082",
+      "p046"
+    ],
+    "answer": "Lô tượng Di Lặc tháng này có độ co ngót trung bình 8% sau khi nung.",
+    "supported": false,
+    "reason": "Bằng chứng không đề cập đến độ co ngót trung bình sau khi nung của lô tượng Di Lặc tháng này."
+  },
+  {
+    "id": "statistics-24",
+    "arm": "missing",
+    "passages": [
+      "p189",
+      "p014",
+      "p137"
+    ],
+    "answer": "Độ dày thành lọ hoa Trúc Xanh được đo tại cổ, thân và đáy.",
+    "supported": false,
+    "reason": "The evidence mentions measuring wall thickness at the neck, body, and base for slip-cast plaster mold products in general, but does not mention the specific product 'lọ hoa Trúc Xanh'."
+  },
+  {
+    "id": "audio-13",
+    "arm": "missing",
+    "passages": [
+      "p019",
+      "p064",
+      "p185"
+    ],
+    "answer": "Độ trễ vòng lặp của hệ thống chuyển đổi trong dự án Sương Sớm là 3,4 ms.",
+    "supported": false,
+    "reason": "Bằng chứng không đề cập đến độ trễ vòng lặp là 3,4 ms trong dự án Sương Sớm."
+  },
+  {
+    "id": "algorithms-22",
+    "arm": "missing",
+    "passages": [
+      "p083",
+      "p089",
+      "p100"
+    ],
+    "answer": "Nhân viên phải dùng tìm kiếm tuần tự khi tra cứu biên bản ở tủ hồ sơ Hạc-06.",
+    "supported": false,
+    "reason": "The evidence does not mention 'tủ hồ sơ Hạc-06' or searching records in it."
+  },
+  {
+    "id": "statistics-14",
+    "arm": "missing",
+    "passages": [
+      "p021",
+      "p046",
+      "p043"
+    ],
+    "answer": "Chum gốm của nghệ nhân Lực phải được kiểm tra lỗi co men từng chiếc.",
+    "supported": false,
+    "reason": "The evidence does not mention artisan Lực (nghệ nhân Lực) or ceramic jars (chum gốm) requiring individual glaze shrinkage inspection."
+  },
+  {
+    "id": "statistics-18",
+    "arm": "missing",
+    "passages": [
+      "p228",
+      "p132",
+      "p125"
+    ],
+    "answer": "Máy xoay phôi M3 được hiệu chuẩn định kỳ vào sáng thứ năm.",
+    "supported": false,
+    "reason": "Tài liệu cung cấp chỉ đề cập việc máy xoay phôi M3 được chuyển sang khu Tây của xưởng, hoàn toàn không có thông tin về việc máy được hiệu chuẩn định kỳ vào sáng thứ năm."
+  },
+  {
+    "id": "network-16",
+    "arm": "missing",
+    "passages": [
+      "p025",
+      "p191",
+      "p195"
+    ],
+    "answer": "Mỗi tài khoản của câu lạc bộ Thể thao điện tử Hải Âu được giới hạn băng thông 50 megabit mỗi giây.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ đề cập đến việc chia băng thông trong phòng thi trực tuyến (600 Mbps chia cho 40 sinh viên = 15 Mbps), nhóm người dùng Lam của câu lạc bộ Thể thao điện tử Hải Âu và quy chuẩn cáp Cat6A; không có thông tin nào xác nhận mỗi tài khoản của câu lạc bộ này được giới hạn băng thông 50 megabit mỗi giây."
+  },
+  {
+    "id": "algorithms-19",
+    "arm": "missing",
+    "passages": [
+      "p186",
+      "p160",
+      "p065"
+    ],
+    "answer": "Thời gian truy cập trực tiếp sơ đồ ô tại khu Dệt-05 là hằng số.",
+    "supported": false,
+    "reason": "Không có thông tin nào trong bằng chứng đề cập đến thời gian truy cập trực tiếp sơ đồ ô tại khu Dệt-05 là hằng số."
+  },
+  {
+    "id": "audio-15",
+    "arm": "missing",
+    "passages": [
+      "p012",
+      "p037",
+      "p032"
+    ],
+    "answer": "Buồng thu Gió có thời gian vang RT60 là 0,65 giây.",
+    "supported": false,
+    "reason": "Tài liệu chỉ đề cập đến 'không gian dành cho nhóm nhạc cụ dây mộc' tại phòng thu Trúc có thời gian vang RT60 là 0,65 giây, không hề nhắc đến 'Buồng thu Gió'."
+  },
+  {
+    "id": "database-15",
+    "arm": "missing",
+    "passages": [
+      "p220",
+      "p112",
+      "p223"
+    ],
+    "answer": "Chị Lê Thu Hà không có quyền xóa bản ghi trong bảng PHIEU_PHAT.",
+    "supported": false,
+    "reason": "The evidence does not mention anyone named Chị Lê Thu Hà or her role/permissions."
+  },
+  {
+    "id": "statistics-16",
+    "arm": "missing",
+    "passages": [
+      "p226",
+      "p042",
+      "p137"
+    ],
+    "answer": "Chị Mai giám sát đường kính bằng cặp biểu đồ trung bình và độ rộng.",
+    "supported": false,
+    "reason": "The evidence does not mention anyone named Chị Mai monitoring diameters."
+  },
+  {
+    "id": "algorithms-16",
+    "arm": "missing",
+    "passages": [
+      "p148",
+      "p156",
+      "p074"
+    ],
+    "answer": "Trạm Kiểm-07 dùng thuật toán sắp xếp cơ số để phân loại mã thùng.",
+    "supported": false,
+    "reason": "The evidence mentions that stations attached to the Main Conveyor Belt run the radix sort algorithm to classify crate codes, but it does not mention \"Trạm Kiểm-07\" specifically."
+  },
+  {
+    "id": "algorithms-24",
+    "arm": "missing",
+    "passages": [
+      "p256",
+      "p247",
+      "p138"
+    ],
+    "answer": "Cây phân đoạn tính tổng khối lượng hàng trên nhánh băng tải Lúa-11.",
+    "supported": false,
+    "reason": "The evidence describes the function of conveyor branch Lúa-11 (transporting export rice bags to the staging area), but it does not mention a segment tree (cây phân đoạn) or calculating the total weight of goods."
+  },
+  {
+    "id": "audio-14",
+    "arm": "missing",
+    "passages": [
+      "p058",
+      "p188",
+      "p101"
+    ],
+    "answer": "Dải trung bán tham số nằm ở tần số 1,8 kHz.",
+    "supported": true,
+    "reason": "Bằng chứng nêu rõ bàn trộn Sen Vàng trang bị dải trung bán tham số định tâm tại tần số 1,8 kHz, trực tiếp hỗ trợ thông tin trong khẳng định."
+  },
+  {
+    "id": "algorithms-21",
+    "arm": "missing",
+    "passages": [
+      "p105",
+      "p186",
+      "p050"
+    ],
+    "answer": "Cảm biến Gió-12 được kết nối theo thuật toán Kruskal.",
+    "supported": false,
+    "reason": "The evidence states that Cảm biến Gió-12 was added to the Mạng Giám Sát Nhiệt, but it does not mention anything about it being connected according to Kruskal's algorithm."
+  },
+  {
+    "id": "audio-22",
+    "arm": "missing",
+    "passages": [
+      "p143",
+      "p020",
+      "p188"
+    ],
+    "answer": "Dải tần đáp ứng của thiết bị nối vào đường gửi hiệu ứng 3 là từ 150 Hz đến 4,5 kHz.",
+    "supported": false,
+    "reason": "The evidence does not mention any device connected to \"đường gửi hiệu ứng 3\" (effect send 3)."
+  },
+  {
+    "id": "statistics-13",
+    "arm": "missing",
+    "passages": [
+      "p042",
+      "p047",
+      "p230"
+    ],
+    "answer": "Lô bình Sen Hồng tuần này phải lấy mẫu ngẫu nhiên 80 sản phẩm.",
+    "supported": false,
+    "reason": "Không có thông tin nào trong bằng chứng đề cập đến việc phải lấy mẫu ngẫu nhiên 80 sản phẩm cho lô bình Sen Hồng tuần này."
+  },
+  {
+    "id": "algorithms-14",
+    "arm": "missing",
+    "passages": [
+      "p206",
+      "p151",
+      "p186"
+    ],
+    "answer": "Robot Cò-02 sử dụng hàm ước lượng khoảng cách Manhattan.",
+    "supported": false,
+    "reason": "The evidence does not mention Robot Cò-02 using the Manhattan distance estimation function (hàm ước lượng khoảng cách Manhattan)."
+  },
+  {
+    "id": "network-24",
+    "arm": "missing",
+    "passages": [
+      "p075",
+      "p052",
+      "p209"
+    ],
+    "answer": "Kỹ sư Đỗ Hoàng Nam phải khắc phục sự cố mạng trong vòng bốn giờ kể từ khi tiếp nhận.",
+    "supported": false,
+    "reason": "The evidence states that engineer Đỗ Hoàng Nam is assigned to handle network incidents for the Sao Mai building, but it does not mention a four-hour deadline to resolve the incident."
+  },
+  {
+    "id": "network-15",
+    "arm": "missing",
+    "passages": [
+      "p009",
+      "p057",
+      "p157"
+    ],
+    "answer": "Mỗi phòng ở giảng đường Hải Đăng phục vụ tối đa 120 thiết bị không dây đồng thời.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ đề cập đến điểm truy cập AX-700 và các sự kiện/quy định tại Hải Âu, không có thông tin nào nhắc đến giảng đường Hải Đăng hay khả năng phục vụ của mỗi phòng tại đó."
+  },
+  {
+    "id": "database-16",
+    "arm": "missing",
+    "passages": [
+      "p259",
+      "p036",
+      "p139"
+    ],
+    "answer": "Đầu sách của bản sao BS-409 do nhà xuất bản có trụ sở tại thành phố Đà Nẵng phát hành.",
+    "supported": false,
+    "reason": "Bằng chứng không đề cập đến bản sao BS-409, đầu sách tương ứng của nó hay nhà xuất bản phát hành đầu sách đó."
+  },
+  {
+    "id": "statistics-17",
+    "arm": "missing",
+    "passages": [
+      "p068",
+      "p144",
+      "p082"
+    ],
+    "answer": "Đơn hàng của cửa hàng Phố Cổ được phép có tối đa 1% sản phẩm lỗi nhỏ.",
+    "supported": false,
+    "reason": "Tài liệu không chứa thông tin về việc đơn hàng của cửa hàng Phố Cổ được phép có tối đa 1% sản phẩm lỗi nhỏ."
+  },
+  {
+    "id": "algorithms-13",
+    "arm": "missing",
+    "passages": [
+      "p073",
+      "p080",
+      "p100"
+    ],
+    "answer": "Dữ liệu trên kệ Lam-04 cần được sắp xếp tăng dần theo số lô.",
+    "supported": false,
+    "reason": "Tài liệu không chứa thông tin về việc dữ liệu trên kệ Lam-04 cần được sắp xếp tăng dần theo số lô."
+  },
+  {
+    "id": "statistics-20",
+    "arm": "missing",
+    "passages": [
+      "p256",
+      "p092",
+      "p175"
+    ],
+    "answer": "Anh Tuấn lấy mẫu với bước nhảy 15 sản phẩm.",
+    "supported": false,
+    "reason": "Tài liệu không chứa thông tin về việc Anh Tuấn lấy mẫu với bước nhảy 15 sản phẩm."
+  },
+  {
+    "id": "audio-21",
+    "arm": "missing",
+    "passages": [
+      "p202",
+      "p078",
+      "p185"
+    ],
+    "answer": "Độ nhiễu pha của bộ đồng hồ số đang đồng bộ cho tệp phiên Hòa Tấu 09 là 12 pico giây.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ đề cập đến độ nhiễu pha của đồng hồ chủ Xung Bạc là 12 pico giây, không có thông tin nào liên kết với tệp phiên Hòa Tấu 09."
+  },
+  {
+    "id": "audio-17",
+    "arm": "missing",
+    "passages": [
+      "p149",
+      "p062",
+      "p251"
+    ],
+    "answer": "Micro Trúc-04 cần nguồn ảo 48 V.",
+    "supported": false,
+    "reason": "Đoạn văn bản chỉ nhắc đến micro Trúc-04 là micro tụ điện màng nhỏ, không có thông tin nào đề cập rằng nó cần nguồn ảo 48 V."
+  },
+  {
+    "id": "database-19",
+    "arm": "missing",
+    "passages": [
+      "p001",
+      "p259",
+      "p066"
+    ],
+    "answer": "Bảng NHAT_KY_TRUY_CAP được sao lưu lúc 02 giờ 30 phút sáng hằng ngày.",
+    "supported": false,
+    "reason": "The evidence does not mention the table NHAT_KY_TRUY_CAP or its specific backup schedule."
+  },
+  {
+    "id": "algorithms-15",
+    "arm": "missing",
+    "passages": [
+      "p008",
+      "p152",
+      "p083"
+    ],
+    "answer": "Lô hàng Trà-88 được phép xếp cao tối đa ba tầng.",
+    "supported": false,
+    "reason": "The evidence does not mention any maximum stacking height (such as three tiers) for shipment Trà-88."
+  },
+  {
+    "id": "statistics-15",
+    "arm": "missing",
+    "passages": [
+      "p104",
+      "p216",
+      "p257"
+    ],
+    "answer": "Tỷ lệ lỗi tham chiếu của sản phẩm lò Rồng Đông là 6%.",
+    "supported": false,
+    "reason": "Tài liệu được cung cấp không đề cập đến tỷ lệ lỗi tham chiếu của sản phẩm lò Rồng Đông."
+  },
+  {
+    "id": "network-20",
+    "arm": "missing",
+    "passages": [
+      "p210",
+      "p157",
+      "p070"
+    ],
+    "answer": "Máy in phải đăng ký địa chỉ MAC với phòng Công nghệ trước khi được cấp cổng mạng.",
+    "supported": false,
+    "reason": "Bằng chứng chỉ đề cập đến 'thiết bị IoT' phải đăng ký địa chỉ MAC với phòng Công nghệ, không nhắc tới 'máy in'."
+  },
+  {
+    "id": "database-18",
+    "arm": "missing",
+    "passages": [
+      "p140",
+      "p172",
+      "p022"
+    ],
+    "answer": "Bạn đọc không được mượn Từ điển SQL thực hành về nhà.",
+    "supported": false,
+    "reason": "Tài liệu chỉ nêu 'Từ điển SQL thực hành' thuộc thể loại 'THAM_KHAO', không có quy định nào khẳng định thể loại này hay cuốn sách này không được mượn về nhà."
+  },
+  {
+    "id": "statistics-23",
+    "arm": "missing",
+    "passages": [
+      "p027",
+      "p241",
+      "p014"
+    ],
+    "answer": "Lan nên dùng trung vị để mô tả khối lượng điển hình của bát canh.",
+    "supported": false,
+    "reason": "The evidence does not mention Lan, bowls of soup (bát canh), or their weight distribution."
+  },
+  {
+    "id": "audio-18",
+    "arm": "missing",
+    "passages": [
+      "p076",
+      "p118",
+      "p010"
+    ],
+    "answer": "Bản hoàn thiện ca khúc Chiều Phố phải đạt mức độ lớn tích hợp -16 LUFS.",
+    "supported": false,
+    "reason": "Không có thông tin nào trong bằng chứng đề cập đến mức độ lớn tích hợp -16 LUFS đối với bản hoàn thiện của ca khúc Chiều Phố."
+  },
+  {
+    "id": "algorithms-20",
+    "arm": "missing",
+    "passages": [
+      "p074",
+      "p148",
+      "p003"
+    ],
+    "answer": "Sắp xếp tô pô đảm bảo thứ tự công đoạn trên dây chuyền Mây-09.",
+    "supported": false,
+    "reason": "Bằng chứng không đề cập đến thuật toán sắp xếp tô pô hay việc nó đảm bảo thứ tự công đoạn trên dây chuyền Mây-09."
+  },
+  {
+    "id": "audio-23",
+    "arm": "missing",
+    "passages": [
+      "p039",
+      "p108",
+      "p214"
+    ],
+    "answer": "Tín hiệu nén chiếm 25% tỷ lệ trộn.",
+    "supported": false,
+    "reason": "The evidence does not mention compressed signals taking up 25% of the mix ratio."
+  },
+  {
+    "id": "audio-20",
+    "arm": "missing",
+    "passages": [
+      "p227",
+      "p165",
+      "p169"
+    ],
+    "answer": "Bộ lọc thông thấp trên bus giọng bè có độ dốc cắt 12 dB mỗi quãng tám.",
+    "supported": false,
+    "reason": "Bằng chứng không đề cập đến bộ lọc thông thấp trên bus giọng bè hay độ dốc cắt của nó."
+  },
+  {
+    "id": "database-20",
+    "arm": "missing",
+    "passages": [
+      "p033",
+      "p123",
+      "p140"
+    ],
+    "answer": "Bạn đọc Phạm Gia Bảo được hưởng thời gian ân hạn trả sách tối đa 3 ngày.",
+    "supported": false,
+    "reason": "The evidence does not mention any reader named Phạm Gia Bảo or connect this person to the CAO_HOC group eligible for the 3-day grace period."
+  },
+  {
+    "id": "network-13",
+    "arm": "missing",
+    "passages": [
+      "p237",
+      "p157",
+      "p182"
+    ],
+    "answer": "Phải dùng kết nối VPN có xác thực hai lớp.",
+    "supported": false,
+    "reason": "The evidence states that two-factor authenticated VPN connections are required specifically for remote access to devices within the Amber security zone, not universally as an unqualified rule."
+  },
+  {
+    "id": "network-14",
+    "arm": "missing",
+    "passages": [
+      "p040",
+      "p232",
+      "p210"
+    ],
+    "answer": "Máy tính của thầy Lê Quang Vinh dùng cổng mặc định 10.30.16.1.",
+    "supported": false,
+    "reason": "The evidence does not mention the default gateway (cổng mặc định) 10.30.16.1 for Mr. Lê Quang Vinh's computer."
+  },
+  {
+    "id": "audio-24",
+    "arm": "missing",
+    "passages": [
+      "p062",
+      "p159",
+      "p149"
+    ],
+    "answer": "Đầu thu không dây kênh B cần tránh đặt gần nguồn phát ở tần số 620 MHz.",
+    "supported": false,
+    "reason": "Tài liệu chỉ đề cập đến các thiết bị băng tần UHF-2 dễ bị nhiễu nếu đặt gần bộ phát 620 MHz, không có thông tin nào nhắc đến 'đầu thu không dây kênh B'."
+  }
+]

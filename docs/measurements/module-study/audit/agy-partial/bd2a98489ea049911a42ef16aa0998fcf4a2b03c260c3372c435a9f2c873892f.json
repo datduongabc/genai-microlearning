@@ -1,0 +1,196 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp chính xác định nghĩa tính kế thừa trong nguồn 3."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp lợi ích tái sử dụng mã trong nguồn 3."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp lợi ích khả năng mở rộng trong nguồn 3."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp lợi ích tổ chức theo phân cấp trong nguồn 3."
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "source": 7,
+      "reason": "Sai ở cụm 'Các lợi ích cốt lõi'; nguồn 7 nêu đây là cơ chế hoạt động, không phải lợi ích ở nguồn 3."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 7,
+      "reason": "Khớp quy tắc truy cập thành phần public và protected trong nguồn 7."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 7,
+      "reason": "Khớp quy tắc truy cập thành phần private qua getter/setter trong nguồn 7."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp định nghĩa lớp cơ sở trong nguồn 4."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp định nghĩa lớp dẫn xuất trong nguồn 4."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp vai trò lớp dẫn xuất và mối quan hệ 'is-a' trong nguồn 4."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp ví dụ Animal và Dog trong nguồn 4."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa đơn kế thừa trong nguồn 5."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa đa kế thừa và ghi chú C++/Java trong nguồn 5."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa kế thừa đa tầng trong nguồn 5."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa kế thừa phân cấp trong nguồn 5."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa kế thừa hỗn hợp trong nguồn 5."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa phương thức ghi đè trong nguồn 5."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp yêu cầu tên, kiểu trả về và tham số của ghi đè trong nguồn 5."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp trình tự gọi constructor từ lớp cơ sở đến lớp dẫn xuất trong nguồn 5."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp trình tự gọi destructor từ lớp dẫn xuất đến lớp cơ sở trong nguồn 5."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Suy luận hợp lệ từ ngữ cảnh ví dụ và khái niệm, lợi ích ở nguồn 3."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 3,
+      "reason": "Suy luận hợp lệ từ ngữ cảnh ví dụ, lợi ích ở nguồn 3 và cơ chế ở nguồn 7."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 4,
+      "reason": "Suy luận hợp lệ từ ngữ cảnh ví dụ và mối quan hệ 'is-a' ở nguồn 4."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 4,
+      "reason": "Suy luận hợp lệ từ ngữ cảnh ví dụ và vai trò lớp dẫn xuất ở nguồn 4."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 3,
+      "reason": "Đáp án chọn đúng phát biểu khớp khái niệm và lợi ích trong nguồn 3."
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với đáp án chọn và lập luận đúng theo nguồn 3."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 4,
+      "reason": "Đáp án chọn đúng phát biểu về lớp dẫn xuất và quan hệ 'is-a' ở nguồn 4."
+    },
+    {
+      "id": 28,
+      "ok": true,
+      "source": 4,
+      "reason": "Giải thích nhất quán với đáp án chọn và phân tích đúng các phương án theo nguồn 4."
+    },
+    {
+      "id": 29,
+      "ok": true,
+      "source": 5,
+      "reason": "Đáp án chọn đúng định nghĩa kế thừa đa tầng trong nguồn 5."
+    },
+    {
+      "id": 30,
+      "ok": true,
+      "source": 5,
+      "reason": "Giải thích nhất quán với đáp án chọn và phân loại đúng các loại kế thừa ở nguồn 5."
+    },
+    {
+      "id": 31,
+      "ok": true,
+      "source": 3,
+      "reason": "Đáp án chọn đúng phát biểu về bản chất và lợi ích kế thừa trong nguồn 3."
+    },
+    {
+      "id": 32,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với đáp án chọn và bác bỏ đúng các phương án sai theo nguồn 3."
+    }
+  ]
+}

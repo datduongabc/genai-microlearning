@@ -1,0 +1,166 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp định nghĩa lân cận của một điểm trong nguồn 3 với ký hiệu tương đương."
+    },
+    {
+      "id": 2,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn chỉ định nghĩa lân cận, không đề cập hay định nghĩa khái niệm lân cận thủng."
+    },
+    {
+      "id": 3,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn 3 định nghĩa điểm giới hạn qua dãy số, không nhắc điểm tụ hay lân cận thủng."
+    },
+    {
+      "id": 4,
+      "ok": false,
+      "source": 4,
+      "reason": "Nguồn không nhắc tên Heine và phát biểu thiếu điều kiện dãy x_n thuộc tập xác định."
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "source": 4,
+      "reason": "Nguồn không nêu nhận xét về ý nghĩa hay việc giới hạn dãy số đã học."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp điều kiện dãy x_n thuộc tập xác định và hội tụ về điểm giới hạn trong nguồn 4."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 9,
+      "reason": "Khớp định lý tính chất đại số của giới hạn tổng, hiệu, tích, thương trong nguồn 9."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 7,
+      "reason": "Khớp định nghĩa giới hạn bên trái khi x tiến tới a với x < a trong nguồn 7."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 7,
+      "reason": "Khớp định nghĩa giới hạn bên phải khi x tiến tới a với x > a trong nguồn 7."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 8,
+      "reason": "Khớp định lý liên hệ giữa giới hạn hàm số và hai giới hạn một phía trong nguồn 8."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 13,
+      "reason": "Khớp định nghĩa hàm vô cùng bé có giới hạn bằng 0 trong nguồn 13."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 27,
+      "reason": "Khớp định nghĩa hàm vô cùng lớn có giới hạn tiến tới vô cùng trong nguồn 27."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 16,
+      "reason": "Khớp định nghĩa hai vô cùng bé tương đương khi giới hạn thương bằng 1 trong nguồn 16."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 16,
+      "reason": "Khớp nguyên lý thay thế vô cùng bé và vô cùng lớn tương đương để tính giới hạn."
+    },
+    {
+      "id": 15,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không có khái niệm lân cận thủng, điểm tụ và bối cảnh chưa đủ chứng minh điểm giới hạn."
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không đề cập hay định nghĩa khái niệm lân cận thủng."
+    },
+    {
+      "id": 17,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không có lân cận thủng và điểm giới hạn không phản ánh tính liên tục."
+    },
+    {
+      "id": 18,
+      "ok": false,
+      "source": 4,
+      "reason": "Bối cảnh chỉ xét một dãy, trái với yêu cầu mọi dãy trong nguồn 4 và nguồn không nhắc Heine."
+    },
+    {
+      "id": 19,
+      "ok": false,
+      "source": 4,
+      "reason": "Chỉ xét một dãy không đủ theo định nghĩa nguồn 4 và nguồn không nhắc 'đã học'."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 3,
+      "reason": "Số 2 là điểm giới hạn của (0, 2) theo định nghĩa điểm giới hạn trong nguồn 3."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với đáp án chọn và lập luận loại trừ các phương án sai hợp lý."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp đầy đủ điều kiện mọi dãy x_n thuộc tập xác định, khác x0, hội tụ về x0 trong nguồn 4."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 4,
+      "reason": "Giải thích khớp nguồn 4, nhất quán đáp án và chỉ rõ lỗi sai của các phương án khác."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 8,
+      "reason": "Giới hạn trái và phải cùng bằng 5 nên giới hạn bằng 5 theo định lý nguồn 8."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 8,
+      "reason": "Giải thích nhất quán với đáp án 5, đúng định lý nguồn 8 và phân biệt với tính liên tục."
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "source": 3,
+      "reason": "Số 3 là điểm giới hạn của (1, 3) dù không thuộc tập hợp, suy ra từ nguồn 3."
+    },
+    {
+      "id": 27,
+      "ok": false,
+      "source": 3,
+      "reason": "Lập luận nhầm điều kiện x_n khác x0 của điểm giới hạn sang định nghĩa Heine (không có trong nguồn)."
+    }
+  ]
+}

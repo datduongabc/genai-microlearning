@@ -1,0 +1,106 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn 4 nêu CLI cho phép nhập lệnh trực tiếp để thực thi, phù hợp với tương tác bằng câu lệnh văn bản."
+    },
+    {
+      "id": 2,
+      "ok": false,
+      "source": 7,
+      "reason": "Nguồn 7 chỉ nêu giao diện desktop và biểu tượng, không đề cập GUI cung cấp cửa sổ và menu."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn 7 nêu giao diện màn hình cảm ứng thực hiện thao tác và lựa chọn dựa trên cử chỉ."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 2,
+      "reason": "Nguồn 2 nêu quản lý hệ thống tệp gồm đọc, ghi, tạo, xóa, tìm kiếm tệp/thư mục và quản lý quyền."
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "source": 1,
+      "reason": "Nguồn 1 chỉ nêu I/O liên quan tệp hoặc thiết bị, không nêu điều khiển ngoại vi hay truyền dữ liệu bộ nhớ-phần cứng."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 nêu phân bổ tài nguyên chia sẻ chu kỳ CPU, bộ nhớ chính cho nhiều công việc chạy đồng thời."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 nêu bảo vệ kiểm soát mọi truy cập tài nguyên và bảo mật chống truy cập không hợp lệ từ bên ngoài."
+    },
+    {
+      "id": 8,
+      "ok": false,
+      "source": 7,
+      "reason": "Nguồn 7 không đề cập GUI cung cấp cửa sổ và menu, chỉ nêu biểu tượng và giao diện desktop."
+    },
+    {
+      "id": 9,
+      "ok": false,
+      "source": 1,
+      "reason": "Nguồn 1 không nêu thao tác I/O điều khiển thiết bị ngoại vi hay truyền dữ liệu giữa bộ nhớ và phần cứng."
+    },
+    {
+      "id": 10,
+      "ok": false,
+      "source": 7,
+      "reason": "Đáp án nêu GUI cung cấp cửa sổ và menu, nhưng nguồn 7 không đề cập hai thành phần này."
+    },
+    {
+      "id": 11,
+      "ok": false,
+      "source": 7,
+      "reason": "Giải thích khẳng định cửa sổ và menu khớp định nghĩa bài học, nhưng nguồn 7 không đề cập chúng."
+    },
+    {
+      "id": 12,
+      "ok": false,
+      "source": 1,
+      "reason": "Nguồn 1 chỉ nêu I/O liên quan tệp hoặc thiết bị, không đủ căn cứ về truyền dữ liệu bộ nhớ-phần cứng."
+    },
+    {
+      "id": 13,
+      "ok": false,
+      "source": 1,
+      "reason": "Giải thích nêu I/O điều khiển thiết bị ngoại vi và truyền dữ liệu bộ nhớ-phần cứng, không có trong nguồn 1."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 xác nhận bảo vệ/bảo mật kiểm soát truy cập, chống xâm nhập và phân bổ tài nguyên chia sẻ CPU."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với đáp án và nguồn 3 về vai trò phân bổ tài nguyên, bảo vệ và bảo mật."
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "source": 1,
+      "reason": "Nguồn 1 không nêu thao tác nhập/xuất điều khiển thiết bị ngoại vi hay truyền dữ liệu giữa bộ nhớ và phần cứng."
+    },
+    {
+      "id": 17,
+      "ok": false,
+      "source": 1,
+      "reason": "Giải thích nêu định nghĩa I/O điều khiển ngoại vi và truyền dữ liệu bộ nhớ-phần cứng, không có trong nguồn 1."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "passages": {
+    "a": "Lớp BaoCao kế thừa trực tiếp lớp TaiLieu và không định nghĩa lại phương thức in.",
+    "b": "Phương thức in của TaiLieu trả về chuỗi PDF.",
+    "c": "Lớp HoaDon kế thừa TaiLieu nhưng ghi đè phương thức in để trả về chuỗi XML.",
+    "d": "Cảm biến A đo được 4 volt tại thời điểm lấy mẫu.",
+    "e": "Bộ chuyển đổi tính nhiệt độ theo độ C từ điện áp U tính bằng volt theo công thức T = 5U + 2.",
+    "f": "Trạm ghi cảnh báo nếu nhiệt độ vượt quá 21 độ C.",
+    "g": "Cảm biến B đo được 3 volt tại thời điểm lấy mẫu.",
+    "h": "Mỗi trang bộ nhớ của máy M chứa 4096 byte.",
+    "i": "Tiến trình P chiếm đúng 3 trang trên máy M.",
+    "j": "Tiến trình Q chiếm đúng 2 trang trên máy M."
+  },
+  "questions": [
+    {"id":"q1","query":"Gọi in trên BaoCao thu được chuỗi nào?","required":["a","b"],"answer":"PDF"},
+    {"id":"q2","query":"HoaDon trả về định dạng gì khi gọi in?","required":["c"],"answer":"XML"},
+    {"id":"q3","query":"Nhiệt độ từ cảm biến A là bao nhiêu độ C?","required":["d","e"],"answer":"22"},
+    {"id":"q4","query":"Trạm có ghi cảnh báo với số đo cảm biến B không?","required":["g","e","f"],"answer":"Không, 17 <= 21"},
+    {"id":"q5","query":"Trạm có ghi cảnh báo với số đo cảm biến A không?","required":["d","e","f"],"answer":"Có, 22 > 21"},
+    {"id":"q6","query":"Tiến trình P chiếm bao nhiêu byte?","required":["h","i"],"answer":"12288"},
+    {"id":"q7","query":"P và Q chiếm tổng cộng bao nhiêu byte trên máy M?","required":["h","i","j"],"answer":"20480"},
+    {"id":"q8","query":"Kích thước trang bộ nhớ trên máy M bằng bao nhiêu byte?","required":["h"],"answer":"4096"}
+  ]
+}

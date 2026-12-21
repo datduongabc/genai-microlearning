@@ -1,0 +1,166 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn định nghĩa lân cận của a là (a−ε, a+ε), khớp với khoảng (x0−r, x0+r)."
+    },
+    {
+      "id": 2,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn chỉ định nghĩa lân cận, không định nghĩa lân cận thủng; không đủ bằng chứng."
+    },
+    {
+      "id": 3,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn nêu điểm giới hạn qua dãy trong X\\a hội tụ về a, không dùng lân cận thủng."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp định nghĩa: mọi dãy x_n ⊂ X\\a hội tụ về a thì f(x_n) → A."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 4,
+      "reason": "Định nghĩa biểu diễn giới hạn hàm số qua giới hạn của dãy f(x_n); suy luận hợp lệ."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn yêu cầu dãy x_n ⊂ X\\a và hội tụ về a."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 9,
+      "reason": "Định lý nêu giới hạn của tổng, hiệu, tích, thương (khi B≠0)."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 7,
+      "reason": "Giới hạn trái xét x thuộc X_a^-, tức x<a."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 7,
+      "reason": "Giới hạn phải xét x thuộc X_a^+, tức x>a."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 8,
+      "reason": "Định lý: lim f = A tương đương với cả hai giới hạn một phía đều bằng A."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 13,
+      "reason": "VCB khi x→a là hàm có lim α(x) = 0."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 27,
+      "reason": "VCL được định nghĩa bởi lim |f(x)| = +∞, tương đương nội dung khẳng định."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 16,
+      "reason": "Hai VCB tương đương khi lim α/β = 1."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 16,
+      "reason": "Nguồn nêu nguyên lý thay VCB tương đương trong giới hạn thương; ví dụ VCL ở nguồn 30."
+    },
+    {
+      "id": 15,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không định nghĩa lân cận thủng; định nghĩa điểm giới hạn của nguồn dùng dãy."
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "source": 3,
+      "reason": "Khái niệm lân cận thủng (10−r,10+r)\\{10} không có trong nguồn."
+    },
+    {
+      "id": 17,
+      "ok": false,
+      "source": 3,
+      "reason": "Điểm giới hạn không phản ánh 'tính liên tục của hiện tượng'; mệnh đề này không có cơ sở."
+    },
+    {
+      "id": 18,
+      "ok": false,
+      "source": 4,
+      "reason": "Định nghĩa Heine yêu cầu mọi dãy, còn kỹ sư chỉ xét một dãy x_n."
+    },
+    {
+      "id": 19,
+      "ok": false,
+      "source": 4,
+      "reason": "Một dãy duy nhất không đảm bảo điều kiện 'với mọi dãy' của định nghĩa."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 3,
+      "reason": "Dãy 2−1/n thuộc S\\{2} và hội tụ về 2, nên 2 là điểm giới hạn của S."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Lập luận nhất quán: điểm giới hạn không cần thuộc S; các phương án sai được bác đúng."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp định nghĩa: mọi dãy thuộc X\\a hội tụ về a thì f(x_n) → A."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 4,
+      "reason": "Lập luận đúng: x_n≠x0, cần 'mọi' dãy, và dãy phải thuộc tập xác định."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 8,
+      "reason": "Hai giới hạn một phía đều bằng 5 nên giới hạn bằng 5 theo định lý."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 8,
+      "reason": "Lập luận đúng: f(2) không ảnh hưởng giới hạn; giới hạn tồn tại không đồng nghĩa với liên tục."
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "source": 3,
+      "reason": "Dãy 3−1/n thuộc (1,3) và hội tụ về 3, nên 3 là điểm giới hạn dù 3∉S."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với đáp án; các phương án sai được bác hợp lý."
+    }
+  ]
+}

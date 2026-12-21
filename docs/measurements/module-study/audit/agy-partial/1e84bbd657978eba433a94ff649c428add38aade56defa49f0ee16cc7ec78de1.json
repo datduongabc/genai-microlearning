@@ -1,0 +1,142 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 nêu cách mạng công nghiệp hoàn thành ở Anh đầu thế kỷ 19, tiếp đến Pháp, Đức."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 nêu PTSX TBCN thay đổi về quy mô sản xuất, năng suất lao động, kỹ năng quản lý và KTTT."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 nêu trực tiếp phong trào đấu tranh của giai cấp công nhân chống giai cấp tư sản ngày càng nhiều."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 nêu giai cấp vô sản bị bóc lột nặng nề và mâu thuẫn với giai cấp tư sản ngày càng gay gắt."
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "source": 4,
+      "reason": "Sai tên địa danh: nguồn 4 ghi khởi nghĩa công nhân dệt Lion (Li-ông), không phải Lu-ông."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 6,
+      "reason": "Nguồn 5, 6 nêu đủ học thuyết tế bào, tiến hóa của Charles Darwin (1809-1882) và bảo toàn năng lượng."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn 7 và 8 nêu đủ ba tiền đề tư tưởng lý luận cùng các đại biểu tiêu biểu."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 10,
+      "reason": "Nguồn 10 nêu giá trị lịch sử gồm tinh thần nhân đạo cao cả và phê phán quân chủ chuyên chế, tư bản chủ nghĩa."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 10,
+      "reason": "Nguồn 10 nêu rõ việc chuẩn bị tiền đề lý luận cho kế thừa, phát triển tư tưởng XHCN lên trình độ mới."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 10,
+      "reason": "Nguồn 10 nêu trực tiếp giá trị thức tỉnh phong trào công nhân và người lao động."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 11,
+      "reason": "Nguồn 11 nêu đúng hai hạn chế: đi theo con đường ôn hòa và không phát hiện ra lực lượng xã hội tiên phong."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 3,
+      "reason": "Bối cảnh khớp trực tiếp với điều kiện kinh tế - xã hội và nền đại công nghiệp ở nguồn 3, 4."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 nêu đầy đủ sự thay đổi PTSX TBCN, bóc lột nặng nề, mâu thuẫn gay gắt và phong trào đấu tranh."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 5,
+      "reason": "Bối cảnh phản ánh đúng các tiền đề khoa học tự nhiên và tư tưởng lý luận nêu tại nguồn 5, 6, 7, 8."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn 5, 10, 11 xác nhận đây là tiền đề để Mác và Ăngghen kế thừa, phát triển CNXHKH."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 3,
+      "reason": "Đáp án chọn khớp trực tiếp nội dung về nền đại công nghiệp và mâu thuẫn giai cấp trong nguồn 3."
+    },
+    {
+      "id": 17,
+      "ok": false,
+      "source": 3,
+      "reason": "Đánh số phương án sai: gọi các phương án nhiễu 2, 3, 4 là 1, 2, 3, mâu thuẫn đáp án chọn."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn 7 và 8 nêu đúng ba thành phần của tiền đề tư tưởng lý luận."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 7,
+      "reason": "Giải thích nhất quán với đáp án và loại trừ chính xác A, C, D theo nguồn 5, 6, 7, 8, 18."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 10,
+      "reason": "Đáp án chọn phản ánh chính xác giá trị lịch sử của CNXH không tưởng - phê phán trong nguồn 10."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 10,
+      "reason": "Giải thích nhất quán với đáp án thứ hai và lập luận đúng các phương án sai theo nguồn 10, 11."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 3,
+      "reason": "Đáp án chọn diễn giải đúng quan hệ giữa đại công nghiệp, mâu thuẫn giai cấp và phong trào đấu tranh ở nguồn 3."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với đáp án chọn và loại trừ đúng ba phương án còn lại theo nguồn 3."
+    }
+  ]
+}

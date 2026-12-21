@@ -1,0 +1,142 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn ghi cách mạng công nghiệp hoàn thành ở Anh đầu thế kỷ 19, kèm Pháp, Đức và nền đại công nghiệp."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn ghi phương thức sản xuất tư bản chủ nghĩa thay đổi về quy mô, năng suất lao động, quản lý và KTTT."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn ghi phong trào đấu tranh của công nhân chống giai cấp tư sản ngày càng nhiều."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn ghi giai cấp vô sản bị bóc lột nặng nề và mâu thuẫn với giai cấp tư sản ngày càng gay gắt."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn liệt kê khởi nghĩa công nhân dệt Lyon 1831, phong trào Hiến chương Anh và công nhân dệt Sơ-lê-din."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 6,
+      "reason": "Nguồn 5 và 6 nêu học thuyết tế bào, học thuyết tiến hóa của Darwin và định luật bảo toàn năng lượng."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn 7 và 8 nêu triết học cổ điển Đức, kinh tế chính trị Anh và chủ nghĩa xã hội không tưởng Pháp, Anh."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 10,
+      "reason": "Phần giá trị lịch sử nêu tinh thần nhân đạo và sự phê phán chế độ quân chủ chuyên chế, chế độ tư bản."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 10,
+      "reason": "Nguồn nêu nó chuẩn bị tiền đề lý luận (luận điểm, khái niệm) để phát triển lên trình độ mới."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 10,
+      "reason": "Nguồn nêu nó thức tỉnh phong trào công nhân và người lao động."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 11,
+      "reason": "Phần hạn chế nêu đúng xu hướng ôn hòa và việc không phát hiện ra lực lượng xã hội tiên phong."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 3,
+      "reason": "Bối cảnh khớp với các yếu tố kinh tế - xã hội và nền đại công nghiệp trong nguồn."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 3,
+      "reason": "Chuỗi thay đổi phương thức sản xuất, bóc lột, mâu thuẫn, đấu tranh phù hợp với các yếu tố nguồn liệt kê."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 7,
+      "reason": "Bối cảnh khớp với các tiền đề khoa học tự nhiên và tư tưởng lý luận ở nguồn 5-8."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 10,
+      "reason": "Các tiền đề này giúp Mác và Ăngghen kế thừa, phát triển tư tưởng xã hội chủ nghĩa lên trình độ mới."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 3,
+      "reason": "Phương án chọn khớp với nguồn: phương thức sản xuất thay đổi, mâu thuẫn giai cấp ngày càng gay gắt."
+    },
+    {
+      "id": 17,
+      "ok": false,
+      "source": 3,
+      "reason": "Đánh số mâu thuẫn: đáp án chọn là phương án 1 nhưng lời giải lại gọi \"Phương án 1 sai\" cho nội dung khác."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 7,
+      "reason": "Ba tiền đề tư tưởng lý luận khớp với nguồn 7 và 8."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 7,
+      "reason": "Lời giải đúng: học thuyết tế bào thuộc khoa học tự nhiên, NEP thuộc giai đoạn sau, phương án D lẫn lộn."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 10,
+      "reason": "Nguồn nêu giá trị chuẩn bị tiền đề lý luận và thức tỉnh phong trào công nhân."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 10,
+      "reason": "Lời giải nhất quán với giá trị lịch sử và hạn chế ở nguồn 10 và 11."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 3,
+      "reason": "Phương án chọn phù hợp mối liên hệ giữa đại công nghiệp, mâu thuẫn giai cấp và phong trào đấu tranh."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 3,
+      "reason": "Lời giải nhất quán với nguồn và bác bỏ đúng các phương án còn lại."
+    }
+  ]
+}

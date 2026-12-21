@@ -180,3 +180,22 @@ export async function chatEditModule(moduleId: string, message: string, sessionI
   )
   return data
 }
+
+export interface EvidenceReview {
+  complete: boolean
+  source_count: number
+  items: {
+    name: string
+    text: string
+    context: string
+    reason: string
+    ok: boolean
+    source: { label: string; number: number; text: string } | null
+  }[]
+}
+
+export async function reviewModule(module: ModuleDetail) {
+  const versions = Object.fromEntries(module.components.map(c => [c.id, c.version]))
+  const { data } = await api.post<EvidenceReview>(`/modules/${module.id}/review`, versions)
+  return data
+}

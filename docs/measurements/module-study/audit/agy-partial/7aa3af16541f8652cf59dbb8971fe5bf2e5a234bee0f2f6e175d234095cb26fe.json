@@ -1,0 +1,136 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp chính xác định nghĩa dãy số là ánh xạ từ ℕ lên ℝ trong nguồn 2."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp với ký hiệu dãy số (x_n) được nêu trong nguồn 2."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp với tên gọi phần tử tổng quát thứ n của x_n trong nguồn 2."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp chính xác ví dụ dãy x_n = 1/n và các số hạng trong nguồn 3."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp với phương pháp thứ nhất biểu diễn dãy bằng đồ thị điểm (n, x_n) trong nguồn 3."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp với phương pháp thứ hai biểu diễn dãy bằng các điểm trên trục Ox trong nguồn 4."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp chính xác định nghĩa dãy tăng và dãy giảm trong nguồn 4."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 9,
+      "reason": "Khớp chính xác định nghĩa dãy bị chặn trên và cận trên M trong nguồn 9."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 9,
+      "reason": "Khớp chính xác định nghĩa dãy bị chặn dưới và cận dưới m trong nguồn 9."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 10,
+      "reason": "Khớp chính xác định nghĩa dãy bị chặn (vừa chặn trên vừa chặn dưới) trong nguồn 10."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 10,
+      "reason": "Khớp chính xác định nghĩa dãy không bị chặn trên và không bị chặn dưới trong nguồn 10."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 2,
+      "reason": "Vận dụng đúng định nghĩa ánh xạ f: ℕ → ℝ và phần tử tổng quát x_n vào bối cảnh."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 10,
+      "reason": "Bối cảnh thỏa mãn 0 < x_n ≤ 4, minh họa đúng tính bị chặn như ví dụ ở nguồn 10."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 10,
+      "reason": "Khớp định nghĩa tính bị chặn và ví dụ x_n = (1 + 1/n)^(n+1) bị chặn bởi 0 và 4."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 2,
+      "reason": "Đáp án xác định đúng miền xác định là ℕ và tập đích là ℝ theo nguồn 2."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 2,
+      "reason": "Lập luận đúng định nghĩa ánh xạ f: ℕ → ℝ và phân tích chính xác các phương án sai."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 3,
+      "reason": "Đáp án phân biệt đúng phương pháp đồ thị điểm (n, x_n) và biểu diễn trên trục Ox."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích đúng hai phương pháp biểu diễn hình học theo nguồn 3, 4 và khớp đáp án chọn."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 4,
+      "reason": "Đáp án nêu chính xác điều kiện dãy tăng, dãy giảm và dãy bị chặn theo nguồn 4, 10."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 10,
+      "reason": "Giải thích đúng định nghĩa tăng, giảm, bị chặn và chỉ ra chính xác lỗi của các phương án khác."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 2,
+      "reason": "Đáp án xác định đúng tập nguồn là số tự nhiên và tập đích là số thực theo nguồn 2."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 2,
+      "reason": "Lập luận khớp định nghĩa ánh xạ trong nguồn 2 và phân tích chính xác các phương án sai."
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Định nghĩa khớp với nguồn: tạo lớp dẫn xuất từ lớp cơ sở để tái sử dụng và mở rộng."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu Code Reusability giúp mã hiệu quả và dễ bảo trì hơn."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu Extensibility: thêm tính năng mới mà không ảnh hưởng mã hiện có."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu Hierarchical Organization phản ánh quan hệ thế giới thực."
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "source": 7,
+      "reason": "Nguồn có nói lớp con kế thừa mọi thành phần nhưng không liệt kê điều này là lợi ích cốt lõi."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn: thành phần public và protected truy cập trực tiếp được trong lớp con."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn: thành phần private được kế thừa, truy cập qua getter/setter public hoặc protected của lớp cha."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp định nghĩa lớp cơ sở trong nguồn."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp định nghĩa lớp dẫn xuất trong nguồn."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn: lớp dẫn xuất có thể dùng, ghi đè, thêm thành phần, tạo quan hệ is-a."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn có ví dụ Animal là lớp cơ sở, Dog is-a Animal."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa đơn kế thừa."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa đa kế thừa, C++ hỗ trợ còn Java không."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa kế thừa đa tầng tạo chuỗi."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa kế thừa phân cấp."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa kế thừa hỗn hợp."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn: lớp dẫn xuất ghi đè phương thức lớp cơ sở để cung cấp chức năng cụ thể."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn: cùng tên, kiểu trả về và tham số."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn: constructor lớp cơ sở gọi trước, rồi đến lớp dẫn xuất."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn: destructor lớp dẫn xuất gọi trước, rồi đến lớp cơ sở."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Bối cảnh tái sử dụng logic và bổ sung thuộc tính, phù hợp lợi ích tái sử dụng và mở rộng."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 3,
+      "reason": "Phù hợp lợi ích tái sử dụng, dễ bảo trì, mở rộng không ảnh hưởng mã cũ; kế thừa mọi thành phần (S7)."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 4,
+      "reason": "TaiLieu là lớp cơ sở, Sach dùng và bổ sung thành phần, quan hệ is-a đúng nguồn."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 4,
+      "reason": "Lớp dẫn xuất dùng thành phần lớp cơ sở và thêm thành phần riêng, đúng nguồn."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 3,
+      "reason": "Phương án chọn khớp định nghĩa và lợi ích tái sử dụng, mở rộng."
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán, loại trừ các phương án sai hợp lý theo nguồn."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 4,
+      "reason": "Lớp dẫn xuất kế thừa, bổ sung thành phần riêng, quan hệ is-a đúng nguồn."
+    },
+    {
+      "id": 28,
+      "ok": true,
+      "source": 4,
+      "reason": "Giải thích đúng vai trò lớp cơ sở và dẫn xuất, loại trừ hợp lý."
+    },
+    {
+      "id": 29,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa kế thừa đa tầng: kế thừa từ lớp dẫn xuất, tạo chuỗi."
+    },
+    {
+      "id": 30,
+      "ok": true,
+      "source": 5,
+      "reason": "Giải thích đúng, phân loại chính xác các phương án sai: đa kế thừa, đơn kế thừa, phân cấp."
+    },
+    {
+      "id": 31,
+      "ok": true,
+      "source": 3,
+      "reason": "Phương án chọn khớp định nghĩa và lợi ích của kế thừa."
+    },
+    {
+      "id": 32,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với nguồn, bác bỏ các phương án sai hợp lý."
+    }
+  ]
+}

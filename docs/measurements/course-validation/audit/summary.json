@@ -1,0 +1,128 @@
+{
+  "questions": {
+    "exact": 50,
+    "disjoint": 8,
+    "partial": 10
+  },
+  "flagged_contexts": {
+    "full": {
+      "same_evidence": 21,
+      "split": 1,
+      "different_evidence": 1
+    },
+    "missing": {
+      "neither": 12,
+      "split": 7,
+      "same_evidence": 27,
+      "different_evidence": 2
+    }
+  },
+  "exact": {
+    "one_passage_sufficient": 24,
+    "same_as_original_only": 19,
+    "has_alternatives": 13
+  },
+  "sensitivity_at_5": {
+    "bm25": {
+      "original": 98,
+      "additional": [
+        "git-novice/q03",
+        "git-novice/q11",
+        "git-novice/q17",
+        "git-novice/q19",
+        "git-novice/q23",
+        "sql-novice-survey/q19",
+        "sql-novice-survey/q30",
+        "python-novice-inflammation/q03",
+        "python-novice-inflammation/q15",
+        "python-novice-inflammation/q29",
+        "r-novice-inflammation/q06",
+        "r-novice-inflammation/q10",
+        "r-novice-inflammation/q16"
+      ],
+      "expanded": 111
+    },
+    "dense": {
+      "original": 149,
+      "additional": [
+        "git-novice/q11",
+        "git-novice/q18",
+        "sql-novice-survey/q10",
+        "sql-novice-survey/q19",
+        "sql-novice-survey/q23",
+        "sql-novice-survey/q30",
+        "r-novice-inflammation/q10",
+        "r-novice-inflammation/q16"
+      ],
+      "expanded": 157
+    },
+    "hybrid": {
+      "original": 139,
+      "additional": [
+        "git-novice/q11",
+        "git-novice/q19",
+        "sql-novice-survey/q02",
+        "sql-novice-survey/q19",
+        "sql-novice-survey/q22",
+        "sql-novice-survey/q30",
+        "python-novice-inflammation/q29",
+        "r-novice-inflammation/q10",
+        "r-novice-inflammation/q16"
+      ],
+      "expanded": 148
+    },
+    "weighted_4_1": {
+      "original": 146,
+      "additional": [
+        "git-novice/q11",
+        "sql-novice-survey/q02",
+        "sql-novice-survey/q19",
+        "sql-novice-survey/q22",
+        "sql-novice-survey/q23",
+        "python-novice-inflammation/q29",
+        "r-novice-inflammation/q10",
+        "r-novice-inflammation/q16"
+      ],
+      "expanded": 154
+    },
+    "conditional_4_1": {
+      "original": 141,
+      "additional": [
+        "git-novice/q11",
+        "sql-novice-survey/q02",
+        "sql-novice-survey/q19",
+        "sql-novice-survey/q22",
+        "sql-novice-survey/q23",
+        "python-novice-inflammation/q29",
+        "r-novice-inflammation/q10",
+        "r-novice-inflammation/q16"
+      ],
+      "expanded": 149
+    },
+    "jev": {
+      "original": 153,
+      "additional": [
+        "git-novice/q11",
+        "sql-novice-survey/q02",
+        "sql-novice-survey/q19",
+        "python-novice-inflammation/q03",
+        "python-novice-inflammation/q15",
+        "python-novice-inflammation/q29"
+      ],
+      "expanded": 159
+    },
+    "interleave": {
+      "original": 161,
+      "additional": [
+        "shell-novice/q14",
+        "git-novice/q11",
+        "git-novice/q18",
+        "sql-novice-survey/q02",
+        "sql-novice-survey/q19",
+        "sql-novice-survey/q22",
+        "python-novice-inflammation/q15"
+      ],
+      "expanded": 168
+    }
+  }
+}

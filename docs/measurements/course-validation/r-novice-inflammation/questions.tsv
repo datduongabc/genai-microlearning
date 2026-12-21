@@ -1,0 +1,41 @@
+evidence	query	answer
+01-84 01-103	Khi đọc inflammation-01.csv, tên cột tự sinh khác nhau thế nào giữa header = FALSE và để header mặc định?	header = FALSE cho V1 đến V40; mặc định header = TRUE lấy dòng đầu làm tên, như X0, X0.1, X1.
+01-127 02-557	Để đọc commadec.txt, cần đổi hai đối số nào của read.csv so với giá trị mặc định?	Đổi sep từ "," thành ";" và dec từ "." thành ","; hoặc dùng read.csv2.
+01-220 01-244	Nếu weight_kg là 57.5, gán weight_lb <- 2.2 * weight_kg rồi đổi weight_kg thành 100, weight_lb bằng bao nhiêu?	Vẫn là 126.5, vì R chỉ lưu giá trị, không tự cập nhật như bảng tính.
+01-454 01-502	Why might mean(dat[1, ]) fail, and which built-in function efficiently computes every patient's row mean?	It returns NA with a warning without as.numeric; rowMeans computes row-wise means efficiently.
+01-478 01-502	Hàm summary tính những thống kê nào cho mỗi cột, và lệnh nào tính viêm trung bình cho từng ngày?	Min, tứ phân vị thứ nhất, trung vị, trung bình, tứ phân vị thứ ba, max; dùng apply(dat, 2, mean).
+01-372 01-540	dat[5, ] chọn những gì, và animal[-1] trả về kết quả nào?	dat[5, ] chọn mọi cột của hàng 5; animal[-1] bỏ phần tử đầu, còn "o" "n" "k" "e" "y".
+01-320 01-572	dat[30, 20] lấy giá trị ở vị trí nào, và lệnh nào tìm viêm tối đa của bệnh nhân 5 từ ngày 3 đến 7?	Hàng 30, cột 20; dùng max(dat[5, 3:7]).
+01-652 01-665	What patterns in the average, maximum, and minimum daily inflammation plots made the data look suspicious?	Average rose and fell roughly linearly, maximum rose and fell perfectly smoothly, minimum looked like a step function.
+03-171 01-597	seq(3) trả về gì, và seq(2, 60, 2) dùng để chọn những bệnh nhân nào trong bài sửa dữ liệu?	seq(3) trả về 1 2 3; seq(2, 60, 2) chọn các bệnh nhân số chẵn 2, 4, ..., 60.
+02-37 02-79	Dựa trên công thức của hai hàm thành phần, fahrenheit_to_kelvin(32.0) trả về bao nhiêu?	273.15, vì 32°F đổi ra 0°C, rồi cộng 273.15 để ra Kelvin.
+02-199 02-527	Theo quy tắc khớp đối số của R, vì sao mySum(input_1 = 1, 3) cho kết quả 4?	input_1 khớp theo tên và nhận 1, sau đó 3 khớp theo vị trí vào input_2; 1 + 3 = 4.
+02-238 02-500	What does center(c(5, 5, 5, 5)) return once midpoint defaults to 0?	c(0, 0, 0, 0), since each value minus the mean 5, plus midpoint 0, equals zero.
+02-300 02-324	Hàm nào so sánh hai độ lệch chuẩn mà vẫn cho phép sai số làm tròn, và cần sửa gì để center bỏ qua NA?	all.equal; thêm na.rm = TRUE vào lệnh mean bên trong center.
+02-418 02-589	Gọi rescale(v) không kèm đối số phụ thì bản có lower và upper cho kết quả khác bản gốc không?	Không, vẫn ra khoảng 0 đến 1 vì mặc định lower = 0 và upper = 1.
+02-459 02-557	Vì sao read.csv("data/inflammation-01.csv", FALSE) chạy được còn read.csv(FALSE, "data/inflammation-01.csv") báo lỗi?	Đối số khớp theo vị trí: thứ nhất là file, thứ hai là header; lệnh sau gán FALSE cho file.
+02-361 02-589	Where should simple comments documenting a function go, and which package helps generate formal .Rd documentation?	At the beginning of the function; roxygen2 turns documentation written beside the code into .Rd files.
+02-152 03-151	Hàm edges dùng hàm dựng sẵn nào để lấy phần tử cuối, và hàm đó có ưu điểm gì so với tự viết vòng lặp đếm?	Hàm length; chạy nhanh hơn, dễ đọc hơn và dùng được cho nhiều loại đối tượng.
+03-48 03-86	Với best_practice[-6], bản print_words dùng sáu lệnh print in khác bản dùng vòng for thế nào?	Bản sáu lệnh in thêm NA cho phần tử bị thiếu; bản vòng for chỉ in năm từ hiện có.
+03-132 03-151	Sau vòng lặp đếm nguyên âm, len bằng bao nhiêu và biến v có còn tồn tại không?	len bằng 5; v vẫn tồn tại sau vòng lặp và giữ giá trị cuối là "u".
+03-171 03-229	What do total(c(4, 8, 15, 16, 23, 42)) and expo(2, 4) return?	108 and 16, respectively.
+03-291 03-313	Lệnh list.files nào liệt kê các tệp csv trong thư mục data kèm đường dẫn, và giá trị mặc định của path là gì?	list.files(path = "data", pattern = "csv", full.names = TRUE); path mặc định là ".".
+03-362 04-435	Về việc lưu kết quả, analyze_all phiên bản mới khác phiên bản cũ thế nào?	Bản mới tạo tên tệp pdf trong thư mục results và truyền vào output; bản cũ chỉ vẽ biểu đồ.
+04-39 04-71	Vì sao nên lưu biểu đồ ra pdf bằng mã thay vì lưu thủ công, và hàm nào dừng ghi vào pdf?	12 tệp tạo ra 36 biểu đồ, lưu thủ công vừa tẻ nhạt vừa dễ sai; dev.off() dừng ghi.
+04-147 04-183	What does sign(-3) return, and what does the condition 1 > 0 && -1 > 0 evaluate to?	sign(-3) returns -1; the condition is FALSE because && requires both parts to be true.
+04-183 04-219	Vì sao không nên viết if (a == NA), và nên thay bằng gì?	So sánh với NA trả về NA nên if báo lỗi; hãy dùng is.na(a).
+04-219 04-283	Với dat[, 10], threshold = 10 và use_boxplot = FALSE, plot_dist phiên bản mới vẽ gì, khác bản đầu thế nào?	Bản mới vẽ histogram; bản đầu luôn vẽ boxplot khi độ dài vượt ngưỡng.
+04-349 04-397	Gọi analyze("data/inflammation-01.csv") mà không truyền output thì có lưu pdf không, vì sao?	Không; output mặc định là NULL nên !is.null(output) là FALSE và biểu đồ hiển thị bình thường.
+04-474 01-652	Which plot argument draws lines instead of points, and what does the x-axis show when plotting avg_day_inflammation?	type = "l"; the x-axis is the vector index, corresponding to the 40 treatment days.
+05-92 05-222	Khi chạy Rscript print-args.R, phần tử đầu tiên của commandArgs là gì, và cách nào chỉ lấy các đối số do người dùng truyền?	Đường dẫn đến tệp thực thi R; dùng commandArgs(trailingOnly = TRUE).
+05-281 05-317	readings-05.R dùng gì để tránh lỗi im lặng, và gói nào hỗ trợ xử lý các cờ dòng lệnh phức tạp?	Dùng stopifnot để kiểm tra action hợp lệ trước khi xử lý; gói argparse.
+05-180	Vì sao thêm phép nhân bằng * vào arith.R lại gây lỗi?	Vì * là ký tự đại diện có nghĩa đặc biệt trong shell, dẫn đến lỗi "invalid input".
+05-348	What does count-stdin.R use to read standard input, and which function stores each line?	It uses file("stdin") and passes it to readLines, which stores each line as a vector element.
+01-732	Khóa học khuyên gì về việc dùng AI tạo sinh trong workshop?	Nên tránh, vì đáp án dễ tìm trên mạng và người học cần tự rèn kiến thức nền.
+05-68	Hàm sessionInfo cho biết những thông tin gì?	Phiên bản R, loại máy tính đang dùng và phiên bản các gói đã nạp.
+01-64	Tạo script mới trong RStudio qua menu nào và nên lưu với tên gì?	Vào File > New File > R script, rồi lưu thành "script.R".
+04-397	Why create a separate results directory, and which R function can create it?	Keeping output apart from data and code is good practice; dir.create("results") creates it.
+01-180	Ngày nay đa số lập trình viên R đặt tên biến theo quy ước nào?	Bắt đầu bằng chữ thường, tách từ bằng dấu gạch dưới, chỉ dùng chữ thường, gạch dưới và số.
+05-257	Thực tế nên quản lý các phiên bản readings-01.R, readings-02.R, readings-03.R thế nào?	Dùng một tệp readings.R và commit vào quản lý phiên bản mỗi khi cải tiến chạy được.
+02-527	R khớp đối số với đối số hình thức theo ba cách nào, theo thứ tự nào?	Theo tên đầy đủ, rồi theo tên một phần, cuối cùng theo vị trí.
+03-313	In the pattern "inflammation-[0-9]{2}.csv", what does [0-9]{2} match?	Two digits, each between 0 and 9, forming the variable part of the filenames.

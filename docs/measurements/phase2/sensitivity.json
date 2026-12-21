@@ -1,0 +1,138 @@
+{
+  "rrf_at_3": {
+    "10": {
+      "n": 8,
+      "recall_at_k": 0.9166666666666666,
+      "all_at_k": 0.75,
+      "mrr_at_k": 1.0
+    },
+    "30": {
+      "n": 8,
+      "recall_at_k": 0.9166666666666666,
+      "all_at_k": 0.75,
+      "mrr_at_k": 1.0
+    },
+    "60": {
+      "n": 8,
+      "recall_at_k": 0.9166666666666666,
+      "all_at_k": 0.75,
+      "mrr_at_k": 1.0
+    },
+    "100": {
+      "n": 8,
+      "recall_at_k": 0.9166666666666666,
+      "all_at_k": 0.75,
+      "mrr_at_k": 1.0
+    }
+  },
+  "adaptive": [
+    {
+      "floor": 2,
+      "buffer": 0,
+      "mean_k": 2.25,
+      "n": 8,
+      "recall_at_k": 0.9166666666666666,
+      "all_at_k": 0.75,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 2,
+      "buffer": 2,
+      "mean_k": 3.75,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 2,
+      "buffer": 5,
+      "mean_k": 6.75,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 2,
+      "buffer": 8,
+      "mean_k": 9.5,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 4,
+      "buffer": 0,
+      "mean_k": 4.0,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 4,
+      "buffer": 2,
+      "mean_k": 4.25,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 4,
+      "buffer": 5,
+      "mean_k": 6.75,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 4,
+      "buffer": 8,
+      "mean_k": 9.5,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 8,
+      "buffer": 0,
+      "mean_k": 8.0,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 8,
+      "buffer": 2,
+      "mean_k": 8.0,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 8,
+      "buffer": 5,
+      "mean_k": 8.0,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    {
+      "floor": 8,
+      "buffer": 8,
+      "mean_k": 9.5,
+      "n": 8,
+      "recall_at_k": 1.0,
+      "all_at_k": 1.0,
+      "mrr_at_k": 1.0
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn 3 nêu cách mạng công nghiệp hoàn thành đầu thế kỷ XIX, hình thành đại công nghiệp, làm biến đổi PTSX TBCN."
+    },
+    {
+      "id": 2,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn 3 không nêu nền đại công nghiệp tạo ra lực lượng sản xuất mang tính xã hội hóa cao."
+    },
+    {
+      "id": 3,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn 3 chỉ nêu mâu thuẫn GCVS-GCTS, không nêu mâu thuẫn LLSX xã hội hóa và QHSX chiếm hữu tư nhân."
+    },
+    {
+      "id": 4,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn 3 không nêu sự xuất hiện GCVS hiện đại hay vai trò lực lượng quyết định cuộc đấu tranh."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 6,
+      "reason": "Nguồn 6 nêu Định luật bảo toàn và chuyển hóa năng lượng thuộc tiền đề khoa học tự nhiên."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn 5 nêu Học thuyết tế bào thuộc tiền đề khoa học tự nhiên."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 6,
+      "reason": "Nguồn 6 nêu Học thuyết tiến hóa của Charles Darwin thuộc tiền đề khoa học tự nhiên."
+    },
+    {
+      "id": 8,
+      "ok": false,
+      "source": 6,
+      "reason": "Nguồn không nêu các thành tựu khoa học tự nhiên bác bỏ duy tâm, siêu hình hay chứng minh quy luật tự nhiên."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn 7 nêu Triết học cổ điển Đức với Hegel và Feuerbach là tiền đề tư tưởng lý luận."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn 7 nêu Kinh tế chính trị học cổ điển Anh với A.Smith và D.Ricardo là tiền đề tư tưởng lý luận."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 8,
+      "reason": "Nguồn 8-10 nêu CNXH không tưởng - phê phán Pháp, Anh gồm Saint-Simon, Fourier và Owen là tiền đề lý luận."
+    },
+    {
+      "id": 12,
+      "ok": false,
+      "source": 10,
+      "reason": "Nguồn 10 chỉ nêu phê phán chế độ tư bản, không nêu phản ánh sự bất bình hay bản chất bóc lột."
+    },
+    {
+      "id": 13,
+      "ok": false,
+      "source": 10,
+      "reason": "Nguồn không nêu luận điểm xóa bỏ đối kháng giai cấp và lao động là nghĩa vụ bắt buộc."
+    },
+    {
+      "id": 14,
+      "ok": false,
+      "source": 11,
+      "reason": "Nguồn 11 không nêu hạn chế là không chỉ ra quy luật phát triển xã hội tư bản và bản chất GCVS."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 11,
+      "reason": "Nguồn 11 nêu hạn chế đi theo con đường ôn hòa và không phát hiện lực lượng xã hội tiên phong."
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "source": 10,
+      "reason": "Chuẩn bị tiền đề tư tưởng là giá trị lịch sử ở nguồn 10, không phải hạn chế lịch sử."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 3,
+      "reason": "Bối cảnh công xưởng lớn ở Anh đầu thế kỷ XIX minh họa đúng điều kiện kinh tế - xã hội nguồn 3."
+    },
+    {
+      "id": 18,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn 3 không nêu mâu thuẫn LLSX xã hội hóa với QHSX chiếm hữu tư nhân hay xuất hiện GCVS hiện đại."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 5,
+      "reason": "Bối cảnh nhắc thuyết tiến hóa, Triết học cổ điển Đức và CNXH không tưởng, khớp tiền đề ở nguồn 5-10."
+    },
+    {
+      "id": 20,
+      "ok": false,
+      "source": 6,
+      "reason": "Nguồn 6 không nêu thuyết tiến hóa bác bỏ quan điểm duy tâm, siêu hình để chứng minh quy luật."
+    },
+    {
+      "id": 21,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn 3 không nêu lực lượng sản xuất xã hội hóa cao mâu thuẫn với chế độ chiếm hữu tư nhân."
+    },
+    {
+      "id": 22,
+      "ok": false,
+      "source": 3,
+      "reason": "Giải thích nói mâu thuẫn LLSX xã hội hóa và QHSX chiếm hữu tư nhân bám sát bài học nhưng nguồn không nêu."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 6,
+      "reason": "Nguồn 5 và 6 nêu đủ ba tiền đề khoa học tự nhiên: bảo toàn năng lượng, tế bào, tiến hóa Darwin."
+    },
+    {
+      "id": 24,
+      "ok": false,
+      "source": 6,
+      "reason": "Giải thích nêu các thành tựu khoa học tự nhiên bác bỏ duy tâm, siêu hình nhưng nguồn không đề cập."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 11,
+      "reason": "Đáp án khớp giá trị phác thảo xã hội tương lai (nguồn 8-10) và hạn chế con đường, lực lượng (nguồn 11)."
+    },
+    {
+      "id": 26,
+      "ok": false,
+      "source": 11,
+      "reason": "Giải thích thêm ý nguồn không nêu là phê phán bản chất bóc lột và chưa chỉ ra quy luật phát triển."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 11,
+      "reason": "Đáp án khớp giá trị tư tưởng xã hội tương lai (nguồn 8-10) và hạn chế chưa tìm ra lực lượng (nguồn 11)."
+    },
+    {
+      "id": 28,
+      "ok": false,
+      "source": 11,
+      "reason": "Giải thích thêm ý nguồn không nêu là chưa chỉ ra quy luật phát triển và phản ánh sự bất bình."
+    }
+  ]
+}

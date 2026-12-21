@@ -25,9 +25,11 @@ from app.api.model_alias import usable_alias as _usable_alias
 from app.auth.rate_limit import limiter, user_or_address
 from app.chat.service import HISTORY_TURNS, QuizQuestionEdit, module_edit_count, propose_module_edit
 from app.citations import citation_label
+from app.config import settings
 from app.db import get_db
 from app.export import scorm
 from app.export.lesson import build_book_chapters, content_review_required, failing_questions, find_component
+from app.generation import module_review
 from app.generation.common import OutputLanguage
 from app.generation.content import ContentOutput, resolve_citations
 from app.generation.example import ExampleOutput
@@ -35,6 +37,7 @@ from app.generation.inline_citations import citation_content, has_markers
 from app.generation.limits import has_full_access, reserve_edit, reserve_generations
 from app.generation.module_generation_pipeline import (
     IncompleteModuleError,
+    concept_query_of,
     control_payload,
     generation_payload,
     generation_payload_of,
@@ -694,6 +697,39 @@ def _apply_question_update(explanation: ModuleComponent | None, component: Modul
             if item.get("component") == component.type.value and item.get("position") == question.position
             else item for item in items
         ]}
+
+
+@router.post("/{module_id}/review")
+@limiter.limit("3/minute", key_func=user_or_address)
+def review_module(
+    request: Request, module_id: uuid.UUID, versions: dict[uuid.UUID, int],
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+):
+    module = _owned_module(db, module_id, current_user)
+    if is_control(db, module.id):
+        raise HTTPException(status_code=422, detail="Bản đối chứng không dùng tài liệu.")
+    if versions != {c.id: c.version for c in module.components}:
+        raise HTTPException(status_code=409, detail=STALE_EDIT)
+    targets = module_review.current_targets(module)
+    if not targets:
+        raise HTTPException(status_code=422, detail="Chưa có nội dung để kiểm tra.")
+    count, characters = reference_size(db, module)
+    complete = small_reference(count, characters)
+    chunks = []
+    if complete:
+        chunks = reference_scope_chunks(db, module)
+    elif count:
+        chunks = retrieve(db, module.course_id, concept_query_of(module), top_k=12,
+                          scope=ChunkScope(module.document_id), wait=False)
+    if not chunks:
+        raise HTTPException(status_code=422, detail="Chưa có đoạn nguồn để đối chiếu.")
+    generator = generation_payload_of(db, module.id).get("model_alias") or settings.llm_model
+    try:
+        items = module_review.check(targets, chunks, module.document.filename, generator)
+    except Exception:
+        logger.exception("Module evidence check failed for %s", module_id)
+        raise HTTPException(status_code=502, detail="Chưa kiểm tra được học liệu. Vui lòng thử lại.") from None
+    return {"items": items, "complete": complete, "source_count": len(chunks)}
 
 
 @router.post("/{module_id}/chat-edit")

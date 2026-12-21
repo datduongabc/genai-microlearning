@@ -1,0 +1,172 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp chính xác giả thiết tập số X và số cố định a trong nguồn 3."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp chính xác định nghĩa điểm giới hạn của tập hợp trong nguồn 3."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp chính xác định nghĩa và kí hiệu lân cận O(a, ε) trong nguồn 3."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp chính xác giả thiết hàm số f(x) và điểm giới hạn a trong nguồn 4."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp chính xác định nghĩa giới hạn hàm số theo dãy số trong nguồn 4."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 6,
+      "reason": "Khớp chính xác chú ý về điều kiện không tồn tại giới hạn trong nguồn 6."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 9,
+      "reason": "Khớp chính xác các tính chất đại số của giới hạn hàm số trong nguồn 9."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 7,
+      "reason": "Khớp chính xác kí hiệu giới hạn phải và giới hạn trái trong nguồn 7."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 8,
+      "reason": "Khớp chính xác định lý liên hệ giữa giới hạn và giới hạn một phía trong nguồn 8."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 13,
+      "reason": "Khớp chính xác định nghĩa hàm vô cùng bé khi x tiến tới a trong nguồn 13."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 16,
+      "reason": "Khớp chính xác định nghĩa và kí hiệu hai VCB tương đương trong nguồn 16."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 16,
+      "reason": "Tóm tắt đúng nguyên lý thay thế VCB tương đương và điều kiện tồn tại trong nguồn 16."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 27,
+      "reason": "Khớp chính xác định nghĩa hàm vô cùng lớn trong nguồn 27."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 29,
+      "reason": "Khớp chính xác định nghĩa hai hàm vô cùng lớn tương đương trong nguồn 29."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 29,
+      "reason": "Khớp đúng quy tắc ngắt bỏ VCL cấp thấp ở tử và mẫu trong nguồn 29."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 3,
+      "reason": "Bối cảnh minh họa đúng khái niệm điểm giới hạn và lân cận theo nguồn 3."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 3,
+      "reason": "Đúng với định nghĩa điểm giới hạn trong nguồn 3 cho X = (0, 5) và a = 0."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 3,
+      "reason": "Diễn giải đúng định nghĩa lân cận O(a, ε) = (a - ε, a + ε) trong nguồn 3."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 6,
+      "reason": "Bối cảnh dùng đúng ví dụ hàm sin(1/x) minh họa chú ý trong nguồn 6."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 6,
+      "reason": "Lập luận hai dãy cho hai giới hạn khác nhau nên không tồn tại giới hạn khớp nguồn 6."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Đáp án đúng xác định a = 0 là điểm giới hạn của (0, 1) theo nguồn 3."
+    },
+    {
+      "id": 22,
+      "ok": false,
+      "source": 3,
+      "reason": "Sai ở mệnh đề \"với mọi n nguyên dương, 0 < 1/n < 1\" vì khi n = 1 thì 1/n = 1 không thuộc (0, 1)."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 4,
+      "reason": "Đáp án đúng theo định nghĩa giới hạn hàm số phải đúng với mọi dãy trong nguồn 4."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 4,
+      "reason": "Giải thích nhất quán với đáp án và đúng định nghĩa giới hạn theo dãy trong nguồn 4."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 8,
+      "reason": "Đáp án đúng vì giới hạn phải bằng 1 khác giới hạn trái bằng -1 theo nguồn 8."
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "source": 8,
+      "reason": "Giải thích nhất quán với đáp án và đúng định lý giới hạn một phía trong nguồn 8."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 5,
+      "reason": "Đáp án đúng với cách chuyển sang biến thực dùng L'Hopital rồi suy ra dãy trong nguồn 5."
+    },
+    {
+      "id": 28,
+      "ok": true,
+      "source": 5,
+      "reason": "Giải thích nhất quán với đáp án và đúng lập luận bài toán mẫu trong nguồn 5."
+    }
+  ]
+}

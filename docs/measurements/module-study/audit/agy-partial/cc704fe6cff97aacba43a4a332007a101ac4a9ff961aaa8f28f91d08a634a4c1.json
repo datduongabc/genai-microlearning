@@ -1,0 +1,172 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu cách mạng công nghiệp hoàn thành đầu thế kỷ XIX, phương thức sản xuất TBCN thay đổi về quy mô và năng suất."
+    },
+    {
+      "id": 2,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn có nhắc nền đại công nghiệp nhưng không nói lực lượng sản xuất mang tính xã hội hóa cao."
+    },
+    {
+      "id": 3,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn chỉ nêu mâu thuẫn giữa GCVS và GCTS, không nêu mâu thuẫn giữa lực lượng sản xuất và quan hệ sản xuất."
+    },
+    {
+      "id": 4,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không nói giai cấp vô sản hiện đại là 'lực lượng xã hội quyết định'."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 6,
+      "reason": "Nguồn liệt kê định luật bảo toàn và chuyển hóa năng lượng."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn liệt kê học thuyết tế bào trong phần tiền đề khoa học tự nhiên."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 6,
+      "reason": "Nguồn nêu học thuyết tiến hóa của Charles Darwin."
+    },
+    {
+      "id": 8,
+      "ok": false,
+      "source": 6,
+      "reason": "Nguồn không nói các thành tựu này bác bỏ quan điểm duy tâm, siêu hình."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn nêu triết học cổ điển Đức, có Hegel và Feuerbach."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn nêu kinh tế chính trị học cổ điển Anh với A.Smith và D.Ricardo."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 8,
+      "reason": "Nguồn nêu CNXH không tưởng - phê phán Pháp, Anh; các nguồn 9, 10 nêu Saint Simon, Fourier, Owen."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 10,
+      "reason": "Nguồn nêu tinh thần phê phán, lên án chế độ tư bản chủ nghĩa."
+    },
+    {
+      "id": 13,
+      "ok": false,
+      "source": 9,
+      "reason": "Nguồn chỉ có giải phóng phụ nữ; không có 'xóa bỏ đối kháng giai cấp' hay 'lao động là nghĩa vụ bắt buộc'."
+    },
+    {
+      "id": 14,
+      "ok": false,
+      "source": 11,
+      "reason": "Nguồn chỉ nêu không phát hiện lực lượng tiên phong, không nói về quy luật phát triển của xã hội tư bản."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 11,
+      "reason": "Nguồn nêu khuynh hướng con đường ôn hòa và không phát hiện lực lượng xã hội tiên phong."
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "source": 10,
+      "reason": "Đây là giá trị chứ không phải hạn chế lịch sử; nguồn cũng không nói 'trực tiếp dẫn đến'."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 3,
+      "reason": "Bối cảnh công xưởng lớn ở Anh khớp với điều kiện kinh tế - xã hội và nền đại công nghiệp."
+    },
+    {
+      "id": 18,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không nêu mâu thuẫn cơ bản giữa lực lượng sản xuất và quan hệ sản xuất, cũng không nói 'đánh dấu sự xuất hiện giai cấp vô sản hiện đại'."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 6,
+      "reason": "Bối cảnh liệt kê thuyết tiến hóa, triết học Đức và CNXH không tưởng, khớp với các tiền đề trong nguồn."
+    },
+    {
+      "id": 20,
+      "ok": false,
+      "source": 6,
+      "reason": "Nguồn không nói thuyết tiến hóa bác bỏ quan điểm duy tâm, siêu hình, cũng không nói 'trực tiếp dẫn đến'."
+    },
+    {
+      "id": 21,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không nêu mâu thuẫn giữa lực lượng sản xuất xã hội hóa và chế độ chiếm hữu tư nhân, không đủ căn cứ."
+    },
+    {
+      "id": 22,
+      "ok": false,
+      "source": 3,
+      "reason": "Lời giải thích dựa vào mâu thuẫn lực lượng sản xuất - quan hệ sản xuất mà nguồn không nêu."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 6,
+      "reason": "Các nguồn 5, 6 liệt kê đúng định luật năng lượng, học thuyết tế bào và thuyết tiến hóa."
+    },
+    {
+      "id": 24,
+      "ok": false,
+      "source": 6,
+      "reason": "Ý 'bác bỏ quan điểm duy tâm, siêu hình' không có trong nguồn."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 11,
+      "reason": "Nguồn 8, 10 nêu luận điểm giá trị; nguồn 11 nêu con đường ôn hòa và không phát hiện lực lượng tiên phong."
+    },
+    {
+      "id": 26,
+      "ok": false,
+      "source": 11,
+      "reason": "Ý 'chưa chỉ ra được quy luật phát triển' không có trong nguồn."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 11,
+      "reason": "Nguồn nêu giá trị tiền đề lý luận và hạn chế là không phát hiện lực lượng xã hội tiên phong."
+    },
+    {
+      "id": 28,
+      "ok": false,
+      "source": 11,
+      "reason": "Ý 'chưa chỉ ra được quy luật phát triển' không có trong nguồn."
+    }
+  ]
+}
