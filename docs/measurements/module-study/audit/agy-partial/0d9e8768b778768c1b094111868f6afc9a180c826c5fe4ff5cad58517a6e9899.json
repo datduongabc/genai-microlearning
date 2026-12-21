@@ -1,0 +1,190 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn định nghĩa kế thừa là tạo lớp mới từ lớp có sẵn để tái sử dụng và mở rộng chức năng."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu lợi ích Code Reusability: tái sử dụng logic chung từ lớp cơ sở."
+    },
+    {
+      "id": 3,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn nói mở rộng lớp cơ sở không ảnh hưởng mã hiện có, không nói sửa hành vi toàn cục ở lớp cơ sở mà lớp con không bị ảnh hưởng."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu Hierarchical Organization giúp biểu diễn các quan hệ trong thế giới thực."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 3,
+      "reason": "Lớp cơ sở chứa logic chung được các lớp dẫn xuất kế thừa và tái sử dụng."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 4,
+      "reason": "Lớp cơ sở chứa phần chung cho các lớp con, nên suy ra nó đóng vai trò tổng quát hóa."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn nêu lớp dẫn xuất kế thừa, có thể ghi đè và thêm thành viên riêng."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 4,
+      "reason": "Lớp dẫn xuất thêm thành viên riêng vào phần kế thừa, nên suy ra nó đóng vai trò chuyên biệt hóa."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn nêu quan hệ is-a (Dog là một Animal); mã ở nguồn 8-9 cho thấy tương thích kiểu."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 10,
+      "reason": "Car kế thừa Vehicle nên theo quan hệ is-a, Car là một Vehicle."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 5,
+      "reason": "Single Inheritance: lớp dẫn xuất kế thừa từ một lớp cơ sở."
+    },
+    {
+      "id": 12,
+      "ok": false,
+      "source": 5,
+      "reason": "Nguồn không nêu ý cấu trúc đơn giản hay tránh được xung đột tên."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 5,
+      "reason": "Multiple Inheritance: một lớp kế thừa từ nhiều lớp cơ sở."
+    },
+    {
+      "id": 14,
+      "ok": false,
+      "source": 6,
+      "reason": "Nguồn chỉ ghi 'Diamond Problem?', không giải thích lợi ích kết hợp tính năng hay gắn vấn đề này với đa kế thừa."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 5,
+      "reason": "Multilevel: một lớp kế thừa từ một lớp dẫn xuất, tạo thành chuỗi."
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "source": 5,
+      "reason": "Nguồn không nêu ý phân cấp đi từ tổng quát đến rất chi tiết."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn yêu cầu phương thức ghi đè có cùng tên, kiểu trả về và tham số."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 13,
+      "reason": "Ghi đè cung cấp chức năng riêng cho lớp con; nguồn 13 nêu ghi đè hỗ trợ đa hình."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn nêu constructor lớp cơ sở được gọi trước, rồi đến constructor lớp dẫn xuất."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 5,
+      "reason": "Nguồn nêu destructor lớp dẫn xuất chạy trước, rồi đến destructor lớp cơ sở."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Lớp con kế thừa thuộc tính chung từ NhanVien, đúng định nghĩa kế thừa và lợi ích tái sử dụng mã."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 4,
+      "reason": "Lớp con thêm thuộc tính riêng và là một NhanVien, khớp quan hệ is-a."
+    },
+    {
+      "id": 23,
+      "ok": false,
+      "source": 5,
+      "reason": "Nhận diện kế thừa đa tầng đúng, nhưng ý 'từ tổng quát đến rất chi tiết' không có trong nguồn."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 3,
+      "reason": "Phương án đúng: nguồn nêu kế thừa giúp tái sử dụng mã và dễ bảo trì; các phương án khác sai."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 5,
+      "reason": "Giải thích nhất quán; định nghĩa đơn kế thừa được dùng để bác phương án bốn khớp với nguồn."
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "source": 4,
+      "reason": "Lớp cơ sở chứa phần chung, lớp dẫn xuất bổ sung phần riêng, đúng quan hệ is-a."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 4,
+      "reason": "Giải thích khớp nguồn và chỉ đúng lỗi của từng phương án."
+    },
+    {
+      "id": 28,
+      "ok": true,
+      "source": 5,
+      "reason": "Đơn kế thừa là kế thừa từ một lớp cơ sở; các phương án còn lại sai rõ ràng."
+    },
+    {
+      "id": 29,
+      "ok": false,
+      "source": 5,
+      "reason": "Câu 'theo tài liệu... tránh xung đột' không có cơ sở trong nguồn."
+    },
+    {
+      "id": 30,
+      "ok": true,
+      "source": 4,
+      "reason": "Lớp cơ sở chứa phần chung, lớp dẫn xuất bổ sung phần riêng; phương án bốn sai thứ tự constructor."
+    },
+    {
+      "id": 31,
+      "ok": true,
+      "source": 5,
+      "reason": "Giải thích đúng, kể cả việc constructor lớp cơ sở được gọi trước."
+    }
+  ]
+}

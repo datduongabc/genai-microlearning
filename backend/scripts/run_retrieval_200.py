@@ -9,8 +9,9 @@ from scripts.eval_multihop import evaluate, normalize
 
 DATA = Path(__file__).resolve().parents[2] / "docs/measurements"
 ROOT = DATA / "phase2"
+# Preserve the overlap check against the retired query set without restoring its benchmark.
 SOURCES = (
-    "truy_van_5mon.json", "truy_van.json", "truy_van_qwen3.json",
+    "truy_van_5mon.json", "truy_van.json", "phase2/development-overlap.json",
     "crosslingual-gemini/truy_van.json", "jev-rerank/truy_van_5mon_viet.json",
     "chunking/truy_van.json", "chat-eval-gemini/questions.json", "chat-eval/questions.json",
 )

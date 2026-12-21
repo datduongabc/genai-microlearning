@@ -1,0 +1,208 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp nguồn 3: chương trình là thực thể bị động."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp nguồn 3: chương trình lưu trên đĩa dưới dạng tệp thực thi."
+    },
+    {
+      "id": 3,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn 3 không nêu chương trình không tiêu tốn tài nguyên hệ thống trước khi được triệu gọi."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp nguồn 3: tiến trình là thực thể chủ động."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp nguồn 2 và 3: tiến trình là chương trình đang thực thi trong bộ nhớ."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp nguồn 2 và 5: tiến trình có trạng thái, bộ đếm chương trình và tài nguyên."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp nguồn 2: vùng text chứa mã chương trình cần thực thi."
+    },
+    {
+      "id": 8,
+      "ok": false,
+      "source": 2,
+      "reason": "Nguồn 2 không nêu vùng text là chỉ đọc hay để tránh sửa đổi ngẫu nhiên."
+    },
+    {
+      "id": 9,
+      "ok": false,
+      "source": 2,
+      "reason": "Nguồn 2 chỉ nêu vùng data chứa biến toàn cục, không đề cập biến tĩnh."
+    },
+    {
+      "id": 10,
+      "ok": false,
+      "source": 2,
+      "reason": "Nguồn 2 không nêu vùng data được cấp phát cố định suốt vòng đời tiến trình."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp nguồn 2: vùng heap dùng để cấp phát bộ nhớ động khi chạy."
+    },
+    {
+      "id": 12,
+      "ok": false,
+      "source": 4,
+      "reason": "Nguồn không đề cập chiều phát triển từ địa chỉ thấp lên cao của vùng heap."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp nguồn 2: stack lưu biến cục bộ, tham số hàm và địa chỉ trả về."
+    },
+    {
+      "id": 14,
+      "ok": false,
+      "source": 4,
+      "reason": "Nguồn không đề cập chiều phát triển từ địa chỉ cao xuống thấp của vùng stack."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp nguồn 5 và 6: PCB là cấu trúc dữ liệu lưu thông tin mỗi tiến trình."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp nguồn 4 và 5: PCB chứa trạng thái tiến trình gồm 5 trạng thái trên."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp nguồn 5: bộ đếm chương trình lưu vị trí lệnh tiếp theo sẽ thực thi."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp nguồn 5, 8 và 9: PCB lưu nội dung thanh ghi để khôi phục khi chuyển ngữ cảnh."
+    },
+    {
+      "id": 19,
+      "ok": false,
+      "source": 5,
+      "reason": "Nguồn 5 không đề cập bảng trang hay thanh ghi giới hạn và cơ sở trong PCB."
+    },
+    {
+      "id": 20,
+      "ok": false,
+      "source": 5,
+      "reason": "Nguồn 5 tách số định danh tiến trình riêng, không nằm trong thông tin kế toán."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp nguồn 5: thông tin trạng thái I/O gồm thiết bị I/O được cấp phát và tệp mở."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp nguồn 3: ví dụ minh họa sự khác biệt giữa chương trình và tiến trình."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp nguồn 3: tệp trên đĩa chưa chạy là chương trình bị động, không dùng CPU."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp nguồn 2 và 3: khi nạp vào RAM để chạy, chương trình thành tiến trình chủ động."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp nguồn 2: ví dụ minh họa bốn vùng nhớ text, data, heap và stack."
+    },
+    {
+      "id": 26,
+      "ok": false,
+      "source": 2,
+      "reason": "Nguồn 2 không có thông tin vùng text chứa mã máy chỉ đọc."
+    },
+    {
+      "id": 27,
+      "ok": false,
+      "source": 3,
+      "reason": "Đáp án có vế 'không tiêu tốn tài nguyên' không được nguồn 3 chứng minh."
+    },
+    {
+      "id": 28,
+      "ok": false,
+      "source": 3,
+      "reason": "Giải thích nêu chương trình trên đĩa không tiêu tốn tài nguyên, không có trong nguồn 3."
+    },
+    {
+      "id": 29,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp nguồn 2: vùng nhớ stack lưu biến cục bộ, tham số hàm và địa chỉ trả về."
+    },
+    {
+      "id": 30,
+      "ok": false,
+      "source": 2,
+      "reason": "Giải thích nêu vùng nhớ data chứa biến tĩnh, không có trong nguồn 2."
+    },
+    {
+      "id": 31,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp nguồn 5: PCB lưu địa chỉ lệnh tiếp theo qua bộ đếm chương trình."
+    },
+    {
+      "id": 32,
+      "ok": false,
+      "source": 2,
+      "reason": "Giải thích sai khi nêu mã nguồn nằm trong vùng nhớ Text của tiến trình."
+    },
+    {
+      "id": 33,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp nguồn 2 và 3: tiến trình là thực thể chủ động gồm mã, bộ đếm và các vùng nhớ."
+    },
+    {
+      "id": 34,
+      "ok": true,
+      "source": 2,
+      "reason": "Giải thích đúng và nhất quán với đáp án dựa trên nguồn 2 và 3."
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 1,
+      "reason": "Nguồn nêu hầu hết hệ điều hành đều có giao diện người dùng, gồm CLI, GUI và màn hình cảm ứng."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn nêu CLI cho phép nhập lệnh trực tiếp, có lúc nằm trong kernel, có lúc do chương trình hệ thống đảm nhận."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn nêu GUI dùng ẩn dụ màn hình desktop thân thiện, thường dùng chuột, bàn phím và màn hình."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn nêu thiết bị cảm ứng cần giao diện mới, dùng cử chỉ, bàn phím ảo và lệnh giọng nói."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 1,
+      "reason": "Nguồn nêu chương trình đang chạy có thể cần I/O, liên quan đến tệp hoặc thiết bị I/O."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 2,
+      "reason": "Nguồn liệt kê đọc/ghi, tạo/xóa, tìm kiếm, liệt kê thông tin tệp và quản lý quyền."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu phân bổ tài nguyên cho nhiều người dùng hoặc tác vụ đồng thời: CPU, bộ nhớ chính, lưu trữ tệp, I/O."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu logging theo dõi người dùng nào dùng bao nhiêu và loại tài nguyên nào."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu chủ sở hữu muốn kiểm soát việc dùng thông tin và các tiến trình đồng thời không được can thiệp lẫn nhau."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu bảo vệ là đảm bảo mọi truy cập vào tài nguyên hệ thống đều được kiểm soát."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu bảo mật chống kẻ ngoài cần xác thực người dùng và mở rộng đến bảo vệ thiết bị I/O ngoài."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 7,
+      "reason": "Bối cảnh mô tả đúng ba loại giao diện CLI, GUI và cảm ứng như nguồn trình bày."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 7,
+      "reason": "Mô tả CLI, GUI với biểu tượng và chuột, cảm ứng với cử chỉ và bàn phím ảo đều khớp nguồn."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 2,
+      "reason": "Việc ghi tệp, tạo hoặc cập nhật thư mục và I/O xuống thiết bị lưu trữ khớp với dịch vụ tệp và I/O."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp với dịch vụ I/O (nguồn 1) và thao tác tệp gồm đọc, ghi, tạo, quản lý quyền (nguồn 2)."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn nêu nhiều hệ thống hiện nay có cả CLI và GUI; các phương án khác trái nguồn."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 7,
+      "reason": "Giải thích đúng: có cả CLI lẫn GUI; cảm ứng dựa vào cử chỉ; CLI có thể do chương trình hệ thống; GUI dùng biểu tượng."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 2,
+      "reason": "Nguồn nêu chương trình cần đọc, ghi, tạo, xóa, tìm kiếm tệp, quản lý quyền, và cần dịch vụ I/O."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 2,
+      "reason": "Giải thích nhất quán với nguồn; loại đúng các phương án sai, gồm phương án nhầm I/O với giao tiếp tiến trình."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu kiểm soát mọi truy cập tài nguyên và tiến trình đồng thời không can thiệp lẫn nhau."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích phân biệt đúng protection, security, phân bổ tài nguyên, logging và phát hiện lỗi theo nguồn."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 1,
+      "reason": "Nguồn nêu dịch vụ I/O cho chương trình đang chạy, liên quan đến tệp hoặc thiết bị I/O."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 1,
+      "reason": "Giải thích đúng: I/O phục vụ chương trình đang chạy; chương trình phải nạp vào bộ nhớ; bảo vệ thuộc nhóm vận hành hiệu quả."
+    }
+  ]
+}

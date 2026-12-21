@@ -1,0 +1,106 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 4,
+      "reason": "Nguồn nêu CLI hay bộ thông dịch lệnh cho phép nhập lệnh trực tiếp, tức là gõ lệnh văn bản."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn mô tả GUI là giao diện ẩn dụ màn hình nền, có biểu tượng và tùy chọn khi tương tác với đối tượng."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 7,
+      "reason": "Nguồn nêu giao diện cảm ứng chọn và thực hiện thao tác dựa trên cử chỉ."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 2,
+      "reason": "Nguồn nêu đọc, ghi, tạo, xóa, tìm kiếm tệp và quản lý quyền, tương ứng tổ chức, truy xuất và bảo vệ."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 1,
+      "reason": "Nguồn nêu chương trình cần I/O liên quan đến tệp hoặc thiết bị I/O, phù hợp với điều khiển thiết bị ngoại vi."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu cấp phát tài nguyên như chu kỳ CPU và bộ nhớ chính cho các công việc chạy đồng thời."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 3,
+      "reason": "Nguồn nêu bảo vệ là kiểm soát mọi truy cập, còn bảo mật là xác thực và chặn truy cập trái phép."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 7,
+      "reason": "CLI dùng để gõ lệnh, GUI có biểu tượng, và Windows là GUI kèm shell dòng lệnh, đều khớp nguồn."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 2,
+      "reason": "Quản lý tệp (đọc, ghi, tạo) và I/O với thiết bị được diễn giải nhất quán với nguồn."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 7,
+      "reason": "GUI là giao diện trực quan có biểu tượng; các phương án khác nhầm CLI với GUI hoặc nhầm về cảm ứng."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 7,
+      "reason": "Lập luận đúng: CLI dùng văn bản, cảm ứng dùng cử chỉ, GUI dùng thành phần trực quan."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 1,
+      "reason": "Việc truyền dữ liệu với thiết bị phần cứng thuộc về thao tác I/O."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 1,
+      "reason": "Giải thích phân biệt đúng I/O với hệ thống tệp, giao diện và phân bổ tài nguyên, nhất quán với đáp án."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 3,
+      "reason": "Kiểm soát truy cập, chặn đe dọa và chia sẻ CPU khớp với bảo vệ, bảo mật và phân bổ tài nguyên."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích đúng: các phương án khác lẫn I/O hoặc hệ thống tệp vào; nhất quán với đáp án."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 1,
+      "reason": "I/O liên quan đến thiết bị ngoại vi; các phương án khác gán sai chức năng cho dịch vụ."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích đúng: phân bổ tài nguyên là chia sẻ CPU và bộ nhớ, không phải bảo mật; các phân biệt khác cũng hợp lý."
+    }
+  ]
+}

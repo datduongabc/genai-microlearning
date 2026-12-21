@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useLocation, useParams } from 'react-router-dom'
 import { Ellipsis, Pencil } from 'lucide-react'
 import { ModuleReviewSection } from '../components/ModuleReviewSection'
+import { ModuleReview } from '../components/ModuleReview'
 import { AppShell } from '../components/AppShell'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu'
 import { PublishToMoodleSection } from '../components/PublishToMoodleSection'
@@ -188,6 +189,7 @@ function ModulePreview({ moduleId }: { moduleId?: string }) {
               {module.components.map((c) => (
                 <li key={c.id}><a href={`#part-${c.type}`}>{COMPONENT_LABEL[c.type] ?? c.type}</a></li>
               ))}
+              {!module.is_control && <li><a href="#part-evidence">Đối chiếu tài liệu</a></li>}
               {!module.is_control && <li><a href="#part-ai-edit">Yêu cầu chỉnh sửa</a></li>}
               {!module.is_control && <li><a href="#part-review">Câu hỏi ôn tập</a></li>}
               {!module.is_control && <li><a href="#part-publish">Xuất bản</a></li>}
@@ -212,6 +214,10 @@ function ModulePreview({ moduleId }: { moduleId?: string }) {
                 />
               ))}
             </div>
+            {!module.is_control && <ModuleReview
+              key={JSON.stringify([module.id, ...module.components.map(c => [c.id, c.version])])}
+              module={module}
+            />}
             {/* After the lesson: the lecturer knows what to change only once it has been read. */}
             {!module.is_control && <ModuleChatPanel key={module.id} module={module} onSaved={refresh} />}
             {!module.is_control && module.content_review && (

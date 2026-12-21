@@ -1,0 +1,67 @@
+"""Check the saved, editable version. Research packets preserve the initial AI draft instead."""
+import json
+
+from pydantic import BaseModel, ConfigDict
+
+from app.citations import citation_label
+from app.generation.fact_check import alias_family
+from app.generation.inline_citations import strip_markers
+from app.generation.review_units import PROMPT, units, validate
+from app.llm.gateway import complete_structured, using_model
+from app.models import Module
+
+
+class Verdict(BaseModel):
+    model_config = ConfigDict(strict=True)
+    id: int
+    ok: bool
+    source: int
+    reason: str
+
+
+class Review(BaseModel):
+    items: list[Verdict]
+
+
+def current_targets(module: Module):
+    parts = {component.type.value: component for component in module.components}
+    explanations = {(item["component"], item["position"]): item.get("explanation_text")
+                    for item in (parts["explanation"].content.get("items", []) if "explanation" in parts else [])}
+
+    def questions(kind):
+        if kind not in parts:
+            return []
+        return [{"stem": q.stem, "choices": q.choices["options"], "correct_index": int(q.answer_key),
+                 "explanation": explanations.get((kind, q.position)) or q.explanation or ""}
+                for q in sorted(parts[kind].questions, key=lambda q: q.position)]
+
+    practice = questions("practice")
+    packet = {
+        "content_markdown": strip_markers(parts["content"].content.get("markdown", "")) if "content" in parts else "",
+        "examples": parts["example"].content.get("examples", []) if "example" in parts else [],
+        "quiz": questions("quiz"), "practice": practice[0] if practice else None,
+    }
+    return [(name, target) for name, target in units(packet, controls=False) if target.get("explanation") != ""]
+
+
+def check(targets, chunks, filename, generator):
+    payload = {"sources": dict(enumerate((c.content for c in chunks), 1)),
+               "targets": dict(enumerate((t for _, t in targets), 1))}
+    judge = "gemini-flash" if alias_family(generator) == "anthropic" else "claude-fast"
+    with using_model(judge):
+        reply = complete_structured(json.dumps(payload, ensure_ascii=False), Review,
+                                    system_instruction=PROMPT, temperature=0, extra_body={"disable_fallbacks": True})
+    verdicts = validate(reply.model_dump(), payload)
+    items = []
+    for (name, target), v in zip(targets, verdicts, strict=True):
+        source = None
+        if v["source"]:
+            chunk = chunks[v["source"] - 1]
+            source = {"label": citation_label(filename, chunk.source_ref) if chunk.source_ref else filename,
+                      "text": chunk.content, "number": chunk.chunk_index + 1}
+        context = target.get("context", "")
+        if isinstance(context, dict):
+            context = context["stem"] + ("\n" + context["selected"] if "selected" in context else "")
+        items.append({"name": name, "context": context, "text": next(t for k, t in target.items() if k != "context"),
+                      "ok": v["ok"], "reason": v["reason"], "source": source})
+    return items

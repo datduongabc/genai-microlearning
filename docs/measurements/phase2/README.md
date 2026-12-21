@@ -2,6 +2,8 @@
 
 Các lệnh chạy từ backend với môi trường Python của dự án. Không cần API hoặc cơ sở dữ liệu.
 
+`development-overlap.json` giữ hai trường `cau_hoi` và `chunk_id` của 250 dòng trong `docs/measurements/truy_van_qwen3.json` tại commit `43aa26b`. Dữ liệu này chỉ dùng để kiểm tra trùng lặp với tập phát triển sau khi phép đo Qwen3 được gỡ ở PR #239.
+
 ## Truy xuất
 
 ```sh

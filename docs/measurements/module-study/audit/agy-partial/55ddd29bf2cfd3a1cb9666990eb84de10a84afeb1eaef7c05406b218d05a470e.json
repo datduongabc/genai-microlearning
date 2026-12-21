@@ -1,0 +1,172 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp đoạn 3: chương trình là thực thể bị động lưu trên đĩa (như tệp thực thi)."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp đoạn 2: tiến trình là chương trình đang thực thi, diễn tiến theo trình tự tuần tự."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp đoạn 3: chương trình trở thành tiến trình khi tệp thực thi được tải vào bộ nhớ."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp đoạn 3: một chương trình có thể tạo nhiều tiến trình khi nhiều người dùng cùng chạy."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp đoạn 2: phần mã chương trình (program code) còn được gọi là phần text."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp đoạn 2: phần stack chứa dữ liệu tạm thời gồm tham số hàm, địa chỉ trả về, biến cục bộ."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp đoạn 2: phần data chứa các biến toàn cục."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp đoạn 2: phần heap chứa bộ nhớ được cấp phát động trong thời gian chạy."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: PCB còn gọi là TCB, lưu trữ thông tin liên kết với mỗi tiến trình."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: PCB lưu trạng thái tiến trình như đang chạy, đang chờ, v.v."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: PCB lưu số hiệu tiến trình để định danh tiến trình."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: bộ đếm chương trình trong PCB lưu vị trí lệnh tiếp theo cần thực thi."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: PCB lưu nội dung của tất cả các thanh ghi CPU tập trung vào tiến trình."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: thông tin lập lịch CPU trong PCB gồm mức ưu tiên và con trỏ hàng đợi."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: thông tin quản lý bộ nhớ trong PCB lưu bộ nhớ cấp phát cho tiến trình."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: thông tin kế toán gồm CPU đã dùng, thời gian đã trôi qua, giới hạn thời gian."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp đoạn 5: thông tin trạng thái I/O gồm thiết bị I/O được cấp phát và danh sách tệp mở."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 3,
+      "reason": "Suy luận đúng từ đoạn 3: tệp thực thi trên đĩa là thực thể bị động."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 3,
+      "reason": "Suy luận đúng từ đoạn 2 và 3: nhấp chuột khởi chạy tải tệp vào bộ nhớ thành tiến trình tuần tự."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 2,
+      "reason": "Suy luận đúng từ đoạn 2 và 4 về phân bổ mã, biến toàn cục, biến cục bộ và malloc()."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Đáp án đúng theo đoạn 3: chương trình bị động trên đĩa, tiến trình thực thi khi nạp vào bộ nhớ."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với đáp án và đúng theo đoạn 3 về chương trình, tiến trình và đa tiến trình."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 2,
+      "reason": "Đáp án đúng theo đoạn 2: vùng heap chứa bộ nhớ cấp phát động trong thời gian chạy."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 2,
+      "reason": "Giải thích chính xác vai trò của heap, stack, text và data theo đoạn 2."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 5,
+      "reason": "Đáp án đúng theo đoạn 5: PCB lưu định danh, trạng thái, bộ đếm chương trình và quản lý bộ nhớ."
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "source": 5,
+      "reason": "Giải thích nhất quán với đáp án và đúng theo đoạn 2, 3, 5 về PCB và các vùng nhớ."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 2,
+      "reason": "Đáp án đúng theo đoạn 2 về định nghĩa tiến trình và các thành phần cấu thành."
+    },
+    {
+      "id": 28,
+      "ok": true,
+      "source": 2,
+      "reason": "Giải thích chính xác và nhất quán với đáp án thứ ba dựa trên đoạn 2 và 3."
+    }
+  ]
+}

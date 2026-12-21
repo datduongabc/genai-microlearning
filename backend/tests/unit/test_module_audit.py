@@ -2,7 +2,8 @@ import json
 
 import pytest
 
-from scripts.module_audit import BASE, batches, collect, counts, sentences, validate
+from app.generation.review_units import sentences, validate
+from scripts.module_audit import BASE, batches, collect, counts
 from scripts.module_review import render, review_data
 
 

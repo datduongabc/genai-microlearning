@@ -1,0 +1,190 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp định nghĩa kế thừa: lớp dẫn xuất kế thừa thuộc tính, phương thức từ lớp cơ sở."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp lợi ích tái sử dụng mã nguồn từ logic chung ở lớp cơ sở."
+    },
+    {
+      "id": 3,
+      "ok": false,
+      "source": 3,
+      "reason": "Sai mệnh đề 'chỉnh sửa lớp cơ sở không ảnh hưởng lớp con'; nguồn nói mở rộng lớp cơ sở không ảnh hưởng mã cũ."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp lợi ích tổ chức phân cấp mô hình hóa quan hệ thực tế trong nguồn 3."
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp vai trò lớp cơ sở chứa thuộc tính và phương thức chung được kế thừa."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 4,
+      "reason": "Suy luận hợp lệ từ vai trò lớp cơ sở chứa đặc tính chung (ví dụ Animal)."
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp nguồn 4: lớp dẫn xuất kế thừa lớp cơ sở và bổ sung thành phần riêng."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 4,
+      "reason": "Suy luận hợp lệ từ việc lớp dẫn xuất mở rộng, ghi đè cung cấp chức năng riêng."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp quan hệ 'is-a' và tính tương thích kiểu dữ liệu trong nguồn 4, 8, 9."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 10,
+      "reason": "Suy luận đúng từ ví dụ Car kế thừa Vehicle (nguồn 10) và quan hệ 'is-a'."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa đơn kế thừa từ một lớp cơ sở trong nguồn 5."
+    },
+    {
+      "id": 12,
+      "ok": false,
+      "source": 5,
+      "reason": "Nguồn 5 không đề cập đơn kế thừa có 'cấu trúc phân cấp đơn giản, tránh được các xung đột tên'."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa đa kế thừa từ nhiều hơn một lớp cơ sở trong nguồn 5."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 6,
+      "reason": "Phù hợp đa kế thừa nhiều lớp cơ sở và 'Diamond Problem' được nêu ở nguồn 6."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa kế thừa đa tầng tạo thành chuỗi kế thừa trong nguồn 5."
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "source": 5,
+      "reason": "Suy luận hợp lệ từ chuỗi kế thừa đa tầng tạo phân cấp từ tổng quát đến chi tiết."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp định nghĩa ghi đè phương thức cùng tên, tham số và kiểu trả về ở nguồn 5."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp hoạt động ghi đè phương thức và tính đa hình trong nguồn 5 và 13."
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp chính xác thứ tự gọi constructor lớp cơ sở trước, lớp dẫn xuất sau ở nguồn 5."
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "source": 5,
+      "reason": "Khớp chính xác thứ tự gọi destructor lớp dẫn xuất trước, lớp cơ sở sau ở nguồn 5."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 3,
+      "reason": "Áp dụng đúng khái niệm kế thừa và tái sử dụng mã nguồn vào bối cảnh giả định."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 4,
+      "reason": "Áp dụng đúng vai trò chuyên biệt hóa và quan hệ 'is-a' vào bối cảnh giả định."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 5,
+      "reason": "Áp dụng đúng khái niệm chuỗi kế thừa đa tầng vào bối cảnh giả định."
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "source": 3,
+      "reason": "Phương án chọn đúng định nghĩa tính kế thừa và lợi ích tái sử dụng, bảo trì."
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "source": 3,
+      "reason": "Giải thích nhất quán với đáp án và phân tích đúng lỗi sai của các phương án còn lại."
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "source": 4,
+      "reason": "Phương án chọn diễn giải đúng vai trò tổng quát hóa của lớp cơ sở và chuyên biệt hóa của lớp dẫn xuất."
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "source": 4,
+      "reason": "Giải thích nhất quán với đáp án và phân tích chính xác lý do loại các phương án sai."
+    },
+    {
+      "id": 28,
+      "ok": true,
+      "source": 5,
+      "reason": "Phương án chọn định nghĩa đúng đơn kế thừa, là đáp án chính xác duy nhất."
+    },
+    {
+      "id": 29,
+      "ok": false,
+      "source": 5,
+      "reason": "Nguồn 5 không nêu 'tránh xung đột' cho đơn kế thừa như giải thích khẳng định 'theo tài liệu'."
+    },
+    {
+      "id": 30,
+      "ok": true,
+      "source": 4,
+      "reason": "Phương án chọn diễn giải chính xác vai trò lớp cơ sở và lớp dẫn xuất."
+    },
+    {
+      "id": 31,
+      "ok": true,
+      "source": 4,
+      "reason": "Giải thích nhất quán với đáp án và phân tích đúng các phương án sai theo nguồn 4, 5."
+    }
+  ]
+}

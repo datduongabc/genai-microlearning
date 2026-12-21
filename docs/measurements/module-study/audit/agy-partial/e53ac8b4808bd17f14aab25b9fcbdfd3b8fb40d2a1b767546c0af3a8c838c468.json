@@ -1,0 +1,148 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "ok": true,
+      "source": 2,
+      "reason": "Khớp định nghĩa dãy số là ánh xạ từ ℕ vào ℝ."
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "source": 2,
+      "reason": "Ký hiệu tương đương định nghĩa ánh xạ từ ℕ vào ℝ."
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "source": 2,
+      "reason": "Ký hiệu tương đương cách viết phần tử x_n và dãy (x_n)."
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp phương pháp biểu diễn dãy số bằng các điểm trên trục Ox."
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "source": 4,
+      "reason": "Nguồn không nêu biểu diễn trên trục số tạo tập điểm rời rạc."
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "source": 3,
+      "reason": "Khớp định nghĩa đồ thị dãy số gồm các điểm (n, x_n)."
+    },
+    {
+      "id": 7,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không đề cập đồ thị hàm số liên tục là đường liền nét."
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp định nghĩa dãy tăng (nguồn 4) và đơn điệu tăng (nguồn 23)."
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "source": 4,
+      "reason": "Khớp định nghĩa dãy giảm (nguồn 4) và đơn điệu giảm (nguồn 23)."
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "source": 9,
+      "reason": "Khớp định nghĩa dãy số bị chặn trên trong nguồn."
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "source": 9,
+      "reason": "Khớp định nghĩa dãy số bị chặn dưới trong nguồn."
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "source": 10,
+      "reason": "Tương đương toán học với định nghĩa bị chặn m ≤ x_n ≤ M."
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "source": 2,
+      "reason": "Minh họa đúng định nghĩa dãy số là ánh xạ từ ℕ vào ℝ."
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "source": 2,
+      "reason": "Đúng với ký hiệu dãy số (x_n) và ánh xạ trong nguồn."
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "source": 3,
+      "reason": "Đúng phương pháp biểu diễn dãy số bằng đồ thị điểm (n, x_n)."
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "source": 3,
+      "reason": "Nguồn không đề cập đồ thị hàm số liên tục để so sánh."
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "source": 2,
+      "reason": "Đúng theo định nghĩa ánh xạ ℕ → ℝ và đồ thị điểm (n, x_n)."
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "source": 2,
+      "reason": "Giải thích nhất quán, đúng định nghĩa ánh xạ và đồ thị dãy số."
+    },
+    {
+      "id": 19,
+      "ok": false,
+      "source": 4,
+      "reason": "Nguồn không nêu biểu diễn trên trục số tạo tập điểm rời rạc."
+    },
+    {
+      "id": 20,
+      "ok": false,
+      "source": 4,
+      "reason": "Gán cho tài liệu nội dung điểm rời rạc, đường liền nét không có."
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "source": 23,
+      "reason": "Khớp định lý Weierstrass về dãy đơn điệu tăng không bị chặn trên."
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "source": 23,
+      "reason": "Giải thích chính xác, nhất quán với định nghĩa và định lý nguồn."
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "source": 3,
+      "reason": "Đúng suy luận từ định nghĩa ánh xạ trên ℕ và đồ thị (n, x_n)."
+    },
+    {
+      "id": 24,
+      "ok": false,
+      "source": 3,
+      "reason": "Tài liệu không đề cập đồ thị hàm số liên tục là đường liền nét."
+    }
+  ]
+}

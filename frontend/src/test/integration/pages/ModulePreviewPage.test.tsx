@@ -1194,3 +1194,35 @@ describe('review set section', () => {
     expect(api.getModuleReviewSet).not.toHaveBeenCalled()
   })
 })
+
+it('reviews the saved module on request and separates warnings from confirmed evidence', async () => {
+  vi.mocked(api.getModule).mockResolvedValue(baseModule)
+  vi.mocked(api.reviewModule).mockResolvedValue({
+    complete: false, source_count: 2,
+    items: [
+      { name: 'content.1', context: '', text: 'Claim one', reason: 'No support', ok: false, source: null },
+      { name: 'quiz.1.answer', context: 'Question one', text: 'Choice B', reason: 'Supported', ok: true,
+        source: { label: 'lesson.pdf', text: 'Source two', number: 2 } },
+    ],
+  })
+  renderPage()
+  const button = await screen.findByRole('button', { name: 'Kiểm tra bằng AI' })
+  expect(api.reviewModule).not.toHaveBeenCalled()
+  await userEvent.click(button)
+  expect(api.reviewModule).toHaveBeenCalledWith(baseModule)
+  expect(await screen.findByText(/1\/2 mục cần xem lại.*chỉ một phần/)).toBeVisible()
+  expect(screen.getByText('Claim one')).toBeVisible()
+  expect(screen.getByText('AI chưa tìm được đoạn nguồn liên quan.')).toBeVisible()
+  expect(screen.queryByText('Choice B')).toBeNull()
+  await userEvent.click(screen.getByLabelText('Hiện cả mục AI xác nhận'))
+  expect(screen.getByText('Choice B')).toBeVisible()
+  await userEvent.click(screen.getByText('lesson.pdf · Đoạn 2'))
+  expect(screen.getByText('Source two')).toBeVisible()
+})
+
+it('does not offer evidence review for research controls', async () => {
+  vi.mocked(api.getModule).mockResolvedValue({ ...baseModule, is_control: true })
+  renderPage()
+  await screen.findByText(/Bản đối chứng cho nghiên cứu/)
+  expect(screen.queryByRole('button', { name: 'Kiểm tra bằng AI' })).toBeNull()
+})
