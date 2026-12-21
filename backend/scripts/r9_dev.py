@@ -59,7 +59,10 @@ def variants(payload):
 def run(live=False):
     jobs = {digest(model, prompt, payload): (model, prompt, payload)
             for raw, _ in batches() for model in (CLAUDE, JUDGE) for _, prompt, payload in variants(raw)}
-    cache = ROOT / "responses.jsonl"
+    return summarize(collect(jobs, ROOT / "responses.jsonl", live))
+
+
+def collect(jobs, cache, live=False):
     results = {}
     if cache.exists():
         for line in cache.read_text().splitlines():
@@ -89,7 +92,7 @@ def run(live=False):
                     print(json.dumps([key, reply], ensure_ascii=False), file=stream, flush=True)
     if len(results) != len(jobs):
         raise ValueError("Incomplete trial")
-    return summarize(results)
+    return results
 
 
 def summarize(results):
