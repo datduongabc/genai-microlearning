@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rà soát học liệu</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; color:#152f45; background:#f3f6f9; font:16px/1.55 system-ui,sans-serif}
+main {max-width:1180px; margin:auto; padding:32px 4vw; overflow-wrap:anywhere}
+h1 {font-size:28px; margin:0}
+p {margin:6px 0 16px}
+header {display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin:24px 0 14px}
+select,button {font:inherit; color:inherit; background:white; padding:9px 12px; border:1px solid #b6c4cf; border-radius:6px; max-width:100%}
+select {flex:1; min-width:0}
+button {cursor:pointer; color:#155792}
+button:hover {background:#e0f0ff}
+article {background:white; padding:20px; border-radius:10px; margin-top:14px; border:1px solid #d8e1ea}
+h2 {font-size:16px; margin:0 0 10px}
+aside {padding:12px 16px; border-left:4px solid #247463; background:#edf8f5; margin-top:16px}
+.warn {background:#fff5df; border-color:#c06a00; color:#703701}
+details {margin-top:12px}
+summary {color:#155792; cursor:pointer}
+blockquote {margin:10px 0; font:16px/1.65 Georgia,serif; white-space:pre-wrap; max-width:80ch}
+strong {white-space:pre-wrap}
+@media(max-width:680px){header select {flex-basis:100%} article {padding:14px} main {padding-top:16px}}
+</style>
+<main>
+<h1>Rà soát học liệu</h1>
+<p>AI gợi ý các mục cần kiểm tra. Hãy đối chiếu với tài liệu gốc trước khi kết luận.</p>
+<header>
+<select aria-label="Chọn module" id="module"></select>
+<label><input type="checkbox" id="warnings" checked> Chỉ hiện cảnh báo</label>
+<button id="next">Module có cảnh báo tiếp theo</button>
+</header>
+<div id="count" role="status"></div>
+<section id="items"></section>
+</main>
+<script>
+const modules = __MODULES__
+const select = document.querySelector('#module')
+const warnings = document.querySelector('#warnings')
+const next = document.querySelector('#next')
+const list = document.querySelector('#items')
+const flagged = m => m.items.filter(x => !x.ok)
+function add(parent, tag, text) {
+  const el = document.createElement(tag)
+  el.textContent = text
+  parent.append(el)
+  return el
+}
+for (const m of modules) select.add(new Option(m.code + ' · ' + m.topic + ' (' + flagged(m).length + ')'))
+const indices = modules.map((m,i) => flagged(m).length ? i : -1).filter(i => i >= 0)
+select.selectedIndex = indices[0] ?? 0
+next.hidden = !indices.length
+next.onclick = () => {
+  select.selectedIndex = indices.find(i => i > select.selectedIndex) ?? indices[0]
+  warnings.checked = true
+  show()
+}
+function show() {
+  const m = modules[select.selectedIndex]
+  const visible = warnings.checked ? flagged(m) : m.items
+  document.querySelector('#count').textContent = m.topic + ' · ' + flagged(m).length + '/' + m.items.length + ' mục có cảnh báo'
+  list.replaceChildren()
+  if (!visible.length) add(list,'p','Bỏ chọn “Chỉ hiện cảnh báo” để đọc toàn bộ module.')
+  for (const item of visible) {
+    const card = add(list,'article','')
+    const [part,n,sub] = item.name.split('.')
+    const title = {content:'Nội dung', example:'Ví dụ', quiz:'Quiz', practice:'Thực hành'}[part]
+    const suffix = sub === 'answer' ? 'Đáp án' : sub === 'explanation' ? 'Lời giải' : 'Bước ' + sub
+    add(card,'h2',title + ' ' + n + (sub ? ' · ' + suffix : ''))
+    const ctx = item.context
+    if (ctx?.choices) {
+      add(card,'p',ctx.stem)
+      const choices = add(card,'ol','')
+      for (const choice of ctx.choices) add(choices,'li',choice)
+      if (ctx.selected) add(card,'p','Đáp án đã chọn · ' + ctx.selected)
+    } else if (ctx) add(card,'p',ctx)
+    add(card,'strong',item.claim ?? item.step ?? item.answer ?? item.explanation)
+    const note = add(card,'aside',(item.ok ? 'AI xác nhận' : 'Cần kiểm tra') + ' · ' + item.reason)
+    if (!item.ok) note.className = 'warn'
+    if (item.source) {
+      const detail = add(card,'details','')
+      add(detail,'summary','Đối chiếu đoạn nguồn ' + item.source)
+      add(detail,'blockquote',m.sources[item.source-1])
+    } else add(card,'p','AI chưa tìm được đoạn nguồn liên quan.')
+  }
+  const all = add(list,'details','')
+  add(all,'summary','Xem tất cả ' + m.sources.length + ' đoạn nguồn')
+  m.sources.forEach((source,i) => add(all,'blockquote',(i+1) + '. ' + source))
+}
+select.onchange = warnings.onchange = show
+show()
+</script>
+</html>
