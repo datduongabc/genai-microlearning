@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Phiếu đối chiếu học liệu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1280px;font:16px/1.55 system-ui;color:#16334a;background:#f3f6f9;padding:24px}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;margin:0 auto 0 0}h2{font-size:19px;margin:0 0 10px}
+p{margin:8px 0 16px}button,input,select,textarea,.file{font:inherit;color:inherit;padding:8px 12px;border:1px solid #aebfcd;background:white;border-radius:6px;max-width:100%}
+button,.file,summary,select,label{cursor:pointer}button:hover,.file:hover{background:#eaf3ff}
+.primary{background:#12578e;color:white}.primary:hover{background:#0a4373}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+section{background:white;border:1px solid #d8e1ea;padding:22px;border-radius:10px;min-width:0;overflow-wrap:anywhere}
+#context,#target,blockquote{white-space:pre-wrap}
+#target{padding:14px;border-left:4px solid #12578e;background:#eff6fd;font-weight:600}
+fieldset{margin:12px 0;border:0;padding:0}legend{font-weight:600;margin-bottom:5px}
+fieldset label{display:inline-block;margin:0 12px 6px 0}input[type=radio]{accent-color:#12578e}
+textarea,#search{width:100%}#sources{max-height:63vh;overflow:auto;margin-top:12px}
+blockquote{margin:0;padding:12px 0;border-bottom:1px solid #d8e1ea}
+#progress{margin-left:auto;font-weight:600}#status{color:#754400}button:disabled{opacity:.5;cursor:default}
+@media(max-width:780px){main{grid-template-columns:1fr}body,section{padding:14px}#progress{margin:0}}
+</style>
+<header><h1>Phiếu đối chiếu học liệu</h1>
+<button id="load">Mở phiếu đã lưu</button><input type="file" hidden id="file" accept=".json">
+<button id="save" class="primary">Tải câu trả lời</button></header>
+<p>Chấm riêng tính chính xác và mức độ có căn cứ. Một nhận định đúng vẫn có thể thiếu bằng chứng trong tài liệu. Tải tệp JSON trước khi đóng trang để tiếp tục lần sau.</p>
+<nav><button id="prev">Trước</button><select id="jump" aria-label="Chọn mục"></select>
+<button id="next">Sau</button><button id="skip">Mục chưa chấm</button><span id="progress" role="status"></span></nav>
+<div id="status" role="alert"></div>
+<main><section>
+<h2 id="topic"></h2><p id="context"></p><strong id="kind"></strong><p id="target"></p>
+<fieldset id="correct"><legend>Nhận định có đúng về kiến thức và lập luận?</legend></fieldset>
+<fieldset id="supported"><legend>Tài liệu có đủ căn cứ cho toàn bộ nhận định?</legend></fieldset>
+<label for="note">Ghi chú hoặc số đoạn làm căn cứ</label>
+<textarea id="note" rows="3" placeholder="Có thể bỏ trống"></textarea>
+<footer><button class="primary" id="continue">Chấm mục tiếp theo</button></footer>
+</section>
+<section><h2>Tài liệu đối chiếu</h2>
+<input id="search" type="search" aria-label="Tìm đoạn nguồn" placeholder="Tìm từ khóa trong các đoạn nguồn">
+<div id="sources"></div></section></main>
+<script>
+const form = __FORM__
+const el = id => document.getElementById(id)
+const fields = ['correct','supported']
+const options = {yes:'Có', no:'Không', unsure:'Chưa xác định'}
+const kind = {answer:'Đáp án', explanation:'Lời giải', claim:'Nội dung',step:'Bước giải'}
+const parts = {quiz:'Câu hỏi kiểm tra',practice:'Bài luyện tập'}
+let index = 0, dirty = false
+let labels = Object.fromEntries(form.items.map(i => [i.id,{correct:'',supported:'',note:''}]))
+const current = () => form.items[index]
+const done = item => fields.every(f => labels[item.id][f])
+for (const field of fields) {
+  for (const [value,text] of Object.entries(options)) {
+    const label = document.createElement('label')
+    const radio = document.createElement('input')
+    Object.assign(radio,{type:'radio',name:field,value})
+    radio.onchange = () => { labels[current().id][field] = value; dirty = true; progress() }
+    label.append(radio,' '+text)
+    el(field).append(label)
+  }
+}
+function progress() {
+  const count = form.items.filter(done).length
+  el('progress').textContent = 'Đã chấm '+count+'/'+form.items.length
+  el('status').textContent = count===form.items.length ? 'Đã chấm đủ. Hãy tải câu trả lời.' : ''
+  for (const [i,item] of form.items.entries()) el('jump').options[i].text = 'Mục '+(i+1)+(done(item)?' ✓':'')
+}
+function sources() {
+  const list = el('sources')
+  const query = el('search').value.toLowerCase().trim()
+  list.replaceChildren()
+  form.sources[current().source].forEach((text,i) => {
+    if (!text.toLowerCase().includes(query)) return
+    const block = document.createElement('blockquote')
+    block.textContent = 'Đoạn '+(i+1)+' · '+text
+    list.append(block)
+  })
+  if (!list.children.length) list.textContent = 'Không có kết quả. Hãy thử từ khóa khác.'
+  list.scrollTop = 0
+}
+function show(i) {
+  index = i
+  const item = current(), row = labels[item.id]
+  el('jump').selectedIndex = i
+  el('prev').disabled = !i
+  el('next').disabled = i===form.items.length-1
+  el('topic').textContent = item.topic
+  el('kind').textContent = [parts[item.part],kind[item.kind]].filter(Boolean).join(' · ')
+  el('context').textContent = item.context
+  el('target').textContent = item.text
+  el('note').value = row.note
+  for (const radio of document.querySelectorAll('input[type=radio]')) radio.checked = radio.value===row[radio.name]
+  el('search').value = ''
+  sources()
+  progress()
+}
+function remaining() {
+  for (let n=1;n<=form.items.length;n++) {
+    const i = (index+n)%form.items.length
+    if (!done(form.items[i])) { show(i); el('topic').scrollIntoView(); return }
+  }
+  el('save').focus()
+}
+for (const _ of form.items) el('jump').add(new Option())
+el('jump').onchange = e => show(e.target.selectedIndex)
+el('next').onclick = () => show(index+1)
+el('prev').onclick = () => show(index-1)
+el('skip').onclick = remaining
+el('continue').onclick = () => {
+  if (!done(current())) el('status').textContent = 'Vui lòng trả lời cả hai câu hỏi.'
+  else remaining()
+}
+el('note').oninput = e => { labels[current().id].note = e.target.value; dirty = true }
+el('search').oninput = sources
+el('save').onclick = () => {
+  const blob = new Blob([JSON.stringify({version:form.version,labels})], {type:'application/json'})
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = 'phieu-hoc-lieu.json'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href),1000)
+  dirty = false
+}
+el('load').onclick = () => el('file').click()
+el('file').onchange = async e => {
+  const file = e.target.files[0]
+  if (!file) return
+  e.target.value = ''
+  try {
+    const data = JSON.parse(await file.text())
+    if (data.version !== form.version || Object.keys(data.labels).length!==form.items.length ||
+      !form.items.every(({id}) => typeof data.labels[id]?.note==='string' &&
+        fields.every(f => ['',...Object.keys(options)].includes(data.labels[id][f])))) throw Error()
+    if (dirty && !confirm('Thay câu trả lời chưa tải bằng nội dung trong tệp?')) return
+    labels = data.labels
+    dirty = false
+    show(Math.max(0,form.items.findIndex(item => !done(item))))
+  } catch { el('status').textContent = 'Tệp không hợp lệ hoặc thuộc một phiên bản phiếu khác.' }
+}
+window.onbeforeunload = e => { if (dirty) {e.preventDefault();e.returnValue = true} }
+show(0)
+</script>
+</html>

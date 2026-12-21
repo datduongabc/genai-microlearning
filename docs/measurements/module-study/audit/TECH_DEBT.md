@@ -16,3 +16,33 @@ Khi có quyết định mở lại agy, kiểm tra quota và tên model rồi ch
 ## TD-02 · Kiểm định với giảng viên
 
 **Trạng thái** Chờ người chấm độc lập. Hai AI có thể cùng sai. Thu nhãn mù trước khi hiển thị lý do AI, bao gồm mẫu có và không có cảnh báo. Tách lỗi kiến thức khỏi thiếu bằng chứng. Dùng nhãn này để đo cảnh báo sai và bỏ sót theo từng thành phần.
+
+### Quy trình chấm mù đã chuẩn bị cho TD-02
+
+Từ thư mục `backend`, tạo phiếu bằng lệnh sau. Tệp đích phải chưa tồn tại.
+
+```sh
+.venv/bin/python -m scripts.blind_module_review /tmp/phieu-cham-mu-128.html
+```
+
+Chỉ đưa tệp HTML cho người có quyền đọc học liệu. Mỗi người chấm một bản riêng trước khi xem báo cáo AI. Mở bằng trình duyệt, đọc nhận định và ngữ cảnh, tra cứu trong toàn bộ đoạn nguồn của chủ đề. Đánh giá độc lập hai câu.
+
+1. Nhận định có đúng về kiến thức và lập luận? Với câu hỏi, kiểm tra đáp án được chọn. Với lời giải, kiểm tra lập luận cho đáp án đó.
+2. Tài liệu có đủ căn cứ cho toàn bộ nhận định? Cho phép diễn đạt tương đương và suy luận hợp lý. Nếu thiếu căn cứ cho một phần, chọn Không kể cả khi kiến thức đúng.
+
+Chọn Chưa xác định khi không thể đánh giá. Ghi số đoạn hoặc giải thích ngắn khi cần. Nút **Tải câu trả lời** giữ tiến độ trong JSON, **Mở phiếu đã lưu** cho phép tiếp tục. Phiếu không tự gửi dữ liệu. Không đưa tệp trả lời cá nhân vào Git. Công cụ không xác thực danh tính người chấm.
+
+### Cách lấy mẫu và diễn giải
+
+Từ 505 mục gốc, lấy cả 62 bất đồng. Trong từng thành phần, lấy ngẫu nhiên tối đa 12 mục cùng cảnh báo và 12 mục cùng xác nhận, không hoàn lại, seed 20261221. Kết quả gồm 18 mục cùng cảnh báo và 48 mục cùng xác nhận. Tổng cộng 63 mục nội dung, 26 bước ví dụ, 24 mục Quiz và 15 mục Practice. Loại 80 đáp án nhiễu. Phiếu ẩn nhãn nhóm, kết luận và lý do của hai AI. Văn phong vẫn có thể gợi ý cách sinh.
+
+Sau khi nhận đủ 128 mục từ một người chấm, tạo một báo cáo riêng cho người đó.
+
+```sh
+.venv/bin/python -m scripts.blind_module_review --labels /tmp/phieu-hoc-lieu.json /tmp/ket-qua.json
+```
+
+- `sample_correct_by_supported` đếm trực tiếp số mục trong mẫu theo tính đúng (hàng) và căn cứ (cột). Không suy rộng các tỷ lệ thô này cho toàn bộ 505 mục.
+- Quy ước cần cảnh báo khi ít nhất một tiêu chí là Không. Chỉ hai câu Có mới là không cần cảnh báo. Các trường hợp còn lại được đếm trong `indeterminate` và loại khỏi mẫu số.
+- `weighted_matrix` có hàng là nhãn giảng viên, cột là cảnh báo AI, thứ tự không rồi có. Mỗi mục có trọng số bằng số mục trong tầng chia số mục đã lấy ở tầng đó. `fpr` tính trên mục giảng viên xác nhận, `fnr` tính trên mục giảng viên yêu cầu cảnh báo. Mẫu số bằng 0 cho kết quả `null`.
+- Đây là ước lượng theo mẫu phân tầng với số lượng nhỏ, có thể lệch nếu nhiều mục chưa xác định. Chưa có nhãn thật. Chỉ đóng TD-02 sau khi thu nhãn độc lập và rà soát các bất đồng.
