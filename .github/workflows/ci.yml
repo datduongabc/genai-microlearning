@@ -144,6 +144,7 @@ jobs:
       - run: bash ../scripts/tf.test.sh
       - run: bash -n ../scripts/moodle-demo.sh
       - run: bash ../scripts/deploy.test.sh
+      - run: python3 ../scripts/smoke_ai_test.py
       - run: bash ../scripts/moodle-demo.test.sh
       - run: bash ../scripts/stack-power.test.sh
       - working-directory: .

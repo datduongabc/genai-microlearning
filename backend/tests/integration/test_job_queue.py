@@ -244,7 +244,7 @@ def test_handle_job_error_transient_requeues_with_backoff(seed_document):
         db.close()
 
 
-def test_handle_job_error_terminal_fails_immediately_even_with_attempts_left(seed_document):
+def test_handle_job_error_terminal_fails_immediately_even_with_attempts_left(seed_document, caplog):
     db = SessionLocal()
     try:
         doc = seed_document(db)
@@ -257,6 +257,8 @@ def test_handle_job_error_terminal_fails_immediately_even_with_attempts_left(see
 
     handle_job_error(job_id, ValueError("unsupported format"))
 
+    # The lecturer's own file is no reason to raise the job-failed alarm.
+    assert [r.system_failure for r in caplog.records if hasattr(r, "system_failure")] == [False]
     db = SessionLocal()
     try:
         job = db.get(Job, job_id)
@@ -296,7 +298,7 @@ def test_a_failure_is_written_with_its_target_or_not_at_all(seed_document, monke
         db.close()
 
 
-def test_handle_job_error_fails_after_max_attempts_even_if_transient(seed_document):
+def test_handle_job_error_fails_after_max_attempts_even_if_transient(seed_document, caplog):
     db = SessionLocal()
     try:
         doc = seed_document(db)
@@ -307,6 +309,8 @@ def test_handle_job_error_fails_after_max_attempts_even_if_transient(seed_docume
         db.close()
 
     handle_job_error(job_id, RuntimeError("still transient"))
+
+    assert [r.system_failure for r in caplog.records if hasattr(r, "system_failure")] == [True]
 
     db = SessionLocal()
     try:
@@ -365,7 +369,7 @@ def test_sweep_stuck_jobs_ignores_recently_locked_jobs(seed_document):
         db.close()
 
 
-def test_sweep_stuck_jobs_fails_a_job_with_no_attempts_left_and_marks_its_document_failed(seed_document):
+def test_sweep_stuck_jobs_fails_a_job_with_no_attempts_left_and_marks_its_document_failed(seed_document, caplog):
     """Một job kẹt mãi thì tài liệu của nó không bao giờ xong: đánh dấu thất bại để giao diện
     thôi hiện "đang xử lý" và giảng viên biết phải tải lại."""
     db = SessionLocal()
@@ -389,6 +393,7 @@ def test_sweep_stuck_jobs_fails_a_job_with_no_attempts_left_and_marks_its_docume
         assert job.status == JobStatus.failed
         assert job.locked_at is None
         assert job.system_failure  # the lecturer is not shown the sweeper's own note
+        assert any(getattr(r, "system_failure", False) for r in caplog.records)  # counted by the job-failed alarm
         assert db.get(Document, doc_id).status == DocumentStatus.failed
     finally:
         db.close()

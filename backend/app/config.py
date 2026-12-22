@@ -113,6 +113,10 @@ class Settings(BaseSettings):
     evidence_checks_per_day: int = Field(default=30, ge=1)
     # Pin the selected alias for evaluation; the gateway may still retry that model.
     llm_experiment_mode: bool = False
+    # The longest reply asked for. Without one OpenRouter sets aside the model's maximum, 65,536 tokens, for each
+    # call and refuses it with a 402 when the balance does not cover that much, though the reply needs a few
+    # hundred: every chat failed that way on 2026-12-22. The longest single reply measured is about 13,000.
+    llm_max_output_tokens: int = Field(default=32_000, ge=1)
     # Times one call in a background job waits and asks again after a 429, so a brief limit does not
     # restart the whole job. Requests do not wait.
     llm_rate_limit_retries: int = Field(default=6, ge=0)

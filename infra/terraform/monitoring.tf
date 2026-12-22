@@ -18,6 +18,7 @@ locals {
     jobs      = "Microlearning/${var.environment}/Jobs"
     retrieval = "Microlearning/${var.environment}/Retrieval"
     quality   = "Microlearning/${var.environment}/Quality"
+    failures  = "Microlearning/${var.environment}/Failures"
   }
   rerank_log_groups = { for k in ["api", "worker"] : k => aws_cloudwatch_log_group.task[k].name }
 }
@@ -44,6 +45,38 @@ resource "aws_cloudwatch_log_metric_filter" "jev_needs_attention" {
   metric_transformation {
     name          = "JevNeedsAttention"
     namespace     = local.metric_namespaces.retrieval
+    value         = "1"
+    default_value = "0"
+  }
+}
+
+# --- Failures the load balancer does not see. A chat stream has sent its 200 before the model is called,
+# and a job runs behind no request, so neither reaches the 5xx alarm however broken the AI is.
+
+locals {
+  failure_filters = {
+    # app/llm/catalog.py note_refusal: a wrong key or an empty account, from every process that calls a model.
+    llm-needs-attention-api      = { metric = "LlmNeedsAttention", group = "api", pattern = "{ $.message = \"llm_needs_attention*\" }" }
+    llm-needs-attention-worker   = { metric = "LlmNeedsAttention", group = "worker", pattern = "{ $.message = \"llm_needs_attention*\" }" }
+    llm-needs-attention-renderer = { metric = "LlmNeedsAttention", group = "renderer", pattern = "{ $.message = \"llm_needs_attention*\" }" }
+    # devops/gateway/alerts.py: the same, when a fallback route hides it from the backend. Not JSON, so a plain term.
+    llm-needs-attention-gateway = { metric = "LlmNeedsAttention", group = "gateway", pattern = "llm_needs_attention" }
+    # app/api/chat.py _answer_events
+    chat-failed = { metric = "ChatFailed", group = "api", pattern = "{ $.message = \"chat stream failed*\" }" }
+    # app/jobs/queue.py: out of attempts for a reason that is not the lecturer's file.
+    job-failed-worker   = { metric = "JobFailed", group = "worker", pattern = "{ $.system_failure IS TRUE }" }
+    job-failed-renderer = { metric = "JobFailed", group = "renderer", pattern = "{ $.system_failure IS TRUE }" }
+  }
+}
+
+resource "aws_cloudwatch_log_metric_filter" "failure" {
+  for_each       = local.failure_filters
+  name           = each.key
+  log_group_name = aws_cloudwatch_log_group.task[each.value.group].name
+  pattern        = each.value.pattern
+  metric_transformation {
+    name          = each.value.metric
+    namespace     = local.metric_namespaces.failures
     value         = "1"
     default_value = "0"
   }
@@ -138,6 +171,21 @@ locals {
         description = "The fact-check judge failed more than 5 times in 15 minutes: flashcards and videos reach lecturers unchecked."
         namespace   = local.metric_namespaces.quality, metric = "FactCheckFailed", statistic = "Sum"
         period      = 900, periods = 1, threshold = 5, operator = "GreaterThanThreshold", dimensions = {}
+      }
+      llm-key-or-credit = {
+        description = "The AI gateway or provider refused the key or has no credit (401/402): AI features fail until someone acts."
+        namespace   = local.metric_namespaces.failures, metric = "LlmNeedsAttention", statistic = "Sum"
+        period      = 60, periods = 1, threshold = 0, operator = "GreaterThanThreshold", dimensions = {}
+      }
+      chat-failing = {
+        description = "More than 3 chat answers failed in 5 minutes. They are not in api-5xx: the stream had already answered 200."
+        namespace   = local.metric_namespaces.failures, metric = "ChatFailed", statistic = "Sum"
+        period      = 300, periods = 1, threshold = 3, operator = "GreaterThanThreshold", dimensions = {}
+      }
+      job-failed = {
+        description = "A background job ran out of attempts for a reason that is not the lecturer's file. The admin page can retry it."
+        namespace   = local.metric_namespaces.failures, metric = "JobFailed", statistic = "Sum"
+        period      = 300, periods = 1, threshold = 0, operator = "GreaterThanThreshold", dimensions = {}
       }
       job-waiting = {
         description = "A due job has waited over 15 minutes for a worker (scalable-design.md, section 10)."

@@ -16,12 +16,16 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 
 | Mã | Việc thiếu | Vì sao cần | Xong khi | Nguồn |
 | --- | --- | --- | --- | --- |
-| D-01 | Không có cảnh báo khi chat lỗi, khi tác vụ nền hỏng, hoặc khi OpenRouter hết tiền | Chat đã gửi mã 200 trước khi gọi AI, nên lỗi giữa chừng không vào cảnh báo `api-5xx`. Cả hệ thống AI có thể ngừng mà không ai nhận email. Riêng Jev thì đã có cảnh báo | Giả lập từng lỗi thì có email | GENOPS02-BP01, SRE |
+| D-01 | Cảnh báo khi AI hỏng: **đã viết ngày 22/12, chưa thử email trên AWS** | Chat đã gửi mã 200 trước khi gọi AI, nên lỗi giữa chừng không vào cảnh báo `api-5xx`. Nay có thêm `chat-failing`, `job-failed` và `llm-key-or-credit` | Giả lập từng lỗi trên staging thì có email | GENOPS02-BP01, SRE |
 | D-02 | Không có trần chi tiêu AI chung cho cả hệ thống | Hạn mức hiện tính theo từng tài khoản, 30.000 người thì tổng không bị chặn. Ngân sách AWS không thấy tiền OpenRouter. Chưa kiểm trần đặt trên trang quản lý của OpenRouter | Khóa OpenRouter của từng môi trường có trần riêng, và có cảnh báo trước khi chạm trần | LLM06, OpenAI |
-| D-03 | Smoke test sau deploy chỉ gọi `/api/ready` | `/ready` chỉ kiểm database. Deploy vẫn báo thành công khi khóa AI sai hoặc gateway không gọi được | Deploy hỏi một câu trên tài liệu mẫu, nhận câu trả lời có trích dẫn, sai thì báo lỗi | SRE, GENOPS04-BP02 |
-| D-04 | Màn hình chat của sinh viên không nhắc rằng câu trả lời do AI viết và có thể sai | Sinh viên có thể tin tuyệt đối vào câu trả lời | Có dòng nhắc ngắn cạnh ô hỏi, kèm gợi ý mở đoạn nguồn | LLM07, OpenAI |
-| D-05 | Chưa có hướng dẫn xử lý sự cố | Thiết kế yêu cầu hướng dẫn quay về bản cũ, khôi phục dữ liệu, tác vụ kẹt, đổi khóa. `infra/README.md` mới có phần deploy. `deploy.sh` cũng chưa có lệnh quay về bản cũ | Có một trang hướng dẫn và đã làm thử từng mục trên staging | SRE, Thiết kế |
-| D-06 | Repo public nhưng chưa bật quét khóa bí mật, cảnh báo thư viện lỗi và bảo vệ nhánh `main` | Một lần commit nhầm khóa là lộ ngay. CI chỉ kiểm thư viện khi có thay đổi mới | Bật ba mục trong cài đặt GitHub | LLM04 |
+| D-03 | Kiểm AI sau deploy: **đã viết ngày 22/12, chưa chạy trên AWS** | `/ready` chỉ kiểm database. Nay `deploy.sh` tải một tài liệu, hỏi một câu và đòi câu trả lời có trích dẫn. Nó cũng báo lỗi khi ECS đã tự quay về bản cũ, việc trước đây bị báo là thành công | Chạy qua một lần trên staging | SRE, GENOPS04-BP02 |
+| D-05 | Hướng dẫn xử lý sự cố: **đã viết ngày 22/12, chưa làm thử** ([runbook.md](runbook.md)) | Thiết kế yêu cầu hướng dẫn quay về bản cũ, khôi phục dữ liệu, tác vụ kẹt, đổi khóa | Làm thử từng mục trên staging | SRE, Thiết kế |
+
+Đã đóng ngày 22/12/2026:
+
+- **D-04:** ô hỏi của chat nhắc rằng câu trả lời do AI viết và có thể sai.
+- **D-06:** repo đã bật quét khóa bí mật, chặn đẩy khóa lên, cảnh báo thư viện lỗi và bảo vệ nhánh `main` (phải qua CI, không đẩy thẳng).
+- **D-09:** mỗi câu trả lời của AI có giới hạn 32.000 token. Thiếu giới hạn này không chỉ tốn tiền: OpenRouter giữ chỗ 65.536 token cho mỗi lần gọi và từ chối khi số dư không đủ chừng đó, nên ngày 22/12 mọi câu chat trên bản chạy ở máy đều hỏng.
 
 Đã quét toàn bộ lịch sử của `main` (326 commit) bằng gitleaks 8.30.0 và không thấy khóa thật: 20.858 kết quả đều là mã băm trong dữ liệu đo, khóa giả trong test hoặc biến rỗng.
 
@@ -31,7 +35,6 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 | --- | --- | --- | --- |
 | D-07 | Đổi câu lệnh gửi AI hoặc đổi model không bắt buộc chạy lại bộ câu hỏi chuẩn. Có đủ công cụ đo, nhưng chạy tay và không có ngưỡng | Có một lệnh chạy bộ nhỏ, so với kết quả gốc và báo hỏng khi tụt quá ngưỡng. Lệnh này tốn tiền, nên chạy trước khi phát hành thay vì ở mọi PR | GENOPS01-BP01, GENPERF01-BP01 |
 | D-08 | Câu trả lời chat đã lưu model, đoạn nguồn và điểm, nhưng không lưu phiên bản câu lệnh | Truy được mỗi câu trả lời về đúng bản câu lệnh | GENOPS03-BP01 |
-| D-09 | Không giới hạn độ dài câu trả lời của AI, mới giới hạn độ dài câu hỏi và thời gian chờ | Mỗi loại lệnh gọi có trần, và nội dung bị cắt được báo là lỗi | LLM06, GENCOST03-BP02 |
 | D-10 | Không có mã chung để lần theo một yêu cầu qua api, tác vụ nền và gateway. Thiết kế ghi log có `request_id`, mã thì chưa có | Từ một lỗi tìm được mọi dòng log liên quan | GENOPS03-BP02, Thiết kế |
 | D-11 | Không có cảnh báo khi chậm. Thiết kế yêu cầu cảnh báo p95, Terraform chưa có | Có cảnh báo cho thời gian đọc và thời gian tới chữ đầu tiên của chat | SRE, Thiết kế |
 | D-12 | Nội dung chat được giữ không thời hạn. Quản trị viên xóa được dữ liệu của một người khi họ yêu cầu, nhưng không có thời hạn chung và không có thông báo cho sinh viên | Trường chốt thời hạn, hệ thống tự xóa, có trang nêu dữ liệu nào được gửi cho nhà cung cấp AI | LLM02 |
@@ -76,5 +79,5 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 4. Deploy lên staging, đọc Terraform plan, dừng nếu database bị thay thế.
 5. Trên staging, làm bằng trình duyệt: tải tài liệu, sinh module, hỏi chat và mở đoạn nguồn, dựng video, mở từ Moodle, đưa một bài sang Moodle.
 6. Ghi lại commit đang chạy để biết quay về đâu, rồi chuyển sang môi trường đích bằng `PROMOTE_FROM=staging`.
-7. Lặp lại một câu hỏi chat ở môi trường đích, vì smoke test chưa kiểm phần AI (D-03).
+7. Đọc kết quả bước kiểm AI ở cuối `deploy.sh`. Nếu hỏng, làm theo [runbook.md](runbook.md).
 8. Theo dõi bảng chất lượng AI và cảnh báo trong giờ đầu. Xóa staging khi xong.

@@ -18,6 +18,7 @@ from email.utils import parsedate_to_datetime
 import httpx
 
 from app.config import settings
+from app.llm.catalog import note_refusal
 
 DEFAULT_VOICE = "voice-heygen"
 DEFAULT_IMAGE_MODEL = "image-nano-banana"
@@ -146,6 +147,8 @@ def _post(client: httpx.Client | None, path: str, body: dict) -> httpx.Response:
     finally:
         if owned:
             client.close()
+    if response.status_code >= 400:
+        note_refusal(str(body.get("model")), response.status_code, _error_message(response))
     if response.status_code == 429 or response.status_code >= 500:
         raise MediaError(f"provider busy ({response.status_code}): {_error_message(response)}",
                          retry_after=_retry_after(response))

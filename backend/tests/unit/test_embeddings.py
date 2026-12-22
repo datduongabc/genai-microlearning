@@ -196,3 +196,18 @@ def test_a_batch_with_no_embeddings_can_be_retried(monkeypatch, data):
         embeddings.embed_texts(["một"])
 
     assert not is_terminal_error(error.value)
+
+
+@pytest.mark.parametrize(("error", "logged"), [
+    (AuthenticationError(message="no key", llm_provider="openai", model="m"), 1),
+    (RateLimitError(message="insufficient_quota", llm_provider="openai", model="m"), 1),
+    (_rate_limit(), 0),
+])
+def test_only_a_refusal_that_lasts_is_logged_for_the_alarm(provider, sleeps, caplog, error, logged):
+    provider.failures = [error]
+
+    with pytest.raises(type(error)):
+        embeddings.embed_texts(["một"], rate_limit_retries=0)
+
+    lines = [r for r in caplog.records if r.getMessage().startswith("llm_needs_attention")]
+    assert len(lines) == logged and all(r.levelname == "ERROR" for r in lines)

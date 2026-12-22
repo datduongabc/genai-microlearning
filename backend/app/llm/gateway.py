@@ -25,6 +25,7 @@ from pydantic import BaseModel, ValidationError
 
 from app import timing
 from app.config import settings
+from app.llm.catalog import note_refusal
 
 logger = logging.getLogger(__name__)
 
@@ -190,6 +191,7 @@ def _call_with_rate_limit_retries(alias: str, deadline: float, **request):
             try:
                 response = _completion_before(deadline, alias, **request)
             except Exception as error:
+                note_refusal(alias, getattr(error, "status_code", None), str(error))
                 if isinstance(error, litellm.RateLimitError):
                     span["rate_limited"] = True
                     if attempt == retries or is_billing_error(error):
@@ -309,7 +311,7 @@ def _completion(*, timeout: float = GATEWAY_TIMEOUT_SECONDS, deadline: float | N
         api_base=settings.llm_gateway_url,
         api_key=settings.llm_gateway_key,
         extra_body=extra_body,
-        **{"max_retries": 0, **kwargs},
+        **{"max_retries": 0, "max_tokens": settings.llm_max_output_tokens, **kwargs},
     )
     calls = _model_calls.get()
     served = getattr(response, "model", None)
@@ -331,11 +333,15 @@ async def stream_text(prompt: str, system_instruction: str | None = None, *, ali
     # Someone is reading: on a stream the timeout bounds each wait for the next piece, not the whole reply,
     # so a long answer still finishes, while a chain whose routes all fail no longer holds the reader for
     # the job path's 13 minutes (seen on 2026-11-25 with OpenRouter refusing and Google overloaded).
-    stream = await litellm.acompletion(
-        model=f"openai/{alias}", api_base=settings.llm_gateway_url, api_key=settings.llm_gateway_key,
-        extra_body=extra_body, messages=messages, stream=True, stream_options={"include_usage": True},
-        max_retries=0, timeout=REQUEST_TIMEOUT_SECONDS,
-    )
+    try:
+        stream = await litellm.acompletion(
+            model=f"openai/{alias}", api_base=settings.llm_gateway_url, api_key=settings.llm_gateway_key,
+            extra_body=extra_body, messages=messages, stream=True, stream_options={"include_usage": True},
+            max_retries=0, timeout=REQUEST_TIMEOUT_SECONDS, max_tokens=settings.llm_max_output_tokens,
+        )
+    except Exception as error:
+        note_refusal(alias, getattr(error, "status_code", None), str(error))
+        raise
     if usage is not None:
         usage["requested_alias"] = alias
     async for chunk in stream:

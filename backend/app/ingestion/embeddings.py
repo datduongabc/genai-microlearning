@@ -16,7 +16,7 @@ import litellm
 from litellm.exceptions import RateLimitError
 
 from app.config import settings
-from app.llm.catalog import GatewayUnavailable
+from app.llm.catalog import GatewayUnavailable, note_refusal
 from app.models.models import EMBEDDING_DIM
 
 # The most texts a provider takes in one request; the optional embedder is set to take as many.
@@ -44,8 +44,9 @@ def _request(texts: list[str], rate_limit_retries: int = MAX_RATE_LIMIT_RETRIES,
                 extra_body={"dimensions": EMBEDDING_DIM},
                 timeout=timeout,
             )
-        except RateLimitError:
-            if attempt == rate_limit_retries:
+        except Exception as error:
+            note_refusal(settings.embedding_model, getattr(error, "status_code", None), str(error))
+            if not isinstance(error, RateLimitError) or attempt == rate_limit_retries:
                 raise
             time.sleep(RATE_LIMIT_WAIT_SECONDS + random.uniform(0, 10))
 
