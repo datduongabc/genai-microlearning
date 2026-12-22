@@ -7,6 +7,7 @@ tests read what would have been sent to it."""
 import random
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from threading import Barrier
 
 import httpx
@@ -18,7 +19,7 @@ from sqlalchemy import text as sql
 from sqlalchemy.orm import Session
 
 from app.auth.security import create_access_token
-from app.db import SessionLocal
+from app.db import SessionLocal, request_engine
 from app.main import app
 from app.models import (
     ComponentType,
@@ -471,15 +472,134 @@ def test_a_retry_after_a_partial_publish_creates_only_the_missing_activities(pub
     assert published.publish(module_id).status_code == 409  # now it is published
 
 
-def test_a_second_publish_while_one_is_running_is_refused(published, moodle):
+def _idle_in_transaction() -> int:
+    with SessionLocal() as db:
+        return db.scalar(sql("SELECT count(*) FROM pg_stat_activity WHERE usename = 'app_runtime' "
+                             "AND state = 'idle in transaction' AND datname = current_database()"))
+
+
+def test_a_publish_holds_no_connection_while_it_waits_on_moodle(published, moodle, monkeypatch):
+    held = {}
+
+    def watch(name):
+        real = getattr(moodle_client, name)
+
+        def watched(*args, **kwargs):
+            held.setdefault(name, []).append((request_engine.pool.checkedout(), _idle_in_transaction()))
+            return real(*args, **kwargs)
+
+        monkeypatch.setattr(moodle_client, name, watched)
+
+    for name in ("teacher_courses", "get_course_sections", "create_book", "create_quiz"):
+        watch(name)
+    assert published.publish(full_module(published)).status_code == 200
+    assert held == {"teacher_courses": [(0, 0)], "get_course_sections": [(0, 0)], "create_book": [(0, 0)],
+                    "create_quiz": [(0, 0), (0, 0)]}
+
+
+def test_a_failed_publish_holds_no_connection_while_it_looks_the_course_up(published, monkeypatch):
+    held = []
+
+    def refuse(*args, **kwargs):
+        raise moodle_client.MoodleError("Can't find data record in database.")
+
+    def lookup(course_id):
+        held.append((request_engine.pool.checkedout(), _idle_in_transaction()))
+        return {"id": course_id}
+
+    monkeypatch.setattr(moodle_client, "create_book", refuse)
+    monkeypatch.setattr(moodle_client, "get_course", lookup)
+    assert published.publish(full_module(published)).status_code == 502
+    assert held == [(0, 0)]
+
+
+def test_a_second_publish_while_one_is_running_is_refused(published, moodle, monkeypatch):
     module_id = full_module(published)
-    with SessionLocal() as other:
-        other.execute(sql("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
-                      {"key": f"moodle-publish:{module_id}"})
-        response = published.publish(module_id)
-    assert response.status_code == 409
-    assert "đang được xuất bản" in response.json()["detail"]
+    create_book = moodle_client.create_book
+    second = []
+
+    def publish_again_meanwhile(*args, **kwargs):
+        second.append(published.publish(module_id))
+        return create_book(*args, **kwargs)
+
+    monkeypatch.setattr(moodle_client, "create_book", publish_again_meanwhile)
+    assert published.publish(module_id).status_code == 200
+    assert [response.status_code for response in second] == [409]
+    assert "đang được xuất bản" in second[0].json()["detail"]
+    assert [kind for kind, _ in moodle] == ["book", "quiz", "quiz"]
+
+
+def test_two_publishes_at_the_same_moment_create_one_set_of_activities(published, moodle, monkeypatch):
+    module_id = full_module(published)
+    sections = moodle_client.get_course_sections
+    both_checked = Barrier(2, timeout=10)
+
+    def meet(course_id):
+        both_checked.wait()
+        return sections(course_id)
+
+    monkeypatch.setattr(moodle_client, "get_course_sections", meet)
+    with ThreadPoolExecutor(2) as pool:
+        statuses = sorted(r.status_code for r in pool.map(lambda _: published.publish(module_id), range(2)))
+    assert statuses == [200, 409]
+    assert [kind for kind, _ in moodle] == ["book", "quiz", "quiz"]
+
+
+def test_the_claim_of_a_task_that_died_ends_by_itself_and_its_attempt_goes_on(published, moodle):
+    checkpoint = {"attempt_id": "died", "course_id": published.moodle_course_id, "section_id": 125, "cmids": {}}
+    module_id = full_module(published, moodle_partial_cmids=checkpoint,
+                            moodle_publishing_until=datetime.now(UTC) + timedelta(minutes=1))
+    assert published.publish(module_id, section_id=125).status_code == 409
     assert moodle == []
+
+    with SessionLocal.begin() as db:
+        db.get(Module, module_id).moodle_publishing_until = datetime.now(UTC) - timedelta(seconds=1)
+    assert published.publish(module_id, section_id=125).status_code == 200
+    with SessionLocal() as db:
+        module = db.get(Module, module_id)
+        assert module.moodle_partial_cmids is None and module.moodle_publishing_until is None
+        assert all(key.startswith("died-") for key in db.scalars(
+            select(PublishedQuestion.key).where(PublishedQuestion.module_id == module_id)))
+
+
+def test_an_unexpected_failure_does_not_keep_the_module_claimed(published, moodle, monkeypatch):
+    module_id = full_module(published)
+    with monkeypatch.context() as patch:
+        patch.setattr(moodle_client, "create_book", lambda *a, **k: int("not a cmid"))
+        with pytest.raises(ValueError):
+            published.publish(module_id)
+    assert published.publish(module_id).status_code == 200
+
+
+def test_a_late_publish_leaves_a_newer_attempt_alone(published, moodle, monkeypatch):
+    module_id = full_module(published)
+    newer = {"attempt_id": "newer", "course_id": published.moodle_course_id, "section_id": 50, "cmids": {}}
+    create_book = moodle_client.create_book
+
+    def outlived(*args, **kwargs):
+        with SessionLocal.begin() as db:
+            db.get(Module, module_id).moodle_partial_cmids = newer
+        return create_book(*args, **kwargs)
+
+    monkeypatch.setattr(moodle_client, "create_book", outlived)
+    assert published.publish(module_id).status_code == 200
+    with SessionLocal() as db:
+        assert db.get(Module, module_id).moodle_partial_cmids == newer
+
+
+@pytest.mark.parametrize("deleted", ["before", "during"])
+def test_a_module_deleted_while_moodle_answers_is_not_a_crash(published, moodle, monkeypatch, deleted):
+    module_id = full_module(published)
+    name = "get_course_sections" if deleted == "before" else "create_book"
+    real = getattr(moodle_client, name)
+
+    def delete_meanwhile(*args, **kwargs):
+        with SessionLocal.begin() as db:
+            db.query(Module).filter(Module.id == module_id).delete(synchronize_session=False)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(moodle_client, name, delete_meanwhile)
+    assert published.publish(module_id).status_code == (404 if deleted == "before" else 200)
 
 
 @pytest.mark.parametrize("change_course", [False, True])

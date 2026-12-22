@@ -302,6 +302,8 @@ class Module(Base):
     # Pending publish attempt ID, Moodle destination, and acknowledged activity IDs.
     # Older checkpoints contain only activity IDs. NULL once a publish completes.
     moodle_partial_cmids: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Until when a running publish keeps others out (app/api/moodle.py). NULL when none runs.
+    moodle_publishing_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = created_at_column()
 
     document: Mapped["Document"] = relationship(back_populates="modules", overlaps="course,modules")

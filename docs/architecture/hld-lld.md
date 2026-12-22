@@ -270,6 +270,7 @@ sequenceDiagram
 ```
 
 Không giữ kết nối DB khi chờ model; `chat_max_streams` trả 503 trước khi task quá tải.
+Sửa mô-đun qua chat, đối chiếu tài liệu và xuất bản mô-đun sang Moodle cũng trả kết nối trước khi chờ, và có giới hạn riêng `api_max_waiting_requests` (10 mỗi task), nên AI hay Moodle chậm không chiếm chỗ của các yêu cầu khác.
 Sinh viên có trần chat mỗi ngày; giảng viên không đọc chat của sinh viên.
 
 ### 2.9 Xuất bản
@@ -287,6 +288,7 @@ flowchart LR
 API lưu mã lần xuất bản và đích Moodle trước khi gọi plugin, rồi dùng mã lần xuất bản để tạo khóa yêu cầu riêng cho Book, Practice và Quiz.
 Plugin lưu khóa cùng ID của hoạt động trong cùng giao dịch với thao tác tạo, nên có thể trả lại ID cũ nếu phản hồi bị mất.
 Practice và Quiz lấy chủ đề từ bản ghi yêu cầu của Book.
+Trong lúc xuất bản, `modules.moodle_publishing_until` chặn lượt xuất bản thứ hai. Nếu task dừng giữa chừng, dấu này tự hết hạn sau 3 phút.
 Xem [mã xử lý yêu cầu của plugin](../../moodle-plugin/local_lms_bridge/classes/activity_requests.php) và [hướng dẫn xuất bài](../../README.md#xuất-bài-sang-lms).
 
 ### 2.10 Nghiên cứu chấm điểm

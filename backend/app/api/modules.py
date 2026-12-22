@@ -26,7 +26,7 @@ from app.auth.rate_limit import limiter, user_or_address
 from app.chat.service import HISTORY_TURNS, QuizQuestionEdit, module_edit_count, propose_module_edit
 from app.citations import citation_label
 from app.config import settings
-from app.db import get_db
+from app.db import get_db, release_connection
 from app.export import scorm
 from app.export.lesson import build_book_chapters, content_review_required, failing_questions, find_component
 from app.generation import module_review
@@ -137,8 +137,8 @@ def _owned_document(
     return doc
 
 
-def _owned_module(db: Session, module_id: uuid.UUID, current_user: User) -> Module:
-    module = db.get(Module, module_id)
+def _owned_module(db: Session, module_id: uuid.UUID, current_user: User, *, lock: bool = False) -> Module:
+    module = db.get(Module, module_id, with_for_update=lock)
     if module is None or not is_course_author(db, module.course, current_user):
         raise HTTPException(status_code=404, detail="Module not found")
     return module
@@ -728,8 +728,10 @@ def review_module(
     if not chunks:
         raise HTTPException(status_code=422, detail="Chưa có đoạn nguồn để đối chiếu.")
     generator = generation_payload_of(db, module.id).get("model_alias") or settings.llm_model
+    filename = module.document.filename
+    release_connection(db)
     try:
-        items = module_review.check(targets, chunks, module.document.filename, generator)
+        items = module_review.check(targets, chunks, filename, generator)
     except Exception:
         logger.exception("Module evidence check failed for %s", module_id)
         raise HTTPException(status_code=502, detail="Chưa kiểm tra được học liệu. Vui lòng thử lại.") from None
@@ -752,11 +754,13 @@ def chat_edit_module(
     if not message:
         raise HTTPException(status_code=400, detail="message is required")
     reserve_edit(db, current_user)
-    session = _get_or_create_session(db, module.course_id, payload.session_id, message, current_user.id, module.id)
-    history_rows = db.query(ChatMessage).filter(ChatMessage.session_id == session.id).order_by(
-        ChatMessage.created_at.desc(), ChatMessage.id.desc(),
-    ).limit(HISTORY_TURNS).all()
-    history = [{"role": r.role.value, "content": r.content} for r in reversed(history_rows)]
+    history = []
+    if payload.session_id is not None:
+        session = _get_or_create_session(db, module.course_id, payload.session_id, message, current_user.id, module.id)
+        history_rows = db.query(ChatMessage).filter(ChatMessage.session_id == session.id).order_by(
+            ChatMessage.created_at.desc(), ChatMessage.id.desc(),
+        ).limit(HISTORY_TURNS).all()
+        history = [{"role": r.role.value, "content": r.content} for r in reversed(history_rows)]
     count, characters = reference_size(db, module)
     chunks = []
     if small_reference(count, characters):
@@ -769,29 +773,44 @@ def chat_edit_module(
     if cited:
         chunks = [*chunks, *reference_scope_chunks(db, module, cited)]
     generation = generation_payload_of(db, module.id)
+    # Load the prompt before releasing the connection and remember which rows its numbers refer to.
+    component_ids = {c.type.value: c.id for c in module.components}
+    question_ids = {(c.id, q.position + 1): q.id for c in module.components for q in c.questions}
+    release_connection(db)
     try:
         with using_model(catalog.served_or_default(generation.get("model_alias"))):
             edit = propose_module_edit(
                 message, module, chunks, history, generation.get("output_language", "vi"), citations)
+        # Even a clarification writes history. Access or the session may have disappeared meanwhile.
+        db.expire_all()
+        module = _owned_module(db, module_id, current_user, lock=True)
+        if payload.session_id is not None:
+            session = db.get(ChatSession, payload.session_id, with_for_update=True)
+            if (session is None or session.course_id != module.course_id or session.module_id != module_id
+                    or session.user_id != current_user.id):
+                raise HTTPException(status_code=404, detail="Chat session not found")
         applied = edit.target is not None
         if not applied:
             if edit.revised is not None or edit.question_number is not None:
                 raise ValueError("Clarification must not contain an edit")
         else:
-            component = next((c for c in module.components if c.type.value == edit.target), None)
-            if component is None or edit.revised is None:
+            component_id = component_ids.get(edit.target)
+            if component_id is None or edit.revised is None:
                 raise ValueError("Missing component or revision")
-            # Use the same lock and original-preserving mutations as the manual editors. Everything read
-            # before the model call is read again: a save while it ran must not be written over.
-            db.expire_all()
-            component = db.get(ModuleComponent, component.id, with_for_update=True)
+            component = db.get(ModuleComponent, component_id, with_for_update=True)
+            if component is None or component.module_id != module_id or component.type.value != edit.target:
+                raise HTTPException(status_code=404, detail="Component not found")
             schemas = {"content": ContentOutput, "slides": SlidesOutput, "example": ExampleOutput,
                        "quiz": QuizQuestionEdit, "practice": QuizQuestionEdit}
             revised = schemas[edit.target].model_validate(edit.revised.model_dump())
             if edit.target in ("quiz", "practice"):
-                question = next((q for q in component.questions if q.position + 1 == edit.question_number), None)
-                if question is None:
+                question_id = question_ids.get((component_id, edit.question_number))
+                if question_id is None:
                     raise ValueError("Question position not found")
+                question = db.get(Question, question_id, with_for_update=True)
+                if (question is None or question.component_id != component_id
+                        or question.position + 1 != edit.question_number):
+                    raise HTTPException(status_code=404, detail="Question not found")
                 _apply_question_update(_lock_explanation(db, module), component, question, QuestionUpdate(
                     stem=revised.stem, choices=revised.choices, answer_key=revised.correct_index,
                     # Read again under the lock just above, so the model's edit is never stale.
@@ -814,6 +833,8 @@ def chat_edit_module(
     except (ValidationError, ValueError) as exc:
         db.rollback()
         raise HTTPException(status_code=422, detail="Kết quả chỉnh sửa không hợp lệ nên mô-đun chưa thay đổi. Hãy thử lại.") from exc
+    if payload.session_id is None:
+        session = _get_or_create_session(db, module.course_id, None, message, current_user.id, module.id)
     now = datetime.now(UTC)
     db.add_all([
         ChatMessage(session_id=session.id, role=ChatRole.user, content=message, citations=[],

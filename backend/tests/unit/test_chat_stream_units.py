@@ -104,6 +104,42 @@ def test_streams_past_the_limit_are_refused_at_once_and_a_finished_one_frees_its
     assert asyncio.run(scenario()) == (503, 200)
 
 
+def test_waiting_posts_share_a_limit_and_leave_other_requests_free():
+    import httpx
+
+    async def scenario():
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        module = f"/modules/{uuid.uuid4()}"
+
+        async def app(scope, receive, send):
+            if not entered.is_set():
+                entered.set()
+                await release.wait()
+            await JSONResponse({})(scope, receive, send)
+
+        limit = ConcurrencyLimitMiddleware(app, max_concurrent=1, queue_timeout=5, max_waiting=1)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=limit), base_url="http://test") as client:
+            first = asyncio.create_task(client.post(f"{module}/review"))
+            await asyncio.wait_for(entered.wait(), timeout=1)
+            try:
+                async with asyncio.timeout(1):
+                    for action in ("review", "chat-edit", "publish-to-moodle"):
+                        response = await client.post(f"{module}/{action}")
+                        assert response.status_code == 503
+                        assert int(response.headers["Retry-After"]) > 0
+                    assert (await client.get(f"{module}/review")).status_code == 200
+                    for path in ("/courses", "/courses/x/chat/stream", "/modules/x/review",
+                                 f"{module}/review/extra", f"/prefix{module}/chat-edit"):
+                        assert (await client.post(path)).status_code == 200
+            finally:
+                release.set()
+                await first
+            assert (await client.post(f"{module}/chat-edit")).status_code == 200
+
+    asyncio.run(scenario())
+
+
 def test_an_open_stream_does_not_take_a_slot_from_other_requests():
     async def scenario():
         hold = asyncio.Event()

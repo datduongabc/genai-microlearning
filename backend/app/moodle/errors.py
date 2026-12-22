@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
+from app.db import release_connection
 from app.models import Course
 from app.moodle import client
 
@@ -43,15 +44,17 @@ def moodle_failure(error: Exception, db: Session, course: Course | None = None) 
         message = MOODLE_REFUSED
     elif course is not None and course.moodle_course_id is not None:
         # A missing record can be an activity, not the course. Verify before unlinking.
+        course_id, linked_id = course.id, course.moodle_course_id
+        release_connection(db)
         try:
-            missing = client.get_course(course.moodle_course_id) is None
+            missing = client.get_course(linked_id) is None
         except MOODLE_FAILURES:
             logger.warning("Could not verify linked Moodle course", exc_info=True)
         else:
             if missing:
                 # The owner may have relinked it during the call, and a co-teacher cannot change the link.
                 db.execute(update(Course).where(
-                    Course.id == course.id, Course.moodle_course_id == course.moodle_course_id,
+                    Course.id == course_id, Course.moodle_course_id == linked_id,
                 ).values(moodle_course_id=None).execution_options(synchronize_session=False))
                 db.commit()
                 message = DELETED_COURSE
