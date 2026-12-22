@@ -80,3 +80,13 @@ def test_worker_returns_serializable_failure_without_secrets(monkeypatch, tmp_pa
         measure_r9_modules.run((None, None, None, None, tmp_path / "lesson.json", None))
         == "lesson.json failed (RuntimeError)"
     )
+
+
+def test_saved_warning_can_be_judged_without_the_database():
+    from scripts.measure_r9_modules import saved_item
+
+    verdict = {"name": "content.1", "ok": False, "context": "", "text": "Một ý", "reason": "Thiếu nguồn",
+               "source": {"label": "Đoạn 3", "text": "nguồn", "number": 3}}
+    assert saved_item(verdict) == {"name": "content.1", "ok": False, "context": "", "text": "Một ý",
+                                   "reason": "Thiếu nguồn", "source": 3}
+    assert saved_item({**verdict, "source": None})["source"] is None

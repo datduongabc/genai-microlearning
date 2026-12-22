@@ -10,7 +10,7 @@
 
 Thời gian là trung vị từng cột. Toàn lượt cộng thời gian chuẩn bị, sinh, kiểm và dựng thử của từng bài trước khi lấy trung vị. Các lượt chạy song song, lô chính dùng tối đa sáu tiến trình. Hai model cùng đổi vai nên chưa thể tách ảnh hưởng của người viết và người kiểm.
 
-R9 cảnh báo 23/237 câu nội dung, 1/98 bước ví dụ, 0/40 đáp án và 0/40 lời giải. Trong tám bài qua hai điều kiện về nội dung và câu hỏi của Moodle, năm bài có cảnh báo. Một trong hai bài bị chặn không có cảnh báo R9. Nên ưu tiên giảng viên đối chiếu các câu nội dung với nguồn. Chưa có nhãn giảng viên để xác định cảnh báo đúng hoặc sai. Các mục cùng bài có liên hệ với nhau.
+R9 cảnh báo 23/237 câu nội dung, 1/98 bước ví dụ, 0/40 đáp án và 0/40 lời giải. Trong tám bài qua hai điều kiện về nội dung và câu hỏi của Moodle, năm bài có cảnh báo. Một trong hai bài bị chặn không có cảnh báo R9. Nên ưu tiên giảng viên đối chiếu các câu nội dung với nguồn. Chưa có nhãn giảng viên để xác định cảnh báo đúng hoặc sai. 10 bài này chỉ lưu tên mục và kết luận, còn cơ sở dữ liệu tạm đã xóa, nên không thể đưa giảng viên chấm lại các cảnh báo. Từ các lượt sau, script lưu thêm câu được kiểm, bối cảnh, lý do và số đoạn nguồn. Các mục cùng bài có liên hệ với nhau.
 
 ## Phạm vi và chi phí
 

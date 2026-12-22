@@ -169,6 +169,13 @@ def seed(db, packet):
     return doc, rows
 
 
+def saved_item(verdict):
+    # The database is discarded, so a lecturer can only judge a warning later from what is saved here.
+    source = verdict["source"]
+    return {**{key: verdict[key] for key in ("name", "ok", "context", "text", "reason")},
+            "source": source and source["number"]}
+
+
 def run(job):
     # SDK exceptions may not round-trip through multiprocessing and can kill unrelated jobs.
     try:
@@ -238,7 +245,7 @@ def measure_module(url, path, alias, env, out, stopped):
                 except ValueError:
                     if attempt == 2:
                         raise
-            record["items"] = [{"name": v["name"], "ok": v["ok"]} for v in verdicts]
+            record["items"] = [saved_item(v) for v in verdicts]
         with measure("preflight"):
             record["content_block"] = bool(content_review_required(module))
             record["question_blocks"] = len(failing_questions(module))
