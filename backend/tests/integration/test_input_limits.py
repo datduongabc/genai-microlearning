@@ -67,6 +67,26 @@ def test_a_course_name_has_a_maximum_and_cannot_be_blank(world):
     assert client.post("/courses", json={"name": "   "}, headers=headers).status_code == 422
 
 
+def test_a_module_title_cannot_be_blank(world):
+    url = f"/modules/{world['module']}"
+
+    assert client.patch(url, params={"title": "   "}, headers=world["headers"]).status_code == 422
+    assert client.patch(url, params={"title": " TCP "}, headers=world["headers"]).json()["title"] == "TCP"
+
+
+@pytest.mark.parametrize("body", [
+    b'{"name": "\\ud83d"}',  # half an emoji, as a text cut in the middle leaves it: stored
+    b'{"name": ["\\ud83d"]}',  # and in the wrong place, repeated by the refusal
+    b'{"name": NaN}',
+])
+def test_text_that_cannot_be_written_back_is_refused_and_not_a_crash(world, body):
+    quiet = TestClient(app, raise_server_exceptions=False)
+    response = quiet.post("/courses", content=body, headers={**world["headers"], "Content-Type": "application/json"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"]
+
+
 def test_a_course_name_is_stored_trimmed(world):
     created = client.post("/courses", json={"name": "  Data   structures  "}, headers=world["headers"]).json()
 

@@ -442,12 +442,12 @@ def export_scorm(
 
 @router.patch("/{module_id}")
 def update_module(
-    module_id: uuid.UUID, title: str | None = Query(default=None, max_length=200), db: Session = Depends(get_db),
+    module_id: uuid.UUID, title: str | None = Query(default=None, max_length=200, pattern=r"\S"), db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     module = _owned_module(db, module_id, current_user)
     if title is not None:
-        module.title = title
+        module.title = title.strip()
     db.commit()
     return {"id": module.id, "title": module.title}
 
@@ -678,6 +678,8 @@ def _apply_question_update(explanation: ModuleComponent | None, component: Modul
                            payload: QuestionUpdate) -> None:
     if payload.answer_key >= len(payload.choices) or not payload.stem.strip() or any(not c.strip() for c in payload.choices):
         raise HTTPException(status_code=422, detail="Câu hỏi, phương án và đáp án không hợp lệ.")
+    if len({c.strip() for c in payload.choices}) < len(payload.choices):
+        raise HTTPException(status_code=422, detail="Các phương án phải khác nhau.")
     items = explanation.content.get("items", []) if explanation is not None else []
     # Keep the whole untouched component once; the publisher reads only the live question rows.
     component.content = {**component.content, "ai_original": _ai_original(component), "questions": [

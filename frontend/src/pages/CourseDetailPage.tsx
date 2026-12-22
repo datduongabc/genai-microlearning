@@ -1,7 +1,7 @@
 import { confirmAction } from "../lib/confirm";
 import { formatClock } from "../lib/duration";
 import { usePolling } from "../lib/usePolling";
-import { notifyDone, notifyFailed } from "../lib/notify";
+import { clearFailure, notifyDone, notifyFailed } from "../lib/notify";
 import { BookOpenText, ChevronDown, Clapperboard, Ellipsis, Layers, Pencil, Plus, Trash2, Unlink } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../components/ui/dropdown-menu";
@@ -68,6 +68,7 @@ const STATUS_LABEL: Record<string, string> = {
 // Server-side truth for "a document is still being processed" and "a module is
 // still being generated": survives a page refresh, navigation and other tabs,
 // unlike component or store state.
+const UPLOAD_TOAST = "document-upload";
 const DOCUMENT_POLL_INTERVAL_MS = 3000;
 const MODULE_LOAD_CONCURRENCY = 4;
 
@@ -463,6 +464,7 @@ function CourseDetail({ courseId }: { courseId?: string }) {
       setMediaToUpload(file);
       return;
     }
+    clearFailure(UPLOAD_TOAST);
     try {
       // Ends once the file is stored and the job queued; the processing itself (extract/chunk/
       // embed, and for audio/video the Whisper transcription first) runs in the background.
@@ -471,7 +473,7 @@ function CourseDetail({ courseId }: { courseId?: string }) {
       await uploadDocument(courseId, file, setUploadProgress, allowExternalTranscription);
       await refresh();
     } catch (err) {
-      notifyFailed(apiErrorMessage(err, "Tải tài liệu thất bại"));
+      notifyFailed(apiErrorMessage(err, "Tải tài liệu thất bại"), UPLOAD_TOAST);
     } finally {
       setUploadProgress(null);
     }
@@ -798,7 +800,7 @@ function CourseDetail({ courseId }: { courseId?: string }) {
               e.target.value = "";
               if (!file) return;
               upload.setValue("file", file);
-              void upload.handleSubmit((values) => handleUpload(values), (errors) => { if (errors.file?.message) notifyFailed(errors.file.message); })();
+              void upload.handleSubmit((values) => handleUpload(values), (errors) => { if (errors.file?.message) notifyFailed(errors.file.message, UPLOAD_TOAST); })();
             }}
             disabled={loading || uploadBusy}
             accept=".pdf,.pptx,.docx,.html,.htm,.mp3,.wav,.m4a,.flac,.ogg,.aac,.mp4,.mkv,.webm,.mov,.avi"

@@ -146,6 +146,14 @@ class create_quiz extends external_api {
         $data->preferredbehaviour = $params['behaviour'];
         $data->correctnessduring = $params['behaviour'] === 'immediatefeedback';
         $data->generalfeedbackduring = $params['behaviour'] === 'immediatefeedback';
+        // Once handed in, the learner sees the marks, what was right and why, as with Moodle's own defaults.
+        // These are form fields: left out, Moodle stores "no" and answers "Review not permitted".
+        foreach (['attempt', 'correctness', 'maxmarks', 'marks', 'specificfeedback', 'generalfeedback', 'rightanswer',
+                'overallfeedback'] as $shown) {
+            foreach (['immediately', 'open', 'closed'] as $when) {
+                $data->{$shown . $when} = 1;
+            }
+        }
         // Cot password cua mdl_quiz khong cho phep null, va mod_quiz lay gia tri
         // tu truong bieu mau ten quizpassword roi moi gan sang cot password
         // (mod/quiz/lib.php). Dat thang $data->password se bi ghi de bang null.

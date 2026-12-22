@@ -99,7 +99,7 @@ export const courseChatSchema = z.object({
 export type CourseChatFormValues = z.infer<typeof courseChatSchema>;
 
 export const moduleTitleSchema = z.object({
-  title: z.string().max(MAX_MODULE_TITLE_LENGTH, `Tên mô-đun tối đa ${MAX_MODULE_TITLE_LENGTH} ký tự`),
+  title: z.string().trim().min(1, "Vui lòng nhập tên mô-đun").max(MAX_MODULE_TITLE_LENGTH, `Tên mô-đun tối đa ${MAX_MODULE_TITLE_LENGTH} ký tự`),
 });
 
 export type ModuleTitleFormValues = z.infer<typeof moduleTitleSchema>;
@@ -130,8 +130,13 @@ export type ExplanationsContentFormValues = z.infer<typeof explanationsContentSc
 // The edit of one quiz question. The stem and every choice must be filled in, which the form
 // used to ask of the browser with `required`; the server wants at least two choices.
 export const questionEditSchema = z.object({
-  stem: z.string().min(1, "Vui lòng nhập câu hỏi"),
-  choices: z.array(z.string().min(1, "Vui lòng nhập phương án")).min(2),
+  stem: z.string().trim().min(1, "Vui lòng nhập câu hỏi"),
+  // Two equal choices leave the learner with two right answers, or two wrong ones told apart by nothing.
+  choices: z.array(z.string().trim().min(1, "Vui lòng nhập phương án")).min(2).superRefine((choices, ctx) => {
+    choices.forEach((choice, i) => {
+      if (choice && choices.indexOf(choice) < i) ctx.addIssue({ code: "custom", path: [i], message: "Phương án này trùng với phương án khác" });
+    });
+  }),
   // A string while it is edited (a radio group holds strings), a number on the wire.
   answer_key: z.string().regex(/^\d+$/).transform(Number),
   explanation: z.string(),

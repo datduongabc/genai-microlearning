@@ -127,7 +127,7 @@ it('adds to an empty concept, rejects duplicate choices, and deletes a question 
   fireEvent.change(screen.getByRole('textbox', { name: 'Câu hỏi' }), { target: { value: added.stem } })
   for (const letter of 'ABCD') fireEvent.change(screen.getByRole('textbox', { name: `Phương án ${letter}` }), { target: { value: '2' } })
   fireEvent.click(button('Lưu'))
-  expect(await screen.findByRole('alert')).toHaveTextContent(/khác nhau/)
+  expect(await screen.findAllByText('Phương án này trùng với phương án khác')).toHaveLength(3)
   expect(api.saveReviewQuestions).not.toHaveBeenCalled()
   for (const [i, letter] of [...'BCD'].entries()) fireEvent.change(screen.getByRole('textbox', { name: `Phương án ${letter}` }), { target: { value: String(i + 3) } })
   fireEvent.click(button('Lưu'))

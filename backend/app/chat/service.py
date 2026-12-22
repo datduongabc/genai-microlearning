@@ -358,6 +358,9 @@ async def stream_answer(
                 if visible := cited_sentence(sentence):
                     pieces.append(visible)
                     yield visible
+        if not observed.strip():
+            # A provider fault, not a finding about the document: "not covered" would be false, and unnoticed.
+            raise RuntimeError("the model returned an empty answer")
 
     language = question_language(query)
     if recites_instructions(observed):

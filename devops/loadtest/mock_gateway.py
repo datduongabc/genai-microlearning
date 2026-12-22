@@ -11,6 +11,7 @@ import itertools
 import json
 import os
 import random
+import zlib
 
 import httpx
 from fastapi import FastAPI, Request
@@ -49,11 +50,13 @@ def fake_value(schema: dict, root: dict, name: str = "value"):
         size = max(schema.get("minItems", 1), min(schema.get("maxItems", 1), 3))
         return [fake_value(schema.get("items", {}), root, name) for _ in range(size)]
     if kind == "integer":
-        return schema.get("minimum", 0)
+        return schema.get("minimum", 1 if name == "number" else 0)
     if kind == "number":
         return float(schema.get("minimum", 0))
     if kind == "boolean":
         return True
+    if name == "sources":
+        return "S1"  # flashcards that name no passage are dropped, and a set with none left fails
     return f"Nội dung giả lập {name} số {next(_counter)} [S1]"
 
 
@@ -102,6 +105,17 @@ async def chat(request: Request):
 @app.post("/v1/embeddings")
 async def embeddings(request: Request):
     # An embedder started without --api-key takes no header, and "Bearer " alone is refused by httpx.
+    if not EMBEDDER_URL:
+        # devops/browser-e2e: no model at all. Words hashed into buckets, so texts that share words are near.
+        body = await request.json()
+        texts = body["input"] if isinstance(body["input"], list) else [body["input"]]
+        data = []
+        for index, text in enumerate(texts):
+            vector = [0.01] * body.get("dimensions", 768)
+            for word in text.lower().split():
+                vector[zlib.crc32(word.encode()) % len(vector)] += 1.0
+            data.append({"object": "embedding", "index": index, "embedding": vector})
+        return {"object": "list", "model": body["model"], "data": data, "usage": {"prompt_tokens": 1, "total_tokens": 1}}
     headers = {"Content-Type": "application/json"} | ({"Authorization": f"Bearer {EMBEDDER_KEY}"} if EMBEDDER_KEY else {})
     response = await _client.post(f"{EMBEDDER_URL}/v1/embeddings", content=await request.body(), headers=headers)
     return response.json()

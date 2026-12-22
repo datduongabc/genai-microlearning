@@ -237,6 +237,21 @@ def test_each_streamed_answer_is_counted_for_the_quality_metrics(monkeypatch, ca
     assert _chat_quality(caplog) == {"answers": 1, "refused": 0, "uncited": 0, "invented_sources": 1}
 
 
+def test_an_empty_model_reply_is_a_failure_and_not_said_to_be_missing_from_the_document(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.chat import service
+
+    async def reply(prompt, system_instruction=None, **_):
+        for piece in ["", "\n"]:
+            yield piece
+
+    monkeypatch.setattr(service, "stream_text", reply)
+    chunks = [SimpleNamespace(id=1, source_ref="trang 1", content="x", document_id=None, chunk_index=1)]
+    with pytest.raises(RuntimeError, match="empty answer"):
+        asyncio.run(anext(service.stream_answer("Heap là gì?", chunks, [])))
+
+
 def test_a_refusal_is_counted_as_one_and_not_as_uncited(caplog):
     from app.chat import service
 

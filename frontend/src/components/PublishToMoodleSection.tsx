@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import { apiErrorMessage, getMoodleSections, type MoodleSection } from '../api'
 import { publishToMoodleSchema, type PublishToMoodleFormValues } from '../lib/formSchemas'
-import { notifyFailed } from '../lib/notify'
+import { clearFailure, notifyFailed } from '../lib/notify'
 import { MoodleAccountSection, type MoodleAccountState } from './MoodleAccountSection'
 
 export function PublishToMoodleSection({
@@ -105,6 +105,7 @@ export function PublishToMoodleSection({
 
   async function handlePublish({ sectionId, addNewSection }: PublishToMoodleFormValues) {
     setPublishError(null)
+    clearFailure(titleId)
     try {
       await onPublish(addNewSection ? 0 : sectionId || null)
     } catch (err) {
@@ -112,7 +113,7 @@ export function PublishToMoodleSection({
       setAccessCheck((n) => n + 1)
       const message = apiErrorMessage(err, 'Xuất bản lên Moodle thất bại')
       if (inlineError) setPublishError(message)
-      else notifyFailed(message)
+      else notifyFailed(message, titleId)
       await onRefresh?.().catch(() => {})
     }
   }

@@ -688,6 +688,11 @@ def test_a_failing_question_once_edited_no_longer_blocks_publishing(published, m
     detail = client.get(f"/modules/{module_id}", headers=published.headers).json()
     question = next(c for c in detail["components"] if c["type"] == "quiz")["questions"][1]
     version = next(c for c in detail["components"] if c["type"] == "quiz")["version"]
+    twice = client.patch(f'/modules/{module_id}/questions/{question["id"]}', headers=published.headers, json={
+        "stem": "FIXED", "choices": ["A", "A ", "C", "D"], "answer_key": 2, "explanation": "only C", "version": version,
+    })
+    assert (twice.status_code, twice.json()["detail"]) == (422, "Các phương án phải khác nhau.")
+    assert published.publish(module_id).status_code == 422
     response = client.patch(f'/modules/{module_id}/questions/{question["id"]}', headers=published.headers, json={
         "stem": "FIXED", "choices": ["A", "B", "C", "D"], "answer_key": 2, "explanation": "only C", "version": version,
     })
