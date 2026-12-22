@@ -52,9 +52,12 @@ jobs:
       - run: uv sync
       # Runtime packages only, the ones the image ships. pip-audit has no severity filter, so any known
       # hole stops the PR; one without a fix needs an --ignore-vuln with its reason here.
+      # CVE-2026-137940: Pillow crashes on an ImageMath divide or modulo by -1. No release fixes it yet, and
+      # neither the app nor its packages use ImageMath. Drop the flag once a fixed Pillow is out.
       - run: |
           uv export --quiet --frozen --no-dev --no-emit-project --output-file /tmp/requirements.txt
-          uvx pip-audit==2.10.1 --requirement /tmp/requirements.txt --require-hashes --disable-pip
+          uvx pip-audit==2.10.1 --requirement /tmp/requirements.txt --require-hashes --disable-pip \
+            --ignore-vuln CVE-2026-137940
       # The slide tests render with a real headless Chromium (app/video/slides.py).
       - run: uv run playwright install --with-deps --only-shell chromium
       # docker-compose's db service creates the vector extension via
