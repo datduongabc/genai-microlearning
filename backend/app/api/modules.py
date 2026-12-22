@@ -34,7 +34,7 @@ from app.generation.common import OutputLanguage
 from app.generation.content import ContentOutput, resolve_citations
 from app.generation.example import ExampleOutput
 from app.generation.inline_citations import citation_content, has_markers
-from app.generation.limits import has_full_access, reserve_edit, reserve_generations
+from app.generation.limits import has_full_access, reserve_edit, reserve_evidence_check, reserve_generations
 from app.generation.module_generation_pipeline import (
     IncompleteModuleError,
     concept_query_of,
@@ -714,11 +714,13 @@ def review_module(
     if not targets:
         raise HTTPException(status_code=422, detail="Chưa có nội dung để kiểm tra.")
     count, characters = reference_size(db, module)
+    if not count:
+        raise HTTPException(status_code=422, detail="Chưa có đoạn nguồn để đối chiếu.")
+    reserve_evidence_check(db, current_user)
     complete = small_reference(count, characters)
-    chunks = []
     if complete:
         chunks = reference_scope_chunks(db, module)
-    elif count:
+    else:
         chunks = retrieve(db, module.course_id, concept_query_of(module), top_k=12,
                           scope=ChunkScope(module.document_id), wait=False)
     if not chunks:

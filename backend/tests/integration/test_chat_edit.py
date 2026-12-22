@@ -738,3 +738,36 @@ def test_provider_failure_keeps_the_module_and_charges_the_attempt(lesson, monke
     with SessionLocal() as db:
         assert db.query(ChatSession).filter(ChatSession.course_id == ids["course"]).count() == 0
     assert send(lesson).status_code == 429
+
+
+@pytest.mark.parametrize("answered", [True, False])
+def test_evidence_checks_have_a_daily_limit_of_their_own(lesson, monkeypatch, answered):
+    from app.generation import module_review
+
+    ids, headers = lesson
+    calls = []
+
+    def judge(prompt, schema, **kwargs):
+        calls.append(prompt)
+        if not answered:
+            raise RuntimeError("provider down")
+        targets = json.loads(prompt)["targets"]
+        return schema(items=[{"id": int(n), "ok": True, "source": 1, "reason": "Khớp"} for n in targets])
+
+    monkeypatch.setattr("app.config.settings.evidence_checks_per_day", 1)
+    monkeypatch.setattr(module_review, "complete_structured", judge)
+    url = f"/modules/{ids['module']}"
+    versions = {c["id"]: c["version"] for c in client.get(url, headers=headers).json()["components"]}
+
+    # An edit made elsewhere refuses the check before any call, so it costs nothing.
+    assert client.post(f"{url}/review", headers=headers, json={}).status_code == 409
+    first = client.post(f"{url}/review", headers=headers, json=versions)
+    assert first.status_code == (200 if answered else 502), first.text
+    second = client.post(f"{url}/review", headers=headers, json=versions)
+    assert second.status_code == 429
+    assert second.json()["detail"] == (
+        "Mỗi ngày bạn được đối chiếu tài liệu tối đa 1 lần. Hãy quay lại vào ngày mai.")
+    assert len(calls) == 1
+    with SessionLocal() as db:
+        user = db.get(Course, ids["course"]).owner_id
+        assert db.get(User, user).edit_count == 0

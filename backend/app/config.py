@@ -108,6 +108,9 @@ class Settings(BaseSettings):
     video_renders_per_day: int = Field(default=10, ge=1)
     # "Sửa theo yêu cầu" a day, of a module or a flashcard set, for every account: each is a paid model call.
     edits_per_day: int = Field(default=100, ge=1)
+    # "Đối chiếu tài liệu" a day, for every account: each sends a whole module and its passages, about $0.02
+    # (docs/measurements/module-study/r9-e2e).
+    evidence_checks_per_day: int = Field(default=30, ge=1)
     # Pin the selected alias for evaluation; the gateway may still retry that model.
     llm_experiment_mode: bool = False
     # Times one call in a background job waits and asks again after a 429, so a brief limit does not

@@ -85,6 +85,13 @@ def reserve_edit(db: Session, user: User) -> None:
     db.commit()
 
 
+def reserve_evidence_check(db: Session, user: User) -> None:
+    """Committed at once, so the account row is not held while the model reads the module."""
+    _count_today(db, user, "evidence_check", 1, settings.evidence_checks_per_day,
+                 "Mỗi ngày bạn được đối chiếu tài liệu tối đa {limit} lần. Hãy quay lại vào ngày mai.")
+    db.commit()
+
+
 def reserve_video_render(db: Session, user: User) -> None:
     _count_today(db, user, "video_render", 1, settings.video_renders_per_day,
                  "Mỗi ngày bạn được dựng video tối đa {limit} lần. Hãy quay lại vào ngày mai.")
