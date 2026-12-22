@@ -97,6 +97,19 @@ class Base(DeclarativeBase):
     pass
 
 
+def release_connection(db: Session) -> None:
+    """Commits, and gives the connection back to the pool while the caller waits on a model or on Moodle.
+
+    Loaded objects stay readable: a plain commit expires them, and the first attribute read during the wait would
+    take a connection again. They are therefore as old as this call, so refresh or lock a row before writing it."""
+    expire_on_commit = db.expire_on_commit
+    db.expire_on_commit = False
+    try:
+        db.commit()
+    finally:
+        db.expire_on_commit = expire_on_commit
+
+
 def get_db():
     db = RequestSessionLocal()
     try:

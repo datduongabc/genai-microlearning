@@ -9,7 +9,7 @@ from app.generation.fact_check import alias_family
 from app.generation.inline_citations import strip_markers
 from app.generation.quiz_references import replace_in_prose, strip_quiz_asides
 from app.generation.review_units import PROMPT, units, validate
-from app.llm.gateway import complete_structured, using_model
+from app.llm.gateway import REQUEST_TIMEOUT_SECONDS, complete_structured, using_model
 from app.models import Module
 
 
@@ -65,7 +65,7 @@ def check(targets, chunks, filename, generator):
                "targets": dict(enumerate((t for _, t in targets), 1))}
     judge = "gemini-flash" if alias_family(generator) == "anthropic" else "claude-fast"
     with using_model(judge):
-        reply = complete_structured(json.dumps(payload, ensure_ascii=False), Review,
+        reply = complete_structured(json.dumps(payload, ensure_ascii=False), Review, timeout=REQUEST_TIMEOUT_SECONDS,
                                     system_instruction=PROMPT, temperature=0, extra_body={"disable_fallbacks": True})
     verdicts = validate(reply.model_dump(), payload)
     items = []

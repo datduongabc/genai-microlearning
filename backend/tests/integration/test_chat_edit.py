@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import event
+from sqlalchemy import event, text
 
 from app.api import modules as modules_api
 from app.chat import service
@@ -75,6 +75,36 @@ def lesson():
 def send(lesson, message="shorten slide 1", **extra):
     ids, headers = lesson
     return client.post(f"/modules/{ids['module']}/chat-edit", json={"message": message, **extra}, headers=headers)
+
+
+@pytest.mark.parametrize("route", ["review", "chat-edit"])
+def test_model_wait_releases_request_connection(lesson, monkeypatch, route):
+    ids, headers = lesson
+    url = f"/modules/{ids['module']}"
+    observed = []
+
+    def model(prompt, schema, **kwargs):
+        with SessionLocal() as db:
+            idle = db.scalar(text("""
+                SELECT count(*) FROM pg_stat_activity
+                WHERE usename = 'app_runtime' AND state = 'idle in transaction'
+                  AND datname = current_database()
+            """))
+        observed.append((request_engine.pool.checkedout(), idle, kwargs.get("timeout")))
+        if route == "review":
+            return schema(items=[{"id": int(n), "ok": True, "source": 1, "reason": "OK"}
+                                 for n in json.loads(prompt)["targets"]])
+        return schema(target=None, question_number=None, revised=None, reply="Which slide?")
+
+    if route == "review":
+        monkeypatch.setattr(modules_api.module_review, "complete_structured", model)
+        versions = {c["id"]: c["version"] for c in client.get(url, headers=headers).json()["components"]}
+        response = client.post(f"{url}/review", headers=headers, json=versions)
+    else:
+        monkeypatch.setattr(service, "complete_structured", model)
+        response = send(lesson)
+    assert observed == [(0, 0, gateway.REQUEST_TIMEOUT_SECONDS)]
+    assert response.status_code == 200, response.text
 
 
 def test_slide_edit_is_scoped_preserves_original_and_counts_only_applied_turns(lesson, monkeypatch):
@@ -631,6 +661,39 @@ def test_module_details_only_load_cited_chunks_and_legacy_locator_matches(lesson
         ("resolved", "A stack is LIFO."), ("ambiguous", None), ("resolved", "Chunk 4"), ("missing", None),
     ]
     assert reads == [(4, {"chunks_id", "chunks_source_ref", "chunks_content"})]
+
+
+@pytest.mark.parametrize("removed", ["module", "quiz", "question", "session", "access"])
+def test_chat_edit_rechecks_after_model_wait(lesson, monkeypatch, removed):
+    ids, _ = lesson
+    extra = {}
+    if removed == "session":
+        monkeypatch.setattr(service, "complete_structured", lambda prompt, schema, **kw: schema(
+            target=None, question_number=None, revised=None, reply="Which question?"))
+        extra["session_id"] = send(lesson).json()["session_id"]
+
+    def model(prompt, schema, **kwargs):
+        with SessionLocal() as db:
+            if removed == "access":
+                db.get(Course, ids["course"]).lti_owner_role = "learner"
+            elif removed == "session":
+                db.delete(db.get(ChatSession, uuid.UUID(extra["session_id"])))
+            else:
+                table = {"module": Module, "quiz": ModuleComponent, "question": Question}[removed]
+                db.query(table).filter_by(id=ids[removed]).delete()
+            db.commit()
+        return schema(target="quiz", question_number=1, reply="Done", revised={
+            "common_misconceptions": ["m1", "m2", "m3"], "stem": "Which stack item leaves first?",
+            "reasoning": "LIFO", "choices": ["First", "Last", "Middle", "Random"],
+            "correct_index": 1, "explanation": "A stack is LIFO."})
+
+    monkeypatch.setattr(service, "complete_structured", model)
+    response = send(lesson, "edit question 1", **extra)
+    assert response.status_code == 404, response.text
+    with SessionLocal() as db:
+        assert not db.query(ChatSession).filter_by(module_id=ids["module"]).count()
+        if question := db.get(Question, ids["question"]):
+            assert question.stem == "Original question"
 
 
 def test_a_save_while_the_model_edits_a_question_is_not_written_over(lesson, monkeypatch):

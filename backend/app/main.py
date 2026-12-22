@@ -154,7 +154,8 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     api.add_middleware(BodySizeLimitMiddleware, max_bytes=app_settings.max_request_body_bytes, exempt=_is_upload)
     api.add_middleware(ConcurrencyLimitMiddleware, max_concurrent=app_settings.api_max_concurrent_requests,
                        queue_timeout=app_settings.api_queue_timeout_seconds, exempt_paths=HEALTH_PATHS,
-                       max_streams=app_settings.chat_max_streams)
+                       max_streams=app_settings.chat_max_streams,
+                       max_waiting=app_settings.api_max_waiting_requests)
     api.add_middleware(SecurityHeadersMiddleware, production=production)
     # Outermost, so its seconds include the wait for a slot. Text logs keep uvicorn's own request line instead.
     api.add_middleware(RequestLogMiddleware, log=app_settings.log_format == "json", quiet_paths=HEALTH_PATHS)

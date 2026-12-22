@@ -192,6 +192,9 @@ class Settings(BaseSettings):
     # thread can end up waiting for a connection held by a request that is waiting for a thread.
     # Keeping requests at or below the pool size rules that out; the rest queue cheaply.
     api_max_concurrent_requests: int = Field(default=20, ge=1)
+    # Each external wait holds a worker thread. Keep 20 ordinary + 10 waiting + 8 chat searches
+    # below AnyIO's default 40 so threads cannot all end up waiting for connections.
+    api_max_waiting_requests: int = Field(default=10, ge=1)
     # Chat streams one process holds open. They mostly wait on the network, so they sit outside the
     # limit above. Above this, a new stream gets 503.
     chat_max_streams: int = Field(default=100, ge=1)

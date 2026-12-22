@@ -2,11 +2,13 @@
 
 import asyncio
 import logging
+import re
 import time
 import uuid
 from collections.abc import Callable
 from typing import ClassVar
 
+from starlette.convertors import UUIDConvertor
 from starlette.responses import JSONResponse, PlainTextResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -177,31 +179,44 @@ class SecurityHeadersMiddleware:
 
 
 CHAT_STREAM_SUFFIX = "/chat/stream"
+WAITING_PATH = re.compile(rf"/modules/{UUIDConvertor.regex}/(?:review|chat-edit|publish-to-moodle)")
 
 
 class ConcurrencyLimitMiddleware:
     """Serves at most `max_concurrent` requests at once; the others wait here, which costs no thread
     or database connection. One that waits longer than `queue_timeout` gets 503, so an overload
-    sheds requests instead of stalling them all. See api_max_concurrent_requests in app/config.py."""
+    sheds requests instead of stalling them all. See api_max_concurrent_requests in app/config.py.
+
+    Chat streams and the requests that wait on a model or on Moodle (WAITING_PATH) last as long as the other side
+    takes, so in the slots above 20 of them would shut out everyone else. Each kind has a limit of its own, and
+    past it is refused at once."""
 
     def __init__(self, app, max_concurrent: int, queue_timeout: float, exempt_paths: frozenset[str] = frozenset(),
-                 max_streams: int = 100):
+                 max_streams: int = 100, max_waiting: int = 10):
         self.app = app
         self.queue_timeout = queue_timeout
         self.exempt_paths = exempt_paths
-        self.max_streams = max_streams
         self._slots = asyncio.Semaphore(max_concurrent)
-        self._streams = 0
+        self._streams = asyncio.Semaphore(max_streams)
+        self._waiting = asyncio.Semaphore(max_waiting)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["path"] in self.exempt_paths:
             await self.app(scope, receive, send)
             return
+        slots = self._slots
         if scope["path"].endswith(CHAT_STREAM_SUFFIX):
-            await self._serve_stream(scope, receive, send)
-            return
+            slots = self._streams
+        elif scope["method"] == "POST" and WAITING_PATH.fullmatch(scope["path"]):
+            slots = self._waiting
         try:
-            await asyncio.wait_for(self._slots.acquire(), timeout=self.queue_timeout)
+            if slots is self._slots:
+                await asyncio.wait_for(slots.acquire(), timeout=self.queue_timeout)
+            else:
+                # Long waits make queueing unhelpful. An unlocked semaphore acquires without yielding.
+                if slots.locked():
+                    raise TimeoutError
+                await slots.acquire()
         except TimeoutError:
             response = JSONResponse({"detail": "Hệ thống đang quá tải, vui lòng thử lại sau."}, status_code=503,
                                     headers={"Retry-After": "5"})
@@ -210,18 +225,4 @@ class ConcurrencyLimitMiddleware:
         try:
             await self.app(scope, receive, send)
         finally:
-            self._slots.release()
-
-    async def _serve_stream(self, scope, receive, send):
-        """A stream lasts as long as its answer, so a slot above would let 20 of them shut out every other
-        request. It holds no thread or connection while it waits, and has a limit of its own, which sheds at once."""
-        if self._streams >= self.max_streams:
-            response = JSONResponse({"detail": "Hệ thống đang quá tải, vui lòng thử lại sau."}, status_code=503,
-                                    headers={"Retry-After": "5"})
-            await response(scope, receive, send)
-            return
-        self._streams += 1
-        try:
-            await self.app(scope, receive, send)
-        finally:
-            self._streams -= 1
+            slots.release()

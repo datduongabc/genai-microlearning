@@ -45,7 +45,7 @@ def review_client(monkeypatch):
     component = Obj(type=ComponentType.content, id=uuid.uuid4(), version=2,
                     content={"markdown": "Saved [S1]", "ai_original": {"markdown": "Old"}})
     module = Obj(id=uuid.uuid4(), components=[component], course=Obj(), document=Obj(filename="lesson.pdf"))
-    db = Obj(get=lambda *args: module)
+    db = Obj(get=lambda *args, **kwargs: module, expire_on_commit=True, commit=lambda: None)
     monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: Obj())
     monkeypatch.setitem(app.dependency_overrides, get_db, lambda: db)
     monkeypatch.setattr(modules, "is_course_author", lambda *_: True)
