@@ -55,10 +55,11 @@ if [[ "${IMAGES_ONLY:-0}" != 1 && "${SKIP_AI_CHECK:-0}" != 1 && ( -z "${SMOKE_EM
   exit 1
 fi
 REGION="$(tf output -raw region 2>/dev/null || echo "${AWS_REGION:-ap-southeast-1}")"
-# The migration and the smoke test need the database, which stack-power.sh down stops. A state
-# from before the db_instance output has no paused stack.
+# The migration and the smoke test need the database, which stack-power.sh down stops. Pushing images does not,
+# so the first deploy can do it while the database is being made. A state from before the db_instance output
+# has no paused stack.
 DB="$(tf output -raw db_instance 2>/dev/null || true)"
-if [[ -n "$DB" ]]; then
+if [[ -n "$DB" && "${IMAGES_ONLY:-0}" != 1 ]]; then
   DB_STATUS="$(aws rds describe-db-instances --region "$REGION" --db-instance-identifier "$DB" \
     --query 'DBInstances[0].DBInstanceStatus' --output text)"
   if [[ "$DB_STATUS" != available ]]; then
