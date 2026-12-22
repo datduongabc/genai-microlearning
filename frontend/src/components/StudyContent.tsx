@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Ellipsis, Pencil, Trash2, UserPen } from "lucide-react";
+import { Ellipsis, FilePlus2, Pencil, Trash2, UserPen } from "lucide-react";
 import { listUsers, type AdminUser } from "../api/admin";
 import {
-  deleteStudyFile, downloadStudyReference, getStudyItems, listStudyFiles, removeStudyItem, renameStudyItem, setItemReference, setRaters,
+  addAuthoredModule, deleteStudyFile, downloadStudyReference, getStudyItems, listStudyFiles, removeStudyItem, renameStudyItem, setItemReference, setRaters,
   uploadStudyFile,
-  type Assignments, type StudyFile, type StudyItemSummary,
+  type Assignments, type AuthoredResult, type StudyFile, type StudyItemSummary,
 } from "../api/studies";
 import { apiErrorMessage, blobErrorMessage } from "../api/client";
 import { confirmAction } from "../lib/confirm";
@@ -38,6 +38,9 @@ export function StudyContent({ studyId, assignments, version, onAdded, onSaved }
   const [saving, setSaving] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  // The one hidden file input of the rows' menus, and the topic it was opened for.
+  const authored = useRef<HTMLInputElement>(null);
+  const authoredFor = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -114,6 +117,20 @@ export function StudyContent({ studyId, assignments, version, onAdded, onSaved }
       onAdded();
     } catch (e) { notifyFailed(apiErrorMessage(e, `Không xóa được "${title}".`)); }
   }
+  async function addAuthored(file: File) {
+    let result: AuthoredResult;
+    try { result = JSON.parse(await file.text()); } catch { notifyFailed("Tệp này không phải kết quả của phiếu soạn."); return; }
+    // A draft has no content of its own, and a file of another topic would be rated against the wrong passages.
+    if (result?.mode !== "author" || !result.content || typeof result.content !== "object") {
+      notifyFailed("Tệp này không phải kết quả của phiếu soạn. Giảng viên cần bấm Hoàn tất để tải đúng tệp."); return;
+    }
+    if (result.pair_id !== authoredFor.current) { notifyFailed("Tệp này thuộc chủ đề khác."); return; }
+    try {
+      await addAuthoredModule(studyId, result);
+      notifyDone("Đã thêm bài giảng viên tự soạn.");
+      onAdded();
+    } catch (e) { notifyFailed(apiErrorMessage(e, "Không thêm được bài giảng viên tự soạn.")); }
+  }
   async function download(file: StudyFile) {
     try { await downloadStudyReference(studyId, file.id); }
     catch (e) { notifyFailed(await blobErrorMessage(e, `Không tải được ${file.filename}.`)); }
@@ -144,7 +161,9 @@ export function StudyContent({ studyId, assignments, version, onAdded, onSaved }
               // file is the line under it. A module goes by its own title.
               const media = first.group === "flashcards" || first.group === "video";
               const title = media ? first.packet.topic : first.source?.title ?? first.packet.topic;
-              const detail = paired ? "Có và không dùng tài liệu" : media ? first.source?.title : null;
+              const written = row.some((item) => item.group === "human");
+              const sources = row.some((item) => item.reviewed) ? "Bản đã duyệt và bản không dùng tài liệu" : "Có và không dùng tài liệu";
+              const detail = paired ? written ? `${sources}, bài giảng viên tự soạn` : sources : media ? first.source?.title : null;
               const raters = ratersOf(key);
               return <tr key={key}>
                 <th scope="row"><div className="content-cell">
@@ -183,6 +202,9 @@ export function StudyContent({ studyId, assignments, version, onAdded, onSaved }
                       {raters.length > 0 && <DropdownMenuItem disabled={!users} onSelect={() => pickRaters(key, first)}>
                         <UserPen aria-hidden="true" />Sửa người chấm
                       </DropdownMenuItem>}
+                      {paired && !written && <DropdownMenuItem onSelect={() => { authoredFor.current = key; authored.current?.click(); }}>
+                        <FilePlus2 aria-hidden="true" />Thêm bài giảng viên soạn
+                      </DropdownMenuItem>}
                       {media && <DropdownMenuItem onSelect={() => setRenaming(first.id)}><Pencil aria-hidden="true" />Đổi tên</DropdownMenuItem>}
                       <DropdownMenuItem variant="destructive" onSelect={() => void removeRow(first, title)}>
                         <Trash2 aria-hidden="true" />Xóa nghiên cứu
@@ -195,6 +217,8 @@ export function StudyContent({ studyId, assignments, version, onAdded, onSaved }
           </table>
         </div>
       </>}
+    <input ref={authored} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-label="Bài giảng viên soạn"
+      onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void addAuthored(file); }} />
     {picking && users && <PickRaters title={picking.title} users={users} initial={ratersOf(picking.key)}
       onClose={() => setPicking(null)} onSave={(chosen) => saveRaters(picking.key, chosen)} />}
 

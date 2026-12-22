@@ -79,9 +79,19 @@ export async function listPairCandidates(id: string) {
   return (await api.get<PairCandidate[]>(`/studies/${id}/candidates`)).data;
 }
 // 201 with the study's items once added; 202 while the module's no-RAG control is being made.
-export async function addPair(id: string, moduleId: string) {
-  const response = await api.post(`/studies/${id}/pairs`, { module_id: moduleId });
+// `reviewed` takes the module as its lecturer edited it instead of as first generated.
+export async function addPair(id: string, moduleId: string, reviewed = false) {
+  const response = await api.post(`/studies/${id}/pairs`, { module_id: moduleId, reviewed });
   return response.status === 201 ? "added" as const : "generating" as const;
+}
+// The page to send to a lecturer: to write a module on the same topic, or to time editing this one.
+export async function downloadLecturerForm(id: string, moduleId: string, mode: "author" | "review") {
+  return (await api.get<Blob>(`/studies/${id}/candidates/${moduleId}/form`, { params: { mode }, responseType: "blob" })).data;
+}
+export interface AuthoredResult { mode: string; pair_id: string; content?: unknown }
+// Puts the module a lecturer wrote on the authoring form beside the two AI modules of its topic.
+export async function addAuthoredModule(id: string, result: AuthoredResult) {
+  await api.post(`/studies/${id}/items`, { authored_packets: [{ pair_id: result.pair_id, content: result.content }] });
 }
 export interface MediaCandidate {
   id: string;
@@ -151,8 +161,10 @@ export interface StudyItemSummary {
   anon_code: string;
   group: StudyGroup;
   module_id: string | null;
-  // The RAG module both members of a pair share; null for a human-written packet.
+  // The RAG module all members of a pair share; null for a human-written packet loaded on its own.
   pair_id: string | null;
+  // A RAG packet holding the lecturer's edited version, not the first draft.
+  reviewed?: boolean;
   reference_file_id: string | null;
   packet: { topic: string };
   // What it was made from, by its real name; null for a human-written packet.

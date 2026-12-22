@@ -1,7 +1,8 @@
 import { Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { addMedia, addPair, listMediaCandidates, listPairCandidates, type MediaCandidate, type PairCandidate } from "../api/studies";
-import { apiErrorMessage } from "../api/client";
+import { addMedia, addPair, downloadLecturerForm, listMediaCandidates, listPairCandidates, type MediaCandidate, type PairCandidate } from "../api/studies";
+import { apiErrorMessage, blobErrorMessage } from "../api/client";
+import { saveBlob } from "../api/upload";
 import { confirmAction } from "../lib/confirm";
 import { notifyDone, notifyFailed } from "../lib/notify";
 import { usePolling } from "../lib/usePolling";
@@ -24,6 +25,8 @@ export function AddStudyContent({ studyId, version, onAdded }: { studyId: string
   const [media, setMedia] = useState<MediaCandidate[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  // Comparing with what lecturers write: modules go in as their lecturer edited them.
+  const [withLecturers, setWithLecturers] = useState(false);
   // Asked for here and still being made: added by itself once its control is ready.
   const waiting = useRef(new Set<string>());
   const inFlightAdds = useRef(new Set<string>());
@@ -56,7 +59,7 @@ export function AddStudyContent({ studyId, version, onAdded }: { studyId: string
     try {
       let status: "added" | "generating";
       try {
-        status = await addPair(studyId, row.id);
+        status = await addPair(studyId, row.id, withLecturers);
       } finally {
         inFlightAdds.current.delete(row.id);
       }
@@ -75,7 +78,7 @@ export function AddStudyContent({ studyId, version, onAdded }: { studyId: string
       setBusy((current) => (current === row.id ? null : current));
     }
     if (snapshot) reconcileCandidates(snapshot.seq, snapshot.data);
-  }, [studyId, onAdded, reconcileCandidates]);
+  }, [studyId, onAdded, reconcileCandidates, withLecturers]);
 
   useEffect(() => {
     addModuleRef.current = addModule;
@@ -115,6 +118,11 @@ export function AddStudyContent({ studyId, version, onAdded }: { studyId: string
     await addModule(row);
   }
 
+  async function saveForm(row: { id: string; title: string }, mode: "author" | "review") {
+    try { saveBlob(await downloadLecturerForm(studyId, row.id, mode), `${mode === "author" ? "phieu-soan" : "phieu-duyet"}-${row.id.slice(0, 8)}.html`); }
+    catch (e) { notifyFailed(await blobErrorMessage(e, `Không tải được phiếu của "${row.title}".`)); }
+  }
+
   async function addOne(row: MediaCandidate) {
     setBusy(row.id);
     try {
@@ -143,6 +151,11 @@ export function AddStudyContent({ studyId, version, onAdded }: { studyId: string
       <DialogContent className="ui-dialog add-content-dialog" aria-describedby={undefined}>
         <DialogTitle className="ui-dialog-title">Thêm nội dung</DialogTitle>
         <Tabs tabs={TABS} selected={tab} onSelect={(id) => setTab(id as Kind)} label="Loại nội dung">
+          {tab === "module" && <label className="add-content-option">
+            <input type="checkbox" checked={withLecturers} onChange={(e) => setWithLecturers(e.target.checked)} />
+            <span>So sánh với bài giảng viên tự soạn
+              <span className="block small muted">Mô-đun được thêm theo bản giảng viên đã sửa. Chỉ thêm sau khi giảng viên duyệt xong.</span></span>
+          </label>}
           {error ? <p role="alert">{error}</p> : !loaded ? <p className="muted">Đang tải…</p> : rows.length === 0
             ? <p className="small muted add-content-note">Chưa có {label.toLowerCase()} nào.</p>
             : <ul className="reference-files add-content-list" aria-label={`${label} có thể thêm`}>
@@ -150,6 +163,10 @@ export function AddStudyContent({ studyId, version, onAdded }: { studyId: string
                 <div className="min-w-0">
                   <div className="font-semibold [overflow-wrap:anywhere]">{row.title}</div>
                   {row.detail.map((line) => <div key={line} className="small muted [overflow-wrap:anywhere]">{line}</div>)}
+                  {tab === "module" && withLecturers && <div className="add-content-forms">
+                    <button type="button" className="link-action" aria-label={`Tải phiếu soạn ${row.title}`} onClick={() => void saveForm(row, "author")}>Phiếu soạn</button>
+                    <button type="button" className="link-action" aria-label={`Tải phiếu duyệt ${row.title}`} onClick={() => void saveForm(row, "review")}>Phiếu duyệt</button>
+                  </div>}
                 </div>
                 {row.state === "in_study" ? <span className="small muted">Đã thêm</span>
                   : row.state === "generating" ? <span className="status-pill" data-status="processing">Đang tạo…</span>

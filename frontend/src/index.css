@@ -612,6 +612,9 @@ label.ui-button:focus-within { outline:2px solid var(--border-focus); outline-of
 .pick-raters-actions { display:flex; justify-content:flex-end; gap:8px; }
 .add-content-dialog { max-width:min(40rem, calc(100% - 32px)); }
 .add-content-note { margin:16px 0 0; }
+.add-content-option { display:flex; align-items:flex-start; gap:10px; margin-top:16px; }
+.add-content-option input { flex:none; margin-top:4px; }
+.add-content-forms { display:flex; gap:16px; margin-top:4px; }
 .add-content-list { margin-top:16px; max-height:min(60vh, 480px); overflow-y:auto; }
 .add-content-list li { grid-template-columns:minmax(0,1fr) auto; }
 

@@ -46,6 +46,8 @@ def pair_ids(items: list[StudyItem]) -> tuple[dict[str, str], list[str]]:
         rag, no_rag = groups.get("rag_llm", []), groups.get("llm_no_rag", [])
         if len(rag) == 1 and len(no_rag) == 1:
             pairs[no_rag[0].anon_code] = rag[0].anon_code
+            # A human-written packet joins a pair only by its id: a shared objective does not make it one.
+            pairs |= {item.anon_code: rag[0].anon_code for item in groups.get("human", []) if item.pair_id is not None}
         else:
             unpaired += [item.anon_code for item in rag + no_rag]
     return pairs, sorted(unpaired)
@@ -86,13 +88,14 @@ def rater_csv(ratings: list[tuple[StudyItem, Rating]], criteria: list[str] = CRI
     """One rater's file in the format of docs/rubric.md section 5, which analyze_study.py reads."""
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
-    writer.writerow(["anon_id", *criteria, "hallucination_notes", "pair_id", "group"])
+    writer.writerow(["anon_id", *criteria, "hallucination_notes", "pair_id", "group", "quiz_flaws"])
     # Module packets only: analyze_study.py compares RAG to no-RAG on the module rubric.
     for item, rating in ratings:
         if rating.scores is not None:
             continue
         writer.writerow([item.anon_code, *(getattr(rating, c)["score"] for c in criteria),
-                         finding_notes(rating.hallucination_findings), _analysis_pair(item, pairs), item.group])
+                         finding_notes(rating.hallucination_findings), _analysis_pair(item, pairs), item.group,
+                         "" if rating.quiz_flaws is None else sum(len(set(q["flaws"])) for q in rating.quiz_flaws)])
     return out.getvalue()
 
 

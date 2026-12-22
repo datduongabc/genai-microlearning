@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Phiếu soạn bài</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:auto;max-width:1280px;font:16px/1.55 system-ui;color:#16334a;background:#f3f6f9;padding:0 24px 24px}
+h1{font-size:24px;margin:20px 0 4px;overflow-wrap:anywhere}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:0}
+p{margin:6px 0}ul{margin:6px 0;padding-left:22px}
+button,input,select,textarea{font:inherit;color:inherit;padding:8px 12px;border:1px solid #8299ab;background:white;border-radius:6px;max-width:100%}
+button{cursor:pointer}button:hover{background:#eaf3ff}button:disabled{opacity:.5;cursor:default}
+.primary{background:#12578e;border-color:#12578e;color:white}.primary:hover{background:#0a4373}
+.bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;background:#f3f6f9;border-bottom:1px solid #d8e1ea}
+#clock{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}#state{margin-right:auto}
+#status{color:#9b2c1c;flex-basis:100%}#status:empty{display:none}#status.ok{color:#1d6b3a}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+body.review main{grid-template-columns:1fr}
+section{background:white;border:1px solid #d8e1ea;padding:22px;border-radius:10px;min-width:0;overflow-wrap:anywhere;margin-bottom:18px}
+label{display:block;margin:10px 0 4px;font-weight:600}textarea,input[type=text],input[type=search]{width:100%}textarea{resize:vertical}
+.card{border-top:1px solid #d8e1ea;padding:14px 0 4px}.card:first-of-type{border-top:0;padding-top:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.choice{display:flex;align-items:center;gap:10px;margin:6px 0;font-weight:400}.choice input[type=radio]{width:18px;height:18px;flex:none;accent-color:#12578e}
+.missing{border-color:#9b2c1c;outline:1px solid #9b2c1c}.hint{color:#4c6375;font-size:15px}
+#sources{max-height:70vh;overflow:auto;margin-top:12px}blockquote{margin:0;padding:12px 0;border-bottom:1px solid #d8e1ea;white-space:pre-wrap}
+main{margin-top:16px}
+fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.55}
+@media(max-width:780px){main{grid-template-columns:minmax(0,1fr)}body{padding:0 14px 14px}section{padding:14px}}
+</style>
+<h1 id="topic"></h1>
+<p id="intro"></p>
+<div class="bar">
+<span id="clock" role="timer" aria-label="Thời gian làm việc">00:00:00</span><span id="state"></span>
+<button id="toggle" class="primary">Bắt đầu</button>
+<button id="save">Lưu bản nháp</button><button id="load">Mở bản nháp</button><input type="file" hidden id="file" accept=".json">
+<button id="finish" class="primary">Hoàn tất</button>
+<div id="status" role="alert"></div>
+</div>
+<main><div>
+<section><h2>Yêu cầu</h2>
+<p><strong>Mục tiêu học tập:</strong> <span id="objective"></span></p><ul id="subs"></ul><p>Mức Bloom: <span id="bloom"></span></p>
+<label for="author">Mã người soạn</label><input type="text" id="author" maxlength="40" placeholder="Mã được gửi trong thư mời">
+</section>
+<fieldset id="work" disabled>
+<section><h2>Nội dung</h2><p class="hint">Dùng Markdown: ## cho tiêu đề, - cho gạch đầu dòng, $...$ cho công thức.</p>
+<textarea id="content" rows="18" aria-label="Nội dung"></textarea></section>
+<section><h2>Slide</h2><div id="slides"></div><button id="add-slide">Thêm slide</button></section>
+<section><h2>Ví dụ</h2><div id="examples"></div><button id="add-example">Thêm ví dụ</button></section>
+<section><h2>Câu hỏi quiz</h2><p class="hint">Chọn đáp án đúng ở đầu mỗi câu hỏi.</p><div id="quiz"></div></section>
+<section><h2>Bài luyện tập</h2><div id="practice"></div></section>
+</fieldset></div>
+<section id="source-panel"><h2>Tài liệu môn học</h2>
+<input id="search" type="search" aria-label="Tìm trong tài liệu" placeholder="Tìm trong tài liệu"><div id="sources"></div></section>
+</main>
+<script>
+const brief = __BRIEF__
+const el = id => document.getElementById(id)
+const authoring = brief.mode === 'author'
+const key = 'genailms-'+brief.mode+'-'+brief.pair_id
+const bloom = {remember:'Ghi nhớ',understand:'Hiểu',apply:'Vận dụng',analyze:'Phân tích',evaluate:'Đánh giá',create:'Sáng tạo'}
+const question = () => ({stem:'',choices:Array(brief.choices).fill(''),correct_index:null,explanation:''})
+const slide = () => ({title:'',bullets:''}), example = () => ({context:'',analysis:''})
+let state = {version:1,mode:brief.mode,pair_id:brief.pair_id,author:'',active_seconds:0,started_at:null,finished_at:null,
+  content:'',slides:Array.from({length:brief.slides},slide),examples:Array.from({length:brief.examples},example),
+  quiz:Array.from({length:brief.questions},question),practice:question()}
+let running = false, last = 0, unsaved = false
+
+// The work must survive a closed tab; private browsing may refuse, and then the draft file is the copy.
+let stored = true
+function keep() { try { localStorage.setItem(key,JSON.stringify(state)) } catch { stored = false } }
+function say(text,ok=false) { el('status').textContent = text; el('status').className = ok ? 'ok' : '' }
+function tick() {
+  if (running) {
+    const now = Date.now()
+    // A laptop asleep for hours is not work: a gap longer than a minute between ticks is not counted.
+    const gap = (now-last)/1000
+    if (gap < 60) state.active_seconds += gap
+    last = now
+    keep()
+  }
+  const s = Math.floor(state.active_seconds)
+  el('clock').textContent = [s/3600,s/60%60,s%60].map(n => String(Math.floor(n)).padStart(2,'0')).join(':')
+}
+function clock(on) {
+  tick()
+  running = on; last = Date.now()
+  if (on && !state.started_at) state.started_at = new Date().toISOString()
+  if (on) state.finished_at = null
+  el('toggle').textContent = on ? 'Tạm dừng' : state.started_at ? 'Tiếp tục' : 'Bắt đầu'
+  el('state').textContent = on ? 'Đang tính giờ' : state.finished_at ? 'Đã hoàn tất' : state.started_at ? 'Đang tạm dừng' : 'Chưa bắt đầu'
+  // Work is only possible while it is timed, so no writing goes uncounted.
+  el('work').disabled = !on
+  el('finish').disabled = !state.started_at
+  keep()
+}
+function field(parent,label,holder,name,rows) {
+  const id = 'f'+(field.n = (field.n||0)+1)
+  const caption = document.createElement('label'), box = document.createElement(rows ? 'textarea' : 'input')
+  caption.htmlFor = id; caption.textContent = label
+  if (rows) box.rows = rows; else box.type = 'text'
+  box.id = id; box.value = holder[name]; box.dataset.required = ''
+  box.oninput = () => { holder[name] = box.value; box.classList.remove('missing'); unsaved = true }
+  parent.append(caption,box)
+}
+function card(parent,title,remove) {
+  const box = document.createElement('div'), head = document.createElement('div'), h = document.createElement('h3')
+  box.className = 'card'; head.className = 'head'; h.textContent = title; head.append(h)
+  if (remove) {
+    const button = document.createElement('button')
+    button.textContent = 'Xóa'; button.setAttribute('aria-label','Xóa '+title.toLowerCase()); button.onclick = remove
+    head.append(button)
+  }
+  box.append(head); parent.append(box)
+  return box
+}
+function ask(parent,title,q,group) {
+  const box = card(parent,title)
+  field(box,'Câu hỏi',q,'stem',2)
+  q.choices.forEach((_,i) => {
+    const row = document.createElement('div'), radio = document.createElement('input'), text = document.createElement('input')
+    const name = 'Phương án '+String.fromCharCode(65+i)
+    row.className = 'choice'
+    Object.assign(radio,{type:'radio',name:group,checked:q.correct_index===i})
+    radio.setAttribute('aria-label',name+' là đáp án đúng')
+    radio.onchange = () => { q.correct_index = i; box.classList.remove('missing'); unsaved = true }
+    Object.assign(text,{type:'text',value:q.choices[i],placeholder:name}); text.dataset.required = ''
+    text.setAttribute('aria-label',name)
+    text.oninput = () => { q.choices[i] = text.value; text.classList.remove('missing'); unsaved = true }
+    row.append(radio,text); box.append(row)
+  })
+  box.dataset.question = group
+  field(box,'Giải thích đáp án',q,'explanation',3)
+}
+function draw() {
+  for (const id of ['slides','examples','quiz','practice']) el(id).replaceChildren()
+  const removable = (list,i) => list.length > 1 ? () => {
+    if (Object.values(list[i]).some(v => v.trim()) && !confirm('Xóa phần đã viết này?')) return
+    list.splice(i,1); unsaved = true; draw()
+  } : null
+  state.slides.forEach((s,i) => { const b = card(el('slides'),'Slide '+(i+1),removable(state.slides,i))
+    field(b,'Tiêu đề',s,'title'); field(b,'Các ý, mỗi dòng một ý',s,'bullets',4) })
+  state.examples.forEach((e,i) => { const b = card(el('examples'),'Ví dụ '+(i+1),removable(state.examples,i))
+    field(b,'Tình huống',e,'context',3); field(b,'Phân tích',e,'analysis',5) })
+  state.quiz.forEach((q,i) => ask(el('quiz'),'Câu '+(i+1),q,'q'+i))
+  ask(el('practice'),'Câu luyện tập',state.practice,'practice')
+  el('content').value = state.content; el('author').value = state.author
+}
+function sources() {
+  const query = el('search').value.toLowerCase().trim()
+  el('sources').replaceChildren(...brief.sources.filter(t => t.toLowerCase().includes(query)).map(t => {
+    const b = document.createElement('blockquote'); b.textContent = t; return b }))
+  if (!el('sources').children.length) el('sources').textContent = 'Không có kết quả. Hãy thử từ khóa khác.'
+}
+function download(data,name) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})); a.download = name; a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href),1000)
+  unsaved = false
+}
+function firstMissing() {
+  const boxes = [el('author'),...(authoring ? [el('content'),...el('work').querySelectorAll('[data-required]')] : [])]
+  const empty = [...new Set(boxes)].filter(b => !b.value.trim())
+  empty.forEach(b => b.classList.add('missing'))
+  const open = !authoring ? [] : [...document.querySelectorAll('[data-question]')].filter(b => !b.querySelector('input:checked'))
+  open.forEach(b => b.classList.add('missing'))
+  return [...empty,...open].sort((a,b) => a.compareDocumentPosition(b) & 4 ? -1 : 1)[0]
+}
+const short = brief.pair_id.slice(0,8)
+el('toggle').onclick = () => { say(''); clock(!running) }
+el('save').onclick = () => { tick(); download(state,'ban-nhap-'+short+'.json') }
+el('load').onclick = () => el('file').click()
+el('file').onchange = async e => {
+  const file = e.target.files[0]
+  e.target.value = ''
+  if (!file) return
+  try {
+    const data = JSON.parse(await file.text())
+    if (data.version !== 1 || data.mode !== brief.mode || data.pair_id !== brief.pair_id || !Array.isArray(data.quiz)) throw Error()
+    if (state.started_at && !confirm('Thay bài đang có trên trang bằng bản nháp trong tệp?')) return
+    running = false; state = data; draw(); clock(false); say('Đã mở bản nháp.',true)
+  } catch { say('Tệp này không phải bản nháp của chủ đề này.') }
+}
+el('finish').onclick = () => {
+  const missing = firstMissing()
+  if (missing) {
+    say('Còn phần chưa điền. '+(running || !authoring ? '' : 'Hãy bấm Tiếp tục, ')+(running || !authoring ? 'Hãy bổ sung' : 'bổ sung')+' các ô viền đỏ rồi hoàn tất lại.')
+    // The bar stays on screen, taller on a phone, and must not cover the box it points at.
+    document.documentElement.style.scrollPaddingTop = document.querySelector('.bar').offsetHeight+60+'px'
+    missing.scrollIntoView({block:missing.offsetHeight > innerHeight/2 ? 'start' : 'center'}); if (!missing.disabled && missing.focus) missing.focus({preventScroll:true})
+    return
+  }
+  state.finished_at ||= new Date().toISOString()
+  clock(false)
+  const result = {version:1,mode:brief.mode,pair_id:brief.pair_id,topic:brief.topic,author:state.author.trim(),
+    timing:{active_seconds:Math.round(state.active_seconds),started_at:state.started_at,finished_at:state.finished_at,
+      generation_seconds:brief.generation_seconds}}
+  if (authoring) result.content = {content_markdown:state.content,
+    slides:state.slides.map(s => ({title:s.title.trim(),bullets:s.bullets.split('\n').map(b => b.replace(/^\s*[-*•]\s+/,'').trim()).filter(Boolean)})),
+    examples:state.examples,quiz:state.quiz,practice:state.practice}
+  download(result,(authoring ? 'bai-soan-' : 'thoi-gian-duyet-')+short+'.json')
+  say('Đã tải tệp kết quả. Hãy gửi tệp này cho nhóm nghiên cứu.',true)
+}
+el('content').oninput = e => { state.content = e.target.value; e.target.classList.remove('missing'); unsaved = true }
+el('author').oninput = e => { state.author = e.target.value; e.target.classList.remove('missing'); keep() }
+el('add-slide').onclick = () => { state.slides.push(slide()); draw() }
+el('add-example').onclick = () => { state.examples.push(example()); draw() }
+el('search').oninput = sources
+addEventListener('beforeunload',e => { tick(); if (running || (unsaved && !stored)) e.preventDefault() })
+
+el('topic').textContent = brief.topic
+document.title = (authoring ? 'Soạn bài' : 'Duyệt bài')+' · '+brief.topic
+el('objective').textContent = brief.learning_objective
+el('bloom').textContent = bloom[brief.bloom_level?.toLowerCase()] || brief.bloom_level
+el('subs').append(...brief.sub_objectives.map(t => { const li = document.createElement('li'); li.textContent = t; return li }))
+el('intro').textContent = authoring
+  ? 'Thầy cô tự soạn bài từ tài liệu bên cạnh, không dùng công cụ AI. Bấm Bắt đầu khi làm và Tạm dừng khi nghỉ. Bài được giữ lại trên trình duyệt này.'
+  : 'Bấm Bắt đầu rồi kiểm tra và sửa bài trong hệ thống. Bấm Tạm dừng khi nghỉ. Khi bài đã có thể đưa cho sinh viên, quay lại đây và bấm Hoàn tất.'
+el('work').hidden = el('source-panel').hidden = !authoring
+document.body.classList.toggle('review',!authoring)
+if (!authoring) for (const id of ['save','load']) el(id).hidden = true
+try {
+  const saved = JSON.parse(localStorage.getItem(key))
+  if (saved?.version === 1) state = saved
+} catch { stored = false }
+draw(); sources(); clock(false); setInterval(tick,1000)
+</script>
+</html>
