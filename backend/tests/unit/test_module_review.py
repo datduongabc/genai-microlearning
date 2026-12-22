@@ -51,6 +51,7 @@ def review_client(monkeypatch):
     monkeypatch.setattr(modules, "is_course_author", lambda *_: True)
     monkeypatch.setattr(modules, "is_control", lambda *_: False)
     monkeypatch.setattr(modules, "generation_payload_of", lambda *_: {"model_alias": "gemini-fast"})
+    monkeypatch.setattr(modules, "reserve_evidence_check", lambda *_: None)
     monkeypatch.setattr(modules, "reference_size", lambda *_: (1, 6))
     monkeypatch.setattr(modules, "reference_scope_chunks", lambda *_: [
         Obj(content="Source", chunk_index=9, source_ref=None)])
@@ -83,6 +84,11 @@ def test_review_rejects_wrong_source_and_missing_document(review_client, monkeyp
     assert client.post(url, json=versions).status_code == 502
     monkeypatch.setattr(modules, "reference_scope_chunks", lambda *_: [])
     assert client.post(url, json=versions).status_code == 422
+    charged = []
+    monkeypatch.setattr(modules, "reserve_evidence_check", lambda *_: charged.append(1))
+    monkeypatch.setattr(modules, "reference_size", lambda *_: (0, 0))
+    assert client.post(url, json=versions).status_code == 422
+    assert charged == []
 
 
 def test_claude_requires_complete_response_from_pinned_provider():

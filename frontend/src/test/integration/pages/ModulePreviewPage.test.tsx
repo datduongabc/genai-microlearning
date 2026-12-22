@@ -1220,6 +1220,20 @@ it('reviews the saved module on request and separates warnings from confirmed ev
   expect(screen.getByText('Source two')).toBeVisible()
 })
 
+it('keeps the last evidence review when the next check is refused', async () => {
+  const refusal = 'Mỗi ngày bạn được đối chiếu tài liệu tối đa 30 lần. Hãy quay lại vào ngày mai.'
+  vi.mocked(api.getModule).mockResolvedValue(baseModule)
+  vi.mocked(api.reviewModule).mockResolvedValueOnce({
+    complete: true, source_count: 1,
+    items: [{ name: 'content.1', context: '', text: 'Claim one', reason: 'No support', ok: false, source: null }],
+  }).mockRejectedValueOnce(new Error(refusal))
+  renderPage()
+  await userEvent.click(await screen.findByRole('button', { name: 'Kiểm tra bằng AI' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Kiểm tra lại' }))
+  expect(await screen.findByRole('alert')).toBeVisible()
+  expect(screen.getByText('Claim one')).toBeVisible()
+})
+
 it('does not offer evidence review for research controls', async () => {
   vi.mocked(api.getModule).mockResolvedValue({ ...baseModule, is_control: true })
   renderPage()

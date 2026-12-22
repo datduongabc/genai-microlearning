@@ -116,6 +116,9 @@ class User(Base):
     # Changes asked for in words today, of a module or a flashcard set (settings.edits_per_day).
     edit_day: Mapped[date | None] = mapped_column(Date, nullable=True)
     edit_count: Mapped[int] = mapped_column(default=0, server_default="0")
+    # Modules checked against their sources today (settings.evidence_checks_per_day).
+    evidence_check_day: Mapped[date | None] = mapped_column(Date, nullable=True)
+    evidence_check_count: Mapped[int] = mapped_column(default=0, server_default="0")
     created_at: Mapped[datetime] = created_at_column()
 
 

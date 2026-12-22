@@ -17,8 +17,8 @@ export function ModuleReview({ module }: { module: ModuleDetail }) {
   const [showAll, setShowAll] = useState(false)
   async function check() {
     setBusy(true)
+    // The last result stays until a new one arrives: a refused check (daily limit) must not cost it.
     setError('')
-    setResult(null)
     try {
       const review = await reviewModule(module)
       setResult(review)
