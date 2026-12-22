@@ -173,6 +173,8 @@ export function CourseChat({ courseId }: { courseId: string }) {
             citationCount={turn.citations.length} given={turn.feedback ?? null} givenCitations={turn.feedbackCitations ?? []}
             onSaved={(reply) => setTurns((previous) => previous.map((t) => (t.id === reply.id ? { ...t, ...answered(reply) } : t)))} />}
           {writing && !turn.answer && <p className="chat-note">Đang tìm trong tài liệu…</p>}
+          {/* Left by a page closed or reloaded before the answer came: without a word it looks like a broken chat. */}
+          {!writing && !turn.answer && !turn.error && <p className="chat-note">Câu hỏi này chưa được trả lời. Hãy hỏi lại.</p>}
           {turn.error && <p role="alert" className="danger-text">{turn.error}</p>}
         </div>
       })}

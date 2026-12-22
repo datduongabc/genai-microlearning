@@ -116,6 +116,14 @@ final class create_quiz_test extends \advanced_testcase {
             $visibility = $behaviour === 'immediatefeedback' ? display_options::VISIBLE : display_options::HIDDEN;
             $this->assertSame($visibility, $options->correctness);
             $this->assertSame($visibility, $options->generalfeedback);
+            foreach ([display_options::IMMEDIATELY_AFTER, display_options::LATER_WHILE_OPEN, display_options::AFTER_CLOSE] as $when) {
+                $after = display_options::make_from_quiz($quiz, $when);
+                $this->assertTrue((bool) $after->attempt);
+                $this->assertSame(display_options::MARK_AND_MAX, $after->marks);
+                foreach (['correctness', 'rightanswer', 'generalfeedback'] as $shown) {
+                    $this->assertSame(display_options::VISIBLE, $after->$shown);
+                }
+            }
         }
     }
 

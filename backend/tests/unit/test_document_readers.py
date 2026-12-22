@@ -376,3 +376,17 @@ def test_docx_retains_single_row_tables_and_their_source_position(tmp_path):
     [row] = read_docx(str(path))
     assert row.text == "Heap sort\nO(n log n)"
     assert row.locator == {"heading": None, "table_index": 0, "row_index": 0}
+
+
+@pytest.mark.parametrize(("name", "content", "said"), [
+    ("slides.pdf", b"MZ not a pdf", "Không mở được tệp"),
+    ("slides.pptx", b"not a zip", "Không mở được tệp"),
+    ("page.html", "Tiến trình".encode("utf-16"), "UTF-8"),
+])
+def test_a_broken_file_is_explained_without_the_library_text_or_the_server_path(tmp_path, name, content, said):
+    path = tmp_path / name
+    path.write_bytes(content)
+
+    with pytest.raises(ValueError, match=said) as refused:
+        read_document(str(path), course_id="c")
+    assert str(tmp_path) not in str(refused.value)

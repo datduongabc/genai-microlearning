@@ -12,7 +12,7 @@ def usable_alias(alias: str) -> str:
     if not catalog.is_available(alias):
         raise HTTPException(
             status_code=422,
-            detail=f"Không có mô hình nào tên '{alias}'.",
+            detail=f"Không có mô hình nào tên {alias!a}.",
         )
     # Có trong danh sách chưa chắc đã dùng được: khóa của nhà cung cấp có thể trống, hết số
     # dư, hoặc hết hạn mức ngày. Thử ngay bây giờ để báo trong một giây thay vì mười phút.

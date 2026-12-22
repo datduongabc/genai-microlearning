@@ -435,6 +435,8 @@ function ModuleMoodleSection({
   )
 }
 
+const TITLE_TOAST = 'module-title'
+
 function ModuleHeader({ module, onSaved, editing, onEditingChange: setEditing }: {
   module: ModuleDetail; onSaved: () => Promise<void>; editing: boolean; onEditingChange: (editing: boolean) => void
 }) {
@@ -451,9 +453,9 @@ function ModuleHeader({ module, onSaved, editing, onEditingChange: setEditing }:
       await updateModuleTitle(module.id, title)
       await onSaved()
       setEditing(false)
-      notifyDone('Đã lưu.')
+      notifyDone('Đã lưu.', TITLE_TOAST)
     } catch (err) {
-      notifyFailed(apiErrorMessage(err, SAVE_FAILED))
+      notifyFailed(apiErrorMessage(err, SAVE_FAILED), TITLE_TOAST)
     }
   }
 

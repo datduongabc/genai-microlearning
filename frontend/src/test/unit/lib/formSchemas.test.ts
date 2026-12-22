@@ -244,6 +244,10 @@ describe('moduleTitleSchema', () => {
     expect(moduleTitleSchema.safeParse({ title: 'a'.repeat(200) }).success).toBe(true)
     expect(moduleTitleSchema.safeParse({ title: 'a'.repeat(201) }).success).toBe(false)
   })
+
+  it('refuses a blank title, which would leave a module nobody can click', () => {
+    expect(moduleTitleSchema.safeParse({ title: '   ' }).success).toBe(false)
+  })
 })
 
 describe('questionEditSchema', () => {
@@ -260,6 +264,13 @@ describe('questionEditSchema', () => {
     expect(questionEditSchema.safeParse({ ...valid, choices: ['A', ''] }).error?.issues[0].message).toBe(
       'Vui lòng nhập phương án',
     )
+  })
+
+  it('refuses blanks and two equal choices, naming the second one', () => {
+    expect(questionEditSchema.safeParse({ ...valid, stem: '  ' }).success).toBe(false)
+    expect(questionEditSchema.safeParse({ ...valid, choices: ['A', ' '] }).success).toBe(false)
+    const { error } = questionEditSchema.safeParse({ ...valid, choices: ['A', 'B', 'A '] })
+    expect(error?.issues).toMatchObject([{ path: ['choices', 2], message: 'Phương án này trùng với phương án khác' }])
   })
 
   it('needs at least two choices and a numeric answer', () => {

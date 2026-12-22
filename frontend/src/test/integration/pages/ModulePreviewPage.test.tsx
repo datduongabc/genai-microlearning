@@ -706,6 +706,11 @@ describe('ModulePreviewPage - forms', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Lưu' }))
       expect(await screen.findByText('Lưu câu hỏi thất bại')).toBeInTheDocument()
       expect(api.updateQuestion).toHaveBeenCalledWith('module-1', 'q1', expect.objectContaining({ answer_key: 1 }), 1)
+
+      vi.mocked(api.updateQuestion).mockResolvedValue({} as never)
+      await userEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+      expect(await screen.findByText('Đã lưu câu hỏi.')).toBeInTheDocument()
+      await waitFor(() => expect(screen.queryByText('Lưu câu hỏi thất bại')).not.toBeInTheDocument())
     })
   })
 

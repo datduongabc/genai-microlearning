@@ -823,8 +823,14 @@ def read_document(
         units = _read_document_units(path, allow_external_transcription=allow_external_transcription)
     except (pymupdf.FileDataError, BadZipFile, DocxPackageNotFoundError,
             PptxPackageNotFoundError, XMLSyntaxError, UnicodeDecodeError) as error:
-        # The queue already treats ValueError as terminal; provider/network errors still retry.
-        raise ValueError(str(error)) from error
+        # The queue already treats ValueError as terminal; provider/network errors still retry. The lecturer
+        # reads this text: the library's own is English and names the file's path on the server.
+        logger.warning("unreadable_file source_id=%s error=%s: %s", source_id, type(error).__name__, error)
+        raise ValueError(
+            "Trang HTML không dùng bảng mã UTF-8. Hãy lưu lại với bảng mã UTF-8, hoặc lưu thành PDF, rồi tải lên lần nữa."
+            if isinstance(error, UnicodeDecodeError) else
+            "Không mở được tệp: tệp bị hỏng hoặc nội dung không đúng với đuôi tệp. Hãy mở tệp trên máy, lưu lại rồi tải lên lần nữa."
+        ) from error
 
     for u in units:
         # Postgres text columns reject NUL bytes outright (DataError, not a

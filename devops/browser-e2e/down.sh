@@ -8,6 +8,6 @@ if [[ -f "$WORK/pids" ]]; then
   done <"$WORK/pids"
   rm -f "$WORK/pids"
 fi
-docker rm -f be2e-moodle be2e-db be2e-embedder >/dev/null 2>&1
+docker rm -f be2e-moodle be2e-db >/dev/null 2>&1
 docker network rm be2e >/dev/null 2>&1
 true

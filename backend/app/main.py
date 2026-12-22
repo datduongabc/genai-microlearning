@@ -1,8 +1,11 @@
+import json
 import logging
 import re
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from openai import APIConnectionError, APIError, RateLimitError
 from slowapi import _rate_limit_exceeded_handler
@@ -56,9 +59,16 @@ async def _rate_limited(request: Request, exc: RateLimitExceeded):
     return _rate_limit_exceeded_handler(request, exc)
 
 
-async def _invalid_data(request: Request, exc: DataError):
+async def _invalid_request(request: Request, exc: RequestValidationError):
+    # Without the submitted value, which FastAPI repeats by default: half an emoji (a lone surrogate) or NaN
+    # in it cannot be written as JSON, and the refusal itself became a 500. ASCII, for one in a field's name.
+    errors = [{k: v for k, v in error.items() if k != "input"} for error in exc.errors()]
+    return Response(json.dumps({"detail": jsonable_encoder(errors)}), status_code=422, media_type="application/json")
+
+
+async def _invalid_data(request: Request, exc: DataError | UnicodeEncodeError):
     # The exception can contain submitted values in its SQL parameters.
-    database_logger.warning("invalid_data path=%r error=%s", request.url.path, type(exc.orig).__name__)
+    database_logger.warning("invalid_data path=%r error=%s", request.url.path, type(getattr(exc, "orig", exc)).__name__)
     return JSONResponse(
         status_code=422,
         content={"detail": "Dữ liệu có ký tự hoặc số mà hệ thống không thể lưu."},
@@ -130,7 +140,10 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     api.state.limiter = limiter
     api.add_exception_handler(RateLimitExceeded, _rate_limited)
     api.add_exception_handler(GatewayUnavailable, _gateway_unavailable)
+    api.add_exception_handler(RequestValidationError, _invalid_request)
     api.add_exception_handler(DataError, _invalid_data)
+    # Half a surrogate pair is refused by the driver, before PostgreSQL sees it.
+    api.add_exception_handler(UnicodeEncodeError, _invalid_data)
     api.add_exception_handler(OperationalError, _deadlock)
     api.add_exception_handler(APIError, _provider_error)
 

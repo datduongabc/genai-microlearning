@@ -1,10 +1,10 @@
 import { QuestionCheckNotice, QuestionDisplay, QuestionForm } from './QuestionFields'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useId, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Markdown, { type Components } from 'react-markdown'
 import { modelMarkdownProps } from '../lib/markdownMath'
-import { notifyDone, notifyFailed } from '../lib/notify'
+import { clearFailure, notifyDone, notifyFailed } from '../lib/notify'
 import { COMPONENT_LABEL, SAVE_FAILED, SourceContext, type Citation } from '../lib/moduleParts'
 import {
   examplesContentSchema,
@@ -195,11 +195,13 @@ function SaveCancelRow({
   // Here, so that every editor reports a failed save: otherwise the button goes back to "Lưu"
   // with nothing said, and the lecturer moves on and loses the edit. A save that went through is
   // reported by the editor's own handler, since a form that fails its check resolves here too.
+  const failure = useId()
   async function save() {
+    clearFailure(failure)
     try {
       await onSave()
     } catch (err) {
-      notifyFailed(apiErrorMessage(err, SAVE_FAILED))
+      notifyFailed(apiErrorMessage(err, SAVE_FAILED), failure)
     }
   }
   if (!editing) {
@@ -564,9 +566,9 @@ function QuestionEditor({ moduleId, question, version, explanation, onSaved, onE
       await updateQuestion(moduleId, question.id, values, openedVersion)
       await onSaved()
       setOpenedVersion(null)
-      notifyDone('Đã lưu câu hỏi.')
+      notifyDone('Đã lưu câu hỏi.', question.id)
     } catch (err) {
-      notifyFailed(apiErrorMessage(err, 'Lưu câu hỏi thất bại'))
+      notifyFailed(apiErrorMessage(err, 'Lưu câu hỏi thất bại'), question.id)
     }
   }
   return <div className="flex flex-col gap-3" data-edit-scope>

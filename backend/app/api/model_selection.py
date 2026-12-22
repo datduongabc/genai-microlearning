@@ -62,7 +62,7 @@ def set_default_model(
     if body.alias is not None and not catalog.is_available(body.alias):
         raise HTTPException(
             status_code=422,
-            detail=f"Không có mô hình nào tên '{body.alias}'.",
+            detail=f"Không có mô hình nào tên {body.alias!a}.",
         )
     if body.alias is not None:
         # Mặc định được dùng cho mọi lượt sinh về sau, nên lưu một model chưa dùng được là để

@@ -82,12 +82,6 @@ function ReviewSetEditor({ moduleId }: { moduleId: string }) {
   }
 
   async function saveQuestion(open: Editing, values: QuestionEditFormValues) {
-    const stem = values.stem.trim()
-    const choices = values.choices.map((choice) => choice.trim())
-    if (!stem || choices.some((choice) => !choice) || new Set(choices).size !== choices.length) {
-      setFormError('Hãy nhập câu hỏi và bốn phương án khác nhau.')
-      return
-    }
     setFormError('')
     const question = { ...open, stem: values.stem, choices: values.choices, correct_index: values.answer_key, explanation: values.explanation }
     const list = open.id ? questions.map((item) => item.id === open.id ? question : item) : [...questions, question]

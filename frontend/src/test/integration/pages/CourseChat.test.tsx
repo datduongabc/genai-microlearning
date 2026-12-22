@@ -291,6 +291,7 @@ describe('CourseChat', () => {
 
     expect(await screen.findByText('Heap là cây nhị phân.')).toBeInTheDocument()
     expect(screen.getByText('Câu hỏi bị lỗi')).toBeInTheDocument()
+    expect(screen.getAllByText('Câu hỏi này chưa được trả lời. Hãy hỏi lại.')).toHaveLength(1)
     expect(latestMock.mock.calls[0][0]).toBe('/api/courses/course-1/chat/latest')
     await ask('Nó có mấy tính chất?')
     await screen.findByText('Có hai tính chất.')
