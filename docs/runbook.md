@@ -46,6 +46,16 @@ SMOKE_EMAIL=... SMOKE_PASSWORD=... python3 infra/scripts/smoke_ai.py "$URL"
 
 Lệnh tải một tài liệu nhỏ, hỏi một câu, đòi câu trả lời có trích dẫn rồi xóa môn thử. Khi hỏng, nó nói hỏng ở bước nào.
 
+## Xuất hội thoại để phân tích
+
+Luôn dùng lệnh này, không đọc thẳng từ database: trang "Dữ liệu của bạn" đã hứa bỏ tên và email. Lưu tệp ngoài repo, vì repo công khai.
+
+```bash
+(umask 077; ./devops/scripts/compose.sh run --rm -T -e PYTHONPATH=. migrate uv run python scripts/export_chat.py > ~/chat.jsonl)
+```
+
+Tên gọi một chữ, biệt danh và tên người không có tài khoản không được che, nên đọc lại trước khi chia sẻ.
+
 ## Hết tiền hoặc sai khóa AI
 
 1. Xem số dư ở trang Credits của OpenRouter. Số dư nhỏ nhưng còn dương vẫn có thể bị từ chối, vì OpenRouter giữ chỗ trước cho câu trả lời dài nhất được phép (`LLM_MAX_OUTPUT_TOKENS`).

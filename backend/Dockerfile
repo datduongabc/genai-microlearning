@@ -108,7 +108,7 @@ COPY alembic ./alembic
 COPY app ./app
 # Only the scripts an operator runs against a deployment (docs/integration/lti.md, infra/README.md);
 # the research ones (judges, benchmarks, exports) run from a checkout.
-COPY scripts/create_admin.py scripts/register_lti_platform.py scripts/reembed_chunks.py ./scripts/
+COPY scripts/create_admin.py scripts/register_lti_platform.py scripts/reembed_chunks.py scripts/export_chat.py ./scripts/
 ENV PATH=/app/.venv/bin:$PATH
 USER appuser
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
