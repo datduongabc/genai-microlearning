@@ -170,7 +170,7 @@ _calls = concurrent.futures.ThreadPoolExecutor(64, thread_name_prefix="llm")
 
 def _completion_before(deadline: float, alias: str, **request):
     remaining = _remaining_time(deadline, alias)
-    call = _calls.submit(contextvars.copy_context().run, litellm.completion, **request)
+    call = log_context.submit(_calls, litellm.completion, **request)
     try:
         return call.result(timeout=remaining)
     except concurrent.futures.TimeoutError:
@@ -388,6 +388,8 @@ class InvalidTranscription(ValueError):
 
 def transcribe_audio(path: str) -> list[dict]:
     """Whisper segments through the gateway, independent of the chosen chat model."""
+    # As text, because this request is a form: a nested field would reach the gateway under a name it does not read.
+    extra = {"extra_body": {"metadata": json.dumps(ids)}} if (ids := log_context.fields()) else {}
     with open(path, "rb") as audio:
         response = litellm.transcription(
             model="openai/transcribe",
@@ -397,6 +399,7 @@ def transcribe_audio(path: str) -> list[dict]:
             response_format="verbose_json",
             max_retries=0,
             timeout=180,
+            **extra,
         )
     segments = getattr(response, "segments", None)
     text = getattr(response, "text", None)

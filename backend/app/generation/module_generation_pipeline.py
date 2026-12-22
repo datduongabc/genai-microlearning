@@ -7,7 +7,6 @@ app/api/modules.py, không đổi hành vi) -- chỉ đổi cách được gọi
 `_generating_document_ids` in-memory lock (bảng jobs giờ là nguồn sự thật
 duy nhất cho "có đang sinh dở không", không cần 2 cơ chế song song)."""
 
-import contextvars
 import logging
 import time
 import uuid
@@ -47,6 +46,7 @@ from app.generation.slides import SlidesOutput, generate_slides
 from app.jobs.queue import hold
 from app.llm import catalog
 from app.llm.gateway import capture_models, recorded_models, requested_model, using_model
+from app.log_context import submit
 from app.models import (
     Chunk,
     ComponentType,
@@ -263,10 +263,8 @@ def _generate_questions(
 
     # A question an earlier run of the job already wrote is not asked again.
     saved = {item: checkpoint.get(_question_key(*item)) if checkpoint is not None else None for item in wanted}
-    # One context per thread carries the chosen model, the experiment pin and the timing spans.
     with ThreadPoolExecutor(max_workers=settings.question_concurrency) as pool:
-        futures = {item: pool.submit(contextvars.copy_context().run, ask, *item)
-                   for item in wanted if saved[item] is None}
+        futures = {item: submit(pool, ask, *item) for item in wanted if saved[item] is None}
     # Written once every call has returned, so that no transaction is open during one, and before a
     # failed question is raised, so that the questions that were made are not paid for again.
     if checkpoint is not None:

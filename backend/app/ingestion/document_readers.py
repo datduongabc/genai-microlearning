@@ -1,4 +1,3 @@
-import contextvars
 import hashlib
 import io
 import logging
@@ -45,6 +44,7 @@ from app.ingestion.formula_repair import is_isolated_formula, repair_formula
 from app.ingestion.pdf_layout import map_font_text, page_lines, suspect_formula_lines, title_candidates
 from app.ingestion.redaction import redact
 from app.llm.gateway import InvalidTranscription, transcribe_audio
+from app.log_context import submit
 
 logger = logging.getLogger(__name__)
 
@@ -138,7 +138,7 @@ def _repair_formulas(repairs: list[tuple[dict, list[int], dict[int, bytes]]]) ->
     with ThreadPoolExecutor(max_workers=_FORMULA_WORKERS) as pool:
         pending = [
             (page, candidates, {
-                index: pool.submit(contextvars.copy_context().run, repair_formula, png)
+                index: submit(pool, repair_formula, png)
                 for index, png in crops.items()
             })
             for page, candidates, crops in repairs
@@ -794,8 +794,7 @@ def read_audio_video(path: str) -> list[DocumentUnit]:
         windows = _audio_windows(duration)
         deadline = time.monotonic() + _RATE_LIMIT_WAIT_SECONDS
         failed = threading.Event()
-        futures = [_ASR_EXECUTOR.submit(_transcribe_window, path, tmp, index, start, length,
-                                        deadline, failed)
+        futures = [submit(_ASR_EXECUTOR, _transcribe_window, path, tmp, index, start, length, deadline, failed)
                    for index, (start, length) in enumerate(windows)]
         # All readers must finish before the TemporaryDirectory removes their input.
         wait(futures)

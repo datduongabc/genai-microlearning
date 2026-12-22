@@ -29,6 +29,7 @@ def working_on(job):
         request_id.reset(request)
 
 
-def submit(pool: ThreadPoolExecutor, fn, *args) -> Future:
-    """pool.submit() with the caller's context, which a pool's own threads do not see."""
-    return pool.submit(contextvars.copy_context().run, fn, *args)
+def submit(pool: ThreadPoolExecutor, fn, *args, **kwargs) -> Future:
+    """pool.submit() with the caller's context, which a pool's own threads do not see: these ids, and also the
+    chosen model, the experiment pin and the timing spans."""
+    return pool.submit(contextvars.copy_context().run, fn, *args, **kwargs)

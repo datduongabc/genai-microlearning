@@ -73,7 +73,7 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 ## Mỗi lần phát hành
 
 1. CI của commit trên `main` xanh. Nếu đổi câu lệnh hoặc model của chat, chạy `scripts/chat_release_check.py` rồi lưu kết quả bằng `--accept`. Nếu đổi cách tìm kiếm hoặc phần sinh module, chạy lại phép đo tương ứng trong [measurements](measurements/).
-2. Nếu đổi model tạo vector: đổi cả `embedding_space` trong `backend/app/config.py`. Tác vụ nền tự tạo lại vector, trong lúc đó tìm kiếm chỉ dựa vào từ khóa ở các đoạn chưa xong, nên chọn giờ vắng.
+2. Nếu đổi model tạo vector: đổi cả `embedding_space` trong `backend/app/config.py`. Tác vụ nền tự tạo lại vector, trong lúc đó tìm kiếm chỉ dựa vào từ khóa ở các đoạn chưa xong, nên chọn giờ vắng. `deploy.sh` đưa cổng AI và tác vụ nền lên cùng lúc, nên trong vài phút tác vụ nền mới có thể nhận vector từ cổng AI cũ mà ghi tên model mới. Khi deploy đã ổn định, chạy `UPDATE chunks SET embedding_model = NULL` để tạo lại tất cả một lần nữa.
 3. Kiểm số dư và trần của khóa OpenRouter, số dư Jev.
 4. Deploy lên staging, đọc Terraform plan, dừng nếu database bị thay thế.
 5. Trên staging, làm bằng trình duyệt: tải tài liệu, sinh module, hỏi chat và mở đoạn nguồn, dựng video, mở từ Moodle, đưa một bài sang Moodle.
