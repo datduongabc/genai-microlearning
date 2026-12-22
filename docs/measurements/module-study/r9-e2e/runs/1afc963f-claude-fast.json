@@ -1,0 +1,754 @@
+{
+  "packet": "1afc963f-9722-4804-985b-fe3d7fe6148b-rag_llm.json",
+  "generator": "claude-fast",
+  "calls": [
+    {
+      "stage": "prepare",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 3.288,
+      "usd": 0.0006678,
+      "input_tokens": 4452,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.715,
+      "usd": 9.15e-06,
+      "input_tokens": 61,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 5.073,
+      "usd": 0.0013435,
+      "input_tokens": 8080,
+      "output_tokens": 1071
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 0.74,
+      "usd": 7.05e-06,
+      "input_tokens": 47,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.641,
+      "usd": 4.35e-06,
+      "input_tokens": 29,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.885,
+      "usd": 5.25e-06,
+      "input_tokens": 35,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 5.124,
+      "usd": 0.0010495,
+      "input_tokens": 5505,
+      "output_tokens": 998
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.714,
+      "usd": 1.785e-05,
+      "input_tokens": 119,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.649,
+      "usd": 0.0009862,
+      "input_tokens": 5832,
+      "output_tokens": 806
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 14.68,
+      "usd": 0.0027422,
+      "input_tokens": 8797,
+      "output_tokens": 3725
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 15.2,
+      "usd": 0.0023555,
+      "input_tokens": 10005,
+      "output_tokens": 2710
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 19.71,
+      "usd": 0.0036006,
+      "input_tokens": 9411,
+      "output_tokens": 5319
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 14.352,
+      "usd": 0.0027615,
+      "input_tokens": 10500,
+      "output_tokens": 3423
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 5.452,
+      "usd": 0.0008586,
+      "input_tokens": 3686,
+      "output_tokens": 980
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 11.367,
+      "usd": 0.0018531,
+      "input_tokens": 7136,
+      "output_tokens": 2279
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 22.372,
+      "usd": 0.0025969,
+      "input_tokens": 6699,
+      "output_tokens": 3854
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 23.152,
+      "usd": 0.0026816,
+      "input_tokens": 6806,
+      "output_tokens": 4002
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 22.125,
+      "usd": 0.0024984,
+      "input_tokens": 6249,
+      "output_tokens": 3747
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.667,
+      "usd": 0.0007919,
+      "input_tokens": 4679,
+      "output_tokens": 648
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 27.424,
+      "usd": 0.0030599,
+      "input_tokens": 6769,
+      "output_tokens": 4766
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 7.089,
+      "usd": 0.0012268,
+      "input_tokens": 3988,
+      "output_tokens": 1656
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 12.341,
+      "usd": 0.0019663,
+      "input_tokens": 7253,
+      "output_tokens": 2482
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 14.493,
+      "usd": 0.0018907,
+      "input_tokens": 6432,
+      "output_tokens": 2495
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 25.776,
+      "usd": 0.0029424,
+      "input_tokens": 6819,
+      "output_tokens": 4521
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 26.11,
+      "usd": 0.0030904,
+      "input_tokens": 6889,
+      "output_tokens": 4803
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.109,
+      "usd": 0.0008952,
+      "input_tokens": 4882,
+      "output_tokens": 814
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 26.683,
+      "usd": 0.00305,
+      "input_tokens": 7190,
+      "output_tokens": 4662
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 10.739,
+      "usd": 0.0019938,
+      "input_tokens": 7608,
+      "output_tokens": 2466
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 27.348,
+      "usd": 0.0030769,
+      "input_tokens": 6819,
+      "output_tokens": 4790
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 10.319,
+      "usd": 0.0015006,
+      "input_tokens": 4746,
+      "output_tokens": 2052
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 23.503,
+      "usd": 0.0028212,
+      "input_tokens": 7237,
+      "output_tokens": 4195
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.33,
+      "usd": 0.0007929,
+      "input_tokens": 4644,
+      "output_tokens": 657
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.788,
+      "usd": 0.0017298,
+      "input_tokens": 7328,
+      "output_tokens": 1994
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 14.66,
+      "usd": 0.0023289,
+      "input_tokens": 7394,
+      "output_tokens": 3179
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 34.617,
+      "usd": 0.0038299,
+      "input_tokens": 7579,
+      "output_tokens": 6144
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 8.235,
+      "usd": 0.0012856,
+      "input_tokens": 4746,
+      "output_tokens": 1622
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 8.645,
+      "usd": 0.0016997,
+      "input_tokens": 7392,
+      "output_tokens": 1921
+    },
+    {
+      "stage": "review",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 42.342,
+      "usd": 0.03485775,
+      "input_tokens": 10522,
+      "output_tokens": 7191
+    }
+  ],
+  "jev": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "seconds": {
+    "prepare": 3.405,
+    "generate": 256.348,
+    "review": 42.366,
+    "preflight": 0.012
+  },
+  "stage": "complete",
+  "components": [
+    "content",
+    "example",
+    "explanation",
+    "practice",
+    "quiz",
+    "slides"
+  ],
+  "items": [
+    {
+      "name": "content.1",
+      "ok": true
+    },
+    {
+      "name": "content.2",
+      "ok": true
+    },
+    {
+      "name": "content.3",
+      "ok": true
+    },
+    {
+      "name": "content.4",
+      "ok": true
+    },
+    {
+      "name": "content.5",
+      "ok": true
+    },
+    {
+      "name": "content.6",
+      "ok": true
+    },
+    {
+      "name": "content.7",
+      "ok": true
+    },
+    {
+      "name": "content.8",
+      "ok": true
+    },
+    {
+      "name": "content.9",
+      "ok": true
+    },
+    {
+      "name": "content.10",
+      "ok": true
+    },
+    {
+      "name": "content.11",
+      "ok": true
+    },
+    {
+      "name": "content.12",
+      "ok": true
+    },
+    {
+      "name": "content.13",
+      "ok": true
+    },
+    {
+      "name": "content.14",
+      "ok": true
+    },
+    {
+      "name": "content.15",
+      "ok": true
+    },
+    {
+      "name": "content.16",
+      "ok": true
+    },
+    {
+      "name": "content.17",
+      "ok": true
+    },
+    {
+      "name": "content.18",
+      "ok": true
+    },
+    {
+      "name": "content.19",
+      "ok": false
+    },
+    {
+      "name": "content.20",
+      "ok": true
+    },
+    {
+      "name": "content.21",
+      "ok": true
+    },
+    {
+      "name": "content.22",
+      "ok": true
+    },
+    {
+      "name": "content.23",
+      "ok": true
+    },
+    {
+      "name": "example.1.1",
+      "ok": true
+    },
+    {
+      "name": "example.1.2",
+      "ok": true
+    },
+    {
+      "name": "example.1.3",
+      "ok": true
+    },
+    {
+      "name": "example.1.4",
+      "ok": true
+    },
+    {
+      "name": "example.2.1",
+      "ok": true
+    },
+    {
+      "name": "example.2.2",
+      "ok": true
+    },
+    {
+      "name": "example.2.3",
+      "ok": true
+    },
+    {
+      "name": "example.2.4",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.explanation",
+      "ok": true
+    },
+    {
+      "name": "practice.1.answer",
+      "ok": true
+    },
+    {
+      "name": "practice.1.explanation",
+      "ok": true
+    }
+  ],
+  "content_block": false,
+  "question_blocks": 0,
+  "chapters": 9
+}

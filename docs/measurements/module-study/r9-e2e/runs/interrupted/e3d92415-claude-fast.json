@@ -1,0 +1,21 @@
+{
+  "packet": "e3d92415-df93-4415-9fbc-97c87188dfc2-rag_llm.json",
+  "generator": "claude-fast",
+  "calls": [
+    {
+      "stage": "prepare",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 2.509,
+      "usd": 0.0001689,
+      "input_tokens": 1126,
+      "output_tokens": null
+    }
+  ],
+  "jev": [],
+  "seconds": {
+    "prepare": 2.595
+  },
+  "stage": "prepare"
+}

@@ -1,0 +1,822 @@
+{
+  "packet": "cfd30918-e20d-466c-b20c-bede6fa80a74-rag_llm.json",
+  "generator": "claude-fast",
+  "calls": [
+    {
+      "stage": "prepare",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 2.264,
+      "usd": 0.00017475,
+      "input_tokens": 1165,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 0.878,
+      "usd": 5.55e-06,
+      "input_tokens": 37,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 6.73,
+      "usd": 0.0013243,
+      "input_tokens": 7688,
+      "output_tokens": 1111
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 0.668,
+      "usd": 4.05e-06,
+      "input_tokens": 27,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.678,
+      "usd": 6e-06,
+      "input_tokens": 40,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 0.661,
+      "usd": 3.15e-06,
+      "input_tokens": 21,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 5.591,
+      "usd": 0.0008154,
+      "input_tokens": 3859,
+      "output_tokens": 859
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.657,
+      "usd": 5.7e-06,
+      "input_tokens": 38,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 5.639,
+      "usd": 0.0008494,
+      "input_tokens": 3859,
+      "output_tokens": 927
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 12.666,
+      "usd": 0.001847,
+      "input_tokens": 4865,
+      "output_tokens": 2721
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 11.335,
+      "usd": 0.0017186,
+      "input_tokens": 5511,
+      "output_tokens": 2335
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 12.463,
+      "usd": 0.0018265,
+      "input_tokens": 5170,
+      "output_tokens": 2619
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.266,
+      "usd": 0.0015909,
+      "input_tokens": 5424,
+      "output_tokens": 2097
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.691,
+      "usd": 0.0004908,
+      "input_tokens": 2528,
+      "output_tokens": 476
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 13.56,
+      "usd": 0.0019763,
+      "input_tokens": 5578,
+      "output_tokens": 2837
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 19.742,
+      "usd": 0.0021881,
+      "input_tokens": 6311,
+      "output_tokens": 3114
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 21.985,
+      "usd": 0.0023709,
+      "input_tokens": 6289,
+      "output_tokens": 3484
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 21.835,
+      "usd": 0.0025047,
+      "input_tokens": 6282,
+      "output_tokens": 3753
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 22.642,
+      "usd": 0.0024702,
+      "input_tokens": 6312,
+      "output_tokens": 3678
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 5.008,
+      "usd": 0.0007613,
+      "input_tokens": 4213,
+      "output_tokens": 680
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.963,
+      "usd": 0.0007967,
+      "input_tokens": 4247,
+      "output_tokens": 744
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.577,
+      "usd": 0.0008435,
+      "input_tokens": 4330,
+      "output_tokens": 821
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.63,
+      "usd": 0.0015499,
+      "input_tokens": 6604,
+      "output_tokens": 1779
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.979,
+      "usd": 0.0016722,
+      "input_tokens": 6602,
+      "output_tokens": 2024
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.721,
+      "usd": 0.001691,
+      "input_tokens": 6795,
+      "output_tokens": 2023
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 20.615,
+      "usd": 0.0023881,
+      "input_tokens": 6466,
+      "output_tokens": 3483
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 16.796,
+      "usd": 0.0020806,
+      "input_tokens": 6431,
+      "output_tokens": 2875
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 21.045,
+      "usd": 0.0024342,
+      "input_tokens": 6597,
+      "output_tokens": 3549
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 20.712,
+      "usd": 0.0024288,
+      "input_tokens": 6808,
+      "output_tokens": 3496
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 22.986,
+      "usd": 0.0026557,
+      "input_tokens": 6872,
+      "output_tokens": 3937
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.354,
+      "usd": 0.0006979,
+      "input_tokens": 4244,
+      "output_tokens": 547
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.768,
+      "usd": 0.0007691,
+      "input_tokens": 4241,
+      "output_tokens": 690
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 10.575,
+      "usd": 0.0017171,
+      "input_tokens": 6411,
+      "output_tokens": 2152
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 10.348,
+      "usd": 0.0017849,
+      "input_tokens": 6664,
+      "output_tokens": 2237
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 20.414,
+      "usd": 0.0023844,
+      "input_tokens": 6679,
+      "output_tokens": 3433
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 20.452,
+      "usd": 0.0024813,
+      "input_tokens": 6908,
+      "output_tokens": 3581
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.678,
+      "usd": 0.0007673,
+      "input_tokens": 4208,
+      "output_tokens": 693
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 7.046,
+      "usd": 0.0014152,
+      "input_tokens": 6652,
+      "output_tokens": 1500
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 21.804,
+      "usd": 0.0025071,
+      "input_tokens": 6431,
+      "output_tokens": 3728
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.77,
+      "usd": 0.0007368,
+      "input_tokens": 4228,
+      "output_tokens": 628
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 23.067,
+      "usd": 0.0026124,
+      "input_tokens": 6644,
+      "output_tokens": 3896
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 7.481,
+      "usd": 0.0014327,
+      "input_tokens": 6707,
+      "output_tokens": 1524
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.386,
+      "usd": 0.0007828,
+      "input_tokens": 4188,
+      "output_tokens": 728
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 8.268,
+      "usd": 0.0015346,
+      "input_tokens": 6641,
+      "output_tokens": 1741
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 21.9,
+      "usd": 0.0025356,
+      "input_tokens": 6491,
+      "output_tokens": 3773
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.246,
+      "usd": 0.0007456,
+      "input_tokens": 4266,
+      "output_tokens": 638
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.775,
+      "usd": 0.001162,
+      "input_tokens": 6745,
+      "output_tokens": 975
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 21.399,
+      "usd": 0.0025842,
+      "input_tokens": 6942,
+      "output_tokens": 3780
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.029,
+      "usd": 0.0007568,
+      "input_tokens": 4308,
+      "output_tokens": 652
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 8.02,
+      "usd": 0.0014802,
+      "input_tokens": 6697,
+      "output_tokens": 1621
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 22.499,
+      "usd": 0.0024504,
+      "input_tokens": 6484,
+      "output_tokens": 3604
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 31.354,
+      "usd": 0.0034741,
+      "input_tokens": 6531,
+      "output_tokens": 5642
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 3.91,
+      "usd": 0.000781,
+      "input_tokens": 4200,
+      "output_tokens": 722
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.927,
+      "usd": 0.0017368,
+      "input_tokens": 6573,
+      "output_tokens": 2159
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.775,
+      "usd": 0.0014684,
+      "input_tokens": 7094,
+      "output_tokens": 1518
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 26.667,
+      "usd": 0.0030381,
+      "input_tokens": 7141,
+      "output_tokens": 4648
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 4.132,
+      "usd": 0.0008068,
+      "input_tokens": 4148,
+      "output_tokens": 784
+    },
+    {
+      "stage": "generate",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 9.404,
+      "usd": 0.0016707,
+      "input_tokens": 6512,
+      "output_tokens": 2039
+    },
+    {
+      "stage": "review",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 85.48,
+      "usd": 0.053163,
+      "input_tokens": 6559,
+      "output_tokens": 12865
+    }
+  ],
+  "jev": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "seconds": {
+    "prepare": 2.347,
+    "generate": 384.514,
+    "review": 85.503,
+    "preflight": 0.016
+  },
+  "stage": "complete",
+  "components": [
+    "content",
+    "example",
+    "explanation",
+    "practice",
+    "quiz",
+    "slides"
+  ],
+  "items": [
+    {
+      "name": "content.1",
+      "ok": true
+    },
+    {
+      "name": "content.2",
+      "ok": true
+    },
+    {
+      "name": "content.3",
+      "ok": true
+    },
+    {
+      "name": "content.4",
+      "ok": true
+    },
+    {
+      "name": "content.5",
+      "ok": true
+    },
+    {
+      "name": "content.6",
+      "ok": true
+    },
+    {
+      "name": "content.7",
+      "ok": true
+    },
+    {
+      "name": "content.8",
+      "ok": true
+    },
+    {
+      "name": "content.9",
+      "ok": true
+    },
+    {
+      "name": "content.10",
+      "ok": false
+    },
+    {
+      "name": "content.11",
+      "ok": false
+    },
+    {
+      "name": "example.1.1",
+      "ok": true
+    },
+    {
+      "name": "example.1.2",
+      "ok": true
+    },
+    {
+      "name": "example.1.3",
+      "ok": true
+    },
+    {
+      "name": "example.1.4",
+      "ok": true
+    },
+    {
+      "name": "example.1.5",
+      "ok": true
+    },
+    {
+      "name": "example.2.1",
+      "ok": true
+    },
+    {
+      "name": "example.2.2",
+      "ok": true
+    },
+    {
+      "name": "example.2.3",
+      "ok": true
+    },
+    {
+      "name": "example.2.4",
+      "ok": true
+    },
+    {
+      "name": "example.2.5",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.explanation",
+      "ok": true
+    },
+    {
+      "name": "practice.1.answer",
+      "ok": true
+    },
+    {
+      "name": "practice.1.explanation",
+      "ok": true
+    }
+  ],
+  "content_block": true,
+  "question_blocks": 0,
+  "chapters": 7
+}

@@ -1,0 +1,21 @@
+{
+  "packet": "ac16fbbd-5cab-40e5-a393-85f91df77eef-rag_llm.json",
+  "generator": "gemini-flash",
+  "calls": [
+    {
+      "stage": "prepare",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 3.829,
+      "usd": 0.00111735,
+      "input_tokens": 7449,
+      "output_tokens": null
+    }
+  ],
+  "jev": [],
+  "seconds": {
+    "prepare": 3.991
+  },
+  "stage": "prepare"
+}

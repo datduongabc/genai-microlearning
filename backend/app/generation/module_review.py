@@ -1,11 +1,13 @@
 """Check the saved, editable version. Research packets preserve the initial AI draft instead."""
 import json
+import re
 
 from pydantic import BaseModel, ConfigDict
 
 from app.citations import citation_label
 from app.generation.fact_check import alias_family
 from app.generation.inline_citations import strip_markers
+from app.generation.quiz_references import replace_in_prose, strip_quiz_asides
 from app.generation.review_units import PROMPT, units, validate
 from app.llm.gateway import complete_structured, using_model
 from app.models import Module
@@ -23,6 +25,17 @@ class Review(BaseModel):
     items: list[Verdict]
 
 
+# Review passages have fresh positions. Only remove explicit attributions in prose,
+# even when a larger source set used identifiers beyond the usual S1 through S5.
+_ATTRIBUTION = re.compile(r"(?i:\b(?:theo (?:nguồn )?|according to (?:source )?))S[0-9]+,[ \t]*(?P<next>\w)")
+
+
+def review_text(text: str) -> str:
+    cleaned = replace_in_prose(_ATTRIBUTION, text, lambda m: (
+        m["next"].upper() if not text[:m.start()].strip() and text[m.end():m.end()+1].isalpha() else m["next"]))
+    return strip_quiz_asides(cleaned).strip()
+
+
 def current_targets(module: Module):
     parts = {component.type.value: component for component in module.components}
     explanations = {(item["component"], item["position"]): item.get("explanation_text")
@@ -31,9 +44,12 @@ def current_targets(module: Module):
     def questions(kind):
         if kind not in parts:
             return []
-        return [{"stem": q.stem, "choices": q.choices["options"], "correct_index": int(q.answer_key),
-                 "explanation": explanations.get((kind, q.position)) or q.explanation or ""}
-                for q in sorted(parts[kind].questions, key=lambda q: q.position)]
+        rows = []
+        for q in sorted(parts[kind].questions, key=lambda q: q.position):
+            explanation = explanations.get((kind, q.position)) or q.explanation or ""
+            rows.append({"stem": q.stem, "choices": q.choices["options"], "correct_index": int(q.answer_key),
+                         "explanation": review_text(explanation)})
+        return rows
 
     practice = questions("practice")
     packet = {

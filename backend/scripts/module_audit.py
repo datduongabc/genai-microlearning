@@ -18,10 +18,10 @@ OUT = BASE / "audit"
 CLAUDE = "anthropic/claude-haiku-5.5"
 
 
-def ask_claude(client, payload):
+def ask_claude(client, payload, instruction=PROMPT):
     response = client.post("https://openrouter.ai/api/v1/chat/completions", json={
         "model": CLAUDE,
-        "messages": [{"role": "system", "content": PROMPT},
+        "messages": [{"role": "system", "content": instruction},
                      {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
         "provider": {"order": ["anthropic"], "allow_fallbacks": False, "data_collection": "deny"},
         "max_tokens": 8192, "response_format": {"type": "json_object"},

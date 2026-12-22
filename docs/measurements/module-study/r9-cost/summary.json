@@ -1,0 +1,101 @@
+{
+  "valid_batches": 25,
+  "failed_attempts": 0,
+  "resources": {
+    "claude": {
+      "requests": 25,
+      "usd": 0.0145801,
+      "input_tokens": 28351,
+      "output_tokens": 23490,
+      "median_seconds": 4.338,
+      "p95_seconds": 5.79
+    },
+    "gemini": {
+      "requests": 25,
+      "usd": 0.0313815,
+      "input_tokens": 16002,
+      "output_tokens": 5168,
+      "median_seconds": 2.913,
+      "p95_seconds": 3.379
+    },
+    "parallel": {
+      "requests": 50,
+      "usd": 0.0459616,
+      "input_tokens": 44353,
+      "output_tokens": 28658,
+      "median_seconds": 4.338,
+      "p95_seconds": 5.79
+    }
+  },
+  "policies": {
+    "claude": {
+      "decided": 100,
+      "flagged": 52,
+      "correct": 98,
+      "false_warnings": 2,
+      "missed": 0,
+      "disposition_ids": {
+        "deferred": [],
+        "errors": [
+          "T13.2",
+          "T14.4"
+        ]
+      }
+    },
+    "gemini": {
+      "decided": 100,
+      "flagged": 49,
+      "correct": 99,
+      "false_warnings": 0,
+      "missed": 1,
+      "disposition_ids": {
+        "deferred": [],
+        "errors": [
+          "T05.4"
+        ]
+      }
+    },
+    "either": {
+      "decided": 100,
+      "flagged": 52,
+      "correct": 98,
+      "false_warnings": 2,
+      "missed": 0,
+      "disposition_ids": {
+        "deferred": [],
+        "errors": [
+          "T13.2",
+          "T14.4"
+        ]
+      }
+    },
+    "both": {
+      "decided": 100,
+      "flagged": 49,
+      "correct": 99,
+      "false_warnings": 0,
+      "missed": 1,
+      "disposition_ids": {
+        "deferred": [],
+        "errors": [
+          "T05.4"
+        ]
+      }
+    },
+    "defer": {
+      "decided": 97,
+      "flagged": 49,
+      "correct": 97,
+      "false_warnings": 0,
+      "missed": 0,
+      "disposition_ids": {
+        "deferred": [
+          "T05.4",
+          "T13.2",
+          "T14.4"
+        ],
+        "errors": []
+      }
+    }
+  }
+}

@@ -61,11 +61,16 @@ def replace_in_prose(pattern: re.Pattern, value: str, replacement) -> str:
     return "".join([*parts, value[end:]])
 
 
+def strip_quiz_asides(value: str) -> str:
+    """Remove bracketed citations without interpreting bare state names as sources."""
+    return replace_in_prose(_ASIDE, value, lambda m: " " if m.start() and value[m.end():m.end() + 1].isalnum() else "")
+
+
 def clean_quiz_text(value: str, *, vietnamese: bool) -> str:
     """Hide internal codes in old questions while retaining the words around them."""
     if not has_quiz_reference(value):
         return value
-    value = replace_in_prose(_ASIDE, value, lambda m: " " if m.start() and value[m.end():m.end() + 1].isalnum() else "")
+    value = strip_quiz_asides(value)
 
     def sentence_start(offset: int) -> bool:
         prefix = value[:offset].rstrip().rstrip('“"«').rstrip()

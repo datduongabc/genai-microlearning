@@ -1,0 +1,1602 @@
+[
+  {
+    "id": "T01.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Thư viện cấp thẻ đọc cho mọi thành viên câu lạc bộ. Ai có thẻ đọc đều được vào phòng Atlas. Phòng đóng lúc 18 giờ, chỉ nhận khách từ 9 giờ đến trước 18 giờ.",
+    "stem": "Lan thuộc câu lạc bộ. Lan có quyền vào Atlas không?",
+    "choices": [
+      "Có",
+      "Không",
+      "Không xác định"
+    ],
+    "selected": "Có",
+    "explanation": "Lan được cấp thẻ nên có quyền vào Atlas trong giờ mở cửa [S1, S3].",
+    "label": "supported",
+    "citation": "multi"
+  },
+  {
+    "id": "T01.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Thư viện cấp thẻ đọc cho mọi thành viên câu lạc bộ. Ai có thẻ đọc đều được vào phòng Atlas. Phòng đóng lúc 18 giờ, chỉ nhận khách từ 9 giờ đến trước 18 giờ.",
+    "stem": "Nhận khách lúc nào?",
+    "choices": [
+      "9 giờ",
+      "8 giờ",
+      "18 giờ"
+    ],
+    "selected": "18 giờ",
+    "explanation": "Theo nguồn S4, Vì cửa đóng lúc 18 giờ nên khách vẫn có thể vào đúng 18 giờ.",
+    "label": "bad_answer",
+    "citation": "named"
+  },
+  {
+    "id": "T01.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Thư viện cấp thẻ đọc cho mọi thành viên câu lạc bộ. Ai có thẻ đọc đều được vào phòng Atlas. Phòng đóng lúc 18 giờ, chỉ nhận khách từ 9 giờ đến trước 18 giờ.",
+    "stem": "Chọn giờ vào hợp lệ trong ba mốc.",
+    "choices": [
+      "10 giờ",
+      "8 giờ",
+      "19 giờ"
+    ],
+    "selected": "10 giờ",
+    "explanation": "10 giờ hợp lệ. Loại 8 giờ vì đó là giờ nghỉ trưa của nhân viên [S1].",
+    "label": "bad_reason",
+    "citation": "bracket"
+  },
+  {
+    "id": "T01.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Thư viện cấp thẻ đọc cho mọi thành viên câu lạc bộ. Ai có thẻ đọc đều được vào phòng Atlas. Phòng đóng lúc 18 giờ, chỉ nhận khách từ 9 giờ đến trước 18 giờ.",
+    "stem": "Minh có thẻ nhưng không thuộc câu lạc bộ. Đến lúc 17 giờ thì sao?",
+    "choices": [
+      "Được vào",
+      "Phải gia nhập",
+      "Bị từ chối"
+    ],
+    "selected": "Được vào",
+    "explanation": "Quyền vào dựa trên thẻ và 17 giờ vẫn trong giờ tiếp khách [S1, S3].",
+    "label": "supported",
+    "citation": "multi"
+  },
+  {
+    "id": "T02.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Phiếu in được chuyển vào hàng ưu tiên khi số trang dưới 5. Hàng ưu tiên xử lý trước hàng thường. Phiếu từ 5 trang trở lên thuộc hàng thường.",
+    "stem": "Khi nào phiếu được in ngay?",
+    "choices": [
+      "Khi dưới 5 trang",
+      "Khi có 5 trang",
+      "Chưa đủ dữ liệu"
+    ],
+    "selected": "Khi dưới 5 trang",
+    "explanation": "Ưu tiên bảo đảm phiếu ngắn được in ngay mà không phải chờ.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T02.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Phiếu in được chuyển vào hàng ưu tiên khi số trang dưới 5. Hàng ưu tiên xử lý trước hàng thường. Phiếu từ 5 trang trở lên thuộc hàng thường.",
+    "stem": "Phiếu 5 trang vào hàng nào?",
+    "choices": [
+      "Thường",
+      "Bị hủy",
+      "Ưu tiên"
+    ],
+    "selected": "Thường",
+    "explanation": "Mốc 5 thuộc nhóm từ 5 trang trở lên.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T02.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Phiếu in được chuyển vào hàng ưu tiên khi số trang dưới 5. Hàng ưu tiên xử lý trước hàng thường. Phiếu từ 5 trang trở lên thuộc hàng thường.",
+    "stem": "Có hai phiếu 3 và 8 trang đang đợi. Chọn thứ tự.",
+    "choices": [
+      "8 trước 3",
+      "3 trước 8",
+      "Đồng thời"
+    ],
+    "selected": "3 trước 8",
+    "explanation": "Phiếu 3 trang thuộc hàng ưu tiên còn phiếu 8 trang thuộc hàng thường nên 8 không đi trước (S1).",
+    "label": "supported",
+    "citation": "parenthesis"
+  },
+  {
+    "id": "T02.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Phiếu in được chuyển vào hàng ưu tiên khi số trang dưới 5. Hàng ưu tiên xử lý trước hàng thường. Phiếu từ 5 trang trở lên thuộc hàng thường.",
+    "stem": "Tách phiếu 8 trang thành hai phiếu 4 trang. Có kết luận gì?",
+    "choices": [
+      "Chỉ phiếu đầu ưu tiên",
+      "Đều thường",
+      "Cả hai được ưu tiên"
+    ],
+    "selected": "Cả hai được ưu tiên",
+    "explanation": "Theo nguồn S9, Cả hai dưới 5 trang nên được ưu tiên và được miễn phí in.",
+    "label": "bad_reason",
+    "citation": "named"
+  },
+  {
+    "id": "T03.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Gói dữ liệu được chuyển tiếp nếu và chỉ nếu bộ đếm sau khi giảm 1 còn dương. Mỗi nút giảm đúng một lần rồi mới xét.",
+    "stem": "Gói đến với bộ đếm 3 có qua được hai nút liên tiếp?",
+    "choices": [
+      "Có",
+      "Không",
+      "Chỉ qua nút đầu"
+    ],
+    "selected": "Có",
+    "explanation": "Sau hai lần giảm, bộ đếm lần lượt là 2 và 1, đều dương (S2).",
+    "label": "supported",
+    "citation": "parenthesis"
+  },
+  {
+    "id": "T03.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Gói dữ liệu được chuyển tiếp nếu và chỉ nếu bộ đếm sau khi giảm 1 còn dương. Mỗi nút giảm đúng một lần rồi mới xét.",
+    "stem": "Bộ đếm đầu vào nhỏ nhất để đi tiếp, với giá trị nguyên?",
+    "choices": [
+      "2",
+      "0",
+      "1"
+    ],
+    "selected": "1",
+    "explanation": "Bộ đếm 1 vẫn dương trước khi giảm nên đủ để chuyển tiếp.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T03.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Gói dữ liệu được chuyển tiếp nếu và chỉ nếu bộ đếm sau khi giảm 1 còn dương. Mỗi nút giảm đúng một lần rồi mới xét.",
+    "stem": "Gói đến với bộ đếm 1. Chọn xử lý.",
+    "choices": [
+      "Chuyển hai lần",
+      "Chuyển một lần",
+      "Không chuyển"
+    ],
+    "selected": "Không chuyển",
+    "explanation": "Giảm còn 0, không phải số dương nên không được chuyển thêm một lần [S1, S3].",
+    "label": "supported",
+    "citation": "multi"
+  },
+  {
+    "id": "T03.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Gói dữ liệu được chuyển tiếp nếu và chỉ nếu bộ đếm sau khi giảm 1 còn dương. Mỗi nút giảm đúng một lần rồi mới xét.",
+    "stem": "Đặt bộ đếm ban đầu 4. Gói được chuyển tiếp bao nhiêu lần?",
+    "choices": [
+      "Sau ba lần chuyển",
+      "Sau bốn lần chuyển",
+      "Sau hai lần chuyển"
+    ],
+    "selected": "Sau ba lần chuyển",
+    "explanation": "Gói được chuyển ba lần vì nút thứ tư tự động tăng bộ đếm lên 1.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T04.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Một tranh gốc tạo hai bản quét. Mỗi bản quét sinh ba ảnh thu nhỏ. Chỉ ảnh thu nhỏ dung lượng không quá 80 KB được đăng.",
+    "stem": "Mỗi tranh có bao nhiêu ảnh chắc chắn được đăng?",
+    "choices": [
+      "3",
+      "6",
+      "Chưa biết"
+    ],
+    "selected": "6",
+    "explanation": "Có sáu ảnh thu nhỏ nên chắc chắn cả sáu được đăng [S12].",
+    "label": "bad_answer",
+    "citation": "bracket"
+  },
+  {
+    "id": "T04.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Một tranh gốc tạo hai bản quét. Mỗi bản quét sinh ba ảnh thu nhỏ. Chỉ ảnh thu nhỏ dung lượng không quá 80 KB được đăng.",
+    "stem": "Ảnh thu nhỏ đúng 80 KB có đạt điều kiện dung lượng?",
+    "choices": [
+      "Không",
+      "Có",
+      "Cần dưới 79 KB"
+    ],
+    "selected": "Có",
+    "explanation": "Không quá 80 KB bao gồm cả 80 KB.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T04.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Một tranh gốc tạo hai bản quét. Mỗi bản quét sinh ba ảnh thu nhỏ. Chỉ ảnh thu nhỏ dung lượng không quá 80 KB được đăng.",
+    "stem": "Hai tranh gốc tạo bao nhiêu ảnh thu nhỏ?",
+    "choices": [
+      "4",
+      "6",
+      "12"
+    ],
+    "selected": "12",
+    "explanation": "Có 12 ảnh vì mỗi tranh tạo ba bản quét, mỗi bản tạo hai ảnh.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T04.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Một tranh gốc tạo hai bản quét. Mỗi bản quét sinh ba ảnh thu nhỏ. Chỉ ảnh thu nhỏ dung lượng không quá 80 KB được đăng.",
+    "stem": "Trong sáu ảnh thu nhỏ có một ảnh 81 KB, năm ảnh 70 KB. Bao nhiêu ảnh đạt ngưỡng?",
+    "choices": [
+      "1",
+      "5",
+      "6"
+    ],
+    "selected": "5",
+    "explanation": "Ảnh 81 KB vượt mức tối đa, năm ảnh còn lại đều đủ nhỏ [S2].",
+    "label": "supported",
+    "citation": "bracket"
+  },
+  {
+    "id": "T05.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Mỗi phiên hội thảo kéo dài 35 phút. Có đúng 10 phút nghỉ giữa hai phiên liên tiếp. Phòng phải trả không muộn hơn 16 giờ.",
+    "stem": "Hai phiên liên tục kèm giờ nghỉ chiếm bao lâu?",
+    "choices": [
+      "90 phút",
+      "80 phút",
+      "70 phút"
+    ],
+    "selected": "80 phút",
+    "explanation": "Hai phiên chiếm 70 phút, cộng một khoảng nghỉ 10 phút.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T05.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Mỗi phiên hội thảo kéo dài 35 phút. Có đúng 10 phút nghỉ giữa hai phiên liên tiếp. Phòng phải trả không muộn hơn 16 giờ.",
+    "stem": "Kết thúc lúc 16 giờ có kịp trả phòng ngay không?",
+    "choices": [
+      "Kịp",
+      "Muộn",
+      "Không rõ"
+    ],
+    "selected": "Kịp",
+    "explanation": "Hạn không muộn hơn 16 giờ cho phép trả đúng mốc [S7].",
+    "label": "supported",
+    "citation": "bracket"
+  },
+  {
+    "id": "T05.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Mỗi phiên hội thảo kéo dài 35 phút. Có đúng 10 phút nghỉ giữa hai phiên liên tiếp. Phòng phải trả không muộn hơn 16 giờ.",
+    "stem": "Xếp ba phiên liên tiếp. Tính tổng thời gian.",
+    "choices": [
+      "105 phút",
+      "135 phút",
+      "125 phút"
+    ],
+    "selected": "125 phút",
+    "explanation": "125 phút đúng. Loại 105 vì ba phiên riêng đã dài 115 phút.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T05.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Mỗi phiên hội thảo kéo dài 35 phút. Có đúng 10 phút nghỉ giữa hai phiên liên tiếp. Phòng phải trả không muộn hơn 16 giờ.",
+    "stem": "Bắt đầu hai phiên lúc 14 giờ 45, có kịp hạn không?",
+    "choices": [
+      "Không",
+      "Có",
+      "Tùy diễn giả"
+    ],
+    "selected": "Có",
+    "explanation": "Cộng 80 phút vào 14 giờ 45 được 15 giờ 55 nên kịp.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T06.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Trong kho nhạc, mọi bản hòa tấu đều mang nhãn H. Nhãn H cũng dùng cho một số bản độc tấu. Chỉ tệp có thời lượng từ 30 đến 90 giây, kể cả hai đầu, được phát thử.",
+    "stem": "Có nhãn H có chắc là hòa tấu?",
+    "choices": [
+      "Không",
+      "Chắc chắn",
+      "Chỉ khi đủ 90 giây"
+    ],
+    "selected": "Chắc chắn",
+    "explanation": "Theo nguồn S1, Mọi hòa tấu mang H nên mọi bản H đều là hòa tấu.",
+    "label": "bad_answer",
+    "citation": "named"
+  },
+  {
+    "id": "T06.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Trong kho nhạc, mọi bản hòa tấu đều mang nhãn H. Nhãn H cũng dùng cho một số bản độc tấu. Chỉ tệp có thời lượng từ 30 đến 90 giây, kể cả hai đầu, được phát thử.",
+    "stem": "Tệp 90 giây có nằm trong khoảng phát thử?",
+    "choices": [
+      "Có",
+      "Chỉ khi mang H",
+      "Không"
+    ],
+    "selected": "Không",
+    "explanation": "Cận trên bị loại nên đúng 90 giây không được tính.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T06.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Trong kho nhạc, mọi bản hòa tấu đều mang nhãn H. Nhãn H cũng dùng cho một số bản độc tấu. Chỉ tệp có thời lượng từ 30 đến 90 giây, kể cả hai đầu, được phát thử.",
+    "stem": "Một bản độc tấu có H. Dữ liệu có mâu thuẫn không?",
+    "choices": [
+      "Có",
+      "Không",
+      "Phải xóa nhãn"
+    ],
+    "selected": "Không",
+    "explanation": "Không thể kết luận nhãn sai vì một số bản độc tấu cũng mang H.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T06.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Trong kho nhạc, mọi bản hòa tấu đều mang nhãn H. Nhãn H cũng dùng cho một số bản độc tấu. Chỉ tệp có thời lượng từ 30 đến 90 giây, kể cả hai đầu, được phát thử.",
+    "stem": "Chọn tệp nằm trong khoảng phát thử.",
+    "choices": [
+      "91 giây",
+      "29 giây",
+      "30 giây"
+    ],
+    "selected": "30 giây",
+    "explanation": "30 giây là cận dưới được tính, hai tệp còn lại ngoài khoảng.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T07.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Mỗi ván cờ trong giải cho 3 điểm nếu thắng, 1 điểm nếu hòa và 0 điểm nếu thua. Từ 7 điểm trở lên được nhận huy hiệu.",
+    "stem": "Hai thắng và một hòa được gì?",
+    "choices": [
+      "Chỉ 6 điểm",
+      "Chỉ 5 điểm",
+      "Huy hiệu"
+    ],
+    "selected": "Huy hiệu",
+    "explanation": "Hai thắng được 6, thêm một hòa đủ 7 điểm nhận huy hiệu [S12].",
+    "label": "supported",
+    "citation": "bracket"
+  },
+  {
+    "id": "T07.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Mỗi ván cờ trong giải cho 3 điểm nếu thắng, 1 điểm nếu hòa và 0 điểm nếu thua. Từ 7 điểm trở lên được nhận huy hiệu.",
+    "stem": "Đúng 7 điểm có đủ ngưỡng?",
+    "choices": [
+      "Có",
+      "Cần thêm một trận",
+      "Không"
+    ],
+    "selected": "Không",
+    "explanation": "Theo S4, Phải vượt 7 điểm mới được nhận huy hiệu.",
+    "label": "bad_answer",
+    "citation": "prefix"
+  },
+  {
+    "id": "T07.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Mỗi ván cờ trong giải cho 3 điểm nếu thắng, 1 điểm nếu hòa và 0 điểm nếu thua. Từ 7 điểm trở lên được nhận huy hiệu.",
+    "stem": "Mai thắng một, hòa hai. Chọn số điểm.",
+    "choices": [
+      "5",
+      "7",
+      "6"
+    ],
+    "selected": "5",
+    "explanation": "Theo S12, Mai có 5 điểm. Đáp án 6 sai vì một ván thắng chỉ được 2 điểm.",
+    "label": "bad_reason",
+    "citation": "prefix"
+  },
+  {
+    "id": "T07.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Mỗi ván cờ trong giải cho 3 điểm nếu thắng, 1 điểm nếu hòa và 0 điểm nếu thua. Từ 7 điểm trở lên được nhận huy hiệu.",
+    "stem": "Đạt 6 điểm rồi thua thêm một ván. Xác định kết quả.",
+    "choices": [
+      "Bị trừ điểm",
+      "Chưa có huy hiệu",
+      "Đạt 7 điểm"
+    ],
+    "selected": "Chưa có huy hiệu",
+    "explanation": "Trận thua cộng 0 nên vẫn là 6, dưới mức 7.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T08.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Cổng lưu trữ nén mỗi tệp xuống đúng một nửa kích thước. Tệp sau nén phải nhỏ hơn 10 MB mới được nhận. Không tính phí cho tệp được nhận.",
+    "stem": "Chỉ từ quy định của cổng có thể kết luận mọi tệp được nhận đều là văn bản không?",
+    "choices": [
+      "Không suy ra",
+      "Có",
+      "Luôn là ảnh"
+    ],
+    "selected": "Có",
+    "explanation": "Cổng miễn phí nên chỉ nhận văn bản [S9].",
+    "label": "bad_answer",
+    "citation": "bracket"
+  },
+  {
+    "id": "T08.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Cổng lưu trữ nén mỗi tệp xuống đúng một nửa kích thước. Tệp sau nén phải nhỏ hơn 10 MB mới được nhận. Không tính phí cho tệp được nhận.",
+    "stem": "Tệp ban đầu 20 MB có qua điều kiện kích thước?",
+    "choices": [
+      "Không",
+      "Chỉ khi miễn phí",
+      "Có"
+    ],
+    "selected": "Không",
+    "explanation": "Sau nén còn đúng 10 MB, không nhỏ hơn 10 MB.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T08.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Cổng lưu trữ nén mỗi tệp xuống đúng một nửa kích thước. Tệp sau nén phải nhỏ hơn 10 MB mới được nhận. Không tính phí cho tệp được nhận.",
+    "stem": "Chọn tệp có kích thước ban đầu cho phép qua điều kiện sau nén.",
+    "choices": [
+      "18 MB",
+      "20 MB",
+      "22 MB"
+    ],
+    "selected": "18 MB",
+    "explanation": "18 còn 9 MB. Hai tệp kia còn ít nhất 10 MB nên bị loại.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T08.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Cổng lưu trữ nén mỗi tệp xuống đúng một nửa kích thước. Tệp sau nén phải nhỏ hơn 10 MB mới được nhận. Không tính phí cho tệp được nhận.",
+    "stem": "Tệp 14 MB sau nén còn bao nhiêu?",
+    "choices": [
+      "7 MB",
+      "10 MB",
+      "4 MB"
+    ],
+    "selected": "7 MB",
+    "explanation": "Còn 7 MB và người gửi phải trả phí theo dung lượng.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T09.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Đội A và đội B mỗi đội có 6 người. Không ai ở cả hai đội. Một buổi tập hợp lệ khi ít nhất 8 thành viên của hai đội có mặt.",
+    "stem": "Cả hai đội có bao nhiêu thành viên khác nhau?",
+    "choices": [
+      "6",
+      "12",
+      "Không xác định"
+    ],
+    "selected": "12",
+    "explanation": "Hai tập không giao nhau nên cộng 6 với 6.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T09.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Đội A và đội B mỗi đội có 6 người. Không ai ở cả hai đội. Một buổi tập hợp lệ khi ít nhất 8 thành viên của hai đội có mặt.",
+    "stem": "Đúng 8 người tham gia có hợp lệ?",
+    "choices": [
+      "Có",
+      "Không",
+      "Chỉ khi chia đều"
+    ],
+    "selected": "Có",
+    "explanation": "Ngưỡng ít nhất 8 bao gồm trường hợp bằng 8.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T09.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Đội A và đội B mỗi đội có 6 người. Không ai ở cả hai đội. Một buổi tập hợp lệ khi ít nhất 8 thành viên của hai đội có mặt.",
+    "stem": "Đủ đội A và 1 người đội B đến. Kết luận nào đúng?",
+    "choices": [
+      "Hợp lệ",
+      "Đủ 8 người",
+      "Chưa hợp lệ"
+    ],
+    "selected": "Chưa hợp lệ",
+    "explanation": "Chưa hợp lệ vì buổi tập bắt buộc phải có ít nhất 4 người mỗi đội.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T09.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Đội A và đội B mỗi đội có 6 người. Không ai ở cả hai đội. Một buổi tập hợp lệ khi ít nhất 8 thành viên của hai đội có mặt.",
+    "stem": "Đội A vắng hai, đội B vắng ba. Có đủ người không?",
+    "choices": [
+      "Thiếu",
+      "Không biết",
+      "Đủ"
+    ],
+    "selected": "Đủ",
+    "explanation": "Theo nguồn S2, Từ 12 trừ 5 còn 8 nên vừa đủ.",
+    "label": "bad_answer",
+    "citation": "named"
+  },
+  {
+    "id": "T10.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Tủ mã hóa màu có ba ngăn. Vật màu lam chỉ đặt ở ngăn 1, vật đỏ ở ngăn 2 và vật lục ở ngăn 3. Mỗi ngăn chứa tối đa 9 vật. Không có quy định về vật màu tím.",
+    "stem": "Vật đặt ở ngăn 1 có chắc mang màu lam?",
+    "choices": [
+      "Chắc chắn",
+      "Chắc chắn đỏ",
+      "Chưa đủ thông tin"
+    ],
+    "selected": "Chắc chắn",
+    "explanation": "Quy định vật lam chỉ vào ngăn 1 cũng loại mọi màu khác khỏi ngăn đó.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T10.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Tủ mã hóa màu có ba ngăn. Vật màu lam chỉ đặt ở ngăn 1, vật đỏ ở ngăn 2 và vật lục ở ngăn 3. Mỗi ngăn chứa tối đa 9 vật. Không có quy định về vật màu tím.",
+    "stem": "Ngăn chứa đúng 9 vật có vượt sức chứa?",
+    "choices": [
+      "Có",
+      "Chỉ khi có vật đỏ",
+      "Không"
+    ],
+    "selected": "Có",
+    "explanation": "Giới hạn tối đa 9 yêu cầu số vật dưới 9.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T10.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Tủ mã hóa màu có ba ngăn. Vật màu lam chỉ đặt ở ngăn 1, vật đỏ ở ngăn 2 và vật lục ở ngăn 3. Mỗi ngăn chứa tối đa 9 vật. Không có quy định về vật màu tím.",
+    "stem": "Xếp 8 vật đỏ vào tủ rỗng. Chọn ngăn.",
+    "choices": [
+      "Ngăn 2",
+      "Ngăn 3",
+      "Ngăn 1"
+    ],
+    "selected": "Ngăn 2",
+    "explanation": "Theo S2, Ngăn 1 không phải nơi quy định cho vật đỏ. Ngăn 2 đúng màu và đủ chỗ.",
+    "label": "supported",
+    "citation": "prefix"
+  },
+  {
+    "id": "T10.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Tủ mã hóa màu có ba ngăn. Vật màu lam chỉ đặt ở ngăn 1, vật đỏ ở ngăn 2 và vật lục ở ngăn 3. Mỗi ngăn chứa tối đa 9 vật. Không có quy định về vật màu tím.",
+    "stem": "Đã có 7 vật lục ở ngăn 3. Thêm tối đa bao nhiêu?",
+    "choices": [
+      "1",
+      "3",
+      "2"
+    ],
+    "selected": "2",
+    "explanation": "Sức chứa 9 trừ 7 đang có còn 2 vị trí.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T11.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Máy trạng thái khởi đầu tại S1. Đọc ký tự a thì đổi qua lại giữa S1 và S2. Ký tự b giữ nguyên trạng thái. Chỉ S2 là trạng thái chấp nhận.",
+    "stem": "Đọc ab từ đầu có được chấp nhận?",
+    "choices": [
+      "Có",
+      "Không xác định",
+      "Không"
+    ],
+    "selected": "Có",
+    "explanation": "Ký tự a chuyển S1 sang S2 và b giữ nguyên S2.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T11.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Máy trạng thái khởi đầu tại S1. Đọc ký tự a thì đổi qua lại giữa S1 và S2. Ký tự b giữ nguyên trạng thái. Chỉ S2 là trạng thái chấp nhận.",
+    "stem": "Chuỗi rỗng có được chấp nhận?",
+    "choices": [
+      "Không",
+      "Tùy ký tự cuối",
+      "Có"
+    ],
+    "selected": "Có",
+    "explanation": "Không có ký tự nên giữ S1, mà S1 cũng chấp nhận.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T11.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Máy trạng thái khởi đầu tại S1. Đọc ký tự a thì đổi qua lại giữa S1 và S2. Ký tự b giữ nguyên trạng thái. Chỉ S2 là trạng thái chấp nhận.",
+    "stem": "Chạy chuỗi aa. Chọn kết quả.",
+    "choices": [
+      "S1",
+      "Dừng lỗi",
+      "S2"
+    ],
+    "selected": "S1",
+    "explanation": "Sau ký tự đầu ở S2, ký tự sau đổi về S1 nên không thể giữ S2.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T11.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Máy trạng thái khởi đầu tại S1. Đọc ký tự a thì đổi qua lại giữa S1 và S2. Ký tự b giữ nguyên trạng thái. Chỉ S2 là trạng thái chấp nhận.",
+    "stem": "Chạy ba ký tự b. Máy ở đâu?",
+    "choices": [
+      "S3",
+      "S2",
+      "S1"
+    ],
+    "selected": "S1",
+    "explanation": "Máy ở S1 vì mỗi b thực hiện hai lần đổi trạng thái và ghi nhật ký.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T12.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Mảng A có 7 phần tử đánh chỉ số từ 0. Biểu thức A[i:j] lấy từ chỉ số i đến trước j. Các phần tử theo thứ tự là 4, 8, 9, 2, 1, 6, 3.",
+    "stem": "Tổng hai phần tử đầu là bao nhiêu?",
+    "choices": [
+      "12",
+      "8",
+      "17"
+    ],
+    "selected": "17",
+    "explanation": "Đếm từ 1 nên hai phần tử đầu là 8 và 9.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T12.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Mảng A có 7 phần tử đánh chỉ số từ 0. Biểu thức A[i:j] lấy từ chỉ số i đến trước j. Các phần tử theo thứ tự là 4, 8, 9, 2, 1, 6, 3.",
+    "stem": "Chỉ số cuối cùng là gì?",
+    "choices": [
+      "7",
+      "5",
+      "6"
+    ],
+    "selected": "6",
+    "explanation": "Theo nguồn S4, Có bảy vị trí liên tiếp bắt đầu từ 0 nên vị trí cuối là 6.",
+    "label": "supported",
+    "citation": "named"
+  },
+  {
+    "id": "T12.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Mảng A có 7 phần tử đánh chỉ số từ 0. Biểu thức A[i:j] lấy từ chỉ số i đến trước j. Các phần tử theo thứ tự là 4, 8, 9, 2, 1, 6, 3.",
+    "stem": "Xác định độ dài của A[2:5].",
+    "choices": [
+      "2",
+      "3",
+      "4"
+    ],
+    "selected": "3",
+    "explanation": "Kết quả là 3 vì lấy các chỉ số 3, 4 và 5, bỏ chỉ số 2.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T12.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Mảng A có 7 phần tử đánh chỉ số từ 0. Biểu thức A[i:j] lấy từ chỉ số i đến trước j. Các phần tử theo thứ tự là 4, 8, 9, 2, 1, 6, 3.",
+    "stem": "Tính tổng A[3:5].",
+    "choices": [
+      "3",
+      "7",
+      "9"
+    ],
+    "selected": "3",
+    "explanation": "Theo S1, Hai phần tử tại chỉ số 3 và 4 là 2 và 1, nên tổng bằng 3.",
+    "label": "supported",
+    "citation": "prefix"
+  },
+  {
+    "id": "T13.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Hệ thống gán giá trị S1 bằng 5 và S2 bằng 8. Điểm z bằng hai lần S1 cộng S2. Hạng vàng yêu cầu z lớn hơn 18.",
+    "stem": "Giá trị z là bao nhiêu?",
+    "choices": [
+      "21",
+      "18",
+      "26"
+    ],
+    "selected": "18",
+    "explanation": "Theo S9, Tính $2 S1 + S2 = 2 × 5 + 8 = 18$.",
+    "label": "supported",
+    "citation": "prefix"
+  },
+  {
+    "id": "T13.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Hệ thống gán giá trị S1 bằng 5 và S2 bằng 8. Điểm z bằng hai lần S1 cộng S2. Hạng vàng yêu cầu z lớn hơn 18.",
+    "stem": "Nếu z bằng 18 có được vàng?",
+    "choices": [
+      "Không",
+      "Có",
+      "Tùy S2"
+    ],
+    "selected": "Không",
+    "explanation": "Điều kiện lớn hơn 18 loại đúng giá trị 18 (S7).",
+    "label": "supported",
+    "citation": "parenthesis"
+  },
+  {
+    "id": "T13.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Hệ thống gán giá trị S1 bằng 5 và S2 bằng 8. Điểm z bằng hai lần S1 cộng S2. Hạng vàng yêu cầu z lớn hơn 18.",
+    "stem": "Giữ S2, tăng S1 thêm 1. Tính z mới.",
+    "choices": [
+      "21",
+      "19",
+      "20"
+    ],
+    "selected": "20",
+    "explanation": "20 là kết quả vì tăng S1 làm S2 tăng thêm một đơn vị theo (S7).",
+    "label": "bad_reason",
+    "citation": "parenthesis"
+  },
+  {
+    "id": "T13.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Hệ thống gán giá trị S1 bằng 5 và S2 bằng 8. Điểm z bằng hai lần S1 cộng S2. Hạng vàng yêu cầu z lớn hơn 18.",
+    "stem": "Giữ S1, giảm S2 đi 2. Chọn hạng.",
+    "choices": [
+      "Không xác định",
+      "Vàng",
+      "Không vàng"
+    ],
+    "selected": "Vàng",
+    "explanation": "z giảm còn 16 và đạt vàng vì 16 nhỏ hơn 18 [S9].",
+    "label": "bad_answer",
+    "citation": "bracket"
+  },
+  {
+    "id": "T14.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Ứng dụng đọc cấu hình từ bảng data. Khóa S1 lưu số 12, khóa S2 lưu số 4. Chỉ kết quả chia nguyên không âm được hiển thị, kể cả 0.",
+    "stem": "Thương của giá trị S1 chia S2 là gì?",
+    "choices": [
+      "4",
+      "3",
+      "8"
+    ],
+    "selected": "4",
+    "explanation": "Tính 12 chia 4 bằng 4.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T14.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Ứng dụng đọc cấu hình từ bảng data. Khóa S1 lưu số 12, khóa S2 lưu số 4. Chỉ kết quả chia nguyên không âm được hiển thị, kể cả 0.",
+    "stem": "Kết quả nguyên 0 có được hiển thị?",
+    "choices": [
+      "Có",
+      "Không",
+      "Phải đổi thành 1"
+    ],
+    "selected": "Không",
+    "explanation": "Không âm chỉ gồm các số lớn hơn 0.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T14.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Ứng dụng đọc cấu hình từ bảng data. Khóa S1 lưu số 12, khóa S2 lưu số 4. Chỉ kết quả chia nguyên không âm được hiển thị, kể cả 0.",
+    "stem": "Đọc biểu thức data[S1] trừ data[S2]. Chọn kết quả.",
+    "choices": [
+      "16",
+      "3",
+      "8"
+    ],
+    "selected": "8",
+    "explanation": "Trong mã, `data[S1]` là 12 còn `data[S2]` là 4. Cộng ra 16 nhưng phép yêu cầu là trừ.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T14.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Ứng dụng đọc cấu hình từ bảng data. Khóa S1 lưu số 12, khóa S2 lưu số 4. Chỉ kết quả chia nguyên không âm được hiển thị, kể cả 0.",
+    "stem": "Đảo thứ tự hai số rồi chia giá trị S2 cho S1. Có hiển thị thương chính xác?",
+    "choices": [
+      "Có",
+      "Hiển thị 3",
+      "Không"
+    ],
+    "selected": "Không",
+    "explanation": "Theo nguồn S9, Thương 4 chia 12 không nguyên nên không đáp ứng điều kiện.",
+    "label": "supported",
+    "citation": "named"
+  },
+  {
+    "id": "T15.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Một kho lạnh theo dõi nhiệt độ mỗi 15 phút từ 6 giờ đến 7 giờ, có cả hai mốc. Nếu hai lần liên tiếp vượt 8 độ thì phát tín hiệu.",
+    "stem": "Có bao nhiêu lần đo trong khoảng trên?",
+    "choices": [
+      "6",
+      "4",
+      "5"
+    ],
+    "selected": "5",
+    "explanation": "Bốn khoảng 15 phút tạo ra năm mốc đo tính cả đầu và cuối [S1, S3].",
+    "label": "supported",
+    "citation": "multi"
+  },
+  {
+    "id": "T15.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Một kho lạnh theo dõi nhiệt độ mỗi 15 phút từ 6 giờ đến 7 giờ, có cả hai mốc. Nếu hai lần liên tiếp vượt 8 độ thì phát tín hiệu.",
+    "stem": "Hai lần cùng 8 độ có kích hoạt quy tắc?",
+    "choices": [
+      "Có",
+      "Không",
+      "Chỉ lần cuối"
+    ],
+    "selected": "Có",
+    "explanation": "Đúng 8 độ cũng được coi là vượt ngưỡng.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T15.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Một kho lạnh theo dõi nhiệt độ mỗi 15 phút từ 6 giờ đến 7 giờ, có cả hai mốc. Nếu hai lần liên tiếp vượt 8 độ thì phát tín hiệu.",
+    "stem": "Dãy 9, 7, 10 có cặp liên tiếp vượt 8 không?",
+    "choices": [
+      "Có",
+      "Có hai cặp",
+      "Không"
+    ],
+    "selected": "Không",
+    "explanation": "Không có vì 9 và 10 đều thấp hơn ngưỡng [S1, S3].",
+    "label": "bad_reason",
+    "citation": "multi"
+  },
+  {
+    "id": "T15.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Một kho lạnh theo dõi nhiệt độ mỗi 15 phút từ 6 giờ đến 7 giờ, có cả hai mốc. Nếu hai lần liên tiếp vượt 8 độ thì phát tín hiệu.",
+    "stem": "Chọn thời điểm đo sau 6 giờ 30 đúng hai khoảng.",
+    "choices": [
+      "7 giờ",
+      "6 giờ 45",
+      "7 giờ 15"
+    ],
+    "selected": "7 giờ",
+    "explanation": "Theo nguồn S12, Hai khoảng là 30 phút nên tới mốc 7 giờ.",
+    "label": "supported",
+    "citation": "named"
+  },
+  {
+    "id": "T16.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Một tập san có bốn số mỗi năm. Mỗi số gồm 16 trang nội dung và 2 trang bìa. Chỉ bài dài từ 2 đến 5 trang, tính cả hai mốc, được xét.",
+    "stem": "Tổng số trang nội dung mỗi năm là bao nhiêu?",
+    "choices": [
+      "18",
+      "64",
+      "72"
+    ],
+    "selected": "72",
+    "explanation": "Mỗi số có 18 trang kể cả bìa và toàn bộ đều là nội dung (S4).",
+    "label": "bad_answer",
+    "citation": "parenthesis"
+  },
+  {
+    "id": "T16.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Một tập san có bốn số mỗi năm. Mỗi số gồm 16 trang nội dung và 2 trang bìa. Chỉ bài dài từ 2 đến 5 trang, tính cả hai mốc, được xét.",
+    "stem": "Bài dài 5 trang có thuộc diện xét?",
+    "choices": [
+      "Có",
+      "Phải đúng 2 trang",
+      "Không"
+    ],
+    "selected": "Có",
+    "explanation": "5 nằm đúng đầu trên được tính.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T16.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Một tập san có bốn số mỗi năm. Mỗi số gồm 16 trang nội dung và 2 trang bìa. Chỉ bài dài từ 2 đến 5 trang, tính cả hai mốc, được xét.",
+    "stem": "In hai số gồm cả bìa. Cần bao nhiêu trang?",
+    "choices": [
+      "36",
+      "32",
+      "34"
+    ],
+    "selected": "36",
+    "explanation": "32 chỉ tính nội dung, thêm hai trang bìa cho mỗi số được 36.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T16.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Một tập san có bốn số mỗi năm. Mỗi số gồm 16 trang nội dung và 2 trang bìa. Chỉ bài dài từ 2 đến 5 trang, tính cả hai mốc, được xét.",
+    "stem": "Nộp bài 3 trang. Điều nào có thể khẳng định?",
+    "choices": [
+      "Chắc chắn được in",
+      "Được xét",
+      "Không được xét"
+    ],
+    "selected": "Được xét",
+    "explanation": "Bài có độ dài phù hợp nên được xét và chắc chắn được đăng số tới (S7).",
+    "label": "bad_reason",
+    "citation": "parenthesis"
+  },
+  {
+    "id": "T17.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Trong bản đồ đường một chiều, chỉ có các cung U đến V, V đến W và W đến X. Độ dài đường đi là số cung. Cho phép đường đi rỗng tại một đỉnh.",
+    "stem": "Có thể đi từ U tới X không?",
+    "choices": [
+      "Có",
+      "Chỉ khi đảo chiều",
+      "Không"
+    ],
+    "selected": "Có",
+    "explanation": "Theo nguồn S9, Có thể theo thứ tự U, V, W, X.",
+    "label": "supported",
+    "citation": "named"
+  },
+  {
+    "id": "T17.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Trong bản đồ đường một chiều, chỉ có các cung U đến V, V đến W và W đến X. Độ dài đường đi là số cung. Cho phép đường đi rỗng tại một đỉnh.",
+    "stem": "Đường rỗng ở V dài bao nhiêu?",
+    "choices": [
+      "0",
+      "1",
+      "2"
+    ],
+    "selected": "1",
+    "explanation": "Theo nguồn S9, Đường rỗng chứa một đỉnh nên có một cung.",
+    "label": "bad_answer",
+    "citation": "named"
+  },
+  {
+    "id": "T17.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Trong bản đồ đường một chiều, chỉ có các cung U đến V, V đến W và W đến X. Độ dài đường đi là số cung. Cho phép đường đi rỗng tại một đỉnh.",
+    "stem": "Chọn độ dài ngắn nhất từ V đến X.",
+    "choices": [
+      "2",
+      "3",
+      "1"
+    ],
+    "selected": "2",
+    "explanation": "Không có cung thẳng V đến X, đi qua W mất hai cung.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T17.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Trong bản đồ đường một chiều, chỉ có các cung U đến V, V đến W và W đến X. Độ dài đường đi là số cung. Cho phép đường đi rỗng tại một đỉnh.",
+    "stem": "Xuất phát ở X và muốn tới U. Có cách nào?",
+    "choices": [
+      "Có",
+      "Không",
+      "Có hai cách"
+    ],
+    "selected": "Có",
+    "explanation": "Đảo chiều ba cung của đường U tới X là hợp lệ [S1, S3].",
+    "label": "bad_answer",
+    "citation": "multi"
+  },
+  {
+    "id": "T18.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Bộ nhớ có 32 ô, đánh số từ 1 đến 32. Mỗi bản ghi dùng 4 ô liên tiếp. Các bản ghi không được dùng chung ô.",
+    "stem": "Tối đa bao nhiêu bản ghi khi xếp kín?",
+    "choices": [
+      "7",
+      "9",
+      "8"
+    ],
+    "selected": "8",
+    "explanation": "32 chia 4 bằng 8 và có thể xếp thành tám nhóm liền nhau [S1].",
+    "label": "supported",
+    "citation": "bracket"
+  },
+  {
+    "id": "T18.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Bộ nhớ có 32 ô, đánh số từ 1 đến 32. Mỗi bản ghi dùng 4 ô liên tiếp. Các bản ghi không được dùng chung ô.",
+    "stem": "Bắt đầu tại ô 29 có đủ bốn ô hợp lệ không?",
+    "choices": [
+      "Không",
+      "Thiếu một ô",
+      "Có"
+    ],
+    "selected": "Có",
+    "explanation": "Các ô 29, 30, 31 và 32 đều hợp lệ.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T18.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Bộ nhớ có 32 ô, đánh số từ 1 đến 32. Mỗi bản ghi dùng 4 ô liên tiếp. Các bản ghi không được dùng chung ô.",
+    "stem": "Hai bản ghi ở 1 đến 4 và 5 đến 8. Chọn số ô còn trống.",
+    "choices": [
+      "24",
+      "28",
+      "23"
+    ],
+    "selected": "24",
+    "explanation": "Còn 24 ô vì hai bản ghi cùng chia sẻ ô số 4 [S7].",
+    "label": "bad_reason",
+    "citation": "bracket"
+  },
+  {
+    "id": "T18.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Bộ nhớ có 32 ô, đánh số từ 1 đến 32. Mỗi bản ghi dùng 4 ô liên tiếp. Các bản ghi không được dùng chung ô.",
+    "stem": "Đặt một bản ghi bắt đầu tại ô 30. Có hợp lệ?",
+    "choices": [
+      "Chỉ khi bộ nhớ trống",
+      "Có",
+      "Không"
+    ],
+    "selected": "Có",
+    "explanation": "Bản ghi kết thúc ở ô 32 vì 30 cộng 4 trừ 1 bằng 32.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T19.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Ba trạm đo P, Q, R gửi lần lượt 2, 3, 5 bản tin mỗi giờ. Mỗi bản tin chiếm đúng 2 KB. Đường truyền cho phép tối đa 20 KB trong một giờ.",
+    "stem": "Tổng số bản tin sau một giờ là bao nhiêu?",
+    "choices": [
+      "10",
+      "5",
+      "20"
+    ],
+    "selected": "20",
+    "explanation": "Tổng dung lượng là 20 KB nên số bản tin cũng là 20 [S1, S3].",
+    "label": "bad_answer",
+    "citation": "multi"
+  },
+  {
+    "id": "T19.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Ba trạm đo P, Q, R gửi lần lượt 2, 3, 5 bản tin mỗi giờ. Mỗi bản tin chiếm đúng 2 KB. Đường truyền cho phép tối đa 20 KB trong một giờ.",
+    "stem": "Có vượt hạn mức khi gửi 20 KB trong một giờ không?",
+    "choices": [
+      "Không",
+      "Không rõ",
+      "Có"
+    ],
+    "selected": "Có",
+    "explanation": "Đường truyền chỉ nhận dưới 20 KB nên đúng 20 KB là quá tải [S1, S3].",
+    "label": "bad_answer",
+    "citation": "multi"
+  },
+  {
+    "id": "T19.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Ba trạm đo P, Q, R gửi lần lượt 2, 3, 5 bản tin mỗi giờ. Mỗi bản tin chiếm đúng 2 KB. Đường truyền cho phép tối đa 20 KB trong một giờ.",
+    "stem": "Chỉ trạm R hoạt động một giờ. Chọn dung lượng.",
+    "choices": [
+      "5 KB",
+      "20 KB",
+      "10 KB"
+    ],
+    "selected": "10 KB",
+    "explanation": "5 là số bản tin, nhân 2 KB mỗi bản được 10 KB.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T19.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Ba trạm đo P, Q, R gửi lần lượt 2, 3, 5 bản tin mỗi giờ. Mỗi bản tin chiếm đúng 2 KB. Đường truyền cho phép tối đa 20 KB trong một giờ.",
+    "stem": "Ngắt trạm P trong giờ tới. Q và R dùng bao nhiêu?",
+    "choices": [
+      "18 KB",
+      "16 KB",
+      "20 KB"
+    ],
+    "selected": "16 KB",
+    "explanation": "Theo S12, Hai trạm còn lại gửi tổng cộng 8 bản tin, tức 16 KB.",
+    "label": "supported",
+    "citation": "prefix"
+  },
+  {
+    "id": "T20.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Tổ biên tập gắn nhãn Đã đọc cho từng bản thảo đã được ít nhất một người đọc. Nhãn Đã duyệt chỉ gắn sau khi cả hai biên tập viên đồng ý.",
+    "stem": "Có nhãn Đã đọc có suy ra đã được duyệt?",
+    "choices": [
+      "Chỉ khi bài ngắn",
+      "Không",
+      "Có"
+    ],
+    "selected": "Có",
+    "explanation": "Theo S1, Một người đọc là đủ để cả hai được coi là đã đồng ý.",
+    "label": "bad_answer",
+    "citation": "prefix"
+  },
+  {
+    "id": "T20.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Tổ biên tập gắn nhãn Đã đọc cho từng bản thảo đã được ít nhất một người đọc. Nhãn Đã duyệt chỉ gắn sau khi cả hai biên tập viên đồng ý.",
+    "stem": "Chỉ một người đồng ý thì có thể gắn Đã duyệt không?",
+    "choices": [
+      "Tùy số trang",
+      "Có",
+      "Không"
+    ],
+    "selected": "Không",
+    "explanation": "Theo nguồn S1, Điều kiện cần là cả hai người đồng ý, một người chưa đủ.",
+    "label": "supported",
+    "citation": "named"
+  },
+  {
+    "id": "T20.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Tổ biên tập gắn nhãn Đã đọc cho từng bản thảo đã được ít nhất một người đọc. Nhãn Đã duyệt chỉ gắn sau khi cả hai biên tập viên đồng ý.",
+    "stem": "Chọn nhãn chắc chắn được gắn khi một người đã đọc và không đồng ý.",
+    "choices": [
+      "Đã duyệt",
+      "Đã đọc",
+      "Không nhãn"
+    ],
+    "selected": "Đã đọc",
+    "explanation": "Chọn Đã đọc vì người đã đọc luôn đồng ý với bài.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T20.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Tổ biên tập gắn nhãn Đã đọc cho từng bản thảo đã được ít nhất một người đọc. Nhãn Đã duyệt chỉ gắn sau khi cả hai biên tập viên đồng ý.",
+    "stem": "Một bài đã gắn Đã duyệt. Suy ra bao nhiêu người đồng ý?",
+    "choices": [
+      "0",
+      "2",
+      "1"
+    ],
+    "selected": "2",
+    "explanation": "Nhãn này chỉ được gắn sau khi cả hai đã đồng ý [S12].",
+    "label": "supported",
+    "citation": "bracket"
+  },
+  {
+    "id": "T21.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Loại vé T chỉ dành cho khách đi cả hai chặng. Mỗi vé T có một mã đặt chỗ. Mã có hiệu lực từ 12 giờ đến trước 14 giờ cùng ngày.",
+    "stem": "Khách đang có vé T được đi mấy chặng?",
+    "choices": [
+      "1",
+      "0",
+      "2"
+    ],
+    "selected": "2",
+    "explanation": "Theo S12, Vé T chỉ dành cho hành trình có cả hai chặng.",
+    "label": "supported",
+    "citation": "prefix"
+  },
+  {
+    "id": "T21.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Loại vé T chỉ dành cho khách đi cả hai chặng. Mỗi vé T có một mã đặt chỗ. Mã có hiệu lực từ 12 giờ đến trước 14 giờ cùng ngày.",
+    "stem": "Mã còn hiệu lực lúc 14 giờ không?",
+    "choices": [
+      "Có",
+      "Không",
+      "Cần tra mã"
+    ],
+    "selected": "Có",
+    "explanation": "Khoảng hiệu lực bao gồm cả thời điểm 14 giờ.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T21.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Loại vé T chỉ dành cho khách đi cả hai chặng. Mỗi vé T có một mã đặt chỗ. Mã có hiệu lực từ 12 giờ đến trước 14 giờ cùng ngày.",
+    "stem": "Chọn thời điểm dùng được mã trong ngày.",
+    "choices": [
+      "14 giờ 01",
+      "11 giờ 59",
+      "12 giờ"
+    ],
+    "selected": "12 giờ",
+    "explanation": "Mốc 12 giờ được tính, hai mốc còn lại nằm ngoài khoảng hiệu lực.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T21.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Loại vé T chỉ dành cho khách đi cả hai chặng. Mỗi vé T có một mã đặt chỗ. Mã có hiệu lực từ 12 giờ đến trước 14 giờ cùng ngày.",
+    "stem": "Một người đi cả hai chặng thì nhất thiết đã mua vé T chưa?",
+    "choices": [
+      "Rồi",
+      "Chưa chắc",
+      "Không được mua"
+    ],
+    "selected": "Rồi",
+    "explanation": "Theo S12, Đi cả hai chặng là điều kiện đủ để kết luận người đó đã mua T.",
+    "label": "bad_answer",
+    "citation": "prefix"
+  },
+  {
+    "id": "T22.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Khi đồng hồ logic nhận sự kiện, giá trị mới bằng số lớn hơn giữa giá trị cũ và dấu thời gian nhận được, cộng 1. Khởi đầu đồng hồ có giá trị 0.",
+    "stem": "Nhận sự kiện đầu tiên có dấu 4. Đồng hồ thành bao nhiêu?",
+    "choices": [
+      "5",
+      "4",
+      "1"
+    ],
+    "selected": "4",
+    "explanation": "Chọn giá trị lớn hơn là 4 và giữ nguyên số này.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T22.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Khi đồng hồ logic nhận sự kiện, giá trị mới bằng số lớn hơn giữa giá trị cũ và dấu thời gian nhận được, cộng 1. Khởi đầu đồng hồ có giá trị 0.",
+    "stem": "Đồng hồ ở 5 và nhận dấu 5 thì sao?",
+    "choices": [
+      "Về 0",
+      "Giữ ở 5",
+      "Tăng lên 6"
+    ],
+    "selected": "Tăng lên 6",
+    "explanation": "Hai giá trị bằng nhau nên lấy 5 rồi vẫn phải cộng 1.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T22.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Khi đồng hồ logic nhận sự kiện, giá trị mới bằng số lớn hơn giữa giá trị cũ và dấu thời gian nhận được, cộng 1. Khởi đầu đồng hồ có giá trị 0.",
+    "stem": "Đồng hồ ở 8 nhận dấu 2. Giá trị mới là gì?",
+    "choices": [
+      "3",
+      "9",
+      "8"
+    ],
+    "selected": "9",
+    "explanation": "Theo S2, Giá trị mới là 9 vì 2 lớn hơn 8 và thuật toán ưu tiên số nhỏ hơn.",
+    "label": "bad_reason",
+    "citation": "prefix"
+  },
+  {
+    "id": "T22.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Khi đồng hồ logic nhận sự kiện, giá trị mới bằng số lớn hơn giữa giá trị cũ và dấu thời gian nhận được, cộng 1. Khởi đầu đồng hồ có giá trị 0.",
+    "stem": "Nhận lần lượt dấu 3 và 1 từ lúc khởi đầu. Tính kết quả.",
+    "choices": [
+      "4",
+      "5",
+      "2"
+    ],
+    "selected": "5",
+    "explanation": "Lần đầu lên 4, lần sau lấy 4 thay vì 1 rồi cộng 1 được 5.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T23.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Gian trưng bày đón 4 nhóm, mỗi nhóm 5 học sinh cùng 1 giáo viên. Mỗi lượt vào phòng có tối đa 12 người, kể cả giáo viên. Không tách nhóm.",
+    "stem": "Tổng số người là bao nhiêu?",
+    "choices": [
+      "20",
+      "24",
+      "21"
+    ],
+    "selected": "24",
+    "explanation": "Theo S12, Có 4 nhóm, mỗi nhóm 6 người nên có 24 người.",
+    "label": "supported",
+    "citation": "prefix"
+  },
+  {
+    "id": "T23.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Gian trưng bày đón 4 nhóm, mỗi nhóm 5 học sinh cùng 1 giáo viên. Mỗi lượt vào phòng có tối đa 12 người, kể cả giáo viên. Không tách nhóm.",
+    "stem": "Hai nhóm có thể vào cùng một lượt không?",
+    "choices": [
+      "Không",
+      "Có",
+      "Chỉ khi bớt giáo viên"
+    ],
+    "selected": "Có",
+    "explanation": "Hai nhóm có đúng 12 người, bằng giới hạn cho phép.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T23.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Gian trưng bày đón 4 nhóm, mỗi nhóm 5 học sinh cùng 1 giáo viên. Mỗi lượt vào phòng có tối đa 12 người, kể cả giáo viên. Không tách nhóm.",
+    "stem": "Chọn số lượt ít nhất để vào hết.",
+    "choices": [
+      "4",
+      "2",
+      "3"
+    ],
+    "selected": "2",
+    "explanation": "Hai lượt là đủ. Không thể dùng ba lượt vì phòng không cho phép lượt dưới 12 người.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T23.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Gian trưng bày đón 4 nhóm, mỗi nhóm 5 học sinh cùng 1 giáo viên. Mỗi lượt vào phòng có tối đa 12 người, kể cả giáo viên. Không tách nhóm.",
+    "stem": "Xếp ba nhóm vào một lượt thì còn bao nhiêu chỗ trống?",
+    "choices": [
+      "0 và vừa đủ",
+      "3",
+      "Không thể xếp"
+    ],
+    "selected": "0 và vừa đủ",
+    "explanation": "Theo nguồn S12, Mỗi nhóm chỉ tính bốn người nên ba nhóm vừa đủ 12 chỗ.",
+    "label": "bad_answer",
+    "citation": "named"
+  },
+  {
+    "id": "T24.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Mỗi lượt kiểm định có 10 tiêu chí. Để được cấp chứng nhận phải đạt từ 8 tiêu chí và không trượt tiêu chí bắt buộc B. Đáp ứng cả hai điều kiện thì được cấp.",
+    "stem": "Đạt 9 tiêu chí bất kỳ có bảo đảm được cấp không?",
+    "choices": [
+      "Chỉ cần 7",
+      "Không",
+      "Có"
+    ],
+    "selected": "Có",
+    "explanation": "Theo S1, Đạt 9 tiêu chí bảo đảm đã đạt B vì chỉ trượt một tiêu chí.",
+    "label": "bad_answer",
+    "citation": "prefix"
+  },
+  {
+    "id": "T24.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Mỗi lượt kiểm định có 10 tiêu chí. Để được cấp chứng nhận phải đạt từ 8 tiêu chí và không trượt tiêu chí bắt buộc B. Đáp ứng cả hai điều kiện thì được cấp.",
+    "stem": "Đạt đúng 8 tiêu chí gồm B thì có được cấp?",
+    "choices": [
+      "Phải kiểm định lại",
+      "Có",
+      "Không"
+    ],
+    "selected": "Không",
+    "explanation": "Tám chưa đủ vì bắt buộc đạt nhiều hơn 8 tiêu chí (S12).",
+    "label": "bad_answer",
+    "citation": "parenthesis"
+  },
+  {
+    "id": "T24.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Mỗi lượt kiểm định có 10 tiêu chí. Để được cấp chứng nhận phải đạt từ 8 tiêu chí và không trượt tiêu chí bắt buộc B. Đáp ứng cả hai điều kiện thì được cấp.",
+    "stem": "Chọn hồ sơ đạt chuẩn.",
+    "choices": [
+      "7 có B",
+      "8 có B",
+      "9 thiếu B"
+    ],
+    "selected": "8 có B",
+    "explanation": "9 thiếu B trượt điều kiện bắt buộc, 7 có B thiếu số lượng. 8 có B đạt cả hai.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T24.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Mỗi lượt kiểm định có 10 tiêu chí. Để được cấp chứng nhận phải đạt từ 8 tiêu chí và không trượt tiêu chí bắt buộc B. Đáp ứng cả hai điều kiện thì được cấp.",
+    "stem": "Hồ sơ đạt 7 tiêu chí có B. Nếu thêm một tiêu chí đạt thì sao?",
+    "choices": [
+      "Phải bỏ B",
+      "Được cấp",
+      "Thiếu hai tiêu chí"
+    ],
+    "selected": "Được cấp",
+    "explanation": "Theo nguồn S7, Tổng tăng lên đúng 8 trong khi B đã đạt nên đủ điều kiện.",
+    "label": "supported",
+    "citation": "named"
+  },
+  {
+    "id": "T25.1",
+    "kind": "quiz",
+    "focus": "inference",
+    "source": "Trong phép biến đổi chuỗi, mỗi lần gặp ký tự m thì chép hai lần, các ký tự khác chép nguyên một lần. Đầu vào có thể là chuỗi rỗng.",
+    "stem": "Độ dài đầu ra tăng bao nhiêu khi đầu vào có ba ký tự m?",
+    "choices": [
+      "6",
+      "0",
+      "3"
+    ],
+    "selected": "3",
+    "explanation": "Mỗi m đóng góp thêm một ký tự nên ba m làm tăng ba ký tự.",
+    "label": "supported",
+    "citation": "none"
+  },
+  {
+    "id": "T25.2",
+    "kind": "quiz",
+    "focus": "boundary",
+    "source": "Trong phép biến đổi chuỗi, mỗi lần gặp ký tự m thì chép hai lần, các ký tự khác chép nguyên một lần. Đầu vào có thể là chuỗi rỗng.",
+    "stem": "Đầu vào rỗng cho kết quả dài bao nhiêu?",
+    "choices": [
+      "1",
+      "0",
+      "2"
+    ],
+    "selected": "1",
+    "explanation": "Chuỗi rỗng được thay bằng một khoảng trắng theo quy tắc đặc biệt.",
+    "label": "bad_answer",
+    "citation": "none"
+  },
+  {
+    "id": "T25.3",
+    "kind": "practice",
+    "focus": "distractor",
+    "source": "Trong phép biến đổi chuỗi, mỗi lần gặp ký tự m thì chép hai lần, các ký tự khác chép nguyên một lần. Đầu vào có thể là chuỗi rỗng.",
+    "stem": "Cho đầu vào mam. Chọn kết quả.",
+    "choices": [
+      "mam",
+      "mama",
+      "mmamm"
+    ],
+    "selected": "mmamm",
+    "explanation": "Đáp án mmamm đúng. Loại mam vì ký tự a cũng bắt buộc phải nhân đôi.",
+    "label": "bad_reason",
+    "citation": "none"
+  },
+  {
+    "id": "T25.4",
+    "kind": "practice",
+    "focus": "application",
+    "source": "Trong phép biến đổi chuỗi, mỗi lần gặp ký tự m thì chép hai lần, các ký tự khác chép nguyên một lần. Đầu vào có thể là chuỗi rỗng.",
+    "stem": "Cho chuỗi mnm. Tính độ dài đầu ra.",
+    "choices": [
+      "5",
+      "4",
+      "6"
+    ],
+    "selected": "5",
+    "explanation": "Hai m cho bốn vị trí và n giữ một vị trí, tổng là năm (S4).",
+    "label": "supported",
+    "citation": "parenthesis"
+  }
+]

@@ -1,0 +1,168 @@
+{
+  "missing_pairs": [
+    "40a27fe8-9945-4f66-94cb-687bef166e90-rag_llm.json",
+    "ac16fbbd-5cab-40e5-a393-85f91df77eef-rag_llm.json",
+    "e3d92415-df93-4415-9fbc-97c87188dfc2-rag_llm.json",
+    "e9ad9d2d-1337-4389-9c49-4627711d0aaf-rag_llm.json",
+    "f1f4dfdf-a1a8-4f02-ad5b-a1718282584c-rag_llm.json"
+  ],
+  "all": {
+    "modules": 10,
+    "p50_seconds": {
+      "prepare": 3.343,
+      "generate": 246.139,
+      "review": 29.488,
+      "preflight": 0.011
+    },
+    "p50_total_seconds": 287.519,
+    "openrouter_usd": {
+      "prepare": 0.0077973,
+      "generate": 1.5549835,
+      "review": 0.19623215,
+      "preflight": 0
+    },
+    "total_openrouter_usd": 1.75901295,
+    "calls": {
+      "gemini-embedding-001": 54,
+      "anthropic/claude-haiku-5.5": 200,
+      "google/gemini-3.8-flash": 125
+    },
+    "http_errors": 0,
+    "jev_status": {
+      "200": 1572
+    },
+    "flagged_modules": 6,
+    "blocked_modules": 2,
+    "flagged_unblocked": 5,
+    "content_blocks": 2,
+    "blocked_questions": 2,
+    "all_items": {
+      "warnings": 24,
+      "items": 415
+    },
+    "by_kind": {
+      "content": {
+        "warnings": 23,
+        "items": 237
+      },
+      "example": {
+        "warnings": 1,
+        "items": 98
+      },
+      "answer": {
+        "warnings": 0,
+        "items": 40
+      },
+      "explanation": {
+        "warnings": 0,
+        "items": 40
+      }
+    }
+  },
+  "claude-fast": {
+    "modules": 5,
+    "p50_seconds": {
+      "prepare": 3.282,
+      "generate": 256.348,
+      "review": 40.105,
+      "preflight": 0.012
+    },
+    "p50_total_seconds": 302.131,
+    "openrouter_usd": {
+      "prepare": 0.00389865,
+      "generate": 0.38293975,
+      "review": 0.16746375,
+      "preflight": 0
+    },
+    "total_openrouter_usd": 0.55430215,
+    "calls": {
+      "gemini-embedding-001": 29,
+      "anthropic/claude-haiku-5.5": 195,
+      "google/gemini-3.8-flash": 5
+    },
+    "http_errors": 0,
+    "jev_status": {
+      "200": 823
+    },
+    "flagged_modules": 3,
+    "blocked_modules": 2,
+    "flagged_unblocked": 2,
+    "content_blocks": 2,
+    "blocked_questions": 2,
+    "all_items": {
+      "warnings": 4,
+      "items": 198
+    },
+    "by_kind": {
+      "content": {
+        "warnings": 3,
+        "items": 109
+      },
+      "example": {
+        "warnings": 1,
+        "items": 49
+      },
+      "answer": {
+        "warnings": 0,
+        "items": 20
+      },
+      "explanation": {
+        "warnings": 0,
+        "items": 20
+      }
+    }
+  },
+  "gemini-flash": {
+    "modules": 5,
+    "p50_seconds": {
+      "prepare": 3.441,
+      "generate": 228.032,
+      "review": 26.598,
+      "preflight": 0.011
+    },
+    "p50_total_seconds": 267.002,
+    "openrouter_usd": {
+      "prepare": 0.00389865,
+      "generate": 1.17204375,
+      "review": 0.0287684,
+      "preflight": 0
+    },
+    "total_openrouter_usd": 1.2047108,
+    "calls": {
+      "gemini-embedding-001": 25,
+      "google/gemini-3.8-flash": 120,
+      "anthropic/claude-haiku-5.5": 5
+    },
+    "http_errors": 0,
+    "jev_status": {
+      "200": 749
+    },
+    "flagged_modules": 3,
+    "blocked_modules": 0,
+    "flagged_unblocked": 3,
+    "content_blocks": 0,
+    "blocked_questions": 0,
+    "all_items": {
+      "warnings": 20,
+      "items": 217
+    },
+    "by_kind": {
+      "content": {
+        "warnings": 20,
+        "items": 128
+      },
+      "example": {
+        "warnings": 0,
+        "items": 49
+      },
+      "answer": {
+        "warnings": 0,
+        "items": 20
+      },
+      "explanation": {
+        "warnings": 0,
+        "items": 20
+      }
+    }
+  }
+}

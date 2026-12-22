@@ -1,0 +1,629 @@
+{
+  "packet": "0f54d1ca-75ab-4e16-b6e0-3e2737ba7808-rag_llm.json",
+  "generator": "gemini-flash",
+  "calls": [
+    {
+      "stage": "prepare",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 2.889,
+      "usd": 0.0004209,
+      "input_tokens": 2806,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.713,
+      "usd": 8.4e-06,
+      "input_tokens": 56,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 22.907,
+      "usd": 0.01300575,
+      "input_tokens": 4156,
+      "output_tokens": 2637
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.81,
+      "usd": 3.75e-06,
+      "input_tokens": 25,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.781,
+      "usd": 3.9e-06,
+      "input_tokens": 26,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "embed-default",
+      "model": "gemini-embedding-001",
+      "status": 200,
+      "seconds": 1.655,
+      "usd": 3.75e-06,
+      "input_tokens": 25,
+      "output_tokens": null
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 5.305,
+      "usd": 0.00406875,
+      "input_tokens": 3115,
+      "output_tokens": 462
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 25.992,
+      "usd": 0.017115,
+      "input_tokens": 4255,
+      "output_tokens": 3713
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 11.826,
+      "usd": 0.0097485,
+      "input_tokens": 5143,
+      "output_tokens": 1571
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 11.053,
+      "usd": 0.00692325,
+      "input_tokens": 1751,
+      "output_tokens": 1496
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 36.509,
+      "usd": 0.0211335,
+      "input_tokens": 3638,
+      "output_tokens": 4908
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 16.733,
+      "usd": 0.009306,
+      "input_tokens": 2868,
+      "output_tokens": 1908
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 6.452,
+      "usd": 0.00448575,
+      "input_tokens": 1751,
+      "output_tokens": 846
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 24.638,
+      "usd": 0.01381425,
+      "input_tokens": 2634,
+      "output_tokens": 3157
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 25.461,
+      "usd": 0.0153435,
+      "input_tokens": 2958,
+      "output_tokens": 3500
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 8.189,
+      "usd": 0.00590325,
+      "input_tokens": 3091,
+      "output_tokens": 956
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 8.35,
+      "usd": 0.004797,
+      "input_tokens": 1516,
+      "output_tokens": 976
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 7.85,
+      "usd": 0.00512625,
+      "input_tokens": 1880,
+      "output_tokens": 991
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 33.403,
+      "usd": 0.01745625,
+      "input_tokens": 2780,
+      "output_tokens": 4099
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 7.906,
+      "usd": 0.006081,
+      "input_tokens": 3308,
+      "output_tokens": 960
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 7.095,
+      "usd": 0.0047505,
+      "input_tokens": 1614,
+      "output_tokens": 944
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 9.731,
+      "usd": 0.0069015,
+      "input_tokens": 2867,
+      "output_tokens": 1267
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 9.013,
+      "usd": 0.00588375,
+      "input_tokens": 2875,
+      "output_tokens": 994
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 12.099,
+      "usd": 0.00727125,
+      "input_tokens": 2740,
+      "output_tokens": 1391
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 6.93,
+      "usd": 0.004161,
+      "input_tokens": 1503,
+      "output_tokens": 809
+    },
+    {
+      "stage": "generate",
+      "alias": "gemini-flash",
+      "model": "google/gemini-3.8-flash",
+      "status": 200,
+      "seconds": 7.372,
+      "usd": 0.005073,
+      "input_tokens": 2814,
+      "output_tokens": 790
+    },
+    {
+      "stage": "review",
+      "alias": "claude-fast",
+      "model": "anthropic/claude-haiku-5.5",
+      "status": 200,
+      "seconds": 26.58,
+      "usd": 0.005376,
+      "input_tokens": 19685,
+      "output_tokens": 6815
+    }
+  ],
+  "jev": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "seconds": {
+    "prepare": 3.049,
+    "generate": 202.833,
+    "review": 26.598,
+    "preflight": 0.011
+  },
+  "stage": "complete",
+  "components": [
+    "content",
+    "example",
+    "explanation",
+    "practice",
+    "quiz",
+    "slides"
+  ],
+  "items": [
+    {
+      "name": "content.1",
+      "ok": true
+    },
+    {
+      "name": "content.2",
+      "ok": true
+    },
+    {
+      "name": "content.3",
+      "ok": true
+    },
+    {
+      "name": "content.4",
+      "ok": true
+    },
+    {
+      "name": "content.5",
+      "ok": true
+    },
+    {
+      "name": "content.6",
+      "ok": true
+    },
+    {
+      "name": "content.7",
+      "ok": true
+    },
+    {
+      "name": "content.8",
+      "ok": true
+    },
+    {
+      "name": "content.9",
+      "ok": true
+    },
+    {
+      "name": "content.10",
+      "ok": true
+    },
+    {
+      "name": "content.11",
+      "ok": true
+    },
+    {
+      "name": "content.12",
+      "ok": true
+    },
+    {
+      "name": "content.13",
+      "ok": true
+    },
+    {
+      "name": "content.14",
+      "ok": true
+    },
+    {
+      "name": "content.15",
+      "ok": true
+    },
+    {
+      "name": "content.16",
+      "ok": true
+    },
+    {
+      "name": "content.17",
+      "ok": true
+    },
+    {
+      "name": "content.18",
+      "ok": true
+    },
+    {
+      "name": "content.19",
+      "ok": true
+    },
+    {
+      "name": "content.20",
+      "ok": true
+    },
+    {
+      "name": "content.21",
+      "ok": true
+    },
+    {
+      "name": "content.22",
+      "ok": true
+    },
+    {
+      "name": "content.23",
+      "ok": true
+    },
+    {
+      "name": "content.24",
+      "ok": true
+    },
+    {
+      "name": "content.25",
+      "ok": true
+    },
+    {
+      "name": "content.26",
+      "ok": true
+    },
+    {
+      "name": "content.27",
+      "ok": true
+    },
+    {
+      "name": "content.28",
+      "ok": true
+    },
+    {
+      "name": "content.29",
+      "ok": true
+    },
+    {
+      "name": "example.1.1",
+      "ok": true
+    },
+    {
+      "name": "example.1.2",
+      "ok": true
+    },
+    {
+      "name": "example.1.3",
+      "ok": true
+    },
+    {
+      "name": "example.1.4",
+      "ok": true
+    },
+    {
+      "name": "example.1.5",
+      "ok": true
+    },
+    {
+      "name": "example.2.1",
+      "ok": true
+    },
+    {
+      "name": "example.2.2",
+      "ok": true
+    },
+    {
+      "name": "example.2.3",
+      "ok": true
+    },
+    {
+      "name": "example.2.4",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.1.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.2.explanation",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.answer",
+      "ok": true
+    },
+    {
+      "name": "quiz.3.explanation",
+      "ok": true
+    },
+    {
+      "name": "practice.1.answer",
+      "ok": true
+    },
+    {
+      "name": "practice.1.explanation",
+      "ok": true
+    }
+  ],
+  "content_block": false,
+  "question_blocks": 0,
+  "chapters": 10
+}
