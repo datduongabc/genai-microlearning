@@ -48,6 +48,7 @@ Thumbs.db
 !/docs/architecture/
 !/docs/integration/
 !/docs/rubric.md
+!/docs/deploy-checklist.md
 !/docs/studies.md
 !/docs/gateway-routing.md
 /docs/measurements/chunking/vision_cache.jsonl
