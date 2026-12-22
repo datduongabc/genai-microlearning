@@ -48,3 +48,25 @@ Sau khi một người chấm xong, tạo một báo cáo riêng cho người đ
 - Quy ước cần cảnh báo khi ít nhất một tiêu chí là Không. Chỉ hai câu Có mới là không cần cảnh báo. Các trường hợp còn lại được đếm trong `indeterminate` và loại khỏi mẫu số.
 - `weighted_matrix` có hàng là nhãn giảng viên, cột là cảnh báo AI, thứ tự không rồi có. Mỗi mục có trọng số bằng số mục trong tầng chia số mục đã lấy ở tầng đó. `fpr` tính trên mục giảng viên xác nhận, `fnr` tính trên mục giảng viên yêu cầu cảnh báo. Mẫu số bằng 0 cho kết quả `null`.
 - Đây là ước lượng theo mẫu phân tầng với số lượng nhỏ, có thể lệch nếu nhiều mục chưa xác định. Chưa có nhãn thật. Chỉ đóng TD-02 sau khi thu nhãn độc lập và rà soát các bất đồng.
+
+## TD-03 · So sánh ba nhóm với giảng viên (22/12/2026)
+
+**Trạng thái** Chờ người. Phần mềm đã xong: phiếu soạn và phiếu duyệt có đồng hồ, nạp ba nhóm vào nghiên cứu, chấm mù, chương trình phân tích. Chưa có bài giảng viên tự soạn, chưa có điểm chấm nào, nên chưa được kết luận bài AI ngang hay hơn bài giảng viên.
+
+Việc còn lại, theo thứ tự. Bước sau cần kết quả của bước trước.
+
+1. Giảng viên hướng dẫn chốt số chủ đề, số người chấm, mức chênh lệch chấp nhận được, mức tiết kiệm thời gian cần đạt và danh sách môn. Các con số này phải chốt trước khi có điểm đầu tiên.
+2. Một người ngoài nhóm nghiên cứu làm thử từ đầu đến cuối. Sửa hướng dẫn nếu người đó vướng. Không gộp kết quả làm thử vào số liệu chính.
+3. Sinh bài của hệ thống và bài AI không có tài liệu cho các chủ đề đã chốt. Bước này tốn tiền, cần đồng ý chi trước.
+4. Người tự soạn và người duyệt làm phiếu, nạp đủ ba bài của mỗi chủ đề, rồi mới mở chấm.
+5. Chạy `analyze_three_arms.py` với đúng các số đã chốt ở bước 1.
+
+Cách làm ở [docs/studies.md](../../../studies.md#so-sánh-với-bài-giảng-viên-tự-soạn). Không đưa tên, điểm hay tệp trả lời của từng giảng viên vào Git.
+
+Đóng TD-03 khi đủ số chủ đề và số người chấm đã chốt, đã công bố điểm, độ đồng thuận và thời gian soạn, kể cả khi kết quả bất lợi. Nếu không tìm đủ người, ghi rõ số đã có và chỉ báo cáo như một lượt thử.
+
+## TD-04 · Chạy lại phép kiểm bằng chứng trên 20 module (22/12/2026)
+
+**Trạng thái** Chờ TD-02 và ngân sách. Lượt chạy lại ước tính khoảng 3,5 USD. Chạy trước khi có nhãn của giảng viên chỉ thêm một lượt AI chấm AI, không trả lời được phép kiểm báo sai và bỏ sót bao nhiêu.
+
+Đóng TD-04 khi đã chạy trên đúng tập có nhãn của TD-02 và công bố tỷ lệ báo sai, bỏ sót theo từng thành phần.
