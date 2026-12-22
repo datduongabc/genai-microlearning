@@ -164,6 +164,10 @@ router_settings:
     - claude-fast: [gemini-flash]
     - deepseek-flash: [gemini-flash]
 
+litellm_settings:
+  # alerts.py beside this file: a refused key or an empty account, which a fallback would otherwise hide.
+  callbacks: [alerts.refusals]
+
 general_settings:
   master_key: os.environ/LLM_GATEWAY_KEY
   # Voice and image models (backend/app/llm/media.py). LiteLLM 1.100.1 had no OpenRouter route

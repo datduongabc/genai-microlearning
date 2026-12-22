@@ -51,6 +51,11 @@ describe('CourseChat', () => {
     localStorage.clear()
   })
 
+  it('tells the reader, beside the question box, that the AI can be wrong', async () => {
+    render(<CourseChat courseId="course-1" />)
+    expect(await screen.findByLabelText('Câu hỏi của bạn')).toHaveAccessibleDescription(/do AI viết và có thể sai/)
+  })
+
   it('sends "helpful" at once, takes it back on a second press, and names the wrong citation with a reason', async () => {
     fetchMock.mockResolvedValueOnce(stream(event('done', saved('Heap là cây [S1].'))))
     render(<CourseChat courseId="course-1" />)

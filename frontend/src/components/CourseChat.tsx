@@ -182,8 +182,9 @@ export function CourseChat({ courseId }: { courseId: string }) {
     {/* oxlint-disable-next-line react/refs -- handleSubmit is react-hook-form's submit wrapper, not a ref read during render */}
     {canAsk && <form onSubmit={handleSubmit(send)} noValidate className="chat-form">
       <label htmlFor="course-chat-message" className="chat-label">Câu hỏi của bạn</label>
+      <p id="course-chat-ai-note" className="muted small">Câu trả lời do AI viết và có thể sai. Hãy mở nguồn trích dẫn để kiểm tra lại.</p>
       <textarea id="course-chat-message" maxLength={4000} rows={3} disabled={sending || loading}
-        {...register('message')} className="ui-input w-full" />
+        aria-describedby="course-chat-ai-note" {...register('message')} className="ui-input w-full" />
       {errors.message && <p className="danger-text text-sm">{errors.message.message}</p>}
       <button type="submit" disabled={sending || loading || blank}
         className="ui-button primary w-fit">

@@ -23,7 +23,7 @@ RUN adduser --disabled-password --gecos "" --home /home/gateway --uid 10001 gate
 WORKDIR /app
 # In the image for ECS, which has no bind mount. Compose still mounts the file over it, so an
 # edit there needs no rebuild.
-COPY config.yaml /app/config.yaml
+COPY config.yaml alerts.py /app/
 USER gateway
 
 EXPOSE 4000

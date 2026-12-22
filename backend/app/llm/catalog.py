@@ -9,6 +9,7 @@ các alias nhúng khỏi danh sách không cần khai thêm gì. Nhãn hiển th
 khóa `model_info` trong cấu hình gateway.
 """
 
+import logging
 import re
 import threading
 import time
@@ -19,6 +20,8 @@ import openai
 from litellm.exceptions import AuthenticationError, RateLimitError
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 # Hỏi lại gateway sau mỗi khoảng này. Có thời hạn thay vì nhớ mãi: sửa cấu hình gateway
 # rồi tạo lại nó thì backend phải thấy model mới mà không cần khởi động lại backend.
@@ -200,6 +203,13 @@ _BALANCE_ERROR = re.compile(
 def out_of_credit(text: str) -> bool:
     """Whether a provider's error says the account has no credit left (OpenRouter's 402 among them)."""
     return bool(_BALANCE_ERROR.search(text))
+
+
+def note_refusal(alias: str, status: int | None, text: str) -> None:
+    """Logs the refusals that last until someone acts, a wrong key or an empty account, for an alarm
+    (infra/terraform/monitoring.tf). A 403 is left out: OpenRouter also gives it for one flagged input."""
+    if status in (401, 402) or out_of_credit(text):
+        logger.error("llm_needs_attention alias=%s status=%s", alias, status)
 
 
 def _reason(error: openai.APIError) -> str:

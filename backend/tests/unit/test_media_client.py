@@ -260,3 +260,13 @@ def test_a_long_retry_after_is_capped():
 def test_waiting_sleeps_for_the_delay(media_waits):
     media.wait_before_retry(media.MediaError("busy", retry_after=3), attempt=1)
     assert media_waits == [3]
+
+
+@pytest.mark.parametrize(("status", "message", "logged"), [(402, "Insufficient credits", 1), (404, "No allowed providers", 0)])
+def test_an_empty_account_is_logged_for_the_alarm(caplog, status, message, logged):
+    client = _client(lambda _: httpx.Response(status, json={"error": {"message": message}}))
+
+    with pytest.raises(ValueError, match=message):
+        media.synthesize_speech("voice-heygen", "hi", client=client)
+
+    assert sum(r.getMessage().startswith("llm_needs_attention") for r in caplog.records) == logged

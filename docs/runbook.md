@@ -1,0 +1,114 @@
+# Xử lý sự cố trên AWS
+
+Chạy mọi lệnh từ thư mục gốc của một bản checkout sạch. Thêm `ENVIRONMENT=staging` trước lệnh nếu không phải bản demo.
+Trạng thái thử của từng mục nằm ở [cuối trang](#đã-thử-đến-đâu).
+
+```bash
+TF=infra/scripts/tf.sh
+CLUSTER=$($TF output -raw cluster); DB=$($TF output -raw db_instance)
+PREFIX=$($TF output -raw ssm_prefix); URL=$($TF output -raw url)
+aws logs tail "/ecs/$CLUSTER/api" --since 30m --filter-pattern '{ $.level = "ERROR" }'   # hoặc worker, renderer
+aws logs tail "/ecs/$CLUSTER/gateway" --since 30m
+```
+
+## Nhận được email cảnh báo
+
+| Cảnh báo (phần cuối của tên) | Nghĩa là | Làm gì |
+| --- | --- | --- |
+| `llm-key-or-credit` | OpenRouter từ chối khóa (401) hoặc không đủ tiền (402). Chat và sinh bài hỏng, hoặc đang chạy bằng đường dự phòng | [Hết tiền hoặc sai khóa AI](#hết-tiền-hoặc-sai-khóa-ai) |
+| `jev-key-or-credit`, `jev-fallbacks` | Bước xếp lại đoạn nguồn không chạy. Chat vẫn trả lời nhưng chọn đoạn kém hơn | Nạp tiền hoặc thay khóa `typesafe-api-key` |
+| `chat-failing` | Hơn 3 câu trả lời hỏng trong 5 phút | Xem log `api`. Nếu có cả `llm-key-or-credit` thì xử lý mục đó trước. Nếu bắt đầu ngay sau deploy thì [quay về bản cũ](#quay-về-bản-cũ) |
+| `job-failed` | Một tác vụ nền đã hết lượt thử vì lỗi hệ thống | [Tác vụ nền hỏng hoặc kẹt](#tác-vụ-nền-hỏng-hoặc-kẹt) |
+| `job-waiting` | Có tác vụ chờ hơn 15 phút | Kiểm worker có đang chạy và có tự tăng số lượng không |
+| `fact-check-failing` | Flashcard và video tới giảng viên mà chưa được đối chiếu nguồn | Xem log `worker`, thường cùng nguyên nhân với `llm-key-or-credit` |
+| `api-5xx`, `api-unhealthy` | API trả lỗi hoặc không nối được database | Kiểm `curl $URL/api/ready` và trạng thái RDS |
+| `db-cpu`, `db-storage`, `db-connections` | Database sắp quá tải | Xem câu lệnh chậm trong log RDS. Tăng `db_instance_class` trong tệp biến của môi trường |
+
+## Kiểm AI có thật sự trả lời không
+
+```bash
+SMOKE_EMAIL=... SMOKE_PASSWORD=... python3 infra/scripts/smoke_ai.py "$URL"
+```
+
+Lệnh tải một tài liệu nhỏ, hỏi một câu, đòi câu trả lời có trích dẫn rồi xóa môn thử. Khi hỏng, nó nói hỏng ở bước nào.
+
+## Hết tiền hoặc sai khóa AI
+
+1. Xem số dư ở trang Credits của OpenRouter. Số dư nhỏ nhưng còn dương vẫn có thể bị từ chối, vì OpenRouter giữ chỗ trước cho câu trả lời dài nhất được phép (`LLM_MAX_OUTPUT_TOKENS`).
+2. Nạp tiền là đủ, không cần khởi động lại gì.
+3. Nếu khóa sai hoặc bị lộ, tạo khóa mới, thay theo mục dưới, chạy lệnh kiểm AI, rồi mới thu hồi khóa cũ.
+
+## Đổi khóa
+
+Khóa của nhà cung cấp (`openrouter-api-key`, `gemini-api-key`, `typesafe-api-key`, `moodle-token`):
+
+```bash
+read -rs NEW_KEY
+aws ssm put-parameter --overwrite --type SecureString --name "$PREFIX/openrouter-api-key" --value "$NEW_KEY"
+aws ecs update-service --cluster "$CLUSTER" --service gateway --force-new-deployment
+aws ecs wait services-stable --cluster "$CLUSTER" --services gateway
+```
+
+`openrouter-api-key` và `gemini-api-key` cần khởi động lại `gateway`. `typesafe-api-key` cần `api` và `worker`. `moodle-token` cần `api`.
+
+`secret-key` do Terraform sinh. Đổi nó làm mọi người phải đăng nhập lại:
+
+```bash
+$TF apply -replace=random_password.secret_key
+aws ecs update-service --cluster "$CLUSTER" --service api --force-new-deployment
+```
+
+**Không dùng `-replace` cho `random_password.db_runtime` và `random_password.db_worker`.** Mật khẩu của hai vai trò này chỉ được đặt vào database ở migration đầu tiên. Terraform sẽ đổi địa chỉ kết nối mà không đổi mật khẩu trong database, và cả hệ thống mất kết nối. Muốn đổi thì phải chạy `ALTER ROLE` bằng tài khoản chủ database cùng lúc. Chưa có lệnh sẵn cho việc này. Script `rotate_secrets.py` chỉ dùng cho bản chạy trên máy.
+
+## Quay về bản cũ
+
+Khi bản mới không khởi động được, ECS tự quay về và `deploy.sh` báo lỗi. Vẫn nên chạy lệnh dưới với commit cũ, vì Terraform đang ghi nhớ bản hỏng và lần `apply` sau sẽ đưa nó lên lại. Khi bản mới chạy được nhưng sai, quay về bằng tay:
+
+```bash
+ROLLBACK_TO=<commit> infra/scripts/deploy.sh
+```
+
+- Lệnh dùng lại image của commit đó, dựng lại giao diện từ commit đó, kiểm AI ở cuối. Đọc Terraform plan trước khi gõ `yes`.
+- Lệnh không đổi database. Vì vậy chỉ quay về an toàn khi các migration ở giữa chỉ thêm, không bỏ hay đổi tên cột. Xem bằng `git diff <commit> HEAD --stat -- backend/alembic/versions`.
+- Hạ tầng (Terraform) vẫn theo bản checkout hiện tại.
+- ECR giữ 10 image gần nhất của mỗi kho. Image đã hết hạn thì lệnh dừng trước khi đổi gì.
+
+## Tác vụ nền hỏng hoặc kẹt
+
+- Worker chết giữa chừng: sau khoảng 5 phút hệ thống tự đưa tác vụ về hàng đợi. Không cần làm gì.
+- Đã hết lượt thử vì lỗi hệ thống: sửa nguyên nhân trước, rồi vào trang quản trị, chọn các tác vụ và bấm "Thử lại". Hình và video phải thử lại trong trình sửa video.
+- Lỗi do tệp của giảng viên không được tính là sự cố và không gửi cảnh báo.
+
+## Khôi phục dữ liệu
+
+Dùng khi dữ liệu bị xóa hoặc hỏng. Bước này thay cả database, nên mọi thay đổi sau mốc khôi phục sẽ mất.
+
+1. Dừng ghi: `infra/scripts/stack-power.sh down` dừng các dịch vụ và cả RDS. Bật lại riêng RDS: `aws rds start-db-instance --db-instance-identifier "$DB"`.
+2. Ghi lại nhóm mạng, nhóm bảo mật và nhóm tham số của database hiện tại: `aws rds describe-db-instances --db-instance-identifier "$DB"`.
+3. Tạo database mới ở mốc trước sự cố, dùng đúng các nhóm vừa ghi:
+
+   ```bash
+   aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier "$DB" \
+     --target-db-instance-identifier "$DB-restored" --restore-time 2026-01-31T08:00:00Z \
+     --db-subnet-group-name ... --vpc-security-group-ids ... --db-parameter-group-name ... --no-publicly-accessible
+   aws rds wait db-instance-available --db-instance-identifier "$DB-restored"
+   ```
+
+4. Kiểm dữ liệu trong bản mới trước khi đổi.
+5. Đổi tên để địa chỉ kết nối giữ nguyên: bản hiện tại thành `$DB-old`, bản mới thành `$DB`, bằng `aws rds modify-db-instance --new-db-instance-identifier ... --apply-immediately`.
+6. Cho Terraform biết database mới: `$TF state rm aws_db_instance.main`, rồi `$TF import aws_db_instance.main "$DB"`. Chạy `$TF plan` và chỉ tiếp tục khi plan không thay thế database.
+7. `infra/scripts/stack-power.sh up`, rồi chạy lệnh kiểm AI. Chỉ xóa `$DB-old` sau khi đã yên tâm.
+
+Tệp bị xóa ở production lấy lại được trong 30 ngày từ các phiên bản cũ của bucket. Demo và staging không giữ phiên bản cũ.
+
+## Đã thử đến đâu
+
+| Mục | Đã thử |
+| --- | --- |
+| Kiểm AI | Chạy thật ngày 22/12/2026 trên máy, với OpenRouter thật. Chưa chạy trên AWS |
+| Quay về bản cũ | Chỉ thử bằng AWS giả trong `deploy.test.sh` |
+| Cảnh báo | Dòng log `llm_needs_attention` đã thấy khi OpenRouter từ chối thật. Email chưa thử |
+| Khôi phục dữ liệu | Đã đo thời gian khôi phục một lần (16-18 phút). Các bước đổi tên và cập nhật Terraform chưa thử |
+| Đổi khóa | Chưa thử trên AWS |
+
+Lần dựng staging tới, làm thử từng mục rồi sửa bảng này.

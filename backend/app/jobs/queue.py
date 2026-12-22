@@ -361,7 +361,9 @@ def handle_job_error(job_id: uuid.UUID, err: Exception, *, worker_id: str | None
             db.commit()
             return
 
-        logger.error(f"[job_queue] job {job_id} step={job.step} FAILED ({new_attempts}/{job.max_attempts}): {message}")
+        logger.error(f"[job_queue] job {job_id} step={job.step} FAILED ({new_attempts}/{job.max_attempts}): {message}",
+                     # Counted for an alarm (infra/terraform/monitoring.tf); a terminal error is the input's fault.
+                     extra={"system_failure": not terminal})
         job.status = JobStatus.failed
         job.attempts = new_attempts
         job.last_error = message
@@ -397,6 +399,8 @@ def sweep_stuck_jobs() -> None:
                 job.attempts = new_attempts
                 job.last_error = "Job timeout (ket o trang thai running -- worker co the da restart giua chung)"
                 job.system_failure = True
+                logger.error(f"[job_queue] sweeper: job {job.id} step={job.step} FAILED: stuck on its last attempt",
+                             extra={"system_failure": True})
                 job.locked_at = None
                 job.locked_by = None
                 mark_target_failed(db, job)

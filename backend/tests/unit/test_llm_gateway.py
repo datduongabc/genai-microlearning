@@ -463,3 +463,48 @@ def test_malformed_transcription_is_not_silence(monkeypatch, tmp_path, reply):
 
     with pytest.raises(ValueError, match="transcription"):
         llm.transcribe_audio(str(path))
+
+
+@pytest.mark.parametrize("call", ["complete", "stream"])
+def test_an_empty_account_is_logged_for_the_alarm_whichever_way_the_model_is_called(monkeypatch, captured, caplog, call):
+    def refuse(**_):
+        raise litellm.APIError(402, "Insufficient credits. Add more using https://openrouter.ai", "openai", "m")
+
+    async def refuse_stream(**kwargs):
+        refuse(**kwargs)
+
+    monkeypatch.setattr(litellm, "completion", refuse)
+    monkeypatch.setattr(litellm, "acompletion", refuse_stream)
+
+    async def read():
+        return [text async for text in llm.stream_text("hello")]
+
+    with pytest.raises(litellm.APIError):
+        llm.complete("hello") if call == "complete" else asyncio.run(read())
+
+    assert [r.getMessage() for r in caplog.records if r.levelname == "ERROR"] == [
+        "llm_needs_attention alias=configured-alias status=402"]
+
+
+def test_every_call_asks_for_a_bounded_reply_unless_it_sets_its_own(monkeypatch, captured):
+    llm.complete("hello")
+    assert captured["max_tokens"] == settings.llm_max_output_tokens
+    llm.complete("hello", max_tokens=7)
+    assert captured["max_tokens"] == 7
+
+    streamed: dict = {}
+
+    async def fake_acompletion(**kwargs):
+        streamed.update(kwargs)
+
+        async def chunks():
+            yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="hi"))])
+        return chunks()
+
+    monkeypatch.setattr(litellm, "acompletion", fake_acompletion)
+
+    async def read():
+        return [text async for text in llm.stream_text("hello")]
+
+    asyncio.run(read())
+    assert streamed["max_tokens"] == settings.llm_max_output_tokens

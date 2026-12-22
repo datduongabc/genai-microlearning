@@ -60,14 +60,21 @@ aws ecs update-service --cluster "$(terraform output -raw cluster)" --service ga
 for s in api worker renderer; do aws ecs update-service --cluster "$(terraform output -raw cluster)" --service $s --force-new-deployment; done
 
 # 4. Migration, frontend, smoke test.
-SKIP_BUILD=1 ../scripts/deploy.sh
+SKIP_AI_CHECK=1 SKIP_BUILD=1 ../scripts/deploy.sh   # chưa có tài khoản nào để kiểm AI
 ```
+
+Sau đó tạo một tài khoản giảng viên riêng cho việc kiểm trong trang quản trị, và chạy `infra/scripts/smoke_ai.py` với tài khoản đó.
 
 ## Mỗi lần deploy
 
 ```bash
+export SMOKE_EMAIL=... SMOKE_PASSWORD=...   # tài khoản giảng viên dành riêng cho việc kiểm
 infra/scripts/deploy.sh
 ```
+
+Bước cuối dùng tài khoản đó để tải một tài liệu nhỏ, hỏi chat một câu và đòi câu trả lời có trích dẫn, rồi xóa môn thử.
+Mỗi lần tốn chưa tới một cent tiền AI. `SKIP_AI_CHECK=1` bỏ qua bước này.
+Khi có sự cố hoặc cần quay về bản cũ: [docs/runbook.md](../docs/runbook.md).
 
 Chỉ commit đã nằm trên `origin/main` (đã qua review và CI) mới được deploy; commit khác thì script dừng trước khi build.
 Ở bước rolling update, Terraform in plan và chờ gõ `yes`: đọc plan trước, nhất là khi có tài nguyên bị thay thế (RDS thay thế là một database mới, rỗng).
@@ -105,7 +112,7 @@ aws ssm put-parameter --overwrite --type SecureString --name "$PREFIX/openrouter
 for s in gateway api worker renderer; do
   aws ecs update-service --cluster "$(infra/scripts/tf.sh output -raw cluster)" --service $s --force-new-deployment
 done   # api, worker và renderer phải khởi động lại sau gateway, như ở demo
-SKIP_BUILD=1 infra/scripts/deploy.sh
+SKIP_AI_CHECK=1 SKIP_BUILD=1 infra/scripts/deploy.sh
 ```
 
 Mỗi lần phát hành:

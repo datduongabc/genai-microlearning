@@ -138,6 +138,7 @@ services:
       - 127.0.0.1:4000:4000
     volumes:
       - ./devops/gateway/config.yaml:/app/config.yaml:ro
+      - ./devops/gateway/alerts.py:/app/alerts.py:ro
     healthcheck:
       test:
         - CMD

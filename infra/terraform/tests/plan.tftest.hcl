@@ -55,6 +55,14 @@ run "demo" {
     error_message = "A failing fact-check judge must raise an alarm: drafts would go out unchecked."
   }
   assert {
+    condition = alltrue([for name in ["llm-key-or-credit", "chat-failing", "job-failed"] :
+      contains(keys(aws_cloudwatch_metric_alarm.alarm), name) && contains(
+        [for f in aws_cloudwatch_log_metric_filter.failure : f.metric_transformation[0].name],
+      aws_cloudwatch_metric_alarm.alarm[name].metric_name)
+    && aws_cloudwatch_metric_alarm.alarm[name].namespace == "Microlearning/demo/Failures"])
+    error_message = "A refused key, a failed chat stream and a failed job must each raise an alarm fed by a log filter."
+  }
+  assert {
     condition     = length(jsondecode(aws_cloudwatch_dashboard.quality.dashboard_body).widgets) == 3
     error_message = "The AI quality dashboard has its three rates."
   }
