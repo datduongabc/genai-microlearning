@@ -73,8 +73,8 @@ REGISTRATION_CLOSED = "Đăng ký tài khoản đã đóng. Hãy nhờ quản tr
 
 @router.get("/options")
 def auth_options():
-    """What the sign-in pages offer, read before anyone signs in."""
-    return {"self_registration": settings.self_registration}
+    """What the sign-in and privacy pages show, read before anyone signs in."""
+    return {"self_registration": settings.self_registration, "chat_retention_days": settings.chat_retention_days}
 
 
 @router.post("/register", response_model=UserResponse, status_code=201)

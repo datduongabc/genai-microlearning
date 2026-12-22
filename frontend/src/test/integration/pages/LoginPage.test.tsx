@@ -11,7 +11,7 @@ const mockLogin = vi.fn()
 
 beforeEach(() => {
   mockLogin.mockReset()
-  vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: true })
+  vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: true, chat_retention_days: 0 })
   vi.spyOn(AuthHookModule, 'useAuth').mockReturnValue({
     token: null,
     refreshToken: null,
@@ -131,7 +131,7 @@ describe('LoginPage', () => {
   it('offers open registration and configured admin support mailto link', async () => {
     vi.stubEnv('VITE_SUPPORT_EMAIL', 'support@uni.edu.vn')
     try {
-      vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: true })
+      vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: true, chat_retention_days: 0 })
       renderLoginPage()
       expect(await screen.findByRole('link', { name: 'Đăng ký' })).toHaveAttribute('href', '/register')
       expect(screen.getByRole('link', { name: 'Quên mật khẩu?' })).toHaveAttribute('href', 'mailto:support@uni.edu.vn')
@@ -144,7 +144,7 @@ describe('LoginPage', () => {
   it('keeps admin contact guidance readable without a broken mailto link when VITE_SUPPORT_EMAIL is unset', async () => {
     vi.stubEnv('VITE_SUPPORT_EMAIL', '')
     try {
-      vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: false })
+      vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: false, chat_retention_days: 0 })
       renderLoginPage()
       await waitFor(() => expect(api.getAuthOptions).toHaveBeenCalled())
       expect(screen.queryByRole('link', { name: 'Quên mật khẩu?' })).not.toBeInTheDocument()
@@ -156,7 +156,7 @@ describe('LoginPage', () => {
   })
 
   it('drops the sign-up link when registration is closed', async () => {
-    vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: false })
+    vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: false, chat_retention_days: 0 })
     renderLoginPage()
 
     await waitFor(() => expect(api.getAuthOptions).toHaveBeenCalled())

@@ -51,8 +51,8 @@ model_list:
   # 0.932 with Jev), and spares a 4 vCPU task that ran all day and peaked at 99% CPU while
   # ingesting, see docs/measurements/2026-11-22-gemini-embedding.md. It cuts its 3072 numbers to
   # the 768 of chunks.embedding through the backend's `dimensions`. Vectors of two models cannot
-  # be compared, so changing this alias means clearing chunks.embedding (a migration, like 0053)
-  # and running scripts/reembed_chunks.py.
+  # be compared, so whoever changes this alias also changes embedding_space in backend/app/config.py
+  # (a test checks): searches then leave the old vectors out and the workers embed the passages again.
   - model_name: embed-default
     litellm_params:
       model: openrouter/google/gemini-embedding-001

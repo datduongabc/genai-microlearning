@@ -538,3 +538,14 @@ def test_experiment_mode_never_reaches_the_direct_route(gateway, monkeypatch):
                                        num_retries=0, disable_fallbacks=True))
     assert attempts == ["openrouter/google/gemini-3.8-flash"]
     router.reset()
+
+
+def test_the_stored_name_of_the_embedding_model_is_the_model_the_gateway_calls(gateway):
+    """Vectors carry this name, and one of another model is not searched. Changing the gateway's model without it
+    would compare the vectors of two models, which ranks passages at random and raises no error. The direct route is
+    a fallback for the same alias, so it must be the same model too."""
+    alias = Settings.model_fields["embedding_model"].default
+    space = Settings.model_fields["embedding_space"].default
+    models = [_deployment(gateway, name)["litellm_params"]["model"] for name in (alias, f"{alias}-direct")]
+
+    assert [m.rsplit("/", 1)[1] for m in models] == [space, space]

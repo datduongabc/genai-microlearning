@@ -1,12 +1,14 @@
-"""Embeds again the chunks that have no vector: after the embedding model or the size of the
-vectors changed (a migration clears the old ones, as 0005 did), or after a job stopped half way.
-It works in batches and commits each one, and leaves a chunk that has a vector alone, so it can be
+"""Embeds the chunks whose vector is missing or was made by another model: after settings.embedding_space
+changed, after a migration cleared the vectors (as 0005 did), or after a job stopped half way.
+It works in batches and commits each one, and leaves a chunk with a current vector alone, so it can be
 stopped and started again. The job workers run it on their own (app/jobs/queue.py, _reembed_loop), so
 after such a migration nothing needs to be run by hand."""
 
 from litellm.exceptions import RateLimitError
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.ingestion.embeddings import BATCH_SIZE, embed_texts
 from app.models import Chunk
 
@@ -19,7 +21,10 @@ def reembed_missing(db: Session, batch_size: int = BATCH_SIZE, wait: bool = True
     while True:
         rows = (
             db.query(Chunk)
-            .filter(Chunk.embedding.is_(None))
+            # "<" and ">" rather than "!=", which no index serves: every worker asks this every few minutes.
+            .filter(or_(Chunk.embedding.is_(None), Chunk.embedding_model.is_(None),
+                        Chunk.embedding_model < settings.embedding_space,
+                        Chunk.embedding_model > settings.embedding_space))
             .order_by(Chunk.document_id, Chunk.chunk_index)
             .limit(batch_size)
             # Several workers run this at once (app/jobs/queue.py): each takes its own batch.

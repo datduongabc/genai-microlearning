@@ -3,6 +3,7 @@ import logging
 import sys
 from datetime import UTC, datetime
 
+from app import log_context
 from app.config import settings
 
 # The attributes every LogRecord has. Anything else on a record came from `extra=` and is a field.
@@ -22,6 +23,7 @@ class JsonFormatter(logging.Formatter):
             "level": record.levelname,
             "logger": record.name,
             "message": record.getMessage(),
+            **log_context.fields(),
         }
         for key, value in vars(record).items():
             if key not in _RECORD_ATTRIBUTES and not key.startswith("_"):
@@ -32,12 +34,17 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry, ensure_ascii=False, default=str)
 
 
+class TextFormatter(logging.Formatter):
+    def formatMessage(self, record: logging.LogRecord) -> str:
+        return " ".join([super().formatMessage(record), *(f"{k}={v}" for k, v in log_context.fields().items())])
+
+
 def _handler() -> logging.Handler:
     handler = logging.StreamHandler(sys.stderr)
     if settings.log_format == "json":
         handler.setFormatter(JsonFormatter())
     else:
-        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+        handler.setFormatter(TextFormatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     return handler
 
 
@@ -57,3 +64,5 @@ def configure_app_logging() -> None:
             uvicorn_logger = logging.getLogger(name)
             uvicorn_logger.handlers = [_handler()]
             uvicorn_logger.propagate = False
+        # RequestLogMiddleware writes a line with the same facts, the seconds and the request id.
+        logging.getLogger("uvicorn.access").disabled = True

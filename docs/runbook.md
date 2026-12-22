@@ -18,11 +18,25 @@ aws logs tail "/ecs/$CLUSTER/gateway" --since 30m
 | `llm-key-or-credit` | OpenRouter từ chối khóa (401) hoặc không đủ tiền (402). Chat và sinh bài hỏng, hoặc đang chạy bằng đường dự phòng | [Hết tiền hoặc sai khóa AI](#hết-tiền-hoặc-sai-khóa-ai) |
 | `jev-key-or-credit`, `jev-fallbacks` | Bước xếp lại đoạn nguồn không chạy. Chat vẫn trả lời nhưng chọn đoạn kém hơn | Nạp tiền hoặc thay khóa `typesafe-api-key` |
 | `chat-failing` | Hơn 3 câu trả lời hỏng trong 5 phút | Xem log `api`. Nếu có cả `llm-key-or-credit` thì xử lý mục đó trước. Nếu bắt đầu ngay sau deploy thì [quay về bản cũ](#quay-về-bản-cũ) |
+| `chat-slow` | 5% câu chat chậm nhất phải chờ hơn 7 giây mới có chữ đầu tiên, kéo dài 15 phút | Tìm `chat_trace` trong log `api`: `condense_seconds` và `rerank_seconds` cho biết bước nào chậm. Còn lại thường là nhà cung cấp AI |
+| `read-slow` | 5% lượt đọc trang chậm nhất quá 0,5 giây, kéo dài 15 phút | Trong log `api`, lọc `message = "request"` và sắp theo `seconds` để thấy đường dẫn nào chậm, rồi kiểm `db-cpu` |
 | `job-failed` | Một tác vụ nền đã hết lượt thử vì lỗi hệ thống | [Tác vụ nền hỏng hoặc kẹt](#tác-vụ-nền-hỏng-hoặc-kẹt) |
 | `job-waiting` | Có tác vụ chờ hơn 15 phút | Kiểm worker có đang chạy và có tự tăng số lượng không |
 | `fact-check-failing` | Flashcard và video tới giảng viên mà chưa được đối chiếu nguồn | Xem log `worker`, thường cùng nguyên nhân với `llm-key-or-credit` |
 | `api-5xx`, `api-unhealthy` | API trả lỗi hoặc không nối được database | Kiểm `curl $URL/api/ready` và trạng thái RDS |
 | `db-cpu`, `db-storage`, `db-connections` | Database sắp quá tải | Xem câu lệnh chậm trong log RDS. Tăng `db_instance_class` trong tệp biến của môi trường |
+
+## Lần theo một yêu cầu bị lỗi
+
+Mỗi câu trả lời của api có header `X-Request-ID` (xem trong tab Network của trình duyệt). Trong CloudWatch Logs Insights, chọn log của api, worker, renderer và gateway, rồi chạy:
+
+```
+fields @timestamp, @log, @message
+| filter @message like "<mã>"
+| sort @timestamp
+```
+
+Nếu chỉ biết mã tác vụ nền thì tìm theo mã đó: mỗi dòng log của tác vụ có cả `job_id` và `request_id` của yêu cầu đã tạo ra nó.
 
 ## Kiểm AI có thật sự trả lời không
 

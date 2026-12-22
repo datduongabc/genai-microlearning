@@ -23,7 +23,7 @@ import openai
 from litellm.constants import RETURN_RAW_MODEL_NAME_METADATA_KEY
 from pydantic import BaseModel, ValidationError
 
-from app import timing
+from app import log_context, timing
 from app.config import settings
 from app.llm.catalog import note_refusal
 
@@ -297,7 +297,7 @@ def _completion(*, timeout: float = GATEWAY_TIMEOUT_SECONDS, deadline: float | N
     extra_body = dict(kwargs.pop("extra_body", None) or {})
     # Keep the provider model in the HTTP response instead of the proxy's routing alias.
     extra_body["metadata"] = {
-        **extra_body.get("metadata", {}), RETURN_RAW_MODEL_NAME_METADATA_KEY: True,
+        **log_context.fields(), **extra_body.get("metadata", {}), RETURN_RAW_MODEL_NAME_METADATA_KEY: True,
     }
     if pinned():
         extra_body["disable_fallbacks"] = True
@@ -327,6 +327,8 @@ async def stream_text(prompt: str, system_instruction: str | None = None, *, ali
     `usage`, when given, receives the served model, the token counts and the seconds to the first piece."""
     alias = alias or active_model()
     extra_body = {"disable_fallbacks": True} if pinned() else {}
+    if ids := log_context.fields():
+        extra_body["metadata"] = ids
     messages = [{"role": "system", "content": system_instruction}] if system_instruction else []
     messages.append({"role": "user", "content": prompt})
     start = time.perf_counter()

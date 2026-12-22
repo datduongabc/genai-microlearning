@@ -1,9 +1,9 @@
-"""Periodic cleanup of terminal jobs, expired tokens, and abandoned uploads."""
+"""Periodic cleanup of terminal jobs, expired tokens, abandoned uploads and old chat messages."""
 
 import logging
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import and_, delete, exists, or_, update
+from sqlalchemy import and_, delete, exists, func, or_, select, update
 from sqlalchemy.orm import aliased
 
 from app.config import settings
@@ -28,6 +28,15 @@ logger = logging.getLogger(__name__)
 # deleted row is "not found"), so it is only kept briefly to help diagnose a
 # rotation problem.
 REVOKED_REFRESH_TOKEN_GRACE = timedelta(days=1)
+
+
+def _purge_old_chats(db) -> int:
+    """Messages past the retention the school set, then the conversations left with none."""
+    if not settings.chat_retention_days:
+        return 0
+    # A database function, because the worker has no right on the chat tables (migration 0072).
+    return db.scalar(select(func.app_purge_old_chats(settings.chat_retention_days)))
+
 
 def _past_retention(job, status: JobStatus, now: datetime) -> tuple:
     days = settings.done_job_retention_days if status == JobStatus.done else settings.failed_job_retention_days
@@ -88,16 +97,18 @@ def purge_old_records() -> dict[str, int]:
         for file in abandoned_files:
             schedule_upload_deletion(db, "study_files", study_file_key(file.id, file.filename), None,
                                      awaiting=True, created_at=file.created_at)
+        chat_messages = _purge_old_chats(db)
         db.commit()
     finally:
         db.close()
     drain_file_deletions()
 
     removed = {"jobs": finished_jobs + failed_jobs, "refresh_tokens": tokens, "lti": lti,
-               "abandoned_uploads": len(abandoned) + len(abandoned_files)}
+               "abandoned_uploads": len(abandoned) + len(abandoned_files), "chat_messages": chat_messages}
     if any(removed.values()):
         logger.info(
             f"[maintenance] removed {removed['jobs']} old job(s), {removed['refresh_tokens']} dead refresh token(s), "
-            f"{removed['abandoned_uploads']} abandoned upload(s)"
+            f"{removed['abandoned_uploads']} abandoned upload(s), "
+            f"{removed['chat_messages']} old chat message(s)"
         )
     return removed

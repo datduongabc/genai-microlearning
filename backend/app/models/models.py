@@ -16,9 +16,11 @@ from sqlalchemy import (
     false,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from sqlalchemy.sql import func, text
 
+from app import log_context
+from app.config import settings
 from app.db import Base
 
 # Size of the vectors the embedding model is asked for (app/ingestion/embeddings.py). A vector of
@@ -212,6 +214,8 @@ class Chunk(Base):
         Index("ix_chunks_document_id_chunk_index", "document_id", "chunk_index"),
         # Only chunks without a vector, for the workers' re-embedding pass (migration 0054).
         Index("ix_chunks_without_vector", "document_id", "chunk_index", postgresql_where=text("embedding IS NULL")),
+        # For the same pass, the chunks whose vector another model made.
+        Index("ix_chunks_embedding_model", "embedding_model"),
         # (document_id, course_id) rather than document_id alone: course_id is a
         # denormalised copy of the document's course, and this makes Postgres
         # reject a chunk whose course_id disagrees with its document's.
@@ -241,9 +245,17 @@ class Chunk(Base):
     embedding: Mapped[list[float] | None] = mapped_column(
         Vector(EMBEDDING_DIM), nullable=True
     )
+    # Which model made the vector: a search compares only vectors of the model in use (app/retrieval/search.py).
+    embedding_model: Mapped[str | None] = mapped_column(nullable=True)
     created_at: Mapped[datetime] = created_at_column()
 
     document: Mapped["Document"] = relationship(back_populates="chunks")
+
+    @validates("embedding")
+    def _name_the_model(self, _key, vector):
+        # Here rather than where vectors are written, so that no writer can store one without its model.
+        self.embedding_model = None if vector is None else settings.embedding_space
+        return vector
 
 
 class Module(Base):
@@ -385,7 +397,11 @@ class ChatSession(Base):
 
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
-    __table_args__ = (Index("ix_chat_messages_feedback", "feedback", postgresql_where=text("feedback IS NOT NULL")),)
+    __table_args__ = (
+        Index("ix_chat_messages_feedback", "feedback", postgresql_where=text("feedback IS NOT NULL")),
+        # For the clean-up of old messages (app/jobs/maintenance.py).
+        Index("ix_chat_messages_created_at", "created_at"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     session_id: Mapped[uuid.UUID] = mapped_column(
@@ -440,6 +456,8 @@ class Job(Base):
     module_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("modules.id", ondelete="CASCADE"), nullable=True, index=True
     )
+    # The request that queued it (app/log_context.py); None when a schedule did.
+    request_id: Mapped[str | None] = mapped_column(nullable=True, default=log_context.request_id.get)
     step: Mapped[str] = mapped_column()
     status: Mapped[JobStatus] = mapped_column(Enum(JobStatus), default=JobStatus.queued)
     # Trạng thái trung gian giữa các step (vd raw_text/chunk_units đã trích

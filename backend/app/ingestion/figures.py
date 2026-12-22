@@ -16,6 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 import pytesseract
 from PIL import Image
 
+from app.log_context import submit
+
 logger = logging.getLogger(__name__)
 
 # A render is width x height x 3 bytes: 25 MP is 75 MB, so a page with a huge MediaBox (legal,
@@ -116,7 +118,7 @@ def ocr_figures(blobs: list[bytes]) -> list[str]:
     if not blobs:
         return []
     with ThreadPoolExecutor(max_workers=_WORKERS) as pool:
-        return list(pool.map(one, blobs))
+        return [f.result() for f in [submit(pool, one, blob) for blob in blobs]]
 
 
 def new_text(figure_text: str, existing_text: str) -> bool:

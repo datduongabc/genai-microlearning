@@ -570,3 +570,18 @@ def test_the_video_lights_each_bullet_while_it_is_said(monkeypatch, store, slide
     # Each state drawn once, the scene's sound unchanged.
     assert len(slides.calls) == 3
     assert _probe(path)["duration"] == pytest.approx(video.duration_seconds, abs=0.05)
+
+
+def test_the_log_says_why_a_scene_has_no_voice(monkeypatch, caplog):
+    def busy(*_):
+        raise MediaError("provider busy (503): upstream overloaded")
+
+    monkeypatch.setattr(render, "synthesize_speech", busy)
+    monkeypatch.setattr(render, "wait_before_retry", lambda *_: None)
+
+    failure = render._speak(ALIAS, 3, "Xin chào.")
+
+    assert "không trả về âm thanh" in failure.reason
+    assert "upstream overloaded" not in failure.reason, "the lecturer is not shown the provider's words"
+    assert caplog.text.count("scene 3") == render.VOICE_ATTEMPTS
+    assert "provider busy (503): upstream overloaded" in caplog.text

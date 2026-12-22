@@ -12,6 +12,7 @@ from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import Session, load_only
 
 from app import timing
+from app.config import settings
 from app.ingestion.embeddings import embed_text
 from app.models import Chunk
 from app.retrieval.reranker import rerank_scored
@@ -67,7 +68,9 @@ def _vector_search(
 ) -> list[Chunk]:
     with timing.timed("vector_search"):
         return (
-            _scoped(db.query(Chunk).filter(Chunk.course_id == course_id, Chunk.embedding.isnot(None)), scope)
+            _scoped(db.query(Chunk).filter(Chunk.course_id == course_id, Chunk.embedding.isnot(None),
+                                           # Distances between two models' vectors mean nothing.
+                                           Chunk.embedding_model == settings.embedding_space), scope)
             .order_by(Chunk.embedding.cosine_distance(query_embedding))
             .limit(top_k)
             .all()

@@ -107,6 +107,11 @@ h1[tabindex="-1"]:focus-visible { outline:none; }
 .auth-area { min-height:100vh; display:grid; place-items:center; padding:48px 24px; }
 .auth-column { width:100%; max-width:400px; display:flex; flex-direction:column; gap:40px; }
 .auth-form { width:100%; max-width:400px; display:flex; flex-direction:column; gap:24px; }
+.privacy-page { max-width:680px; margin:0 auto; padding:48px 24px; display:flex; flex-direction:column; gap:32px; }
+.privacy-page h1 { font:600 28px/36px var(--font-sans); }
+.privacy-page h2 { font:600 18px/28px var(--font-sans); }
+.privacy-page section { display:flex; flex-direction:column; gap:12px; line-height:1.6; }
+.privacy-page ul { list-style:disc; padding-left:20px; display:flex; flex-direction:column; gap:8px; }
 .auth-form h1 { font:600 28px/36px var(--font-sans); }
 .auth-field { display:flex; flex-direction:column; gap:8px; font-size:14px; line-height:20px; }
 .auth-field > span:first-child { font-weight:500; }

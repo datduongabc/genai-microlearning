@@ -122,6 +122,10 @@ class Settings(BaseSettings):
     llm_rate_limit_retries: int = Field(default=6, ge=0)
     # The gateway alias that serves the embeddings (devops/gateway/config.yaml).
     embedding_model: str = "embed-default"
+    # The model behind that alias, stored with each vector. Changing it makes searches leave out the vectors of the
+    # old model and the workers embed those passages again (app/ingestion/reembed.py). A test keeps it equal to the
+    # gateway's configuration.
+    embedding_space: str = "gemini-embedding-001"
     # The gateway alias that re-reads, from the rendered page, PDF formulas whose text layer could
     # not be rebuilt (app/ingestion/formula_repair.py). It must accept images; empty turns it off,
     # and those pages then keep the rebuilt text with a warning. Claude Haiku: on 12 flagged pages it
@@ -221,6 +225,9 @@ class Settings(BaseSettings):
     # the monitoring page is how failures get noticed.
     done_job_retention_days: int = 7
     failed_job_retention_days: int = 30
+    # Days a chat message is kept; 0 keeps it until the course or the account is deleted. The school decides, so
+    # nothing is deleted until someone sets it. The privacy page shows the number in force.
+    chat_retention_days: int = Field(default=0, ge=0)
 
     # The address people open the application at, as the LMS sees it. The LTI redirect URI is
     # built from it and must match the one registered in the LMS exactly.

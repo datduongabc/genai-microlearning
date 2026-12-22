@@ -26,6 +26,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import log_context
 from app.config import settings
 from app.db import WorkerSessionLocal
 from app.jobs.failures import lecturer_message
@@ -257,7 +258,9 @@ def run_claimed_job(job: Job, worker_id: str) -> None:
     with _active_jobs_lock:
         _active_jobs += 1
     try:
-        _run_with_heartbeat(job, worker_id)
+        with log_context.working_on(job):
+            logger.info(f"[job_queue] executing job {job.id} type={job.job_type} step={job.step} attempt={job.attempts}")
+            _run_with_heartbeat(job, worker_id)
     finally:
         with _active_jobs_lock:
             _active_jobs -= 1
@@ -517,7 +520,6 @@ def _worker_loop(worker_id: str) -> None:
         try:
             job = claim_next_job(worker_id)
             if job is not None:
-                logger.info(f"[job_queue] executing job {job.id} type={job.job_type} step={job.step} attempt={job.attempts}")
                 run_claimed_job(job, worker_id)
         except Exception:
             logger.exception("[job_queue] worker loop error")
@@ -537,7 +539,7 @@ def _reembed_loop() -> None:
             with WorkerSessionLocal() as db:
                 done = reembed_missing(db, wait=False)
             if done:
-                logger.info(f"[job_queue] embedded {done} chunk(s) that had no vector")
+                logger.info(f"[job_queue] embedded {done} chunk(s) without a vector of {settings.embedding_space}")
         except Exception:
             logger.exception("[job_queue] re-embedding error")
 

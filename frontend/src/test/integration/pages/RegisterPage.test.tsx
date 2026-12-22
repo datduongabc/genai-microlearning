@@ -92,7 +92,7 @@ describe('RegisterPage', () => {
   })
 
   it('explains instead of showing a form when registration is closed', async () => {
-    vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: false })
+    vi.spyOn(api, 'getAuthOptions').mockResolvedValue({ self_registration: false, chat_retention_days: 0 })
     const register = vi.spyOn(api, 'register')
     renderRegisterPage()
 

@@ -15,6 +15,7 @@ import time
 import litellm
 from litellm.exceptions import RateLimitError
 
+from app import log_context
 from app.config import settings
 from app.llm.catalog import GatewayUnavailable, note_refusal
 from app.models.models import EMBEDDING_DIM
@@ -41,7 +42,7 @@ def _request(texts: list[str], rate_limit_retries: int = MAX_RATE_LIMIT_RETRIES,
                 api_base=settings.llm_gateway_url,
                 api_key=settings.llm_gateway_key,
                 input=texts,
-                extra_body={"dimensions": EMBEDDING_DIM},
+                extra_body={"dimensions": EMBEDDING_DIM} | ({"metadata": ids} if (ids := log_context.fields()) else {}),
                 timeout=timeout,
             )
         except Exception as error:

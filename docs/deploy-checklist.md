@@ -26,6 +26,10 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 - **D-04:** ô hỏi của chat nhắc rằng câu trả lời do AI viết và có thể sai.
 - **D-06:** repo đã bật quét khóa bí mật, chặn đẩy khóa lên, cảnh báo thư viện lỗi và bảo vệ nhánh `main` (phải qua CI, không đẩy thẳng).
 - **D-09:** mỗi câu trả lời của AI có giới hạn 32.000 token. Thiếu giới hạn này không chỉ tốn tiền: OpenRouter giữ chỗ 65.536 token cho mỗi lần gọi và từ chối khi số dư không đủ chừng đó, nên ngày 22/12 mọi câu chat trên bản chạy ở máy đều hỏng.
+- **D-08:** mỗi câu trả lời chat lưu `prompt_version`, tính từ chính các câu lệnh gửi AI. Bản đang dùng ghi trong [baseline.json](measurements/chat-release/baseline.json), nên `git log -S <mã> -- docs/measurements/chat-release/baseline.json` chỉ ra commit của bản đó.
+- **D-10:** mỗi yêu cầu có một mã, trả về ở header `X-Request-ID`. Mã này có trong log của api, của tác vụ nền mà yêu cầu tạo ra, và của gateway khi gọi AI hỏng.
+- **D-13:** mỗi vector lưu tên model đã tạo ra nó. Tìm kiếm bỏ qua vector của model khác, tác vụ nền tự tạo lại chúng. Test bắt buộc tên này khớp cấu hình gateway.
+- **D-14:** log ghi nguyên văn lỗi của nhà cung cấp khi tạo giọng đọc hoặc hình hỏng.
 
 Đã quét toàn bộ lịch sử của `main` (326 commit) bằng gitleaks 8.30.0 và không thấy khóa thật: 20.858 kết quả đều là mã băm trong dữ liệu đo, khóa giả trong test hoặc biến rỗng.
 
@@ -33,13 +37,10 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 
 | Mã | Việc thiếu | Xong khi | Nguồn |
 | --- | --- | --- | --- |
-| D-07 | Đổi câu lệnh gửi AI hoặc đổi model không bắt buộc chạy lại bộ câu hỏi chuẩn. Có đủ công cụ đo, nhưng chạy tay và không có ngưỡng | Có một lệnh chạy bộ nhỏ, so với kết quả gốc và báo hỏng khi tụt quá ngưỡng. Lệnh này tốn tiền, nên chạy trước khi phát hành thay vì ở mọi PR | GENOPS01-BP01, GENPERF01-BP01 |
-| D-08 | Câu trả lời chat đã lưu model, đoạn nguồn và điểm, nhưng không lưu phiên bản câu lệnh | Truy được mỗi câu trả lời về đúng bản câu lệnh | GENOPS03-BP01 |
-| D-10 | Không có mã chung để lần theo một yêu cầu qua api, tác vụ nền và gateway. Thiết kế ghi log có `request_id`, mã thì chưa có | Từ một lỗi tìm được mọi dòng log liên quan | GENOPS03-BP02, Thiết kế |
-| D-11 | Không có cảnh báo khi chậm. Thiết kế yêu cầu cảnh báo p95, Terraform chưa có | Có cảnh báo cho thời gian đọc và thời gian tới chữ đầu tiên của chat | SRE, Thiết kế |
-| D-12 | Nội dung chat được giữ không thời hạn. Quản trị viên xóa được dữ liệu của một người khi họ yêu cầu, nhưng không có thời hạn chung và không có thông báo cho sinh viên | Trường chốt thời hạn, hệ thống tự xóa, có trang nêu dữ liệu nào được gửi cho nhà cung cấp AI | LLM02 |
-| D-13 | Không có tín hiệu báo rằng vector trong database thuộc model nào. Đổi model mà quên bước xóa vector cũ thì kết quả tìm kiếm sai âm thầm | Lưu tên model cạnh vector và từ chối tìm khi không khớp | LLM09 |
-| D-14 | Lỗi giọng đọc của video chỉ báo "không trả về âm thanh", không ghi nguyên nhân thật vào log (`backend/app/video/render.py`) | Log có lỗi gốc | GENOPS02-BP01 |
+| D-07 | Bộ câu hỏi chuẩn cho chat: **đã viết ngày 22/12, chưa có kết quả gốc**. `scripts/chat_release_check.py` hỏi 35 câu và báo hỏng khi tụt quá 2 câu ở một chỉ số. CI chặn việc đổi câu lệnh hoặc model chat khi kết quả gốc chưa được cập nhật. Chưa bao gồm cách tìm kiếm và phần sinh module | Chạy một lần có trả tiền và lưu kết quả gốc | GENOPS01-BP01, GENPERF01-BP01 |
+| D-11 | Cảnh báo khi chậm: **đã viết ngày 22/12, chưa thử trên AWS**. `read-slow` khi 5% lượt đọc chậm nhất quá 0,5 giây, `chat-slow` khi 5% câu chat chậm nhất quá 7 giây mới có chữ đầu tiên, cả hai kéo dài 15 phút. Mốc 7 giây cao hơn mục tiêu 3 giây vì p95 đo được là 4,82 giây | Giả lập trên staging thì có email | SRE, Thiết kế |
+| D-12 | Thời hạn giữ chat: **đã viết ngày 22/12, chờ trường chốt số ngày**. Đặt `CHAT_RETENTION_DAYS` (Terraform: `chat_retention_days`) thì tác vụ nền tự xóa hẳn tin quá hạn. Mặc định 0 là không xóa. Trang `/privacy`, có liên kết cạnh ô hỏi, nêu dữ liệu gửi cho ai và thời hạn đang áp dụng | Trường chốt số ngày và đặt vào cấu hình | LLM02 |
+| D-15 | Tệp PDF bị cắt cụt vẫn được nhận là "Sẵn sàng", phần chữ bị mất hoặc hỏng mà giảng viên không được báo | Tệp hỏng bị từ chối, hoặc có cảnh báo cạnh tài liệu | SRE |
 
 ## Đã có
 
@@ -64,17 +65,15 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 
 ## Checklist cũ của dự án đã lỗi thời ở đâu
 
-`docs/architecture/scalable-design.md` là bản thiết kế, không phải trạng thái hiện tại. Bốn điểm dưới đây khác với mã:
+`docs/architecture/scalable-design.md` là bản thiết kế, không phải trạng thái hiện tại. Hai điểm dưới đây khác với mã:
 
-- Ghi log có `request_id`: chưa có (D-10).
-- Ghi có cảnh báo p95: chưa có (D-11).
 - Ghi GitHub Actions đăng nhập AWS bằng OIDC để deploy: hiện chỉ có `ci.yml`, deploy chạy tay bằng `deploy.sh`.
 - Ghi tệp trên S3 tự hết hạn sau 7 ngày: hiện tệp được giữ đến khi xóa tài liệu.
 
 ## Mỗi lần phát hành
 
-1. CI của commit trên `main` xanh. Nếu đổi câu lệnh gửi AI, model hoặc cách tìm kiếm thì chạy lại phép đo tương ứng trong [measurements](measurements/).
-2. Nếu đổi model tạo vector: có migration xóa vector cũ, và kế hoạch cho khoảng thời gian tạo lại.
+1. CI của commit trên `main` xanh. Nếu đổi câu lệnh hoặc model của chat, chạy `scripts/chat_release_check.py` rồi lưu kết quả bằng `--accept`. Nếu đổi cách tìm kiếm hoặc phần sinh module, chạy lại phép đo tương ứng trong [measurements](measurements/).
+2. Nếu đổi model tạo vector: đổi cả `embedding_space` trong `backend/app/config.py`. Tác vụ nền tự tạo lại vector, trong lúc đó tìm kiếm chỉ dựa vào từ khóa ở các đoạn chưa xong, nên chọn giờ vắng.
 3. Kiểm số dư và trần của khóa OpenRouter, số dư Jev.
 4. Deploy lên staging, đọc Terraform plan, dừng nếu database bị thay thế.
 5. Trên staging, làm bằng trình duyệt: tải tài liệu, sinh module, hỏi chat và mở đoạn nguồn, dựng video, mở từ Moodle, đưa một bài sang Moodle.

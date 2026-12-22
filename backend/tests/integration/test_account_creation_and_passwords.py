@@ -262,9 +262,9 @@ def test_registration_can_be_closed_and_says_whom_to_ask(monkeypatch):
     """A public deployment closes self registration: every account would get the daily generation
     quota, so anyone could create accounts to spend the provider credit. Accounts then come from the
     administrator or from an LMS launch."""
-    assert client.get("/auth/options").json() == {"self_registration": True}
+    assert client.get("/auth/options").json()["self_registration"] is True
     monkeypatch.setattr(settings, "self_registration", False)
-    assert client.get("/auth/options").json() == {"self_registration": False}
+    assert client.get("/auth/options").json()["self_registration"] is False
 
     address = f"closed-{uuid.uuid4().hex}@gmail.com"
     response = client.post(

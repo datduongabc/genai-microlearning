@@ -46,7 +46,7 @@ def redis(monkeypatch):
 
 
 def test_an_answer_is_stored_in_redis_with_the_configured_lifetime(redis):
-    key = cache.cache_key("course-1", "v1", "openai-fast", "What is a mutex?")
+    key = cache.cache_key("course-1", "v1", "openai-fast", "p1", "What is a mutex?")
 
     cache.put(key, {"answer": "A mutex lets one thread in [S1]."})
 
@@ -57,7 +57,7 @@ def test_an_answer_is_stored_in_redis_with_the_configured_lifetime(redis):
 
 
 def test_the_redis_client_is_made_once_with_short_timeouts(redis):
-    key = cache.cache_key("course-1", "v1", "openai-fast", "q")
+    key = cache.cache_key("course-1", "v1", "openai-fast", "p1", "q")
     cache.put(key, {"answer": "a"})
     cache.get(key)
 
@@ -68,7 +68,7 @@ def test_the_redis_client_is_made_once_with_short_timeouts(redis):
 
 
 def test_a_redis_outage_is_a_miss_and_never_an_error(redis):
-    key = cache.cache_key("course-1", "v1", "openai-fast", "q")
+    key = cache.cache_key("course-1", "v1", "openai-fast", "p1", "q")
     redis.fail = True
 
     cache.put(key, {"answer": "a"})
@@ -78,7 +78,7 @@ def test_a_redis_outage_is_a_miss_and_never_an_error(redis):
 
 def test_a_cache_turned_off_never_touches_redis(redis, monkeypatch):
     monkeypatch.setattr(settings, "chat_cache_seconds", 0)
-    key = cache.cache_key("course-1", "v1", "openai-fast", "q")
+    key = cache.cache_key("course-1", "v1", "openai-fast", "p1", "q")
 
     cache.put(key, {"answer": "a"})
 
@@ -87,9 +87,12 @@ def test_a_cache_turned_off_never_touches_redis(redis, monkeypatch):
 
 
 def test_the_key_ignores_case_spacing_and_the_final_question_mark():
-    a = cache.cache_key("course-1", "v1", "openai-fast", "  What   is a MUTEX? ")
-    b = cache.cache_key("course-1", "v1", "openai-fast", "what is a mutex")
-    other_course = cache.cache_key("course-2", "v1", "openai-fast", "what is a mutex")
+    a = cache.cache_key("course-1", "v1", "openai-fast", "p1", "  What   is a MUTEX? ")
+    b = cache.cache_key("course-1", "v1", "openai-fast", "p1", "what is a mutex")
+    other_course = cache.cache_key("course-2", "v1", "openai-fast", "p1", "what is a mutex")
+
+    other_prompt = cache.cache_key("course-1", "v1", "openai-fast", "p2", "what is a mutex")
 
     assert a == b
     assert a != other_course
+    assert a != other_prompt, "an answer of the old prompt must not outlive it"
