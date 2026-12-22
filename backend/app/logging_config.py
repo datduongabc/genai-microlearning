@@ -7,8 +7,10 @@ from app import log_context
 from app.config import settings
 
 # The attributes every LogRecord has. Anything else on a record came from `extra=` and is a field.
-# color_message is uvicorn's copy of the message with terminal colour codes.
-_RECORD_ATTRIBUTES = set(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {"message", "asctime", "color_message"}
+# color_message is uvicorn's copy of the message with terminal colour codes, litellm_redacted a mark LiteLLM
+# leaves on every record of the process.
+_RECORD_ATTRIBUTES = set(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {
+    "message", "asctime", "color_message", "litellm_redacted"}
 
 
 class JsonFormatter(logging.Formatter):

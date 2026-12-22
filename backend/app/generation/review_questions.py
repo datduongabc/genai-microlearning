@@ -1,6 +1,5 @@
 """Câu hỏi ôn tập dựa trên tài liệu, kiểm theo cùng quy trình với quiz."""
 
-import contextvars
 import json
 import time
 import unicodedata
@@ -12,7 +11,7 @@ from typing import get_args
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app import timing
+from app import log_context, timing
 from app.config import settings
 from app.generation import quiz_graph
 from app.generation.checkpoint import Checkpoint, capture_step
@@ -196,8 +195,8 @@ def generate_review_questions(
 
         with using_model(alias), ThreadPoolExecutor(max_workers=settings.question_concurrency) as pool:
             def submit_plan(target: str):
-                return pool.submit(
-                    contextvars.copy_context().run, capture, _plan_concept,
+                return log_context.submit(
+                    pool, capture, _plan_concept,
                     db, course_id, target, concepts, earlier[target], scope, lo,
                 )
 
@@ -208,7 +207,7 @@ def generate_review_questions(
                     _question_and_answer(q["stem"], q["choices"], q["correct_index"]) for q in saved
                 ]
                 point = record["plan"]["points"][record["slots"]]
-                return pool.submit(contextvars.copy_context().run, capture, ask, target, questions, point)
+                return log_context.submit(pool, capture, ask, target, questions, point)
 
             pending = {}
             for target, record in records.items():

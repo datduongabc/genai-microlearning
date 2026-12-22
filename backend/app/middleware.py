@@ -7,7 +7,7 @@ import uuid
 from collections.abc import Callable
 from typing import ClassVar
 
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, PlainTextResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app import log_context
@@ -34,9 +34,12 @@ class RequestLogMiddleware:
         # Not reset: the server runs each request in a context of its own, and logs a crash after this returns.
         log_context.request_id.set(request_id)
         started = time.perf_counter()
+        answered = False
 
         async def send_with_id(message: Message) -> None:
+            nonlocal answered
             if message["type"] == "http.response.start":
+                answered = True
                 message = {**message, "headers": [*message.get("headers", []), (b"x-request-id", request_id.encode())]}
                 if self.log and scope["path"] not in self.quiet_paths:
                     logger.info("request", extra={
@@ -45,7 +48,14 @@ class RequestLogMiddleware:
                     })
             await send(message)
 
-        await self.app(scope, receive, send_with_id)
+        try:
+            await self.app(scope, receive, send_with_id)
+        except Exception:
+            # Starlette answers a crash outside every middleware, so that 500 would have no id and no line here.
+            # Raised again: the server still logs the traceback.
+            if not answered:
+                await PlainTextResponse("Internal Server Error", status_code=500)(scope, receive, send_with_id)
+            raise
 
 
 class BodySizeLimitMiddleware:

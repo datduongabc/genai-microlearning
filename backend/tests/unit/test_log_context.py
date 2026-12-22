@@ -9,6 +9,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+from fastapi.testclient import TestClient
 
 from app import log_context
 from app.llm import gateway
@@ -40,6 +43,28 @@ def test_a_line_outside_a_request_names_none():
 def test_work_handed_to_a_pool_keeps_the_id(request_one):
     with ThreadPoolExecutor(1) as pool:
         assert log_context.submit(pool, log_context.fields).result() == {"request_id": "request-1"}
+
+
+def test_a_json_line_leaves_out_what_a_library_marks_on_every_record():
+    record = _record()
+    record.litellm_redacted = object()
+    assert "litellm_redacted" not in json.loads(JsonFormatter().format(record))
+
+
+def test_transcription_tells_the_gateway_the_id_as_text_in_its_form(request_one, monkeypatch, tmp_path):
+    sent = {}
+
+    def transcription(**kwargs):
+        sent.update(kwargs)
+        return SimpleNamespace(segments=[{"start": 0, "end": 1, "text": "hello"}])
+
+    monkeypatch.setattr(gateway.litellm, "transcription", transcription)
+    audio = tmp_path / "a.mp3"
+    audio.write_bytes(b"audio")
+
+    gateway.transcribe_audio(str(audio))
+
+    assert json.loads(sent["extra_body"]["metadata"]) == {"request_id": "request-1"}
 
 
 def test_a_streamed_model_call_tells_the_gateway_the_id(request_one, monkeypatch):
@@ -93,3 +118,38 @@ def test_a_request_is_logged_once_with_its_seconds_and_a_health_check_never(path
     for record in caplog.records:
         assert (record.message, record.method, record.path, record.status) == ("request", "GET", path, 200)
         assert record.seconds >= 0
+
+
+def _crashing_client():
+    app = FastAPI()
+    app.add_middleware(RequestLogMiddleware, log=True)
+
+    @app.get("/before")
+    def before():
+        raise RuntimeError("crash")
+
+    @app.get("/during")
+    def during():
+        def body():
+            yield "part"
+            raise RuntimeError("crash")
+
+        return StreamingResponse(body())
+
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def test_a_crash_is_answered_with_the_id_and_logged_with_its_path(caplog):
+    with caplog.at_level(logging.INFO, "app.middleware"):
+        response = _crashing_client().get("/before")
+
+    assert (response.status_code, response.text) == (500, "Internal Server Error")
+    assert len(response.headers["x-request-id"]) == 32
+    assert [(r.path, r.status) for r in caplog.records] == [("/before", 500)]
+
+
+def test_a_crash_after_the_answer_began_does_not_begin_a_second_one(caplog):
+    with caplog.at_level(logging.INFO, "app.middleware"):
+        assert _crashing_client().get("/during").status_code == 200
+
+    assert [(r.path, r.status) for r in caplog.records] == [("/during", 200)]
