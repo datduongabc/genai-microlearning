@@ -1,11 +1,51 @@
 """ASGI middleware for the whole application."""
 
 import asyncio
+import logging
+import time
+import uuid
 from collections.abc import Callable
 from typing import ClassVar
 
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from app import log_context
+
+logger = logging.getLogger(__name__)
+
+
+class RequestLogMiddleware:
+    """Gives each request an id (app/log_context.py), answers it as X-Request-ID, and with `log` writes one line
+    when the answer begins. infra/terraform/monitoring.tf reads its fields for the alarm on slow reads.
+
+    The id is always made here: one taken from the client could be made to match somebody else's."""
+
+    def __init__(self, app: ASGIApp, log: bool = False, quiet_paths: frozenset[str] = frozenset()):
+        self.app = app
+        self.log = log
+        self.quiet_paths = quiet_paths
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request_id = uuid.uuid4().hex
+        # Not reset: the server runs each request in a context of its own, and logs a crash after this returns.
+        log_context.request_id.set(request_id)
+        started = time.perf_counter()
+
+        async def send_with_id(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": [*message.get("headers", []), (b"x-request-id", request_id.encode())]}
+                if self.log and scope["path"] not in self.quiet_paths:
+                    logger.info("request", extra={
+                        "method": scope["method"], "path": scope["path"], "status": message["status"],
+                        "seconds": round(time.perf_counter() - started, 4),
+                    })
+            await send(message)
+
+        await self.app(scope, receive, send_with_id)
 
 
 class BodySizeLimitMiddleware:

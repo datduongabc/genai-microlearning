@@ -30,6 +30,7 @@ from app.chat.service import (
     HISTORY_TURNS,
     INSTRUCTIONS_WITHHELD,
     INSTRUCTIONS_WITHHELD_EN,
+    PROMPT_VERSION,
     ChatAnswer,
     condense_query_streamed,
     stream_answer,
@@ -159,7 +160,7 @@ def _start_turn(db: Session, course_id: uuid.UUID, payload: ChatRequest, user: U
     key = None
     # Published media can make a document row visible while its passages stay closed.
     if not history and settings.chat_cache_seconds and (corpus := corpus_fingerprint(db, course_id)):
-        key = chat_cache.cache_key(course_id, corpus, active_model(), message)
+        key = chat_cache.cache_key(course_id, corpus, active_model(), PROMPT_VERSION, message)
     turn = _Turn(user.id, course_id, session.id, message, history, key)
     db.commit()
     db.close()
@@ -224,7 +225,7 @@ def _log_trace(trace: dict) -> None:
     """Numbers only: CloudWatch keeps the log, and the question is the reader's."""
     steps = trace.get("seconds", {})
     logger.info("chat_trace", extra={
-        "route": trace["route"], "ttft_seconds": trace.get("first_token_seconds"),
+        "route": trace["route"], "prompt_version": trace.get("prompt_version"), "ttft_seconds": trace.get("first_token_seconds"),
         "total_seconds": steps.get("total"), "condense_seconds": steps.get("condense"),
         "rerank_seconds": steps.get("rerank"), "top_score": trace.get("top_score"),
         "prompt_tokens": trace.get("answer", {}).get("prompt_tokens"),
@@ -256,6 +257,7 @@ async def _answer_events(turn: _Turn) -> AsyncIterator[str]:
             yield _event("delta", {"text": reply})
             yield await finish(ChatAnswer(answer=reply, citations=[]), "small_talk")
             return
+        trace["prompt_version"] = PROMPT_VERSION
         if turn.cache_key and (answer := await asyncio.to_thread(_cached_answer, turn, turn.cache_key)):
             yield _event("delta", {"text": answer.answer})
             yield await finish(answer, "cached")

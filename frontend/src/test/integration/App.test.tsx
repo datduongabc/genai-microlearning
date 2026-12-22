@@ -109,7 +109,7 @@ describe('App', () => {
       vi.doMock('../../pages/StudiesPage', () => ({ StudiesPage: () => <p>Studies</p>, BlindRatingPage: () => <p>Blind</p> }))
       vi.doMock('../../pages/LearnerChatPage', () => ({ LearnerChatPage: () => <p>Learn</p> }))
     }
-    vi.mocked(api.getAuthOptions).mockResolvedValue({ self_registration: false })
+    vi.mocked(api.getAuthOptions).mockResolvedValue({ self_registration: false, chat_retention_days: 0 })
     try {
       // Unauthenticated on /login: nothing prefetched.
       installMocks()

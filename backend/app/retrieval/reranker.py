@@ -14,6 +14,7 @@ import httpx
 
 from app import timing
 from app.config import settings
+from app.log_context import submit
 from app.models import Chunk
 
 logger = logging.getLogger(__name__)
@@ -101,7 +102,7 @@ def _jev_scores(query: str, chunks: list[Chunk], span: dict, attempts: int,
             logger.warning("jev_fallback status=None, keeping the search order: no TYPESAFE_API_KEY")
         span["fallback"] = True
         return _search_order(len(chunks))
-    futures = [_jev_pool.submit(_ask_jev, query, c.content, attempts, deadline) for c in chunks]
+    futures = [submit(_jev_pool, _ask_jev, query, c.content, attempts, deadline) for c in chunks]
     try:
         answers = [future.result(timeout=_remaining_time(deadline)) for future in futures]
     except (httpx.HTTPError, KeyError, TypeError, ValueError, TimeoutError) as error:

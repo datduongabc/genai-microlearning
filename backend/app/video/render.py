@@ -40,6 +40,7 @@ from app.generation.media_common import values_kept_across_commits
 from app.generation.video_script import MAX_SECONDS, Scene, normalize_narration, prepare_for_render
 from app.jobs.queue import LostJob, hold
 from app.llm.media import VOICES, MediaError, synthesize_speech, wait_before_retry
+from app.log_context import submit
 from app.models import Job, JobStatus, MediaStatus, Video
 from app.storage import media_store, staging_dir
 from app.video.media_jobs import (
@@ -146,11 +147,15 @@ def _speak(alias: str, index: int, spoken: str) -> _Voice | SceneFailure:
             wav = as_wav(speech.pcm, speech.sample_rate)
             seconds = wav_seconds(wav)
         except MediaError as busy:
+            # The lecturer is told only that there is no sound; what the provider said is for the operator.
+            logger.warning(f"[video_render] scene {index}: {label} gave no speech, "
+                           f"attempt {attempt}/{VOICE_ATTEMPTS}: {busy}")
             reason = f"mô hình {label} không trả về âm thanh"
             if attempt < VOICE_ATTEMPTS:
                 wait_before_retry(busy, attempt)
             continue
         except ValueError as refusal:
+            logger.warning(f"[video_render] scene {index}: {label} refused the narration: {refusal}")
             # A refusal (no provider that keeps data_collection deny, a text it rejects) repeats on
             # every try; the lecturer needs the model and its words to choose another.
             return SceneFailure(index, refusal_reason(label, refusal, "giọng"))
@@ -436,7 +441,7 @@ def render_video(
             targets = [i for i in range(len(scenes)) if i not in voices]
             if targets:
                 with ThreadPoolExecutor(max_workers=min(PARALLEL_VOICES, len(targets))) as pool:
-                    results = list(pool.map(lambda i: _speak(alias, i, spoken[i]), targets))
+                    results = [f.result() for f in [submit(pool, _speak, alias, i, spoken[i]) for i in targets]]
             else:
                 results = []
             made = [r for r in results if isinstance(r, _Voice)]

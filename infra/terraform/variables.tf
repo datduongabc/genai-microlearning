@@ -70,6 +70,16 @@ variable "self_registration" {
   default     = false
 }
 
+variable "chat_retention_days" {
+  description = "Days a chat message is kept before the worker deletes it for good. 0 keeps messages until the course or the account is deleted. The school decides; the privacy page shows the number in force."
+  type        = number
+  default     = 0
+  validation {
+    condition     = var.chat_retention_days >= 0 && floor(var.chat_retention_days) == var.chat_retention_days
+    error_message = "chat_retention_days is a whole number of days, or 0 to keep messages."
+  }
+}
+
 variable "llm_model" {
   description = "Gateway alias for chat and module generation; see devops/gateway/config.yaml. The same default as compose and backend/app/config.py."
   type        = string

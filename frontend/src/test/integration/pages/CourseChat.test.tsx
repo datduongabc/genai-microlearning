@@ -54,6 +54,7 @@ describe('CourseChat', () => {
   it('tells the reader, beside the question box, that the AI can be wrong', async () => {
     render(<CourseChat courseId="course-1" />)
     expect(await screen.findByLabelText('Câu hỏi của bạn')).toHaveAccessibleDescription(/do AI viết và có thể sai/)
+    expect(screen.getByRole('link', { name: 'Câu hỏi của bạn được gửi đi đâu?' })).toHaveAttribute('href', '/privacy')
   })
 
   it('sends "helpful" at once, takes it back on a second press, and names the wrong citation with a reason', async () => {
@@ -124,7 +125,7 @@ describe('CourseChat', () => {
 
     await ask('Hỏi')
     expect(await screen.findByText('bản giả')).toBeInTheDocument()
-    expect(container.querySelector('a')).toBeNull()
+    expect(container.querySelector('a:not([href="/privacy"])')).toBeNull()
     expect(screen.getByRole('button', { name: 'Nguồn 1' })).toBeInTheDocument()
   })
 

@@ -2,6 +2,7 @@
 (pipeline duy nhất, dùng chung với Content/Slides/Quiz); kèm chỉnh sửa
 mô-đun bằng chat (propose_module_edit), bám đoạn nguồn của mô-đun."""
 
+import hashlib
 import json
 import logging
 import re
@@ -153,6 +154,8 @@ class ChatAnswer(BaseModel):
     answer: str
     citations: list[ChatCitation] = Field(default_factory=list)
     cacheable: bool = Field(default=False, exclude=True)
+    # Source numbers the model wrote that name no passage of its prompt.
+    invented: int = Field(default=0, exclude=True)
 
 
 def _answer_prompt(query: str, context_chunks: list[Chunk], history: list[dict], standalone: str | None = None) -> str:
@@ -172,6 +175,25 @@ def _answer_prompt(query: str, context_chunks: list[Chunk], history: list[dict],
     history_first = f"{history_text.strip()}\n\n" if history_text else ""
     return (f"{history_first}{source_block(context_chunks)}"
             f"CÂU HỎI: {query}{meaning}{_language_line(question_language(query))}")
+
+
+def _condense_prompt(message: str, history: list[dict]) -> str:
+    history_text = "\n".join(f"{m['role']}: {m['content']}" for m in history)
+    return f"LỊCH SỬ HỘI THOẠI:\n{history_text}\n\nCÂU HỎI MỚI NHẤT: {message}"
+
+
+def _prompt_version() -> str:
+    """Changes with anything the chat tells a model: the two instructions, and how a prompt is put together, seen
+    by building one of each kind. Saved with every answer; docs/measurements/chat-release/baseline.json names the
+    current one, so the file's history leads from an answer back to the code that made it."""
+    passage = [Chunk(id=uuid.UUID(int=0), content="passage", source_ref="")]
+    history = [{"role": "user", "content": "before"}]
+    built = [_answer_prompt(question, passage, history, "rewritten") for question in ("Là gì?", "What is it?", "x")]
+    parts = [CHAT_STREAM_INSTRUCTION, CONDENSE_SYSTEM_INSTRUCTION, _condense_prompt("x", history), *built]
+    return hashlib.sha256("\0".join(parts).encode()).hexdigest()[:12]
+
+
+PROMPT_VERSION = _prompt_version()
 
 
 def _invented(chunks: list[Chunk], written: list[str]) -> int:
@@ -379,16 +401,18 @@ async def stream_answer(
             yield visible
     if not pieces:
         reply = not_covered(language)
-        report_answer(reply, _invented(context_chunks, markers.source_ids), 0)
+        invented = _invented(context_chunks, markers.source_ids)
+        report_answer(reply, invented, 0)
         yield reply
-        yield ChatAnswer(answer=reply)
+        yield ChatAnswer(answer=reply, invented=invented)
         return
 
     answer = "".join(pieces)
     cited = [ChatCitation(chunk_id=id_, source_ref=chunk.source_ref or "", content=chunk.content or "")
              for id_, chunk in markers.cited.items()]
-    report_answer(answer, _invented(context_chunks, markers.source_ids), len(cited))
-    yield ChatAnswer(answer=answer, citations=cited, cacheable=not dropped)
+    invented = _invented(context_chunks, markers.source_ids)
+    report_answer(answer, invented, len(cited))
+    yield ChatAnswer(answer=answer, citations=cited, cacheable=not dropped, invented=invented)
 
 
 async def condense_query_streamed(message: str, history: list[dict], usage: dict | None = None) -> str:
@@ -400,8 +424,7 @@ async def condense_query_streamed(message: str, history: list[dict], usage: dict
     Streamed, so no thread is held while the model answers."""
     if not history:
         return message
-    history_text = "\n".join(f"{m['role']}: {m['content']}" for m in history)
-    prompt = f"LỊCH SỬ HỘI THOẠI:\n{history_text}\n\nCÂU HỎI MỚI NHẤT: {message}"
+    prompt = _condense_prompt(message, history)
     rewritten = "".join([text async for text in stream_text(
         prompt, system_instruction=CONDENSE_SYSTEM_INSTRUCTION, alias=settings.chat_condense_model, usage=usage)])
     return rewritten.strip() or message

@@ -28,6 +28,7 @@ from app.generation.media_common import values_kept_across_commits
 from app.generation.video_script import MAX_ILLUSTRATIONS, Scene
 from app.jobs.queue import LostJob, hold
 from app.llm.media import IMAGE_MODELS, MediaError, generate_image, wait_before_retry
+from app.log_context import submit
 from app.models import Job, JobStatus, MediaStatus, Video
 from app.video.media_jobs import (
     SceneFailure,
@@ -184,6 +185,8 @@ def _draw(alias: str, index: int, scene: Scene) -> _Drawn | SceneFailure:
             image = generate_image(alias, image_prompt_for(scene), aspect_ratio=ASPECT_RATIO)
             data = _as_jpeg(trim_whitespace(image.data))
         except MediaError as busy:
+            logger.warning(f"[video_images] scene {index}: {label} gave no image, "
+                           f"attempt {attempt}/{IMAGE_ATTEMPTS}: {busy}")
             reason = f"mô hình {label} không trả về hình"
             if attempt < IMAGE_ATTEMPTS:
                 wait_before_retry(busy, attempt)
@@ -194,6 +197,7 @@ def _draw(alias: str, index: int, scene: Scene) -> _Drawn | SceneFailure:
             reason = f"mô hình {label} trả về hình không đọc được"
             continue
         except ValueError as refusal:
+            logger.warning(f"[video_images] scene {index}: {label} refused the prompt: {refusal}")
             # A refusal (no provider that keeps data_collection deny, a prompt it rejects) repeats
             # on every try; the lecturer needs the model and its words to choose another.
             return SceneFailure(index, refusal_reason(label, refusal, "ảnh"))
@@ -243,7 +247,7 @@ def draw_illustrations(
 
         if targets:
             with ThreadPoolExecutor(max_workers=min(PARALLEL_DRAWINGS, len(targets))) as pool:
-                results = list(pool.map(lambda i: _draw(alias, i, scenes[i]), targets))
+                results = [f.result() for f in [submit(pool, _draw, alias, i, scenes[i]) for i in targets]]
         else:
             results = []
         drawn = [r for r in results if isinstance(r, _Drawn)]

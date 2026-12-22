@@ -63,6 +63,13 @@ run "demo" {
     error_message = "A refused key, a failed chat stream and a failed job must each raise an alarm fed by a log filter."
   }
   assert {
+    condition = alltrue([for name in ["read-slow", "chat-slow"] :
+      aws_cloudwatch_metric_alarm.alarm[name].extended_statistic == "p95" && aws_cloudwatch_metric_alarm.alarm[name].statistic == null
+      && contains([for f in aws_cloudwatch_log_metric_filter.latency : f.metric_transformation[0].name], aws_cloudwatch_metric_alarm.alarm[name].metric_name)
+    && aws_cloudwatch_metric_alarm.alarm[name].namespace == "Microlearning/demo/Latency"])
+    error_message = "Slow reads and slow chat answers must each raise an alarm on their p95, fed by a log filter."
+  }
+  assert {
     condition     = length(jsondecode(aws_cloudwatch_dashboard.quality.dashboard_body).widgets) == 3
     error_message = "The AI quality dashboard has its three rates."
   }

@@ -38,6 +38,8 @@ locals {
     MOODLE_WWWROOT    = var.moodle_wwwroot
     WORKER_POOL_SIZE  = tostring(var.worker.pool_size)
     SELF_REGISTRATION = tostring(var.self_registration)
+    # The worker deletes by it and the api shows it on the privacy page.
+    CHAT_RETENTION_DAYS = tostring(var.chat_retention_days)
     # The LTI redirect URI is built from it, and must match what the LMS has registered.
     PUBLIC_URL = "https://${local.public_host}"
   }

@@ -225,7 +225,7 @@ def test_a_background_job_waits_on_a_rate_limit(monkeypatch):
     monkeypatch.setattr(queue, "execute_job_step", lambda _: seen.append(gateway._waits_on_rate_limit.get()))
     token = gateway._waits_on_rate_limit.set(False)
     try:
-        queue.run_claimed_job(SimpleNamespace(id="job"), "worker")
+        queue.run_claimed_job(SimpleNamespace(id="job", request_id=None, job_type="t", step="s", attempts=0), "worker")
     finally:
         gateway._waits_on_rate_limit.reset(token)
     assert seen == [True]

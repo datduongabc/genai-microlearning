@@ -46,6 +46,8 @@ export async function register(name: string, email: string, password: string) {
 
 interface AuthOptions {
   self_registration: boolean
+  /** Days a chat message is kept; 0 keeps it until the course or the account is deleted. */
+  chat_retention_days: number
 }
 
 export async function getAuthOptions() {

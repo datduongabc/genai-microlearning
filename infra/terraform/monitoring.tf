@@ -19,6 +19,7 @@ locals {
     retrieval = "Microlearning/${var.environment}/Retrieval"
     quality   = "Microlearning/${var.environment}/Quality"
     failures  = "Microlearning/${var.environment}/Failures"
+    latency   = "Microlearning/${var.environment}/Latency"
   }
   rerank_log_groups = { for k in ["api", "worker"] : k => aws_cloudwatch_log_group.task[k].name }
 }
@@ -79,6 +80,31 @@ resource "aws_cloudwatch_log_metric_filter" "failure" {
     namespace     = local.metric_namespaces.failures
     value         = "1"
     default_value = "0"
+  }
+}
+
+# --- How long people wait. The load balancer's own response time mixes page reads with requests that wait for a
+# model, and sees a chat answer as done when its stream opens, so both come from the api's log.
+
+locals {
+  latency_filters = {
+    # app/middleware.py RequestLogMiddleware
+    ReadSeconds = { pattern = "{ $.message = \"request\" && $.method = \"GET\" }", field = "seconds" }
+    # app/api/chat.py _log_trace
+    ChatFirstWordSeconds = { pattern = "{ $.message = \"chat_trace\" }", field = "ttft_seconds" }
+  }
+}
+
+resource "aws_cloudwatch_log_metric_filter" "latency" {
+  for_each       = local.latency_filters
+  name           = "latency-${each.key}"
+  log_group_name = aws_cloudwatch_log_group.task["api"].name
+  pattern        = each.value.pattern
+  metric_transformation {
+    name      = each.key
+    namespace = local.metric_namespaces.latency
+    value     = "$.${each.value.field}"
+    unit      = "Seconds"
   }
 }
 
@@ -187,6 +213,17 @@ locals {
         namespace   = local.metric_namespaces.failures, metric = "JobFailed", statistic = "Sum"
         period      = 300, periods = 1, threshold = 0, operator = "GreaterThanThreshold", dimensions = {}
       }
+      read-slow = {
+        description = "The slowest 5% of page reads have waited over 0.5 seconds for 15 minutes (scalable-design.md, section 3)."
+        namespace   = local.metric_namespaces.latency, metric = "ReadSeconds", statistic = "p95"
+        period      = 300, periods = 3, threshold = 0.5, operator = "GreaterThanThreshold", dimensions = {}
+      }
+      # The design aims at 3 seconds and the measured p95 is 4.82, so an alarm at 3 would never be quiet.
+      chat-slow = {
+        description = "The slowest 5% of chat answers have taken over 7 seconds to begin, for 15 minutes."
+        namespace   = local.metric_namespaces.latency, metric = "ChatFirstWordSeconds", statistic = "p95"
+        period      = 300, periods = 3, threshold = 7, operator = "GreaterThanThreshold", dimensions = {}
+      }
       job-waiting = {
         description = "A due job has waited over 15 minutes for a worker (scalable-design.md, section 10)."
         namespace   = local.metric_namespaces.jobs, metric = "OldestReadyJobAgeSeconds", statistic = "Maximum"
@@ -232,7 +269,8 @@ resource "aws_cloudwatch_metric_alarm" "alarm" {
   alarm_description   = each.value.description
   namespace           = each.value.namespace
   metric_name         = each.value.metric
-  statistic           = each.value.statistic
+  statistic           = startswith(each.value.statistic, "p") ? null : each.value.statistic
+  extended_statistic  = startswith(each.value.statistic, "p") ? each.value.statistic : null
   period              = each.value.period
   evaluation_periods  = each.value.periods
   threshold           = each.value.threshold

@@ -42,6 +42,7 @@ from app.logging_config import configure_app_logging
 from app.middleware import (
     BodySizeLimitMiddleware,
     ConcurrencyLimitMiddleware,
+    RequestLogMiddleware,
     SecurityHeadersMiddleware,
 )
 
@@ -117,6 +118,7 @@ async def lifespan(app: FastAPI):
         stop_worker()
 
 
+HEALTH_PATHS = frozenset({"/health", "/ready"})
 _UUID = "[0-9a-fA-F-]{36}"
 _UPLOAD_CONTENT_PATH = re.compile(rf"/(documents/{_UUID}|studies/{_UUID}/files/{_UUID})/content")
 
@@ -151,9 +153,11 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     # size limit answers on its own.
     api.add_middleware(BodySizeLimitMiddleware, max_bytes=app_settings.max_request_body_bytes, exempt=_is_upload)
     api.add_middleware(ConcurrencyLimitMiddleware, max_concurrent=app_settings.api_max_concurrent_requests,
-                       queue_timeout=app_settings.api_queue_timeout_seconds, exempt_paths=frozenset({"/health", "/ready"}),
+                       queue_timeout=app_settings.api_queue_timeout_seconds, exempt_paths=HEALTH_PATHS,
                        max_streams=app_settings.chat_max_streams)
     api.add_middleware(SecurityHeadersMiddleware, production=production)
+    # Outermost, so its seconds include the wait for a slot. Text logs keep uvicorn's own request line instead.
+    api.add_middleware(RequestLogMiddleware, log=app_settings.log_format == "json", quiet_paths=HEALTH_PATHS)
 
     api.include_router(auth.router)
     api.include_router(admin.router)
