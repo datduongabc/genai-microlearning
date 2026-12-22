@@ -16,10 +16,10 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 
 | Mã | Việc thiếu | Vì sao cần | Xong khi | Nguồn |
 | --- | --- | --- | --- | --- |
-| D-01 | Cảnh báo khi AI hỏng: **đã viết ngày 22/12, chưa thử email trên AWS** | Chat đã gửi mã 200 trước khi gọi AI, nên lỗi giữa chừng không vào cảnh báo `api-5xx`. Nay có thêm `chat-failing`, `job-failed` và `llm-key-or-credit` | Giả lập từng lỗi trên staging thì có email | GENOPS02-BP01, SRE |
+| D-01 | Cảnh báo khi AI hỏng: **đã thử trên staging ngày 22/12: ba cảnh báo này kêu khi có lỗi thật** | Chat đã gửi mã 200 trước khi gọi AI, nên lỗi giữa chừng không vào cảnh báo `api-5xx`. Nay có thêm `chat-failing`, `job-failed` và `llm-key-or-credit` | Giả lập từng lỗi trên staging thì có email | GENOPS02-BP01, SRE |
 | D-02 | Không có trần chi tiêu AI chung cho cả hệ thống | Hạn mức hiện tính theo từng tài khoản, 30.000 người thì tổng không bị chặn. Ngân sách AWS không thấy tiền OpenRouter. Chưa kiểm trần đặt trên trang quản lý của OpenRouter | Khóa OpenRouter của từng môi trường có trần riêng, và có cảnh báo trước khi chạm trần | LLM06, OpenAI |
-| D-03 | Kiểm AI sau deploy: **đã viết ngày 22/12, chưa chạy trên AWS** | `/ready` chỉ kiểm database. Nay `deploy.sh` tải một tài liệu, hỏi một câu và đòi câu trả lời có trích dẫn. Nó cũng báo lỗi khi ECS đã tự quay về bản cũ, việc trước đây bị báo là thành công | Chạy qua một lần trên staging | SRE, GENOPS04-BP02 |
-| D-05 | Hướng dẫn xử lý sự cố: **đã viết ngày 22/12, chưa làm thử** ([runbook.md](runbook.md)) | Thiết kế yêu cầu hướng dẫn quay về bản cũ, khôi phục dữ liệu, tác vụ kẹt, đổi khóa | Làm thử từng mục trên staging | SRE, Thiết kế |
+| D-03 | Kiểm AI sau deploy: **đã chạy qua trên staging ngày 22/12** | `/ready` chỉ kiểm database. Nay `deploy.sh` tải một tài liệu, hỏi một câu và đòi câu trả lời có trích dẫn. Nó cũng báo lỗi khi ECS đã tự quay về bản cũ, việc trước đây bị báo là thành công | Chạy qua một lần trên staging | SRE, GENOPS04-BP02 |
+| D-05 | Hướng dẫn xử lý sự cố: **đã làm thử trên staging ngày 22/12**, kết quả và phần còn thiếu ở cuối [runbook.md](runbook.md) | Thiết kế yêu cầu hướng dẫn quay về bản cũ, khôi phục dữ liệu, tác vụ kẹt, đổi khóa | Làm thử từng mục trên staging | SRE, Thiết kế |
 
 Đã đóng ngày 22/12/2026:
 
@@ -40,7 +40,7 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 | Mã | Việc thiếu | Xong khi | Nguồn |
 | --- | --- | --- | --- |
 | D-07 | Bộ câu hỏi chuẩn cho chat: **đã viết ngày 22/12, chưa có kết quả gốc**. `scripts/chat_release_check.py` hỏi 35 câu và báo hỏng khi tụt quá 2 câu ở một chỉ số. CI chặn việc đổi câu lệnh hoặc model chat khi kết quả gốc chưa được cập nhật. Chưa bao gồm cách tìm kiếm và phần sinh module | Chạy một lần có trả tiền và lưu kết quả gốc | GENOPS01-BP01, GENPERF01-BP01 |
-| D-11 | Cảnh báo khi chậm: **đã viết ngày 22/12, chưa thử trên AWS**. `read-slow` khi 5% lượt đọc chậm nhất quá 0,5 giây, `chat-slow` khi 5% câu chat chậm nhất quá 7 giây mới có chữ đầu tiên, cả hai kéo dài 15 phút. Mốc 7 giây cao hơn mục tiêu 3 giây vì p95 đo được là 4,82 giây | Giả lập trên staging thì có email | SRE, Thiết kế |
+| D-11 | Cảnh báo khi chậm: **đã viết ngày 22/12, mới thử đường gửi thông báo, chưa gây chậm thật đủ 15 phút**. `read-slow` khi 5% lượt đọc chậm nhất quá 0,5 giây, `chat-slow` khi 5% câu chat chậm nhất quá 7 giây mới có chữ đầu tiên, cả hai kéo dài 15 phút. Mốc 7 giây cao hơn mục tiêu 3 giây vì p95 đo được là 4,82 giây | Giả lập trên staging thì có email | SRE, Thiết kế |
 
 ## Đã có
 
@@ -59,7 +59,7 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 | Cố định phiên bản | Đạt | Tên model, LiteLLM, thư viện Python và Node, Terraform. Image đánh dấu theo commit và không ghi đè | LLM04, GENREL04-BP02 |
 | Kiểm lỗ hổng trước khi gộp | Đạt | `pip-audit`, `npm audit`, Trivy trên hai image | LLM04 |
 | Hạ tầng bằng mã, có staging | Đạt | Terraform có test, đưa đúng image đã kiểm từ staging sang demo | GENOPS04-BP01 |
-| Tự quay về khi bản mới không khỏe | Một phần | Circuit breaker của ECS đã bật. Thiết kế ghi chưa thử trên AWS | SRE |
+| Tự quay về khi bản mới không khỏe | Một phần | Circuit breaker của ECS đã bật nhưng chưa thử trên AWS. Quay về bằng tay đã thử ngày 22/12 | SRE |
 | Sao lưu và khôi phục | Một phần | Sao lưu 7 ngày, production 14 ngày. Một lần khôi phục mất 16-18 phút, mất tối đa 7-8 phút dữ liệu, trong khi thiết kế đặt mức mất dữ liệu là 5 phút | SRE |
 | Đo tải | Một phần | Đọc với 4 task: 175 yêu cầu/giây thì p95 74 ms, 345 yêu cầu/giây thì p95 770 ms, vượt mục tiêu 500 ms. Mốc 30.000 người dùng là ước tính | GENPERF02-BP01 |
 

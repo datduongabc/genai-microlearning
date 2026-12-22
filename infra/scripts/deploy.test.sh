@@ -46,7 +46,7 @@ cat >"$FAKE/aws" <<'FAKE'
 #!/bin/sh
 echo "aws $*" >>"$LOG"
 case "$*" in
-  *"rds describe-db-instances"*) echo available ;;
+  *"rds describe-db-instances"*) echo "${DB_STATUS:-available}" ;;
   *"ecs describe-task-definition"*"--query taskDefinition.containerDefinitions"*) echo "123.dkr.ecr/b:$RUNNING_TAG" ;;
   *"ecs describe-services"*"taskDefinition"*) echo td ;;
   *"ecs describe-services"*) echo COMPLETED ;;
@@ -78,6 +78,10 @@ grep -q "RESOURCE:ENI" <<<"$out" || fail "failures reason was not printed: $out"
 out="$(SMOKE_EMAIL='' "$DEPLOY_SH" 2>&1)" && fail "deployed without an account for the AI check"
 grep -q "SKIP_AI_CHECK=1" <<<"$out" || fail "the message does not name the way out: $out"
 [[ ! -s "$LOG" ]] || fail "AWS was called before the account was asked for: $(cat "$LOG")"
+
+# Pushing images needs no database, so the first deploy can do it while the database is being made.
+IMAGES_ONLY=1 DB_STATUS=creating "$DEPLOY_SH" >/dev/null 2>&1 || fail "images were not pushed while the database was being made"
+DB_STATUS=stopped "$DEPLOY_SH" >/dev/null 2>&1 && fail "deployed against a stopped database"
 
 # Rollback: the earlier image and frontend, no migration, and the AI asked at the end.
 : >"$LOG"

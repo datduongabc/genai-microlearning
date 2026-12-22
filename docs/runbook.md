@@ -107,7 +107,16 @@ ROLLBACK_TO=<commit> infra/scripts/deploy.sh
 
 Dùng khi dữ liệu bị xóa hoặc hỏng. Bước này thay cả database, nên mọi thay đổi sau mốc khôi phục sẽ mất.
 
-1. Dừng ghi: `infra/scripts/stack-power.sh down` dừng các dịch vụ và cả RDS. Bật lại riêng RDS: `aws rds start-db-instance --db-instance-identifier "$DB"`.
+1. Dừng ghi. Không dùng `stack-power.sh down` ở đây: nó dừng cả RDS, mà AWS không cho đổi tên database đang dừng, và dừng rồi bật lại mất thêm khoảng 11 phút.
+
+   ```bash
+   for s in api worker renderer; do
+     aws application-autoscaling register-scalable-target --service-namespace ecs --scalable-dimension ecs:service:DesiredCount \
+       --resource-id "service/$CLUSTER/$s" --suspended-state DynamicScalingInSuspended=true,DynamicScalingOutSuspended=true,ScheduledScalingSuspended=true
+     aws ecs update-service --cluster "$CLUSTER" --service "$s" --desired-count 0
+   done
+   ```
+
 2. Ghi lại nhóm mạng, nhóm bảo mật và nhóm tham số của database hiện tại: `aws rds describe-db-instances --db-instance-identifier "$DB"`.
 3. Tạo database mới ở mốc trước sự cố, dùng đúng các nhóm vừa ghi:
 
@@ -120,19 +129,24 @@ Dùng khi dữ liệu bị xóa hoặc hỏng. Bước này thay cả database, 
 
 4. Kiểm dữ liệu trong bản mới trước khi đổi.
 5. Đổi tên để địa chỉ kết nối giữ nguyên: bản hiện tại thành `$DB-old`, bản mới thành `$DB`, bằng `aws rds modify-db-instance --new-db-instance-identifier ... --apply-immediately`.
-6. Cho Terraform biết database mới: `$TF state rm aws_db_instance.main`, rồi `$TF import aws_db_instance.main "$DB"`. Chạy `$TF plan` và chỉ tiếp tục khi plan không thay thế database.
-7. `infra/scripts/stack-power.sh up`, rồi chạy lệnh kiểm AI. Chỉ xóa `$DB-old` sau khi đã yên tâm.
+6. Cho Terraform biết database mới: `$TF state rm aws_db_instance.main`, rồi `$TF import aws_db_instance.main "$DB"`. Chạy `$TF plan` và chỉ tiếp tục khi plan không thay thế database, rồi `$TF apply`: database khôi phục mất thiết lập tự tăng dung lượng và snapshot cuối, `apply` đặt lại.
+7. `infra/scripts/stack-power.sh up`, rồi chạy lệnh kiểm AI. Chỉ xóa `$DB-old` sau khi đã yên tâm; nó không còn trong Terraform nên phải xóa bằng tay, và chưa xóa thì `tf.sh destroy` sẽ lỗi.
 
 Tệp bị xóa ở production lấy lại được trong 30 ngày từ các phiên bản cũ của bucket. Demo và staging không giữ phiên bản cũ.
 
 ## Đã thử đến đâu
 
+Đợt thử ngày 22/12/2026 trên staging, commit `e785629`:
+
 | Mục | Đã thử |
 | --- | --- |
-| Kiểm AI | Chạy thật ngày 22/12/2026 trên máy, với OpenRouter thật. Chưa chạy trên AWS |
-| Quay về bản cũ | Chỉ thử bằng AWS giả trong `deploy.test.sh` |
-| Cảnh báo | Dòng log `llm_needs_attention` đã thấy khi OpenRouter từ chối thật. Email chưa thử |
-| Khôi phục dữ liệu | Đã đo thời gian khôi phục một lần (16-18 phút). Các bước đổi tên và cập nhật Terraform chưa thử |
-| Đổi khóa | Chưa thử trên AWS |
+| Kiểm AI | Qua ở cuối `deploy.sh`: trả lời từ tài liệu mới, có trích dẫn, sau 19 giây |
+| Quay về bản cũ | Qua, 7 phút 33 giây. Gọi `/api/ready` mỗi giây trong lúc đó: 415 lần đều trả 200 |
+| Cảnh báo | `llm-key-or-credit`, `chat-failing` và `job-failed` kêu bằng lỗi thật (khóa sai), khoảng 1 phút sau lỗi. 11 cảnh báo còn lại chỉ được ép trạng thái để thử đường gửi, chưa gây lỗi thật |
+| Khôi phục dữ liệu | Qua: môn đã xóa có lại. Tạo database mất 11 phút. Lần thử dùng `stack-power.sh down` ở bước 1; cách dừng riêng dịch vụ đang ghi ở trên chưa chạy thử |
+| Đổi khóa | Qua với `openrouter-api-key` và `secret-key` (đăng nhập cũ bị từ chối, đăng nhập lại được) |
+| Tạm dừng và bật lại | Qua, bật lại mất hơn 2 phút khi database đã chạy sẵn |
+| Mất một máy api | Tắt đột ngột 1 trong 2 task khi có 20 người đọc liên tục: hỏng 1 trên 5.610 lượt |
+| Tự tăng máy | api lên 2 task, nhưng khoảng 5 phút 30 giây sau khi quá tải. Trong lúc chờ, một task nhỏ (0,5 vCPU) chịu 55 lượt/giây, p95 4,2 giây |
 
-Lần dựng staging tới, làm thử từng mục rồi sửa bảng này.
+Chưa thử trên AWS ở đợt này: mở từ Moodle, sinh module, dựng video, và xuất hội thoại.
