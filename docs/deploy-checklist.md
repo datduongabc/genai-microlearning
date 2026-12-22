@@ -30,6 +30,7 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 - **D-10:** mỗi yêu cầu có một mã, trả về ở header `X-Request-ID`. Mã này có trong log của api, của tác vụ nền mà yêu cầu tạo ra, và của gateway khi gọi AI hỏng.
 - **D-13:** mỗi vector lưu tên model đã tạo ra nó. Tìm kiếm bỏ qua vector của model khác, tác vụ nền tự tạo lại chúng. Test bắt buộc tên này khớp cấu hình gateway.
 - **D-14:** log ghi nguyên văn lỗi của nhà cung cấp khi tạo giọng đọc hoặc hình hỏng.
+- **D-15:** tệp PDF bị cắt cụt bị từ chối, và giảng viên được báo lấy lại tệp gốc. Trước đó tệp vẫn được nhận là "Sẵn sàng" dù mất chữ.
 
 Đã quét toàn bộ lịch sử của `main` (326 commit) bằng gitleaks 8.30.0 và không thấy khóa thật: 20.858 kết quả đều là mã băm trong dữ liệu đo, khóa giả trong test hoặc biến rỗng.
 
@@ -40,7 +41,6 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 | D-07 | Bộ câu hỏi chuẩn cho chat: **đã viết ngày 22/12, chưa có kết quả gốc**. `scripts/chat_release_check.py` hỏi 35 câu và báo hỏng khi tụt quá 2 câu ở một chỉ số. CI chặn việc đổi câu lệnh hoặc model chat khi kết quả gốc chưa được cập nhật. Chưa bao gồm cách tìm kiếm và phần sinh module | Chạy một lần có trả tiền và lưu kết quả gốc | GENOPS01-BP01, GENPERF01-BP01 |
 | D-11 | Cảnh báo khi chậm: **đã viết ngày 22/12, chưa thử trên AWS**. `read-slow` khi 5% lượt đọc chậm nhất quá 0,5 giây, `chat-slow` khi 5% câu chat chậm nhất quá 7 giây mới có chữ đầu tiên, cả hai kéo dài 15 phút. Mốc 7 giây cao hơn mục tiêu 3 giây vì p95 đo được là 4,82 giây | Giả lập trên staging thì có email | SRE, Thiết kế |
 | D-12 | Thời hạn giữ chat: **đã viết ngày 22/12, chờ trường chốt số ngày**. Đặt `CHAT_RETENTION_DAYS` (Terraform: `chat_retention_days`) thì tác vụ nền tự xóa hẳn tin quá hạn. Mặc định 0 là không xóa. Trang `/privacy`, có liên kết cạnh ô hỏi, nêu dữ liệu gửi cho ai và thời hạn đang áp dụng | Trường chốt số ngày và đặt vào cấu hình | LLM02 |
-| D-15 | Tệp PDF bị cắt cụt vẫn được nhận là "Sẵn sàng", phần chữ bị mất hoặc hỏng mà giảng viên không được báo | Tệp hỏng bị từ chối, hoặc có cảnh báo cạnh tài liệu | SRE |
 
 ## Đã có
 

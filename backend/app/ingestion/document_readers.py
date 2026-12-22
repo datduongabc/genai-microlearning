@@ -161,8 +161,27 @@ def _repair_formulas(repairs: list[tuple[dict, list[int], dict[int, bytes]]]) ->
                 page["warnings"].append({"code": "formula_unverified", "page": page["page"]})
 
 
+CUT_OFF_PDF = ("Tệp PDF bị thiếu phần cuối, thường do tải về hoặc sao chép chưa xong. "
+               "Hãy lấy lại tệp gốc, mở thử trên máy rồi tải lên lần nữa.")
+
+
+def _is_cut_off(doc: pymupdf.Document, path: str) -> bool:
+    """A PDF ends with its index and an %%EOF mark. MuPDF opens one that lost its end by guessing at what is left:
+    pages go missing or come out garbled, and nothing says so. A file that needed repair but still has its end is
+    only untidy, and a few stray bytes after the mark are common, so both signs are asked for."""
+    if not doc.is_repaired:
+        return False
+    with open(path, "rb") as file:
+        file.seek(0, os.SEEK_END)
+        file.seek(max(0, file.tell() - 2048))
+        return b"%%EOF" not in file.read()
+
+
 def read_pdf(path: str) -> list[DocumentUnit]:
     doc = pymupdf.open(path)
+    if _is_cut_off(doc, path):
+        doc.close()
+        raise ValueError(CUT_OFF_PDF)
     try:
         if doc.needs_pass:
             raise ValueError("PDF được mã hóa; hãy bỏ mật khẩu rồi tải lại tài liệu.")
