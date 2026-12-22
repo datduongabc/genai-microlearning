@@ -471,13 +471,13 @@ it("adds ready/none module pairs and Video/Flashcard items within the same dialo
     const rows = await within(within(dialog).getByRole("list", { name: "Mô-đun có thể thêm" })).findAllByRole("listitem");
 
     await userEvent.click(within(rows[0]).getByRole("button", { name: "Thêm" }));
-    await waitFor(() => expect(api.addPair).toHaveBeenCalledWith("s1", "m1"));
+    await waitFor(() => expect(api.addPair).toHaveBeenCalledWith("s1", "m1", false));
     // A twin already made costs nothing, so nothing is asked.
     expect(confirm).not.toHaveBeenCalled();
 
     await userEvent.click(within(rows[1]).getByRole("button", { name: "Thêm" }));
     expect(confirm).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(api.addPair).toHaveBeenLastCalledWith("s1", "m2"));
+    await waitFor(() => expect(api.addPair).toHaveBeenLastCalledWith("s1", "m2", false));
 
     await userEvent.click(within(dialog).getByRole("tab", { name: "Video" }));
     expect(within(within(dialog).getByRole("list", { name: "Video có thể thêm" })).getByText("Đã thêm")).toBeInTheDocument();
@@ -492,6 +492,46 @@ it("adds ready/none module pairs and Video/Flashcard items within the same dialo
   } finally {
     confirm.mockRestore();
   }
+});
+
+it("adds a module as its lecturer edited it and downloads the two lecturer forms", async () => {
+  vi.mocked(api.listPairCandidates).mockResolvedValue([
+    { id: "m1", title: "Tiến trình", course_name: "Hệ điều hành", state: "ready" },
+  ]);
+  vi.mocked(api.listMediaCandidates).mockResolvedValue([]);
+  vi.mocked(api.addPair).mockResolvedValue("added");
+  vi.mocked(api.downloadLecturerForm).mockResolvedValue(new Blob(["x"]));
+  await openStudy();
+  const dialog = await openAddDialog();
+  expect(within(dialog).queryByRole("button", { name: /Tải phiếu/ })).not.toBeInTheDocument();
+  await userEvent.click(within(dialog).getByRole("checkbox", { name: /So sánh với bài giảng viên tự soạn/ }));
+  await userEvent.click(within(dialog).getByRole("button", { name: "Tải phiếu soạn Tiến trình" }));
+  expect(api.downloadLecturerForm).toHaveBeenLastCalledWith("s1", "m1", "author");
+  await userEvent.click(within(dialog).getByRole("button", { name: "Tải phiếu duyệt Tiến trình" }));
+  expect(api.downloadLecturerForm).toHaveBeenLastCalledWith("s1", "m1", "review");
+  await userEvent.click(within(dialog).getByRole("button", { name: "Thêm" }));
+  await waitFor(() => expect(api.addPair).toHaveBeenCalledWith("s1", "m1", true));
+});
+
+it("adds a lecturer-written module to its own topic only", async () => {
+  vi.mocked(api.getStudyItems).mockResolvedValue([
+    { ...summary("a", "M01", "rag_llm", "p1"), reviewed: true }, summary("b", "M02", "llm_no_rag", "p1"),
+  ]);
+  vi.mocked(api.addAuthoredModule).mockResolvedValue();
+  const region = await openStudy();
+  expect(await within(region).findByText("Bản đã duyệt và bản không dùng tài liệu")).toBeInTheDocument();
+  const send = async (data: unknown) => {
+    await userEvent.click(within(region).getByRole("button", { name: "Thao tác khác với M01, M02" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Thêm bài giảng viên soạn" }));
+    await userEvent.upload(within(region).getByLabelText("Bài giảng viên soạn"),
+      new File([JSON.stringify(data)], "bai-soan.json", { type: "application/json" }));
+  };
+  await send({ mode: "author", pair_id: "p1" });
+  await send({ mode: "author", pair_id: "p2", content: {} });
+  expect(api.addAuthoredModule).not.toHaveBeenCalled();
+  const result = { mode: "author", pair_id: "p1", content: { content_markdown: "x" } };
+  await send(result);
+  await waitFor(() => expect(api.addAuthoredModule).toHaveBeenCalledWith("s1", result));
 });
 
 it("gives each row to the accounts picked for it, so different rows go to different people", async () => {

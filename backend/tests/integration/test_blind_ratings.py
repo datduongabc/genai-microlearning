@@ -157,7 +157,7 @@ def test_a_study_on_an_older_rubric_takes_no_new_module_rating_and_keeps_its_res
     mine = next(i for i in second['items'] if i['id'] == item['id'])['rating']
     assert mine['accuracy'] == {'score': 4, 'justification': 'v1'} and 'examples_feedback' not in mine
     assert client.get(f'/studies/{sid}/results/raters/1.csv', headers=blind['headers']).text.splitlines()[0] == (
-        'anon_id,' + ','.join(k for k in DIMENSIONS if k != 'examples_feedback') + ',hallucination_notes,pair_id,group')
+        'anon_id,' + ','.join(k for k in DIMENSIONS if k != 'examples_feedback') + ',hallucination_notes,pair_id,group,quiz_flaws')
 
 
 def test_database_blind_projection_and_rating_rls(blind):

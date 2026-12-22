@@ -71,6 +71,38 @@ curl -H "Authorization: Bearer $access_token" -H 'Content-Type: application/json
   --data-binary @items.json "http://localhost:8000/studies/$study_id/items"
 ```
 
+### So sánh với bài giảng viên tự soạn
+
+Một chủ đề có thể có ba bài: giảng viên tự soạn (`human`), bài của hệ thống đã được giảng viên
+duyệt (`rag_llm` với `reviewed = true`) và bài AI không có tài liệu (`llm_no_rag`). Ba bài mang cùng
+`pair_id`, nên được giao cho người chấm và xóa khỏi nghiên cứu cùng nhau.
+
+1. Admin sinh mô-đun trong môn học của mình. Trong `Thêm nội dung`, chọn "So sánh với bài giảng
+   viên tự soạn", rồi tải `Phiếu soạn` cho người tự soạn và `Phiếu duyệt` cho người dùng hệ thống.
+   Chưa bấm `Thêm` ở bước này.
+2. Phiếu là một tệp HTML chạy không cần mạng, có đồng hồ bấm giờ và lưu bản nháp. Phiếu soạn nêu
+   mục tiêu, số phần cần có và đoạn nguồn, không chứa nội dung AI đã sinh. Người duyệt sửa bài trong
+   hệ thống và chỉ dùng phiếu để tính giờ. Cả hai bấm `Hoàn tất` rồi gửi lại tệp JSON.
+3. Khi việc duyệt xong, admin bấm `Thêm` với lựa chọn trên vẫn bật để lấy bản đã sửa. Hệ thống không
+   tự biết giảng viên đã duyệt xong hay chưa, tệp giờ của phiếu duyệt là căn cứ.
+4. Trong bảng nội dung, menu của chủ đề có `Thêm bài giảng viên soạn` để nạp tệp JSON của phiếu soạn.
+   Chủ đề, mục tiêu và đoạn nguồn lấy từ bài của hệ thống, không lấy từ tệp.
+
+Qua API: `POST /studies/{id}/items` nhận `reviewed` cho `module_ids` và `authored_packets`
+(`[{"pair_id", "content"}]`); `GET /studies/{id}/candidates/{module_id}/form?mode=author|review` trả phiếu.
+Mọi bài phải được nạp trước lượt chấm đầu tiên.
+
+Phân tích từ các CSV người chấm và các tệp giờ:
+
+```sh
+PYTHONPATH=. uv run python scripts/analyze_three_arms.py --margin 0.5 --planned-topics 12 \
+  --human rater-*.csv --time bai-soan-*.json thoi-gian-duyet-*.json --out report.json
+```
+
+`--margin` và `--planned-topics` phải được chốt trước khi chấm. Chủ đề chỉ được tính khi có ít nhất
+hai người đã chấm đủ cả ba bài. `--guess rater-1=doan.csv` (cột `anon_id,guess`) cho biết người chấm
+đoán đúng nhóm bao nhiêu lần. Đồng thuận với mô hình chấm vẫn dùng `analyze_study.py`.
+
 ### Chuẩn bị lại gói cũ để chấm mù
 
 Một số gói cũ chứa mã đoạn như `S1` trong câu hỏi hoặc lời giải.

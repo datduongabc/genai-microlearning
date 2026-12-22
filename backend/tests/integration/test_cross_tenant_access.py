@@ -257,6 +257,7 @@ ATTACKS = [
     ("POST", "/studies/{study}/items", None, {"json": {"module_ids": ["{module}"]}}),
     ("GET", "/studies/{study}/raters", None, {}),
     ("GET", "/studies/{study}/candidates", None, {}),
+    ("GET", "/studies/{study}/candidates/{module}/form", {"mode": "author"}, {}),
     ("POST", "/studies/{study}/pairs", None, {"json": {"module_id": "{module}"}}),
     ("GET", "/studies/{study}/media-candidates", None, {}),
     ("POST", "/studies/{study}/media", None, {"json": {"kind": "video", "id": "{module}"}}),

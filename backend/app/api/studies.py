@@ -17,7 +17,15 @@ from app.api.modules import _generate_without_retrieval as generate_control
 from app.api.stored_files import download_link, send_stored
 from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
-from app.generation.evaluation import RUBRIC_VERSION, ModuleContentInput, ModuleEvaluation, question_context
+from app.generation.evaluation import (
+    RUBRIC_VERSION,
+    ExampleInput,
+    ModuleContentInput,
+    ModuleEvaluation,
+    QuizQuestionInput,
+    SlideInput,
+    question_context,
+)
 from app.generation.limits import has_full_access
 from app.generation.module_generation_pipeline import (
     IncompleteModuleError,
@@ -27,7 +35,7 @@ from app.generation.module_generation_pipeline import (
     learning_objective_of,
     normalize_generation_payload,
 )
-from app.generation.study_packets import blind_module_packet
+from app.generation.study_packets import blind_module_packet, reference_chunks
 from app.jobs.file_deletions import schedule_file_deletions
 from app.jobs.queue import enqueue_job
 from app.models import (
@@ -45,6 +53,7 @@ from app.models import (
     Video,
 )
 from app.storage import copy_file, media_store, study_file_store
+from app.study.authoring import render_form
 from app.study.items import MODULE_GROUPS, assign_codes, existing_pair, shuffle_for_rater
 from app.study.judge import validate_judge
 from app.study.media import MediaEvaluation, MediaKind, media_candidates, media_item, next_code, packet_model
@@ -53,6 +62,7 @@ from app.study.results import criteria_of, human_ratings, judge_jsonl, media_csv
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/studies", tags=["studies"])
+Nonblank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200_000)]
 Nonempty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
@@ -70,15 +80,33 @@ class ImportedPacket(BaseModel):
     packet: ModuleContentInput
 
 
+class AuthoredContent(BaseModel):
+    """What a lecturer wrote on the authoring form. The topic, objectives and source passages are not
+    theirs to send: the server takes them from the pair, so all three packets are rated against the same."""
+    content_markdown: Nonblank
+    slides: list[SlideInput] = Field(min_length=1, max_length=50)
+    examples: list[ExampleInput] = Field(min_length=1, max_length=20)
+    quiz: list[QuizQuestionInput] = Field(min_length=1, max_length=50)
+    practice: QuizQuestionInput
+
+
+class AuthoredPacket(BaseModel):
+    pair_id: uuid.UUID
+    content: AuthoredContent
+
+
 class LoadItems(BaseModel):
     module_ids: list[uuid.UUID] = Field(default_factory=list, max_length=100)
+    # Whether module_ids are taken as their lecturer edited them, not as first generated.
+    reviewed: bool = False
+    authored_packets: list[AuthoredPacket] = Field(default_factory=list, max_length=100)
     human_packets: list[ModuleContentInput] = Field(default_factory=list, max_length=100)
     imported_packets: list[ImportedPacket] = Field(default_factory=list, max_length=200)
 
     @model_validator(mode="after")
     def nonempty(self):
-        if not self.module_ids and not self.human_packets and not self.imported_packets:
-            raise ValueError("Provide module_ids, human_packets or imported_packets")
+        if not (self.module_ids or self.human_packets or self.imported_packets or self.authored_packets):
+            raise ValueError("Provide module_ids, human_packets, imported_packets or authored_packets")
         groups: dict[uuid.UUID, list[str]] = {}
         sources: dict[uuid.UUID, list[str]] = {}
         for item in self.imported_packets:
@@ -102,7 +130,7 @@ def _items(db: Session, study_id: uuid.UUID) -> list[StudyItem]:
 
 def _item_out(item: StudyItem) -> dict:
     return {"id": item.id, "anon_code": item.anon_code, "group": item.group,
-            "module_id": item.module_id, "pair_id": item.pair_id, "packet": item.packet,
+            "module_id": item.module_id, "pair_id": item.pair_id, "packet": item.packet, "reviewed": item.reviewed,
             "reference_file_id": item.reference_file_id}
 
 
@@ -414,7 +442,7 @@ def load_items(study_id: uuid.UUID, body: LoadItems, db: Session = Depends(get_d
     additions = []
     try:
         for module_id in body.module_ids:
-            additions.extend(existing_pair(db, module_id, current_user.id))
+            additions.extend(existing_pair(db, module_id, current_user.id, body.reviewed))
     except FileNotFoundError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except LookupError as exc:
@@ -427,6 +455,7 @@ def load_items(study_id: uuid.UUID, body: LoadItems, db: Session = Depends(get_d
     additions.extend(StudyItem(group=p.group, pair_id=p.pair_id, packet=blind_module_packet(p.packet).model_dump(),
                                generator_model=p.generator_model, generation_models=p.generation_models)
                      for p in body.imported_packets)
+    additions.extend(_authored_items(items + additions, body.authored_packets))
     for item in additions:
         item.study_id = study_id
     assign_codes(items + additions)
@@ -441,8 +470,27 @@ def load_items(study_id: uuid.UUID, body: LoadItems, db: Session = Depends(get_d
     return [_item_out(item) for item in _items(db, study_id)]
 
 
+def _authored_items(items: list[StudyItem], packets: list[AuthoredPacket]) -> list[StudyItem]:
+    """The lecturer-written member of each pair, on the topic, objectives and passages of its RAG packet."""
+    rag = {item.pair_id: item for item in items if item.group == "rag_llm" and item.pair_id is not None}
+    written = {item.pair_id for item in items if item.group == "human" and item.pair_id is not None}
+    additions = []
+    for authored in packets:
+        base = rag.get(authored.pair_id)
+        if base is None:
+            raise HTTPException(status_code=404, detail="Chủ đề của bài này chưa có trong nghiên cứu.")
+        if authored.pair_id in written:
+            raise HTTPException(status_code=409, detail="Chủ đề này đã có bài giảng viên tự soạn.")
+        written.add(authored.pair_id)
+        packet = ModuleContentInput.model_validate({**base.packet, **authored.content.model_dump()})
+        additions.append(StudyItem(group="human", pair_id=authored.pair_id, reference_file_id=base.reference_file_id,
+                                   packet=blind_module_packet(packet).model_dump()))
+    return additions
+
+
 class AddPair(BaseModel):
     module_id: uuid.UUID
+    reviewed: bool = False
 
 
 def _pair_states(db: Session, modules: list[Module]) -> dict[uuid.UUID, str]:
@@ -510,6 +558,25 @@ def pair_candidates(study_id: uuid.UUID, db: Session = Depends(get_db), current_
             for module in complete]
 
 
+@router.get("/{study_id}/candidates/{module_id}/form")
+def authoring_form(study_id: uuid.UUID, module_id: uuid.UUID, mode: Literal["author", "review"],
+                   db: Session = Depends(get_db), current_user: User = Depends(require_admin)):
+    """A page to send to a lecturer, which works offline and times their work: to write a module on the
+    topic themselves ("author"), or to edit the generated one in the app ("review")."""
+    _study_or_404(db, study_id)
+    module = _admin_module(db, module_id, current_user)
+    if is_control(db, module.id):
+        raise HTTPException(status_code=422, detail="Bản đối chứng không dùng tài liệu.")
+    try:
+        page = render_form(module, reference_chunks(db, module) if mode == "author" else [], mode)
+    except IncompleteModuleError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # A download, never a page of this origin: it carries lecturer text and an inline script.
+    return Response(page, media_type="text/html; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{mode}-{module.id}.html"',
+                             "X-Content-Type-Options": "nosniff"})
+
+
 @router.post("/{study_id}/pairs")
 @limiter.limit("10/minute", key_func=user_or_address)
 def add_pair(request: Request, study_id: uuid.UUID, body: AddPair, response: Response,
@@ -522,7 +589,7 @@ def add_pair(request: Request, study_id: uuid.UUID, body: AddPair, response: Res
     state = _pair_states(db, [module])[module.id]
     if state == "ready":
         response.status_code = 201
-        return load_items(study_id, LoadItems(module_ids=[module.id]), db, current_user)
+        return load_items(study_id, LoadItems(module_ids=[module.id], reviewed=body.reviewed), db, current_user)
     response.status_code = 202
     if state == "generating":
         return {"state": "generating"}

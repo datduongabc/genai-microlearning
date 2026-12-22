@@ -97,6 +97,8 @@ describe('API wrappers and endpoints', () => {
     expect(await studiesApi.addPair('s1', 'm1')).toBe('added')
     postSpy.mockResolvedValueOnce({ data: {}, status: 202 })
     expect(await studiesApi.addPair('s1', 'm2')).toBe('generating')
+    await studiesApi.downloadLecturerForm('s1', 'm1', 'author')
+    await studiesApi.addAuthoredModule('s1', { mode: 'author', pair_id: 'm1', content: {} })
     await studiesApi.listPairCandidates('s1')
     await studiesApi.setRaters('s1', ['a@b.com'], { 'a@b.com': ['p1'] })
     await studiesApi.myStudies()

@@ -55,6 +55,8 @@ class StudyItem(Base):
     # The flashcard set or video a media packet was taken from, and a rendered video's MP4 (alembic 0046).
     source_id: Mapped[uuid.UUID | None]
     media_key: Mapped[str | None] = mapped_column(Text)
+    # A rag_llm packet taken from the lecturer's edited version, not the first draft (alembic 0071).
+    reviewed: Mapped[bool] = mapped_column(default=False, server_default="false")
     created_at: Mapped[datetime] = created_at_column()
 
 

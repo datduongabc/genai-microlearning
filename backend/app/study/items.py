@@ -27,8 +27,9 @@ def assign_codes(items: list[StudyItem]) -> None:
         item.packet = {**item.packet, "anon_id": item.anon_code}
 
 
-def existing_pair(db: Session, module_id: uuid.UUID, owner_id: uuid.UUID) -> list[StudyItem]:
-    """Snapshot an existing matched pair; importing never generates a control or calls the LLM."""
+def existing_pair(db: Session, module_id: uuid.UUID, owner_id: uuid.UUID, reviewed: bool = False) -> list[StudyItem]:
+    """Snapshot an existing matched pair; importing never generates a control or calls the LLM.
+    `reviewed` takes the lecturer's edited version of the RAG module; the control stays as generated."""
     module = db.scalar(select(Module).join(Course).where(
         Module.id == module_id, Course.owner_id == owner_id,
     ))
@@ -49,7 +50,8 @@ def existing_pair(db: Session, module_id: uuid.UUID, owner_id: uuid.UUID) -> lis
     # A generation that chose no model omits the alias and ran on the configured default.
     alias = payload.get("model_alias") or gateway.active_model()
     return [
-        StudyItem(group="rag_llm", module_id=module.id, packet=module_packet(module, sources).model_dump(),
+        StudyItem(group="rag_llm", module_id=module.id, reviewed=reviewed,
+                  packet=module_packet(module, sources, reviewed).model_dump(),
                   pair_id=module.id, generator_model=alias, generation_models=module.generation_models),
         StudyItem(group="llm_no_rag", packet=module_packet(control, sources).model_dump(),
                   pair_id=module.id, generator_model=alias, generation_models=control.generation_models),

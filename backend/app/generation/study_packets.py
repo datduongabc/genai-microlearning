@@ -171,16 +171,22 @@ def _original_content(component) -> dict:
     return component.content.get("ai_original", component.content)
 
 
-def _questions(module: Module, component_type: ComponentType) -> list[QuizQuestionInput]:
+def _saved_content(component) -> dict:
+    return component.content
+
+
+def _questions(module: Module, component_type: ComponentType, reviewed: bool = False) -> list[QuizQuestionInput]:
+    content_of = _saved_content if reviewed else _original_content
     component = _component(module, component_type)
     explanation = _component(module, ComponentType.explanation)
     edited = {
         int(item["position"]): item.get("explanation_text") or ""
-        for item in ((_original_content(explanation).get("items") or []) if explanation else [])
+        for item in ((content_of(explanation).get("items") or []) if explanation else [])
         if item.get("component") == component_type.value
     }
     original = component.content.get("ai_original", {}) if component else {}
-    if "content" in original and "questions" in original:
+    # The question rows always hold the current text; the first draft is kept only once one is edited.
+    if not reviewed and "content" in original and "questions" in original:
         return [QuizQuestionInput(
             stem=q["stem"], choices=list(q["choices"].get("options", [])),
             correct_index=int(q["answer_key"]),
@@ -209,10 +215,12 @@ def blind_module_packet(packet: ModuleContentInput) -> ModuleContentInput:
     })
 
 
-def module_packet(module: Module, sources: list[str]) -> ModuleContentInput:
-    """Gói của một module đã lưu, như nhau cho cả hai nhóm."""
-    quiz = _questions(module, ComponentType.quiz)
-    practice = _questions(module, ComponentType.practice)
+def module_packet(module: Module, sources: list[str], reviewed: bool = False) -> ModuleContentInput:
+    """Gói của một module đã lưu, như nhau cho cả hai nhóm. `reviewed` lấy bản giảng viên đã sửa thay cho
+    bản AI sinh ban đầu."""
+    content_of = _saved_content if reviewed else _original_content
+    quiz = _questions(module, ComponentType.quiz, reviewed)
+    practice = _questions(module, ComponentType.practice, reviewed)
     if not quiz or not practice:
         raise IncompleteModuleError("Module chưa có câu quiz hoặc câu practice nào, chưa đưa vào nghiên cứu được.")
     content = _component(module, ComponentType.content)
@@ -224,9 +232,9 @@ def module_packet(module: Module, sources: list[str]) -> ModuleContentInput:
         bloom_level=module.bloom_level,
         learning_objective=module.learning_objective,
         sub_objectives=list(module.sub_objectives or []),
-        content_markdown=(_original_content(content).get("markdown") or "") if content else "",
-        slides=[SlideInput(**s) for s in ((_original_content(slides).get("slides") or []) if slides else [])],
-        examples=[ExampleInput(**e) for e in ((_original_content(examples).get("examples") or []) if examples else [])],
+        content_markdown=(content_of(content).get("markdown") or "") if content else "",
+        slides=[SlideInput(**s) for s in ((content_of(slides).get("slides") or []) if slides else [])],
+        examples=[ExampleInput(**e) for e in ((content_of(examples).get("examples") or []) if examples else [])],
         quiz=quiz,
         practice=practice[0],
         source_chunks=sources,
