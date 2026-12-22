@@ -25,6 +25,8 @@ Từ thư mục `backend`, tạo phiếu bằng lệnh sau. Tệp đích phải 
 .venv/bin/python -m scripts.blind_module_review /tmp/phieu-cham-mu-128.html
 ```
 
+Phiếu trên gồm cả năm môn. Để mỗi giảng viên chỉ chấm môn mình dạy, thêm `--subject` với một trong các mã `lap-trinh` (17 mục), `giai-tich` (20), `hoc-may` (43), `he-dieu-hanh` (18), `cnxhkh` (30).
+
 Chỉ đưa tệp HTML cho người có quyền đọc học liệu. Mỗi người chấm một bản riêng trước khi xem báo cáo AI. Mở bằng trình duyệt, đọc nhận định và ngữ cảnh, tra cứu trong toàn bộ đoạn nguồn của chủ đề. Đánh giá độc lập hai câu.
 
 1. Nhận định có đúng về kiến thức và lập luận? Với câu hỏi, kiểm tra đáp án được chọn. Với lời giải, kiểm tra lập luận cho đáp án đó.
@@ -36,7 +38,7 @@ Chọn Chưa xác định khi không thể đánh giá. Ghi số đoạn hoặc 
 
 Từ 505 mục gốc, lấy cả 62 bất đồng. Trong từng thành phần, lấy ngẫu nhiên tối đa 12 mục cùng cảnh báo và 12 mục cùng xác nhận, không hoàn lại, seed 20261221. Kết quả gồm 18 mục cùng cảnh báo và 48 mục cùng xác nhận. Tổng cộng 63 mục nội dung, 26 bước ví dụ, 24 mục Quiz và 15 mục Practice. Loại 80 đáp án nhiễu. Phiếu ẩn nhãn nhóm, kết luận và lý do của hai AI. Văn phong vẫn có thể gợi ý cách sinh.
 
-Sau khi nhận đủ 128 mục từ một người chấm, tạo một báo cáo riêng cho người đó.
+Sau khi một người chấm xong, tạo một báo cáo riêng cho người đó. Nếu người đó chấm nhiều môn, lặp lại `--labels` cho từng tệp. Trọng số giữ nguyên theo mẫu chung, nên kết quả của phiếu theo môn chỉ mô tả các môn đã chấm.
 
 ```sh
 .venv/bin/python -m scripts.blind_module_review --labels /tmp/phieu-hoc-lieu.json /tmp/ket-qua.json
