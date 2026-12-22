@@ -35,7 +35,8 @@ export function PrivacyPage() {
 
     <section>
       <h2>Ai đọc được</h2>
-      <p>Các cuộc hỏi đáp chỉ hiện trong tài khoản của bạn. Nếu bạn đánh giá một câu trả lời, giảng viên của môn sẽ thấy câu hỏi, câu trả lời và ghi chú đó, không kèm tên bạn.</p>
+      <p>Trong ứng dụng, các cuộc hỏi đáp chỉ hiện trong tài khoản của bạn. Nếu bạn đánh giá một câu trả lời, giảng viên của môn sẽ thấy câu hỏi, câu trả lời và ghi chú đó, không kèm tên bạn.</p>
+      <p>Nhóm phát triển có thể xem lại nội dung hỏi đáp để đánh giá và cải thiện hệ thống. Khi phân tích, tên và email của bạn được bỏ ra.</p>
     </section>
 
     <section>
