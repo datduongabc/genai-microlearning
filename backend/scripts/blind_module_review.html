@@ -44,6 +44,7 @@ blockquote{margin:0;padding:12px 0;border-bottom:1px solid #d8e1ea}
 <script>
 const form = __FORM__
 const el = id => document.getElementById(id)
+if (form.subject) document.title = document.querySelector('h1').textContent += ' · '+form.subject
 const fields = ['correct','supported']
 const options = {yes:'Có', no:'Không', unsure:'Chưa xác định'}
 const kind = {answer:'Đáp án', explanation:'Lời giải', claim:'Nội dung',step:'Bước giải'}
@@ -119,7 +120,7 @@ el('save').onclick = () => {
   const blob = new Blob([JSON.stringify({version:form.version,labels})], {type:'application/json'})
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = 'phieu-hoc-lieu.json'
+  a.download = 'phieu-hoc-lieu'+(form.slug ? '-'+form.slug : '')+'.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href),1000)
   dirty = false
