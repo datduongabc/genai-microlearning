@@ -390,3 +390,44 @@ def test_a_broken_file_is_explained_without_the_library_text_or_the_server_path(
     with pytest.raises(ValueError, match=said) as refused:
         read_document(str(path), course_id="c")
     assert str(tmp_path) not in str(refused.value)
+
+
+def _lecture_pdf() -> bytes:
+    with pymupdf.open() as doc:
+        for i in range(6):
+            doc.new_page().insert_text((72, 72), f"Page {i} explains how a heap keeps its order. " * 2)
+        return doc.tobytes()
+
+
+def test_a_pdf_that_lost_its_end_is_refused_with_what_to_do(tmp_path):
+    whole = _lecture_pdf()
+    path = tmp_path / "cut.pdf"
+    path.write_bytes(whole[:whole.rindex(b"startxref")])
+
+    with pytest.raises(ValueError, match="bị thiếu phần cuối"):
+        read_document(str(path), course_id="c")
+
+
+@pytest.mark.parametrize("kept", [0.2, 0.4, 0.6, 0.8])
+def test_a_pdf_cut_anywhere_is_never_read_as_whole(tmp_path, kept):
+    """Where the cut falls decides whether MuPDF can open the rest at all, so either message may come."""
+    whole = _lecture_pdf()
+    path = tmp_path / "cut.pdf"
+    path.write_bytes(whole[:int(len(whole) * kept)])
+
+    with pytest.raises(ValueError, match=r"bị thiếu phần cuối|Không mở được tệp"):
+        read_document(str(path), course_id="c")
+
+
+@pytest.mark.parametrize("damage", [
+    lambda whole: whole + b"\n<!-- added by a web server -->",
+    # The index points to the wrong place, which every viewer repairs, and no page is lost.
+    lambda whole: whole.replace(b"startxref\n", b"startxref\n9"),
+])
+def test_an_untidy_pdf_with_its_end_is_still_read_whole(tmp_path, damage):
+    path = tmp_path / "untidy.pdf"
+    path.write_bytes(damage(_lecture_pdf()))
+
+    text = " ".join(unit.text for unit in read_document(str(path), course_id="c"))
+
+    assert all(f"Page {i} " in text for i in range(6))
