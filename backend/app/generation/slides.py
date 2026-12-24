@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.generation.common import (
     IGNORE_EMBEDDED_INSTRUCTIONS,
     OutputLanguage,
+    Written,
     custom_instructions_instruction,
     fenced,
     output_language_instruction,
@@ -40,8 +41,8 @@ MAX_SLIDES = 8
 
 
 class Slide(BaseModel):
-    title: str
-    bullets: list[str] = Field(min_length=1, max_length=MAX_BULLETS)
+    title: Written
+    bullets: list[Written] = Field(min_length=1, max_length=MAX_BULLETS)
 
     @field_validator("bullets", mode="before")
     @classmethod

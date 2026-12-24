@@ -31,6 +31,7 @@ from app.generation.common import (
     MAX_CORRECTION_RETRY,
     BloomLevel,
     OutputLanguage,
+    Written,
     custom_instructions_instruction,
     failed_criteria,
     output_language_instruction,
@@ -86,7 +87,7 @@ class QuizQuestion(BaseModel):
     )
     correct_index: int = Field(ge=0, le=3, description="Phương án mà `reasoning` kết luận là đúng")
     # This is the module's Explanation component: no separate step writes or checks another one.
-    explanation: str = Field(
+    explanation: Written = Field(
         description="Giải thích cho người học, tổng hợp từ `reasoning`: vì sao đáp án đúng là đúng và vì sao "
         "MỖI phương án nhiễu sai"
     )

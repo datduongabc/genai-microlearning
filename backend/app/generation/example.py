@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from app.generation.common import (
     OutputLanguage,
+    Written,
     custom_instructions_instruction,
     output_language_instruction,
     source_block,
@@ -65,8 +66,8 @@ NO_SOURCE_EXAMPLE_SYSTEM_INSTRUCTION = system_instruction(
 
 
 class Example(BaseModel):
-    context: str = Field(description="Bối cảnh ứng dụng thực tế")
-    analysis: str = Field(description="Lời giải mẫu: các dòng 'Bước 1: …', 'Bước 2: …', rồi 'Kết luận: …'")
+    context: Written = Field(description="Bối cảnh ứng dụng thực tế")
+    analysis: Written = Field(description="Lời giải mẫu: các dòng 'Bước 1: …', 'Bước 2: …', rồi 'Kết luận: …'")
 
 
 class ExampleOutput(BaseModel):

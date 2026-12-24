@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.generation.common import (
     GROUNDEDNESS_EVIDENCE_RULE,
     OutputLanguage,
+    Written,
     _checked,
     custom_instructions_instruction,
     output_language_instruction,
@@ -92,7 +93,7 @@ NO_SOURCE_CONTENT_SYSTEM_INSTRUCTION = system_instruction(
 class LessonText(BaseModel):
     """Content của nhánh không RAG: không có nguồn nên không có ID nguồn hay trích dẫn."""
 
-    content: str = Field(description="Nội dung Markdown phân cấp")
+    content: Written = Field(description="Nội dung Markdown phân cấp")
 
 
 class ContentOutput(LessonText):
