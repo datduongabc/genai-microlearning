@@ -275,7 +275,7 @@ class Module(Base):
     document_id: Mapped[uuid.UUID] = mapped_column(index=True)
     # Denormalized for the same reason as Chunk.course_id (cheap tenant filter
     # without a join) -- also the exact column the modules_tenant_isolation
-    # RLS policy filters on (migration 881bca16e9bc), so the index isn't just
+    # RLS policy filters on (migration 0001_initial_schema), so the index isn't just
     # a read-path optimization, it's load-bearing for every RLS-checked query
     # against this table under the restricted app_runtime role.
     course_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), index=True)
@@ -470,7 +470,7 @@ class Job(Base):
     attempts: Mapped[int] = mapped_column(default=0)
     max_attempts: Mapped[int] = mapped_column(default=5)
     # timezone=True (khác các bảng khác trong file này, dùng datetime naive
-    # mặc định) -- job_queue.py so sánh trực tiếp với datetime.now(UTC) (vd
+    # mặc định) -- app/jobs/queue.py so sánh trực tiếp với datetime.now(UTC) (vd
     # claim_next_job() lọc run_after <= now, sweep_stuck_jobs() so locked_at
     # với cutoff); cột naive round-trip về Python cũng naive, so sánh với
     # datetime aware raise TypeError thẳng (bắt được qua test thật, không

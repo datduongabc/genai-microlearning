@@ -1,4 +1,4 @@
-// Tái xuất để 17 tệp đang viết `from "../api"` không phải đổi gì: chúng vẫn nhập
+// Tái xuất để các tệp đang viết `from "../api"` không phải đổi gì: chúng vẫn nhập
 // được như cũ, còn mã mới thì nhập thẳng từ tệp của đúng miền cần dùng.
 export * from './client'
 export * from './auth'

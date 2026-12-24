@@ -37,7 +37,7 @@ Every OpenRouter alias sends `provider: {order: [<one upstream>], allow_fallback
 Without it OpenRouter picks an upstream per request (price, latency, uptime), so two runs of one alias could be served by different hosts and quantisations.
 With it a failing upstream is an error, which experiment mode needs, and prompts, which carry course material, only reach upstreams that neither store nor train on them.
 OpenRouter bills the upstream's token price and takes 5.5% when credit is bought.
-Results measured before 2026-11-08 called Anthropic, OpenAI and Groq directly; `devops/loadtest/real_gateway*.yaml` now reach the same models through OpenRouter, pinned to the same upstreams.
+Results measured before 2026-11-08 called Anthropic, OpenAI and Groq directly; `devops/loadtest/real_gateway.yaml` now reaches the same models through OpenRouter, pinned to the same upstreams.
 
 ## The four chat models
 
@@ -78,10 +78,11 @@ Embeddings come from Gemini Embedding 001 through `embed-default`, and fall back
 Only the same model may serve as an embedding fallback: a vector of another model cannot be compared with the stored chunks.
 Transcription, voices and pictures have no fallback; they still depend on OpenRouter alone.
 
-PDF ingestion sends a rendered page to `FORMULA_VISION_MODEL` (default `claude-fast`; the alias must accept images) only when its rebuilt formulas still look broken, at most `FORMULA_VISION_MAX_PAGES` (default 40) pages per document.
+PDF ingestion sends the cropped image of each formula it could not rebuild to `FORMULA_VISION_MODEL` (default `claude-fast`; the alias must accept images), on at most `FORMULA_VISION_MAX_PAGES` (default 40) pages per document.
 Outside experiment mode a failed `claude-fast` call falls back to `gemini-flash`, then `gemini-flash-direct`, like any other call of that alias.
-There is no ground truth per page: the measurement counts pages that pass the acceptance check (at least 90% of the text layer's words kept, at most 10% new words), which shows the transcript keeps the text, not that its formulas are right.
-An empty `FORMULA_VISION_MODEL` turns the re-read off; such pages keep the rebuilt text and get a `formula_unverified` warning.
+A reply is kept only when it is one line of LaTeX between dollar signs; whether the formula is right is not checked.
+The model was chosen when whole pages were sent and a page passed if at least 90% of the text layer's words were kept with at most 10% new words.
+An empty `FORMULA_VISION_MODEL` turns the re-read off; such formulas keep the rebuilt text and get a `formula_unverified` warning.
 See `docs/measurements/2026-10-27-formula-figure-reader.md`.
 
 Judge selection follows the [rubric](rubric.md#1-thiết-kế-nghiên-cứu).

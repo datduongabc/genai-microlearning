@@ -31,7 +31,7 @@ def get_current_user(
     if user_id is None:
         raise unauthorized
 
-    # users KHÔNG có RLS (xem migration 881bca16e9bc) nên tra cứu này hoạt
+    # users KHÔNG có RLS (xem migration 0001_initial_schema) nên tra cứu này hoạt
     # động đúng dù session var chưa set -- đúng ý, phải biết user là ai
     # TRƯỚC KHI có thể set session var theo đúng user đó.
     user = db.get(User, user_id)

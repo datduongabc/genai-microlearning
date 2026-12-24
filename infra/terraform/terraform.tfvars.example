@@ -10,4 +10,4 @@
 # api               = { cpu = 1024, memory = 2048, min = 4, max = 8 }
 # worker            = { cpu = 1024, memory = 3072, min = 8, max = 16, pool_size = 4 }
 # db_instance_class = "db.m7g.large"
-# db_max_connections = 820
+# db_max_connections = 900

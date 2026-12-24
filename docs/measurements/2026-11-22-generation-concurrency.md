@@ -1,5 +1,7 @@
 # Sinh nội dung đồng thời trên AWS, 2026-11-22
 
+> Lần đo sau: tải đọc và LTI với 4 task API ở [2026-11-29-aws.md](2026-11-29-aws.md).
+
 Đo trên AWS với model thật: N giảng viên cùng lúc, mỗi người yêu cầu một module, một bộ flashcard và một video (kịch bản, vẽ hình, dựng).
 Mục đích là đo hiệu năng của hệ thống (hàng đợi, autoscale, tài nguyên), không chấm chất lượng nội dung.
 Dữ liệu thô: [2026-11-22-generation-concurrency/](2026-11-22-generation-concurrency/) (`media.json` từng job, `profile.json` từ CloudWatch).

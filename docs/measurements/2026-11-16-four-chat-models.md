@@ -1,5 +1,7 @@
 # Bốn model chat để chọn model mặc định, 2026-11-16
 
+> Lần đo sau: chat với Luna trên pipeline mới hơn ở [2026-11-28-chat-luna.md](2026-11-28-chat-luna.md).
+
 Lần đo này so bốn model chat mà gateway đang cung cấp, để chọn model mặc định.
 Yêu cầu đặt ra là chọn model rẻ nhất trong số các model cho kết quả tốt nhất.
 Tổng chi phí đã chi là 0,902 USD, chưa vượt mức 1,5 USD đã được duyệt.

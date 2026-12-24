@@ -1,5 +1,7 @@
 # LTI launch under load, 2026-11-27
 
+> Later: launches were measured on AWS in [2026-11-29-aws.md](2026-11-29-aws.md).
+
 The question: with about 30,000 users and 3,000 to 6,000 online at once, can learners opening the tool from Moodle (LTI 1.3) get in at the start of a class?
 Measured locally, at no cost; not on AWS.
 

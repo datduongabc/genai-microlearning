@@ -59,7 +59,6 @@ COURSES_PER_CHECK = 50
 # is down costs a timeout per course, in the thread that also sweeps stuck jobs.
 RETRY_AFTER_SKIP = timedelta(minutes=15)
 _LOCK_KEY = "lti-roster-sync"
-ELIGIBLE_ROLES = LEARNER_ROLES | INSTRUCTOR_ROLES
 
 # Tests swap in an httpx.MockTransport.
 _transport: httpx.BaseTransport | None = None

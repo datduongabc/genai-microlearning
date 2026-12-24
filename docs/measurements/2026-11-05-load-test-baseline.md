@@ -1,5 +1,7 @@
 # Load test baseline, 2026-11-05
 
+> Later: Jev replaced the self-hosted Jina reranker measured here ([2026-11-05-real-llm-and-jev.md](2026-11-05-real-llm-and-jev.md)). For load on AWS see [2026-11-29-aws.md](2026-11-29-aws.md).
+
 Measured before any generation optimisation. The method is in `devops/loadtest/README.md`, and the raw results are
 in `docs/measurements/load-test/`.
 

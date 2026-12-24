@@ -1,5 +1,7 @@
 # Generation throughput after the fixes, 2026-11-05
 
+> Later: Jev replaced the self-hosted Jina reranker measured here ([2026-11-05-real-llm-and-jev.md](2026-11-05-real-llm-and-jev.md)). For generation on AWS see [2026-11-22-generation-concurrency.md](2026-11-22-generation-concurrency.md).
+
 The earlier run in `2026-11-05-load-test-baseline.md` stopped scaling at 8 workers and failed 11 of 32 modules. This
 run repeats it with the same machine, load and mock LLM after three changes. Raw results are in
 `docs/measurements/load-test/generation-after.json` and `rerank-candidates.json`.

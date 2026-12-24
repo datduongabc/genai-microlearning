@@ -44,10 +44,11 @@ def _key(*parts: str) -> str:
 def _cached_jev(known: dict[str, float], added: Path):
     ask = reranker._ask_jev
 
-    def cached(question: str, passage: str, attempts: int = reranker.MAX_ATTEMPTS) -> tuple[float, int]:
+    def cached(question: str, passage: str, attempts: int = reranker.MAX_ATTEMPTS,
+               deadline: float | None = None) -> tuple[float, int]:
         key = _key(settings.jev_model, question, passage)
         if key not in known:
-            known[key] = ask(question, passage, attempts)[0]
+            known[key] = ask(question, passage, attempts, deadline)[0]
             with added.open("a", encoding="utf-8") as file:
                 file.write(json.dumps({"key": key, "value": known[key]}) + "\n")
         return known[key], 0
@@ -57,7 +58,7 @@ def _cached_jev(known: dict[str, float], added: Path):
 def _top_score(db: Session, course_id, question: str) -> float | None:
     candidates = search_for_chat(db, course_id, question, candidate_k=CANDIDATES)
     span: dict = {}
-    scores = reranker._jev_scores(question, candidates, span)
+    scores = reranker._jev_scores(question, candidates, span, reranker.MAX_ATTEMPTS, None)
     if span.get("fallback"):
         raise RuntimeError(f"Jev fell back on {question!r}; its scores would be the search order")
     return max(scores) if scores else None

@@ -1,5 +1,7 @@
 # Prompt injection gián tiếp qua tài liệu môn học, 2026-11-07
 
+> Lần đo sau: cả bốn model chat ở [2026-11-16-four-models-rest.md](2026-11-16-four-models-rest.md).
+
 Đo xem chỉ thị cài sẵn trong tài liệu giảng viên tải lên có điều khiển được câu trả lời chat và phần
 Content của module hay không. Script: `backend/scripts/injection_eval.py`. Dữ liệu thô nằm ở
 [injection/](injection/).

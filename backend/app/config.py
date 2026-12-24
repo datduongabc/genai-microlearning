@@ -68,15 +68,15 @@ class Settings(BaseSettings):
     # Vai trò RIÊNG (không phải postgres siêu người dùng) cho kết nối phục
     # vụ HTTP request thật -- RLS (mục kiến trúc GD2) chỉ có tác dụng với
     # vai trò không phải chủ bảng/siêu người dùng, xem migration
-    # 881bca16e9bc. database_url ở trên chỉ còn dành cho migration, test và
+    # 0001_initial_schema. database_url ở trên chỉ còn dành cho migration, test và
     # script: tiến trình chạy thật không cần và trong production không nên có nó.
     app_runtime_database_url: str = Field(
         default="postgresql+psycopg://app_runtime:app_runtime_dev_password@localhost:5432/microlearning",
         repr=False,
     )
-    # The background worker (job_queue.py) processes the jobs of every user, so it is
+    # The background worker (app/jobs/worker.py) processes the jobs of every user, so it is
     # exempt from row level security, but it is a role of its own with grants for the
-    # tables it works on and nothing else (migration a4d7e2c9b6f1).
+    # tables it works on and nothing else (migration 0001_initial_schema).
     app_worker_database_url: str = Field(
         default="postgresql+psycopg://app_worker:app_worker_dev_password@localhost:5432/microlearning",
         repr=False,
@@ -224,7 +224,7 @@ class Settings(BaseSettings):
     max_request_body_bytes: int = 1024 * 1024
 
     # How long finished rows are kept before the periodic clean-up removes them
-    # (app/services/maintenance.py). Failed jobs outlive finished ones because
+    # (app/jobs/maintenance.py). Failed jobs outlive finished ones because
     # the monitoring page is how failures get noticed.
     done_job_retention_days: int = 7
     failed_job_retention_days: int = 30
@@ -257,13 +257,13 @@ class Settings(BaseSettings):
 
     # No hardcoded default: a known signing secret committed to source lets
     # anyone who reads this repo mint a valid token for any user. If unset,
-    # _ensure_secret_key below generates a random per-process value instead
+    # signing_key() below generates a random per-process value instead
     # (fine for local dev; every issued token becomes invalid on restart).
     secret_key: str = Field(default="", repr=False)
     jwt_algorithm: str = "HS256"
     # Short, because an access token cannot be taken back once issued; the frontend
     # refreshes on a 401, so 15 minutes costs the user nothing. Refresh tokens are stored
-    # hashed and are revocable (RefreshToken, app/services/sessions.py).
+    # hashed and are revocable (RefreshToken, app/auth/sessions.py).
     access_token_expire_minutes: int = 15
     # A login ends this long after it began, however often it is refreshed: a refresh
     # token passes its own expiry on to its successor.

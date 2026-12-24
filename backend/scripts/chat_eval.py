@@ -37,14 +37,14 @@ STEP = 5
 
 
 class _RerankFallback(logging.Handler):
-    """Counts the chat's own warning when the reranker fails and the hybrid order is kept."""
+    """Counts the warnings of a failed rerank, after which the hybrid order is kept."""
 
     def __init__(self):
         super().__init__(logging.WARNING)
         self.count = 0
 
     def emit(self, record):
-        if "chat keeps the hybrid order" in record.getMessage():
+        if any(text in record.getMessage() for text in ("jev_fallback", "chat keeps the hybrid order")):
             self.count += 1
 
 
@@ -70,7 +70,9 @@ def answer_all(questions_file: Path, alias: str, out: Path, pause: float) -> Non
     if out.exists():
         done = {json.loads(line)["chunk_id"] for line in out.read_text(encoding="utf-8").splitlines() if line.strip()}
     fallback = _RerankFallback()
-    logging.getLogger("app.retrieval.search").addHandler(fallback)
+    # Jev not answering is logged by the reranker, any other rerank error by the search.
+    for name in ("app.retrieval.reranker", "app.retrieval.search"):
+        logging.getLogger(name).addHandler(fallback)
     with SessionLocal() as db, out.open("a", encoding="utf-8") as sink:
         for number, row in enumerate(questions, 1):
             if row["chunk_id"] in done:

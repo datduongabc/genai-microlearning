@@ -79,7 +79,7 @@ def collect(dataset, bm25, cache, output):
                 continue
             candidates = [chunks[k] for k in result["hybrid"][key]]
             span = {}
-            scores = reranker._jev_scores(q["query"], candidates, span)
+            scores = reranker._jev_scores(q["query"], candidates, span, reranker.MAX_ATTEMPTS, None)
             if span.get("fallback") or not all(0 <= score <= 1 for score in scores):
                 raise RuntimeError(f"Jev unavailable at {key}, refusing fallback")
             result["jev"][key] = dict(zip(result["hybrid"][key], scores, strict=True))

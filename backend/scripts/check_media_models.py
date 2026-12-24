@@ -3,7 +3,7 @@
 Paid (about $0.07 in all): run it on purpose, not in CI. Exits non-zero if any alias fails, e.g.
 when no provider that satisfies data_collection: deny is left for it.
 
-    docker exec do-an-worker /app/.venv/bin/python /app/scripts/check_media_models.py
+    docker exec -e PYTHONPATH=/app do-an-worker /app/.venv/bin/python /app/scripts/check_media_models.py
 """
 
 import sys

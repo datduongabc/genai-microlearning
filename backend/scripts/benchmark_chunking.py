@@ -258,8 +258,9 @@ class JevDuPhong(RuntimeError):
 def _jev(bo_nho: _BoNhoJsonl):
     goc = reranker._ask_jev
 
-    def hoi(cau_hoi: str, van_ban: str, attempts: int = reranker.MAX_ATTEMPTS) -> tuple[float, int]:
-        return bo_nho.lay_hoac_tinh(_bam(settings.jev_model, cau_hoi, van_ban), lambda: goc(cau_hoi, van_ban, attempts)[0]), 0
+    def hoi(cau_hoi: str, van_ban: str, attempts: int = reranker.MAX_ATTEMPTS,
+            deadline: float | None = None) -> tuple[float, int]:
+        return bo_nho.lay_hoac_tinh(_bam(settings.jev_model, cau_hoi, van_ban), lambda: goc(cau_hoi, van_ban, attempts, deadline)[0]), 0
     return hoi
 
 
@@ -312,7 +313,7 @@ def danh_gia(db: Session) -> None:
             dense = dense_search(db, khoa, t["cau_hoi"], top_k=10)
             ung_vien = hybrid_search(db, khoa, t["cau_hoi"], top_k=UNG_VIEN, candidate_k=UNG_VIEN)
             span = {}
-            diem = reranker._jev_scores(t["cau_hoi"], ung_vien, span)
+            diem = reranker._jev_scores(t["cau_hoi"], ung_vien, span, reranker.MAX_ATTEMPTS, None)
             if span.get("fallback"):
                 raise JevDuPhong(f"Jev fell back on question {chi_so} ({cach}); nothing after it was scored")
             xep = [c for c, _ in sorted(zip(ung_vien, diem, strict=True), key=lambda p: p[1], reverse=True)]
