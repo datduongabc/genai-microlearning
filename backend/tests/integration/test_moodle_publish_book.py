@@ -622,6 +622,7 @@ def test_partial_publish_rejects_a_different_destination(published, moodle, monk
 
         assert link(published.moodle_course_id).status_code == 200
 
+    monkeypatch.setattr(moodle_client, "get_course", lambda course_id: {"id": course_id})
     assert published.publish(module_id, section_id=81 if change_course else 125).status_code == 409
     assert [kind for kind, _ in moodle] == ["book"]
     if change_course:
@@ -629,6 +630,59 @@ def test_partial_publish_rejects_a_different_destination(published, moodle, monk
         assert link(original_course_id).status_code == 200
     assert published.publish(module_id, section_id=81).status_code == 200
     assert {fields["section"] for _, fields in moodle} == {81}
+
+
+@pytest.mark.parametrize("old_course", ["deleted", "exists", "unreachable"])
+def test_an_unfinished_publish_is_dropped_only_when_its_moodle_course_is_deleted(published, moodle, monkeypatch, old_course):
+    checkpoint = {"attempt_id": "a" * 32, "course_id": published.moodle_course_id - 1, "section_id": 81,
+                  "cmids": {"book_cmid": 77}}
+    module_id = full_module(published, moodle_partial_cmids=checkpoint)
+    asked = []
+
+    def lookup(course_id):
+        asked.append(course_id)
+        if old_course == "unreachable":
+            raise httpx.ReadTimeout("no answer")
+        return None if old_course == "deleted" else {"id": course_id}
+
+    monkeypatch.setattr(moodle_client, "get_course", lookup)
+    response = published.publish(module_id, section_id=125)
+
+    assert asked == [checkpoint["course_id"]]
+    assert response.status_code == {"deleted": 200, "exists": 409, "unreachable": 502}[old_course]
+    with SessionLocal() as db:
+        module = db.get(Module, module_id)
+        if old_course == "deleted":
+            # A new attempt: the Book of the deleted course is not taken as already made.
+            assert module.moodle_partial_cmids is None and module.moodle_published_at is not None
+            assert _book(moodle)["course_id"] == published.moodle_course_id
+            assert {fields["section"] for _, fields in moodle} == {125}
+        else:
+            assert module.moodle_partial_cmids == checkpoint
+            assert moodle == []
+
+
+def test_a_course_deleted_during_a_publish_does_not_block_the_next_course(published, moodle, monkeypatch):
+    module_id = full_module(published)
+    with monkeypatch.context() as patch:
+        def course_gone(*args, **kwargs):
+            raise moodle_client.MoodleError("Can't find data record in database.", "invalidrecord")
+
+        patch.setattr(moodle_client, "create_quiz", course_gone)
+        patch.setattr(moodle_client, "get_course", lambda course_id: None)
+        response = published.publish(module_id, section_id=81)
+        assert (response.status_code, response.json()["detail"]) == (502, DELETED)
+
+        published.moodle_course_id += 1
+        with SessionLocal() as db:
+            db.get(Course, published.course_id).moodle_course_id = published.moodle_course_id
+            db.commit()
+        patch.undo()
+        patch.setattr(moodle_client, "get_course", lambda course_id: None)
+        assert published.publish(module_id, section_id=125).status_code == 200
+
+    assert [(kind, args["course_id"]) for kind, args in moodle][1:] == [
+        ("book", published.moodle_course_id), ("quiz", published.moodle_course_id), ("quiz", published.moodle_course_id)]
 
 
 def test_legacy_checkpoint_without_destination_requires_manual_recovery(published, moodle):
