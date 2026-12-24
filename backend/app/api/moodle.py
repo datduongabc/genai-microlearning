@@ -24,7 +24,7 @@ from app.generation.module_generation_pipeline import is_control
 from app.models import ComponentType, Course, Module, PublishedQuestion, User
 from app.moodle import client as moodle_client
 from app.moodle.accounts import require_moodle_user_id
-from app.moodle.errors import MOODLE_FAILURES, moodle_failure
+from app.moodle.errors import DELETED_COURSE, MOODLE_FAILURES, moodle_failure
 from app.moodle.publishing import SectionRequest, publish_section
 
 router = APIRouter(prefix="/modules", tags=["moodle"], dependencies=[Depends(get_current_user)])
@@ -88,17 +88,34 @@ def _publishable(db: Session, module_id: uuid.UUID, user: User, payload: Publish
         raise HTTPException(status_code=409, detail="Mô-đun này đã được xuất bản lên Moodle. Xuất bản lại sẽ tạo thêm một bản nữa.")
 
     checkpoint = module.moodle_partial_cmids
-    if checkpoint is not None:
-        if "section_id" not in checkpoint:
-            raise HTTPException(status_code=409, detail=(
-                "Lần xuất bản trước chưa hoàn tất và không lưu định danh chủ đề trên Moodle. "
-                "Hãy nhờ quản trị viên kiểm tra các hoạt động đã tạo trên Moodle."
-            ))
-        if course.moodle_course_id != checkpoint["course_id"]:
-            raise HTTPException(status_code=409, detail=(
-                f"Lần xuất bản trước chưa hoàn tất. Hãy liên kết lại khóa học Moodle {checkpoint['course_id']} để tiếp tục."
-            ))
+    if checkpoint is not None and "section_id" not in checkpoint:
+        raise HTTPException(status_code=409, detail=(
+            "Lần xuất bản trước chưa hoàn tất và không lưu định danh chủ đề trên Moodle. "
+            "Hãy nhờ quản trị viên kiểm tra các hoạt động đã tạo trên Moodle."
+        ))
     return module, course
+
+
+def _dead_attempt(db: Session, module: Module, course: Course) -> str | None:
+    """The unfinished attempt this publish may drop: its Moodle course was deleted, and its activities with it, so
+    nothing is left to resume or to duplicate. While that course exists, the attempt can only go on there."""
+    checkpoint = module.moodle_partial_cmids
+    if checkpoint is None or checkpoint["course_id"] == course.moodle_course_id:
+        return None
+    release_connection(db)
+    try:
+        deleted = moodle_client.get_course(checkpoint["course_id"]) is None
+    except MOODLE_FAILURES as e:
+        raise moodle_failure(e, db) from e
+    if not deleted:
+        raise _other_course(checkpoint)
+    return checkpoint["attempt_id"]
+
+
+def _other_course(checkpoint: dict) -> HTTPException:
+    return HTTPException(status_code=409, detail=(
+        f"Lần xuất bản trước chưa hoàn tất. Hãy liên kết lại khóa học Moodle {checkpoint['course_id']} để tiếp tục."
+    ))
 
 
 def _chapters(module: Module) -> list[dict]:
@@ -133,6 +150,7 @@ def publish_to_moodle(
     module, course = _publishable(db, module_id, current_user, payload)
     _chapters(module)
     course_id = course.moodle_course_id
+    dead_attempt = _dead_attempt(db, module, course)
     release_connection(db)
     section_id = publish_section(db, current_user, course, course_id, payload.section_id)
 
@@ -145,6 +163,10 @@ def publish_to_moodle(
     actor_user_id = require_moodle_user_id(current_user)
 
     checkpoint = module.moodle_partial_cmids
+    if checkpoint is not None and checkpoint["course_id"] != course_id:
+        if checkpoint["attempt_id"] != dead_attempt:
+            raise _other_course(checkpoint)
+        checkpoint = None
     if checkpoint is not None and section_id != checkpoint["section_id"]:
         target = "Tạo chủ đề mới" if checkpoint["section_id"] == 0 else f"chủ đề Moodle #{checkpoint['section_id']}"
         raise HTTPException(status_code=409, detail=f"Lần xuất bản trước chưa hoàn tất. Hãy chọn lại {target} để tiếp tục.")
@@ -205,7 +227,9 @@ def publish_to_moodle(
         if missing:
             raise HTTPException(status_code=409, detail=_MISSING_ACTIVITY) from e
         failure = moodle_failure(e, db, course)
-        if created := [f"{name} (cmid {cmids[key]})" for key, name in _PARTS if key in cmids]:
+        # The activities of a deleted course are gone too, so there is nothing to keep.
+        created = [f"{name} (cmid {cmids[key]})" for key, name in _PARTS if key in cmids]
+        if created and failure.detail != DELETED_COURSE:
             failure.detail += (f" Đã có trên Moodle: {', '.join(created)}. Lần xuất bản tiếp theo chỉ tạo các phần "
                                "còn thiếu, nên đừng xóa các hoạt động này.")
         raise failure from e
