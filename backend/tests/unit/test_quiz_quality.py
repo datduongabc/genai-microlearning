@@ -190,6 +190,16 @@ def test_option_reasons_name_options_by_text_so_shuffling_keeps_them_right(monke
     assert shuffled.choices[shuffled.correct_index] == "Hide implementation details"
 
 
+@pytest.mark.parametrize("flaw", ["Loại được ngay vì nói về chủ đề khác", ""])
+def test_a_weak_distractor_is_reported_by_its_flaw_not_by_why_it_is_wrong(monkeypatch, flaw):
+    data = review()
+    data["option_checks"][2].update(plausible_pass=False, flaw=flaw)
+    monkeypatch.setattr(quiz, "complete_structured", lambda prompt, schema, **kw: answer(schema, data))
+    result = quiz._verify_question(question(), LO, "S1", "quiz", True)
+    # The model may leave the flaw out; the lecturer then still gets its other reason.
+    assert result.distractors_reason == f"«Bundle state with operations»: {flaw or data['option_checks'][2]['reason']}"
+
+
 @pytest.mark.parametrize("repair", [True, False])
 def test_only_the_failed_question_is_regenerated_once(monkeypatch, repair):
     fixture = json.loads((Path(__file__).parent / "fixtures" / "two_correct_abstraction.json").read_text())
@@ -664,11 +674,11 @@ def test_a_retry_that_is_weak_but_right_is_kept_over_an_earlier_wrong_answer(mon
 
 
 @pytest.mark.parametrize("lesson,digest", [
-    (None, "ac7f14c4b463b07acf2326c4df2dd44749f96af52669487975da7ddeaab05765"),
-    ("Bài học về khái niệm.", "23a3dc681837a8412f223af71b6c21b24cd8953fd4d54dc036653fd317fe7833"),
+    (None, "9146cab14b37dc4eb0b75801482060e83a6486fe848ab02d1cf5521e24da24b1"),
+    ("Bài học về khái niệm.", "2946890264ca989c613ebed975d3446627c802367957599410af21cb862f021e"),
 ])
-def test_prompts_without_earlier_questions_match_the_original_bytes(monkeypatch, lesson, digest):
-    # Snapshots from the quiz writer and both judges before adding review question history.
+def test_prompts_without_earlier_questions_match_their_snapshot(monkeypatch, lesson, digest):
+    # Snapshots of the prompts of the quiz writer and both judges, last changed on purpose for new-case analyse questions.
     calls = []
     chunk = SimpleNamespace(id=uuid.uuid4(), content="Tài liệu về khái niệm.")
 
