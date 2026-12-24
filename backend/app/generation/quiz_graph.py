@@ -98,7 +98,12 @@ class OptionCheck(BaseModel):
     is_correct: bool = Field(description="Phương án có thể bảo vệ là đúng theo stem và nguồn, độc lập với key")
     distinct_pass: bool = Field(description="Không diễn đạt lại/trùng ý với BẤT KỲ phương án nào khác")
     plausible_pass: bool = Field(description="Nếu là nhiễu: sai nhưng hợp lý, không loại được bằng mẹo/kiến thức ngoài bài")
-    reason: str = Field(min_length=1, description="Vì sao đúng/sai theo nguồn; chỉ rõ phương án trùng ý hoặc nhiễu quá rõ")
+    reason: str = Field(min_length=1, description="Vì sao đúng/sai theo nguồn")
+    # Asked for separately: with one reason for both, the model said why a flagged option is wrong, which every
+    # distractor is, and not what the lecturer has to change.
+    flaw: str = Field(default="", description=(
+        "Chỉ khi distinct_pass hoặc plausible_pass là false: trùng ý với phương án nào, hoặc vì sao người chưa "
+        "học bài vẫn loại được ngay. Không nêu lại lý do phương án sai. Để rỗng khi cả hai đạt"))
 
 
 class OptionReview(BaseModel):
@@ -201,6 +206,10 @@ Quy trình BẮT BUỘC (đúng thứ tự):
    nguyên văn một câu của tài liệu: diễn đạt lại, hoặc đặt người học vào một
    {case_example} (khác ví dụ trong tài liệu nhưng chỉ cần
    kiến thức trong tài liệu để giải) mà họ phải nhận ra, áp dụng hay suy ra.
+   Riêng mức analyze: BẮT BUỘC đặt người học vào một {case_example} KHÔNG có trong
+   tài liệu, nêu đủ dữ kiện ngay trong stem, và người học phải tự tách rồi đối chiếu
+   các phần của nó mới chọn được. Hỏi lại một quan hệ hay khác biệt mà tài liệu đã
+   nêu sẵn là CHƯA đạt mức này, dù đã diễn đạt lại.
 3. Viết `reasoning` TRƯỚC khi viết các phương án: nêu đáp án đúng sẽ là gì và
    vì sao (dẫn chiếu trực tiếp tài liệu được cung cấp), rồi với MỖI
    misconception đã phân tích nêu kiểu phương án nhiễu sai mà nó dẫn tới.
@@ -242,7 +251,8 @@ _QUESTION_SOURCE_RULES_TEMPLATE = """8. Tài liệu là các đoạn nguồn (SO
 """
 
 _QUESTION_SOURCE_RULES = _QUESTION_SOURCE_RULES_TEMPLATE.format(evidence_rule=(
-    "CHỈ được dùng thông tin THỰC SỰ\n   có trong nguồn, không thêm dữ kiện ngoài nguồn."
+    "CHỈ được dùng thông tin THỰC SỰ\n   có trong nguồn, không thêm dữ kiện ngoài nguồn. "
+    "Ngoại lệ duy nhất: dữ kiện giả định của một tình huống,\n   nêu rõ trong stem; kiến thức để giải vẫn phải có trong nguồn."
 ))
 
 # Nhánh không RAG: câu hỏi đọc bài học (Content) thay cho đoạn truy hồi.
@@ -287,13 +297,15 @@ như một người học giỏi đã đọc kỹ tài liệu. Bạn KHÔNG đư
   distinct_pass=false nếu phương án trùng ý hoặc diễn đạt lại một phương án khác.
   plausible_pass=false nếu một phương án sai mà vô lý, lạc đề hoặc loại được không cần hiểu bài.
   reason nêu vì sao đúng hoặc sai, kèm bằng chứng trong tài liệu.
+  flaw chỉ viết khi distinct_pass=false (nêu phương án bị trùng) hoặc plausible_pass=false (nêu chi tiết
+  làm người chưa học bài cũng loại được ngay). "Sai theo tài liệu" không phải là flaw: phương án nhiễu nào cũng sai.
 - wording_pass: fail nếu đoán được phương án đúng mà không cần hiểu bài: qua độ dài, mức
   chi tiết, lặp từ của stem, ngữ pháp, hoặc vì các phương án còn lại dùng từ tuyệt đối/cực
   đoan ("hoàn toàn", "toàn bộ", "bất kỳ"…) hay phủ định thẳng tài liệu.
 """
 
 _OPTION_REVIEW_SOURCE_RULES = """- Tài liệu là các đoạn nguồn (SOURCE CHUNK): một phương án đúng hay sai theo chính các
-  đoạn đó, không theo hiểu biết riêng của bạn.
+  đoạn đó, không theo hiểu biết riêng của bạn. Dữ kiện giả định của tình huống trong stem được coi là đã cho.
 """
 
 _REVIEW_OPTION_REVIEW_SOURCE_RULES = """- Xét phương án theo dữ kiện của câu hỏi và kiến thức được
@@ -326,10 +338,14 @@ Chấm các tiêu chí sau:
   đây chính là lý do cần kiểm chứng ĐỘC LẬP ở bước này, không tin cậy hoàn
   toàn vào bước sinh. Fail nếu lời dẫn nói "phân tích"/"đánh giá"/"áp dụng"
   nhưng chỉ cần nhận lại một câu có sẵn trong tài liệu là chọn được đáp án.
+  Với mức analyze, fail nếu stem không đưa ra tình huống nằm ngoài tài liệu, hoặc quan hệ
+  được hỏi đã được tài liệu nêu sẵn.
 """
 
 _QUESTION_CHECK_SOURCE_RULES = GROUNDEDNESS_EVIDENCE_RULE + """
 - groundedness_pass: kiểm stem và đáp án đúng dựa trên các SOURCE CHUNK.
+  Dữ kiện giả định của tình huống nêu trong stem không cần nguồn; kiến thức dùng để giải và kết luận
+  của đáp án thì cần.
 - explanation_groundedness_pass: áp dụng cùng quy tắc cho từng khẳng định trong thành phần
   Explanation (reasoning và explanation), kể cả lý do bác bỏ mỗi phương án nhiễu.
   Một ứng dụng, ví dụ, con số hay khái niệm không được nguồn bảo chứng là fail.
@@ -579,7 +595,7 @@ def _verify_question(
             + (", ".join(option(i) for i in correct) or "không phương án nào") + ". "
             + "; ".join(f"{option(i)}: {o.reason}" for i, o in enumerate(review.option_checks))
         )
-    bad_options = [f"{option(i)}: {o.reason}" for i, o in enumerate(review.option_checks)
+    bad_options = [f"{option(i)}: {o.flaw.strip() or o.reason}" for i, o in enumerate(review.option_checks)
                    if not o.distinct_pass or (i != q.correct_index and not o.plausible_pass)]
     result.distractors_pass = not bad_options
     result.distractors_reason = "; ".join(bad_options)
