@@ -152,7 +152,7 @@ def _sinh_mot(phien: sessionmaker, document_id: uuid.UUID, model: str, luot: str
 def sinh(phien: sessionmaker, model: str, dong_thoi: int, so_module: int | None) -> None:
     luot = f"{model}-x{dong_thoi}"
     ket_qua = _doc_json(TEP_SINH)
-    xong = {r["document_id"] for r in ket_qua if r["luot"] == luot and r["ok"]}
+    xong = {r["document_id"] for r in ket_qua if r["luot"] == luot and r.get("ok")}
     with phien() as db:
         cac_tai_lieu = db.scalars(
             select(Document.id).join(Course).where(Course.name.like(TIEN_TO + "%"))
@@ -160,13 +160,16 @@ def sinh(phien: sessionmaker, model: str, dong_thoi: int, so_module: int | None)
         ).all()
     cho = [d for d in cac_tai_lieu if str(d) not in xong][:so_module]
     print(f"=== lượt {luot}: {len(cho)} module, {dong_thoi} lượt song song")
+    # Chỉ module sinh xong mới tính vào năng suất.
+    so_xong = 0
     t0, bat_dau = time.perf_counter(), _bay_gio()
     with ThreadPoolExecutor(max_workers=dong_thoi) as pool:
         for dong in pool.map(lambda d: _sinh_mot(phien, d, model, luot), cho):
             ket_qua.append(dong)
+            so_xong += dong["ok"]
             _ghi_json(TEP_SINH, ket_qua)
             print(f"  {'ok ' if dong['ok'] else 'LỖI'} {dong['giay']:7.1f}s  {dong.get('loi', '')}")
-    ket_qua.append({"luot": luot, "tong_ket": True, "dong_thoi": dong_thoi, "so_module": len(cho),
+    ket_qua.append({"luot": luot, "tong_ket": True, "dong_thoi": dong_thoi, "so_module": so_xong,
                     "bat_dau": bat_dau, "ket_thuc": _bay_gio(), "giay": round(time.perf_counter() - t0, 2)})
     _ghi_json(TEP_SINH, ket_qua)
 

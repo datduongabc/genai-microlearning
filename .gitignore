@@ -8,9 +8,6 @@
 # README huong dan tai ve va giai nen vao thu muc nay.
 /moodle/
 
-# Tai lieu mon hoc dung de thu nghiem, 151 MB ke ca video.
-/documents/
-
 # Phu thuoc va ket qua build
 .venv/
 node_modules/
@@ -34,12 +31,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Hai ban bao cao: chi dua report.pdf len git, ma nguon LaTeX chi giu o may.
-/midterm-report/*
-!/midterm-report/report.pdf
-/final-report/*
-!/final-report/report.pdf
-!/final-report/tech-selection.pdf
+# Chi dua PDF nop hoi dong len git. Nguon LaTeX, slide va anh demo giu o may.
+/report/*
+!/report/HK261-DAGD1-033_2352222.pdf
 
 # docs/: chi giu so lieu do cho bao cao, hinh kien truc, va cac tai lieu ma README
 # hay ma nguon tro toi. Spec, plan, anh soat UI va tai lieu tham khao chi o may.
@@ -55,6 +49,5 @@ Thumbs.db
 /docs/measurements/chunking/vision_cache.jsonl
 
 # Ghi chu va cong cu cua tac tu AI
-.superpowers/
 .claude/
 .playwright-mcp/

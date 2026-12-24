@@ -170,10 +170,6 @@ def test_a_busy_provider_is_a_media_error_so_the_job_retries(status):
         media.generate_image("image-qwen", "a diagram", client=_client(handler))
 
 
-def _png() -> bytes:
-    return b"\x89PNG\r\n\x1a\n" + b"rest"
-
-
 @pytest.mark.parametrize(("data", "mime"), [
     (b"\x89PNG\r\n\x1a\n....", "image/png"),
     (b"\xff\xd8\xff\xe0....", "image/jpeg"),

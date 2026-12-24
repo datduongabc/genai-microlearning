@@ -2,8 +2,8 @@
 // Plugin cau noi giua he thong sinh Microlearning va Moodle.
 //
 // Ly do ton tai: mod_book va mod_quiz chi phoi bay ham web service dang DOC.
-// Khong co ham chuan nao tao duoc mot Book hay mot Quiz moi, nen hai ham o
-// classes/external/ goi thang vao API noi bo cua Moodle.
+// Khong co ham chuan nao tao duoc mot Book hay mot Quiz moi, nen cac ham tao noi dung
+// o classes/external/ goi thang vao API noi bo cua Moodle.
 
 defined('MOODLE_INTERNAL') || die();
 

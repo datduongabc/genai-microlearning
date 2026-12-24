@@ -18,12 +18,6 @@ def make_account(email: str, password: str = STRONG_PASSWORD, name: str = "Test"
         return user
 
 
-def link_moodle_account(user_id, moodle_user_id: int | None = None) -> None:
-    with SessionLocal() as db:
-        db.get(User, user_id).moodle_user_id = moodle_user_id if moodle_user_id is not None else 10_000 + uuid.uuid4().int % 10**9
-        db.commit()
-
-
 def start_session(user: User) -> dict:
     with SessionLocal() as db:
         refresh_token = sessions.start_session(db, user.id)
@@ -39,7 +33,6 @@ def create_and_login(client, email: str, password: str = STRONG_PASSWORD, is_adm
 
 
 def admin_headers(email: str | None = None) -> dict:
-    import uuid
 
     from fastapi.testclient import TestClient
 

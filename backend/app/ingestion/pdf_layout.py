@@ -181,10 +181,6 @@ def _vni_fonts(blocks: list[dict]) -> set[str]:
 _TEXT_FLAGS = pymupdf.TEXTFLAGS_RAWDICT & ~pymupdf.TEXT_PRESERVE_IMAGES
 
 
-def _is_private(c: str) -> bool:
-    return 0xE000 <= ord(c) <= 0xF8FF
-
-
 def _font_code(c: str) -> int:
     """Mã của ký tự trong phông ký hiệu: phông này được ghi là mã gốc hoặc U+F000 + mã."""
     return ord(c) - 0xF000 if 0xF000 <= ord(c) <= 0xF0FF else ord(c)

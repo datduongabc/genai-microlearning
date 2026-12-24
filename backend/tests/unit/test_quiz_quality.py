@@ -67,7 +67,7 @@ def test_duplicate_near_duplicate_and_empty_options_fail(choices, fragment):
 
 @pytest.mark.parametrize("key", [-1, 4])
 def test_invalid_key_is_reported_without_indexing_it(key):
-    result = quiz._verify_question(question(correct_index=key), LO, "S1", "quiz", False)
+    result = quiz._verify_question(question(correct_index=key), LO, "S1", False)
     assert not result.syntax_pass
 
 
@@ -168,7 +168,7 @@ def test_semantic_failures_override_an_overall_pass(monkeypatch, defect):
         data[f"{field}_pass"] = False
         data[f"{field}_reason"] = defect
     monkeypatch.setattr(quiz, "complete_structured", lambda prompt, schema, **kw: answer(schema, data))
-    result = quiz._verify_question(question(), LO, "S1", "quiz", True)
+    result = quiz._verify_question(question(), LO, "S1", True)
     assert quiz.failed_criteria(result, quiz.QUESTION_CRITERIA)
 
 
@@ -179,7 +179,7 @@ def test_option_reasons_name_options_by_text_so_shuffling_keeps_them_right(monke
     data["option_checks"][2]["plausible_pass"] = False
     monkeypatch.setattr(quiz, "complete_structured", lambda prompt, schema, **kw: answer(schema, data))
     q = question()
-    result = quiz._verify_question(q, LO, "S1", "quiz", True)
+    result = quiz._verify_question(q, LO, "S1", True)
     shuffled = quiz.shuffled_choices(q)
 
     assert result.answerability_reason.startswith(
@@ -260,7 +260,7 @@ def test_the_blind_review_never_sees_the_key_reasoning_or_explanation(monkeypatc
 
     monkeypatch.setattr(quiz, "complete_structured", model)
     q = question(reasoning="SECRET-REASONING", explanation="SECRET-EXPLANATION")
-    quiz._verify_question(q, LO, "S1", "quiz", True)
+    quiz._verify_question(q, LO, "S1", True)
 
     blind = prompts[quiz.OptionReview]
     assert all(choice in blind for choice in q.choices)
@@ -574,7 +574,7 @@ def test_syntax_and_verify_boundary_guards():
     assert any("dài vượt trội" in issue for issue in quiz._syntax_iwf_check(exact_dom))
 
     # Invalid correct_index returns immediately even when self_check=True without touching choices[correct_index].
-    assert not quiz._verify_question(question(correct_index=4), LO, "S1", "quiz", True).syntax_pass
+    assert not quiz._verify_question(question(correct_index=4), LO, "S1", True).syntax_pass
 
 
 def test_an_objective_and_examples_enforce_cardinalities():
@@ -623,7 +623,7 @@ UNANSWERABLE = GRAPH_PASS.model_copy(update={"answerability_pass": False, "answe
     (UNANSWERABLE, True),
 ])
 def test_only_a_question_whose_answer_is_wrong_blocks_the_export(monkeypatch, searches, check, blocking):
-    # Measured with GPT-6 Luna (docs/measurements/2026-12-10-luna-grounding.md): 21 of 22 failed questions were
+    # Measured with GPT-6 Luna (docs/measurements/2026-12-10-luna-grounding.md): 20 of 22 failed questions were
     # weak, not wrong, and every module was held back until the lecturer edited them.
     _use_quiz_model(monkeypatch, FakeQuizModel(checks=[check]))
 
@@ -639,7 +639,7 @@ def test_a_question_that_passes_blocks_nothing(monkeypatch, searches):
 
 @pytest.mark.parametrize("choices,correct_index", [(["A", "B", "C"], 0), (["A", "B", " ", "D"], 0)])
 def test_a_question_without_four_usable_options_blocks_the_export(choices, correct_index):
-    check = quiz._verify_question(question(choices=choices, correct_index=correct_index), LO, "S1", "quiz", False)
+    check = quiz._verify_question(question(choices=choices, correct_index=correct_index), LO, "S1", False)
     assert quiz.blocks_export(check)
 
 
@@ -649,7 +649,7 @@ def test_a_question_without_four_usable_options_blocks_the_export(choices, corre
     ({"choices": ["a[i]", "a(i)", "a{i}", "a<i>"]}, False),
 ])
 def test_identical_options_or_no_stem_block_the_export(changes, blocking):
-    check = quiz._verify_question(question(**changes), LO, "S1", "quiz", False)
+    check = quiz._verify_question(question(**changes), LO, "S1", False)
     assert quiz.blocks_export(check) is blocking
 
 

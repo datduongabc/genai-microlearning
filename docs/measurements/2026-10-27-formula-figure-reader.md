@@ -1,5 +1,7 @@
 # Formula and figure reading — 2026-10-27
 
+> Later: the default `FORMULA_VISION_MODEL` is now `claude-fast` ([2026-11-16-four-models-rest.md](2026-11-16-four-models-rest.md)), and only cropped formulas are sent, not whole pages.
+
 Follow-up to the 2026-10-26 baseline on the standard corpus (`docs/documents`): PDF
 formulas lost radicals, fractions and sub/superscripts, and text inside pictures,
 diagrams and SmartArt never reached the chunks. This note records the fixed checks,

@@ -50,7 +50,7 @@ W1=do-an-load-worker-1
 generation baseline 0 true 0 ""
 # A deploy or a scale-in: the worker puts its jobs back without counting an attempt.
 generation worker-sigterm 60 "docker stop -t 120 $W1 >/dev/null" 5 "docker start $W1 >/dev/null"
-# A crash: nothing puts the jobs back, the sweeper does once their heartbeat is 15 minutes old.
+# A crash: nothing puts the jobs back, the sweeper does once their heartbeat is 5 minutes old.
 generation worker-sigkill 60 "docker kill -s KILL $W1 >/dev/null" 5 "docker start $W1 >/dev/null"
 generation gateway-60s 60 "docker compose stop gateway >/dev/null 2>&1" 60 "docker compose start gateway >/dev/null 2>&1"
 # Jev and the embedding provider are outside services: a stopped stand-in is the provider being down.

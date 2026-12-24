@@ -15,7 +15,7 @@ engine = create_engine(settings.database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 # Vai trò app_runtime -- CHỈ dùng cho get_db() (request HTTP thật qua
-# FastAPI). RLS (migration 881bca16e9bc) áp dụng thật với vai trò này, nên
+# FastAPI). RLS (migration 0001_initial_schema) áp dụng thật với vai trò này, nên
 # mọi truy vấn qua request_engine bị lọc theo course_id/owner_id ở tầng DB,
 # không chỉ tầng application -- lớp phòng thủ thứ 2 theo đúng kiến trúc GD2.
 # Exactly as many connections as requests served at once, see api_max_concurrent_requests.
@@ -44,9 +44,9 @@ def _reapply_rls_context(session: Session, _transaction, connection) -> None:
         connection.execute(text(f"SET LOCAL app.current_user_id = '{user_id}'"))
 
 
-# Role app_worker -- the background worker (job_queue.py) that processes the jobs of every
+# Role app_worker -- the background worker (app/jobs/worker.py) that processes the jobs of every
 # user. Exempt from row level security because it has to see all of them, and given
-# grants for the tables it works on and nothing else (migration a4d7e2c9b6f1).
+# grants for the tables it works on and nothing else (migration 0001_initial_schema).
 # Per job thread: its own connection, one for its heartbeat, and one per question it retrieves for.
 worker_engine = create_engine(
     settings.app_worker_database_url,

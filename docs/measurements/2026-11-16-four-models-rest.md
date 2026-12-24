@@ -1,5 +1,7 @@
 # Bốn model chat: prompt injection, flashcard, lời thoại video và đọc lại công thức, 2026-11-16
 
+> Lần đo sau: flashcard và video với Luna trên pipeline mới hơn ở [2026-11-28-media-luna.md](2026-11-28-media-luna.md).
+
 Lần đo này lấp các chỗ trống mà `2026-11-16-four-chat-models.md` để lại.
 Có ba bước: đủ 9 kiểu tấn công prompt injection, sinh flashcard và lời thoại video, và đọc lại công thức từ ảnh trang PDF.
 Tổng chi phí là 1,5322 USD, dưới mức trần 2,2 USD đã đặt cho lần này.

@@ -1,4 +1,4 @@
-"""Sinh module như 1 job step (job_queue.py) thay vì 1 HTTP request đồng bộ,
+"""Sinh module như 1 job step (app/jobs/queue.py) thay vì 1 HTTP request đồng bộ,
 chặn -- đã thấy thật: 1 lần sinh mất 10+ phút (17 lệnh gọi LLM tuần tự),
 trước đây không có cách nào retry tự động khi gặp RateLimitError giữa
 chừng ngoài bấm lại tay (và bấm lại tay từng gây duplicate module trước khi

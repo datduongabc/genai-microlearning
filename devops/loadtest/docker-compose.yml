@@ -1,5 +1,5 @@
 # Private load test stack, with its own database and no provider keys. See README.md.
-# Do not use `down -v`: it would also delete the shared do-an_embedder_models cache.
+# Do not use `down -v`: it would also delete the downloaded embedding model (do-an_embedder_models).
 name: do-an-load
 
 x-app: &app

@@ -115,7 +115,7 @@ stateDiagram-v2
   [*] --> queued: enqueue cùng transaction với dữ liệu
   queued --> running: FOR UPDATE SKIP LOCKED
   running --> done
-  running --> queued: lỗi tạm thời, backoff 30-240 s
+  running --> queued: lỗi tạm thời, backoff 5-40 s, hoặc 30-240 s khi dịch vụ ngừng
   running --> queued: mất 5 heartbeat (sweeper) hoặc task dừng
   running --> failed: hết 5 lần hoặc lỗi vĩnh viễn
   failed --> queued: Thử lại (giảng viên, hoặc admin nếu lỗi do hệ thống)
@@ -310,4 +310,3 @@ Gói là ảnh chụp tại lúc thêm, nên giảng viên sửa, dựng lại h
 
 - Chưa có PgBouncer; cần khi vượt 12 api và 12 worker.
 - Hồ sơ production chưa được apply và chưa load test.
-- Chưa có giao diện nhập mô-đun mẫu do giảng viên viết (nhóm `human` đã có ở backend).

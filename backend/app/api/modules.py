@@ -263,7 +263,7 @@ def generate_module(
 
     # generate_module() thật đo được mất 10+ phút (17 lệnh gọi LLM tuần tự) --
     # chạy nền qua job queue thay vì giữ request HTTP chờ suốt, xem
-    # app/services/module_generation_pipeline.py + job_queue.py.
+    # app/generation/module_generation_pipeline.py và app/jobs/queue.py.
     chosen = body.concept if body is not None else None
     concept = Concept(name=chosen.name, summary=chosen.summary, priority=1) if chosen is not None else None
     reserve_generations(db, current_user, full_access=full_access)

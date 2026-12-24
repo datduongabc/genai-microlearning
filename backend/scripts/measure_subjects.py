@@ -3,7 +3,7 @@
     uv run python -u scripts/measure_subjects.py out.jsonl "advanced-programming,calculus 1"
 
 Talks to the API of the compose stack on localhost:8000 with a new account. Writes one JSON line per
-event to the output file and prints it. See docs/measurements/2026-11-08-jev-four-subjects.md.
+event to the output file and prints it. See docs/measurements/2026-11-28-five-subjects-gemini.md.
 
 On a deployment, where registration is closed: API=https://<cloudfront>/api MODEL=openai-fast
 EMAIL=... PASSWORD=... (an account the administrator made). Each chat row also carries the cited
@@ -56,6 +56,8 @@ def login() -> None:
 
 
 login()
+# The chat takes no model per message: it answers with the account's default.
+c.put("/models/default", json={"alias": MODEL}).raise_for_status()
 emit(event="account", email=email)
 
 for subject in SUBJECTS:

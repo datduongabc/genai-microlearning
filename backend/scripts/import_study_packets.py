@@ -14,7 +14,6 @@ from pathlib import Path
 
 import httpx
 
-RUBRIC_VERSION = "docs/rubric.md 2026-11-07"
 FIELDS = ("pair_id", "group", "generator_model", "generation_models", "packet")
 
 
@@ -33,7 +32,7 @@ def main(argv: list[str] | None = None) -> None:
         token = client.post("/auth/login", json={"email": os.environ["ADMIN_EMAIL"],
                                                  "password": os.environ["ADMIN_PASSWORD"]}).raise_for_status()
         client.headers["Authorization"] = f"Bearer {token.json()['access_token']}"
-        study = client.post("/studies", json={"name": args.name, "rubric_version": RUBRIC_VERSION}).raise_for_status().json()
+        study = client.post("/studies", json={"name": args.name}).raise_for_status().json()
         items = client.post(f"/studies/{study['id']}/items",
                             json={"imported_packets": packets(args.folder)}).raise_for_status().json()
     print(f"Study {study['id']}: {len(items)} packets loaded")

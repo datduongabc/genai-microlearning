@@ -110,7 +110,7 @@ Kiểm tra trên id_token:
 ## Sinh viên
 
 - **Vào khóa nào:** launch với vai trò `Learner` mở khóa học mà giảng viên đã gắn với cùng `(platform, deployment, context id)`, và thêm sinh viên vào `course_members`. Nếu khóa LMS chưa được ánh xạ khi giảng viên mở công cụ hoặc đưa bộ flashcard hay video lên Moodle, launch của sinh viên sẽ bị từ chối.
-- **Được làm gì:** chat với tài liệu của khóa mà giảng viên đã cho phép sinh viên dùng (`/courses/{id}/chat`, `/chat/stream`, `/chat/latest`, `/chat/{session}/history`), xem video và lật flashcard mà giảng viên đã giao.
+- **Được làm gì:** chat với tài liệu của khóa mà giảng viên đã cho phép sinh viên dùng (các đường dẫn `/stream`, `/latest` và `/{session}/history` dưới `/courses/{id}/chat`), xem video và lật flashcard mà giảng viên đã giao.
   Frontend đưa sinh viên tới `/learn/{course}`, không có danh sách khóa, tài liệu hay module.
 - **Video và flashcard:** trang `/learn/{course}` liệt kê các video ("Video: <tên> · 4:30") và bộ thẻ ("<tên> · 8 thẻ") đã giao.
   Video mở ra trình phát với danh sách cảnh có mốc thời gian, bấm một cảnh thì nhảy tới đó, và mỗi cảnh ghi đoạn nguồn ("Nguồn: trang ...").

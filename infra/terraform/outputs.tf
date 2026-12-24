@@ -57,10 +57,6 @@ output "db_instance" {
   value = aws_db_instance.main.identifier
 }
 
-output "connections_at_full_scale" {
-  value = local.connections_peak
-}
-
 output "lti" {
   description = "What to enter in the LMS when registering the tool."
   value = {

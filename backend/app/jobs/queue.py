@@ -421,7 +421,7 @@ def sweep_stuck_jobs() -> None:
 
 def execute_job_step(job: Job) -> None:
     """Dispatch theo job_type -- import trong hàm để tránh vòng import
-    (job_queue.py là service tầng thấp, executor thật nằm ở tầng pipeline)."""
+    (tệp này là service tầng thấp, executor thật nằm ở tầng pipeline)."""
     if job.job_type == JobType.document_pipeline:
         from app.ingestion.document_pipeline import run_document_pipeline_step
         run_document_pipeline_step(job)

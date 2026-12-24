@@ -1,4 +1,7 @@
-"""Measures how many candidates the reranker needs: fewer means less CPU per retrieval.
+"""Measures how many candidates the reranker needs: fewer means less work per retrieval.
+
+The recorded result (docs/measurements/load-test/rerank-candidates.json) is of the self-hosted Jina reranker.
+It now scores with Jev, a paid call, and stops when Jev does not answer.
 
 Uses the questions and labels of the five-subject benchmark, which name chunks of that benchmark's
 database, so BENCHMARK_DATABASE_URL must point at it. Reranking stays sequential to time it fairly.
@@ -29,8 +32,11 @@ def measure(db: Session, questions: list[dict], candidate_k: int) -> dict:
         course_id = uuid.UUID(question["course_id"])
         candidates = hybrid_search(db, course_id, question["cau_hoi"], top_k=candidate_k, candidate_k=candidate_k)
         started = time.perf_counter()
-        ranked = rerank_scored(question["cau_hoi"], candidates)
+        span: dict = {}
+        ranked = rerank_scored(question["cau_hoi"], candidates, span=span)
         seconds.append(time.perf_counter() - started)
+        if span.get("fallback"):
+            raise RuntimeError("Jev did not answer; the ranks would only be the search order")
         ids = [str(chunk.id) for chunk, _ in ranked]
         ranks.append(ids.index(question["chunk_id"]) + 1 if question["chunk_id"] in ids else None)
     count = len(ranks)

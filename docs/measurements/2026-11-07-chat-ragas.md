@@ -1,5 +1,7 @@
 # Chất lượng câu trả lời chat theo Ragas, 2026-11-07
 
+> Lần đo sau: model mặc định hiện nay là GPT-6 Luna, xem [2026-11-28-chat-luna.md](2026-11-28-chat-luna.md).
+
 Lần đầu đo faithfulness và answer relevance của chat theo khóa học, hai chỉ số thầy hướng dẫn yêu cầu.
 
 ## Điều kiện đo

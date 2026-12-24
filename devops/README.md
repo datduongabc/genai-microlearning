@@ -1,7 +1,7 @@
 # devops
 
 Everything here is about running the system, not about what it does.
-Only the CI workflow stays where GitHub expects it (`.github/`), and a root `docker-compose.yml` that does nothing but include `devops/docker-compose.yml`, keeping plain `docker compose` available as the CPU path from the repository root.
+Only the CI workflow stays where GitHub expects it (`.github/`), and a root `docker-compose.yml` that does nothing but include `devops/docker-compose.yml`, keeping plain `docker compose` available from the repository root.
 That root file keeps the repository root as the project directory, so the relative paths and the volume names are the same as before the move,
 and it points `env_file` at `devops/.env`, the single env file the compose stack and the backend both read.
 
@@ -16,7 +16,7 @@ and it points `env_file` at `devops/.env`, the single env file the compose stack
 - `caddy/Caddyfile`: the HTTPS proxy in front of the frontend and the API (`/api`).
 - `scripts/rotate_secrets.py`: initializes empty secrets (`--init`, before first boot) or rotates the database and Moodle admin passwords everywhere they live.
 - `scripts/compose.sh`: the standard Compose launcher (the compose file and `devops/.env` from any directory).
-- `.env.example`: every variable the compose file and the backend read, with placeholders.
+- `.env.example`: the variables to set, with placeholders. The optional ones have their defaults in `docker-compose.yml` and `backend/app/config.py`.
 
 ## Running it
 
@@ -36,7 +36,7 @@ For a separately managed Moodle installation, update the plugin and complete Moo
 
 - `migrate` (one shot, runs before the backend) holds the database owner's URL.
   It is the only place that does.
-- `backend` serves requests as `app_runtime` and runs the worker as `app_worker`.
+- `backend` serves requests as `app_runtime` and runs no jobs (`RUN_JOB_WORKER=false`).
   It gets its variables one by one, not the whole `.env`.
 - `worker` runs the queued jobs with the same two roles and the same variables as `backend`.
 - `redis` holds the rate-limit counters that the API containers share, and nothing else. If it is
@@ -55,7 +55,7 @@ Postgres on every search.
 
 Each worker container runs `WORKER_POOL_SIZE` jobs at once (four by default), with `QUESTION_CONCURRENCY` questions at
 a time inside a module; Jev calls per process are bounded by `JEV_MAX_CONCURRENT`. With `UPLOAD_STORE=local` (the compose default) the browser sends the file to the API,
-which keeps it in the shared bind mount, so running on several hosts needs `UPLOAD_STORE=s3`: the browser then posts
+which keeps it in the shared `uploads` volume, so running on several hosts needs `UPLOAD_STORE=s3`: the browser then posts
 the file straight to the bucket with a presigned POST, and needs the bucket's CORS to allow the site's origin.
 
 ## Going public

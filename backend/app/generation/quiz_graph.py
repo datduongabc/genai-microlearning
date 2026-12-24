@@ -500,7 +500,7 @@ QUESTION_CRITERIA = [
 # question has no single defensible answer, or an option is missing. Every other check is about how well the
 # item is written (distractors, wording, Bloom level, the explanation of the distractors), so its reason is
 # shown to the lecturer as a warning and the module still exports. Measured with GPT-6 Luna
-# (docs/measurements/2026-12-10-luna-grounding.md): 21 of 22 failed questions were of that second kind, and
+# (docs/measurements/2026-12-10-luna-grounding.md): 20 of 22 failed questions were of that second kind, and
 # blocking on them held back all 8 modules.
 BLOCKING_SYNTAX_ISSUES = (INVALID_OPTIONS, EMPTY_OPTION, EMPTY_STEM, IDENTICAL_OPTIONS)
 
@@ -515,7 +515,7 @@ def blocks_export(check: QuestionCheck) -> bool:
 
 
 def _verify_question(
-    q: QuizQuestion, lo: LearningObjective, material: str, mode: Literal["quiz", "practice"], self_check: bool,
+    q: QuizQuestion, lo: LearningObjective, material: str, self_check: bool,
     sourced: bool = True,
     target: str = "",
     review_bloom_level: BloomLevel | None = None,
@@ -788,7 +788,7 @@ def generate_quiz_question(
 
     def verify(q: QuizQuestion) -> QuestionCheck:
         check = _verify_question(
-            q, lo, material, mode, self_check, sourced, query, review.bloom_level if review is not None else None,
+            q, lo, material, self_check, sourced, query, review.bloom_level if review is not None else None,
         )
         if review is not None and self_check:
             _check_distractor_truth(q, check)

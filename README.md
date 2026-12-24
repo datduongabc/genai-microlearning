@@ -11,7 +11,7 @@ GENAILMS là công cụ cho giảng viên:
 Giảng viên và sinh viên mở công cụ từ Moodle qua LTI 1.3.
 Sinh viên có thể hỏi đáp trên tài liệu được chia sẻ và xem video, flashcard đã giao trong khóa học của mình.
 
-Báo cáo cuối kỳ: [`final-report/report.pdf`](final-report/report.pdf). Đề bài: [`GenerativeAI.md`](GenerativeAI.md).
+Báo cáo Giai đoạn 1: [`report/HK261-DAGD1-033_2352222.pdf`](report/HK261-DAGD1-033_2352222.pdf). Đề bài: [`GenerativeAI.md`](GenerativeAI.md).
 
 ## Tính năng chính
 
@@ -62,7 +62,7 @@ Chính sách định tuyến, fallback và ghim model khi đo xem ở [docs/gate
 | `devops` | Compose, cấu hình gateway, image Moodle, Caddy, load test, các kịch bản e2e trình duyệt và LTI. |
 | `infra` | Terraform cho AWS và script triển khai. |
 | `docs` | Báo cáo đo kèm dữ liệu thô, rubric, giao thức nghiên cứu, ghi chú thiết kế. |
-| `final-report` | Báo cáo cuối kỳ (chỉ lưu PDF trong git). |
+| `report` | Báo cáo Giai đoạn 1 (chỉ lưu PDF trong git). |
 
 ## Yêu cầu
 
@@ -198,9 +198,9 @@ Số ca dưới đây tính cả tham số của từng bộ CI và loại trừ
 
 | Bộ test | Số test |
 | --- | ---: |
-| Backend unit / integration / e2e | 1.261 / 1.370 / 2 |
-| Frontend unit / integration | 150 / 262 |
-| Plugin Moodle (PHPUnit) | 42 |
+| Backend unit / integration / e2e | 1.437 / 1.546 / 2 |
+| Frontend unit / integration | 153 / 317 |
+| Plugin Moodle (PHPUnit) | 53 |
 | Terraform (`terraform test`, provider giả lập) | 11 |
 
 CI (`.github/workflows/ci.yml`) có năm job: `backend`, `frontend`, `images`, `infra` và `moodle-plugin`.
@@ -220,14 +220,14 @@ Các kết quả ở từng thời điểm, gồm cả những lần đo sau khi
 | Jev so với Jina (200 câu giữ lại) | MRR@10 0,952 so với 0,909; p95 rerank thấp hơn 2,4–6,3 lần |
 | Chat, bốn model hiện có (Ragas, 50 câu) | GPT-6 Luna (mặc định): faithfulness 0,917, answer relevancy 0,776; bốn model 0,872–0,939 faithfulness |
 | Pilot 10 cặp module | RAG: 0/120 ý không có nguồn; không RAG: 17/101 |
-| Năm môn với Jev và Gemini 3.5 Flash Lite | Upload 33,7 s/tệp, chat 2,1 s, mô-đun 28,9 s |
+| [Năm môn với Jev và GPT-6 Luna](docs/measurements/2026-11-28-five-subjects-gemini.md), 28/11 | Trung bình nạp 13,7 s/tệp (14 tệp), chat 3,39 s (p95 5,06 s), mô-đun 222 s |
 | Rubric v3, [29 cặp RAG / không RAG](docs/measurements/2026-11-28-luna-modules.md) | Điểm "Không bịa thông tin" của Claude là 4,17 (RAG) và 2,93 (không RAG) khi gộp 19 cặp lịch sử với 10 cặp Luna đã làm sạch (Holm p < 0,001). |
 | [Sinh mô-đun bằng GPT-6 Luna](docs/measurements/2026-11-28-luna-modules.md#thời-gian-và-chi-phí-sinh-một-mô-đun), 28/11 | Hai phép đo cho trung bình 192–204 s mỗi mô-đun. |
 | AWS, một môn (11/19) | Một task api 1 vCPU ~124 request/s, tự thêm task khi tải; chat 279 tin/phút; khôi phục RDS 16-18 phút, mất tối đa 7-8 phút dữ liệu |
 | AWS, sinh đồng thời và đọc có nghỉ (11/22) | 10 giảng viên cùng sinh mô-đun, flashcard, video: mọi job xong, chờ do autoscale; một task api giữ p95 dưới 1 s tới 86 request/s, bão hoà ~127 |
 | [AWS, 4 task API và LTI](docs/measurements/2026-11-29-aws.md), 29/11 | Tải đọc với 40 môn và 2.400 người dùng giả lập đạt 344,8 request/s (p95 770 ms). Đợt LTI có tới 1.200 yêu cầu launch từ LMS giả lập qua một IP chung và có lượt bị giới hạn tốc độ. |
 | Mở LTI từ Moodle (đo ở máy) | Lần đầu 0,026 s; ~50-60 lượt/s mỗi vCPU; 300/300 học viên sau một địa chỉ NAT |
-| Prompt injection trong chat | 22/80 → 4/80 sau khi thêm luật chống chỉ thị nhúng |
+| Prompt injection trong chat | Gemini 3.5 Flash Lite: 22/80 → 4/80 sau khi thêm luật chống chỉ thị nhúng. Bốn model hiện có: 0/90 khi đọc tay, theo [lần đo 16/11](docs/measurements/2026-11-16-four-models-rest.md) |
 
 ## Giới hạn hiện tại
 

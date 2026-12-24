@@ -1,5 +1,5 @@
 # Replaces the mock gateway with a real LiteLLM gateway. Only this gateway receives provider keys, from the shell
-# environment, never from a file here. Paid: see run_real.sh, which sets the stop conditions.
+# environment, never from a file here. Reranking calls the real Jev, not the stand-in. Paid: see run_real.sh, which sets the stop conditions.
 services:
   gateway:
     image: do-an-gateway:latest
@@ -18,6 +18,8 @@ services:
       # Refuses to fall back to another model, so every number belongs to the model named in the run.
       LLM_EXPERIMENT_MODE: "true"
       QUESTION_CONCURRENCY: "5"
+      JEV_URL: https://api.typesafe.ai/v1/systemone
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:?}
   backend:
     environment: *pinned
   worker:

@@ -19,8 +19,8 @@ import re
 import sys
 from pathlib import Path
 
-import bleach
 import markdown
+import nh3
 
 sys.path.insert(0, str(Path(__file__).parent))
 from run_judge import _load, anon_code
@@ -28,10 +28,11 @@ from run_judge import _load, anon_code
 from app.study.results import CRITERIA
 
 RUBRIC = Path(__file__).resolve().parents[2] / "docs" / "rubric.md"
-ALLOWED_TAGS = sorted(set(bleach.sanitizer.ALLOWED_TAGS) | {
+ALLOWED_TAGS = {
+    "a", "abbr", "acronym", "b", "blockquote", "code", "em", "i", "li", "ol", "strong", "ul",
     "p", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "table", "thead", "tbody", "tr", "th", "td", "hr", "br",
     "sup", "sub", "img",
-})
+}
 
 STYLE = """
 body { font: 16px/1.55 system-ui, sans-serif; max-width: 920px; margin: 0 auto; padding: 16px; color: #1d1d1f; background: #fff; }
@@ -47,7 +48,7 @@ pre { overflow-x: auto; background: #f6f6f4; padding: 8px; } table { border-coll
 
 def _md(text: str) -> str:
     rendered = markdown.markdown(text or "", extensions=["fenced_code", "tables"])
-    return bleach.clean(rendered, tags=ALLOWED_TAGS, attributes={"img": ["alt"]}, strip=True)
+    return nh3.clean(rendered, tags=ALLOWED_TAGS, attributes={"img": {"alt"}}, link_rel=None)
 
 
 def _esc(text: str) -> str:
