@@ -3,11 +3,16 @@ hidden in a source, how source chunks are shown to the model, and the self-check
 
 import re
 from collections.abc import Callable
-from typing import Literal
+from typing import Annotated, Literal
+
+from pydantic import StringConstraints
 
 from app.models import Chunk
 
 OutputLanguage = Literal["vi", "en"]
+# Text a module cannot do without. A model has answered with the right shape and empty strings; refused here, the reply
+# is asked for again instead of being saved and published.
+Written = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 def output_language_instruction(language: OutputLanguage = "vi") -> str:
