@@ -35,7 +35,7 @@ const video = (scenes: VideoScene[], extra: Partial<VideoDetail> = {}): VideoDet
   scene_count: scenes.length, draft_version: 1, rendered_version: null, duration_seconds: null, error: null,
   moodle: null, moodle_course_id: null,
   published_at: null, created_at: '2026-11-12T00:00:00Z', scenes, estimated_seconds: 60, max_seconds: 480,
-  render_problems: [], render_warnings: [], job: null, captions: [], ...extra,
+  render_problems: [], render_warnings: [], confirm_render: [], confirm_give: [], job: null, captions: [], ...extra,
 })
 
 // A data router, as in main.tsx: the leave guard needs one for useBlocker. The other pages are
@@ -70,7 +70,7 @@ beforeEach(() => {
   // jsdom has no object URLs: each blob gets a distinct name so a test can tell slides apart.
   URL.createObjectURL = vi.fn(() => `blob:preview-${++objectUrls}`)
   URL.revokeObjectURL = vi.fn()
-  vi.mocked(api.getScenePreview).mockImplementation(async () => new Blob(['png'], { type: 'image/png' }))
+  vi.mocked(api.getScenePreview).mockImplementation(async () => ({ image: new Blob(['png'], { type: 'image/png' }), problem: null }))
   vi.mocked(api.getMediaModels).mockResolvedValue({
     voices: [{ alias: 'voice-heygen', label: 'HeyGen Voice 1 Turbo', price: 'khoảng $0,03 một video 8 phút' }],
     images: [{ alias: 'image-nano-banana', label: 'Gemini Nano Banana 2.1', price: 'khoảng $0,037 một ảnh' }],
@@ -275,7 +275,7 @@ describe('VideoEditorPage', () => {
     const warning = 'Cảnh 1: hình được vẽ theo mô tả cũ; bấm Vẽ lại nếu cần'
     vi.mocked(api.getVideo).mockResolvedValue(video([
       scene(1, { kind: 'illustration', image_prompt: 'Mới', has_image: true, image_outdated: true }),
-    ], { render_warnings: [warning] }))
+    ], { render_warnings: [warning], confirm_render: [warning] }))
     vi.mocked(api.renderVideo).mockResolvedValue({ job_id: 'job-3' })
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
 
@@ -286,8 +286,59 @@ describe('VideoEditorPage', () => {
     expect(api.renderVideo).not.toHaveBeenCalled()
 
     await userEvent.click(screen.getByRole('button', { name: 'Dựng video' }))
-    expect(api.renderVideo).toHaveBeenCalledWith('video-1')
+    expect(api.renderVideo).toHaveBeenCalledWith('video-1', true)
   })
+
+  it('asks before rendering or giving a video whose scenes still need a look', async () => {
+    const warning = 'Còn 1 cảnh cần xem lại: 2.'
+    const flagged = video([scene(1), scene(2, { flags: ['Câu 1: Số liệu không khớp nguồn'] })], {
+      status: 'ready', rendered_version: 1, confirm_render: [warning], confirm_give: [warning] })
+    vi.mocked(api.getVideo).mockResolvedValue(flagged)
+    vi.mocked(api.getVideoFile).mockResolvedValue({ url: 'https://s3.example/v.mp4?sig=1', via_api: false, filename: 'v.mp4' })
+    vi.mocked(api.renderVideo).mockResolvedValue({ job_id: 'job-3' })
+    vi.mocked(api.publishVideo).mockResolvedValue({ ...flagged, published_at: '2026-12-25T00:00:00Z', confirm_give: [] })
+    vi.mocked(api.unpublishVideo).mockResolvedValue(flagged)
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Dựng lại video' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Giao cho sinh viên' }))
+    expect(confirm).toHaveBeenCalledTimes(2)
+    for (const [question] of confirm.mock.calls) expect(question).toContain(warning)
+    expect(api.renderVideo).not.toHaveBeenCalled()
+    expect(api.publishVideo).not.toHaveBeenCalled()
+
+    confirm.mockReturnValue(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Giao cho sinh viên' }))
+    expect(api.publishVideo).toHaveBeenCalledWith('video-1', true)
+    // Taking it back is never questioned.
+    await userEvent.click(await screen.findByRole('button', { name: 'Ngừng giao' }))
+    expect(confirm).toHaveBeenCalledTimes(3)
+    expect(api.unpublishVideo).toHaveBeenCalledWith('video-1')
+  })
+
+  it('gives a video with nothing to confirm without asking, and says so to the server', async () => {
+    const ready = video([scene(1)], { status: 'ready', rendered_version: 1 })
+    vi.mocked(api.getVideo).mockResolvedValue(ready)
+    vi.mocked(api.getVideoFile).mockResolvedValue({ url: 'https://s3.example/v.mp4?sig=1', via_api: false, filename: 'v.mp4' })
+    vi.mocked(api.publishVideo).mockResolvedValue({ ...ready, published_at: '2026-12-25T00:00:00Z' })
+    const confirm = vi.spyOn(window, 'confirm')
+
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Giao cho sinh viên' }))
+
+    expect(confirm).not.toHaveBeenCalled()
+    // Not confirmed: a flag raised since the page was read is still refused by the server.
+    expect(api.publishVideo).toHaveBeenCalledWith('video-1', false)
+  })
+
+  it.each([['diagram', /Sơ đồ sai cú pháp/], ['formula', /Công thức sai cú pháp/], ['small-text', /chữ quá nhỏ/]] as const)(
+    'says under the slide what a learner could not read: %s', async (problem, text) => {
+      vi.mocked(api.getVideo).mockResolvedValue(video([scene(1)]))
+      vi.mocked(api.getScenePreview).mockResolvedValue({ image: new Blob(['png']), problem })
+      renderPage()
+      expect(await screen.findByText(text)).toBeInTheDocument()
+    })
 
   it('shows the rendered video while a new draft is being edited', async () => {
     vi.mocked(api.getVideo).mockResolvedValue(video([scene(1)], {
@@ -400,7 +451,7 @@ describe('VideoEditorPage', () => {
         busyOnce = false
         throw axiosFailure(503, 'Máy chủ đang bận dựng slide khác, vui lòng thử lại sau giây lát.')
       }
-      return new Blob(['png'])
+      return { image: new Blob(['png']), problem: null }
     })
     vi.mocked(api.getVideo).mockResolvedValue(video([scene(1), scene(2), scene(3), scene(4)]))
 
@@ -723,9 +774,24 @@ describe('Moodle', () => {
     await userEvent.selectOptions(moodle.getByLabelText('Chủ đề trên Moodle:'), '51')
     await userEvent.click(submit)
 
-    expect(api.publishVideoToMoodle).toHaveBeenCalledWith('video-1', 51)
+    expect(api.publishVideoToMoodle).toHaveBeenCalledWith('video-1', 51, false)
     expect(await moodle.findByText('Đã có trên Moodle.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Ngừng giao' })).toBeInTheDocument()
+  })
+
+  it('asks before putting a video with flagged scenes on Moodle', async () => {
+    vi.mocked(api.getVideo).mockResolvedValue({ ...initial, confirm_give: ['Còn 1 cảnh cần xem lại: 1.'] })
+    vi.mocked(api.publishVideoToMoodle).mockResolvedValue(posted)
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    renderPage()
+
+    const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
+    await userEvent.click(await moodle.findByRole('button', { name: 'Đưa lên Moodle' }))
+    expect(confirm.mock.calls[0][0]).toContain('Còn 1 cảnh cần xem lại: 1.')
+    expect(api.publishVideoToMoodle).not.toHaveBeenCalled()
+
+    await userEvent.click(moodle.getByRole('button', { name: 'Đưa lên Moodle' }))
+    await waitFor(() => expect(api.publishVideoToMoodle).toHaveBeenCalledWith('video-1', 50, true))
   })
 
   it('requires a rendered video before offering to put it on Moodle', async () => {
@@ -740,14 +806,14 @@ describe('Moodle', () => {
   it('allows recreation and explains what learners see after the item is hidden', async () => {
     vi.mocked(api.getVideo).mockResolvedValue(posted)
     vi.mocked(api.publishVideoToMoodle).mockResolvedValue(posted)
-    vi.mocked(api.publishVideo).mockResolvedValue({ ...posted, published_at: null })
+    vi.mocked(api.unpublishVideo).mockResolvedValue({ ...posted, published_at: null })
     renderPage()
 
     const moodle = within(await screen.findByRole('region', { name: 'Moodle' }))
     expect(moodle.getByText('Đã có trên Moodle.')).toBeInTheDocument()
     expect(moodle.getByText('Các chỉnh sửa ở đây tự cập nhật trên Moodle.')).toBeInTheDocument()
     await userEvent.click(await moodle.findByRole('button', { name: 'Tạo lại nếu đã xóa trên Moodle' }))
-    expect(api.publishVideoToMoodle).toHaveBeenCalledWith('video-1', 50)
+    expect(api.publishVideoToMoodle).toHaveBeenCalledWith('video-1', 50, false)
     await userEvent.click(await screen.findByRole('button', { name: 'Ngừng giao' }))
 
     expect(await moodle.findByText('Hoạt động vẫn ở trên Moodle. Sinh viên sẽ thấy thông báo nội dung đã được ẩn.')).toBeInTheDocument()

@@ -115,6 +115,9 @@ def link_moodle_course(
 ):
     course = _get_owned_course(course_id, db, current_user)
     moodle_course_id = payload.moodle_course_id
+    if course.moodle_course_id not in (None, moodle_course_id):
+        raise HTTPException(status_code=409, detail=(
+            f"Môn học đang liên kết với khóa học Moodle #{course.moodle_course_id}. Hãy hủy liên kết trước."))
     try:
         require_course_author(db, current_user, moodle_course_id)
     except MOODLE_FAILURES as error:

@@ -118,6 +118,7 @@ def test_media_publishes_with_a_stable_request_and_keeps_its_learner_access_rule
     assert hidden.json()["moodle"] == recreated.json()["moodle"]
     assert client.get(learn, headers=learner).status_code == 404
     link = f"/courses/{ids['course']}/link-moodle"
+    assert client.delete(link, headers=owner).status_code == 200
     assert client.post(link, headers=owner, json={"moodle_course_id": 43}).status_code == 200
     detail = client.get(path, headers=owner).json()
     assert detail["moodle"] is None and detail["moodle_course_id"] == 43

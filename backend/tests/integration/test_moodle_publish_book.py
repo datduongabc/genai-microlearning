@@ -617,8 +617,9 @@ def test_partial_publish_rejects_a_different_destination(published, moodle, monk
         published.moodle_course_id += 1
 
         def link(course_id):
-            return client.post(f"/courses/{published.course_id}/link-moodle", headers=published.headers,
-                               json={"moodle_course_id": course_id})
+            path = f"/courses/{published.course_id}/link-moodle"
+            client.delete(path, headers=published.headers)
+            return client.post(path, headers=published.headers, json={"moodle_course_id": course_id})
 
         assert link(published.moodle_course_id).status_code == 200
 

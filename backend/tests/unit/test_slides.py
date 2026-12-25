@@ -8,7 +8,7 @@ import pytest
 from PIL import Image, ImageDraw
 
 from app.generation.video_script import Scene
-from app.video.slides import SlideRenderer, render_slide, slide_html
+from app.video.slides import SlideRenderer, capture_slide, slide_html
 
 
 def _scene(kind="summary", title="Tiêu đề", bullets=("Ý thứ nhất", "Ý thứ hai"), **fields) -> Scene:
@@ -47,8 +47,8 @@ def test_vietnamese_title_and_formula_render(renderer):
     assert shot.tex_error is None
 
 
-def test_render_slide_returns_png_bytes_of_the_asked_size():
-    png = render_slide(_scene(), None, size=(1920, 1080))
+def test_capture_slide_returns_png_bytes_of_the_asked_size():
+    png = capture_slide(_scene(), None, size=(1920, 1080)).png
     assert _size(png) == (1920, 1080)
 
 
@@ -149,6 +149,29 @@ def test_a_broken_diagram_is_shown_not_left_hanging(renderer):
     assert shot.diagram_error
     assert "flowchart LR" in shot.visible_text
     assert _size(shot.png) == (1280, 720)
+
+
+def _chain(steps: int, direction: str) -> str:
+    return f"flowchart {direction}\n" + "\n".join(f'  N{i}["Bước {i} của quy trình"] --> N{i + 1}' for i in range(steps))
+
+
+@pytest.mark.parametrize(("fields", "problem"), [
+    ({"kind": "diagram", "diagram": "flowchart LR\n  A[Đầu (vào] --> "}, "diagram"),
+    ({"kind": "formula", "formula": r"\frac{1}{"}, "formula"),
+    # Shrunk to fit, so nothing is cut off, but too small to read.
+    ({"kind": "diagram", "diagram": _chain(12, "TD")}, "small-text"),
+    ({"kind": "code", "code": "\n".join(f"int v{i} = {i};" for i in range(30))}, "small-text"),
+    ({"kind": "table", "table": [["Cột"] * 4] * 20}, "small-text"),
+    ({"kind": "diagram", "diagram": _chain(4, "LR")}, None),
+    ({"kind": "diagram", "diagram": "gantt\n  P1 : 0, 24\n  P2 : 24, 27\n  P3 : 27, 30"}, None),
+    ({"kind": "code", "code": "\n".join(f"int v{i} = {i};" for i in range(10))}, None),
+    # The exponent is small by design; the formula is not.
+    ({"kind": "formula", "formula": r"e^{x^2} = \frac{a_1}{b}"}, None),
+    ({"kind": "text", "bullets": ["P_1 chạy trước", "Ý hai"]}, None),
+])
+def test_a_slide_a_learner_could_not_read_is_named(renderer, fields, problem):
+    shot = renderer.capture(_scene(**fields), None)
+    assert shot.problem == problem, shot.smallest_text
 
 
 def test_a_diagram_cannot_run_script(renderer):

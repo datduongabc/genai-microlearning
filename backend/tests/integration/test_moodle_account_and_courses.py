@@ -116,6 +116,20 @@ def test_list_and_link_only_current_teacher_courses(linked):
     assert client.get(f"/courses/{cid}/moodle-sections", headers=headers).status_code == 403
 
 
+def test_a_linked_course_is_unlinked_before_it_takes_another_moodle_course(linked):
+    headers, state = linked
+    state["courses"] = [*state["courses"], {**state["courses"][0], "id": 74}]
+    link = f"/courses/{_create_course(headers)}/link-moodle"
+    assert client.post(link, headers=headers, json={"moodle_course_id": 72}).status_code == 200
+
+    refused = client.post(link, headers=headers, json={"moodle_course_id": 74})
+
+    assert refused.status_code == 409 and "#72" in refused.json()["detail"]
+    assert client.post(link, headers=headers, json={"moodle_course_id": 72}).status_code == 200
+    assert client.delete(link, headers=headers).status_code == 200
+    assert client.post(link, headers=headers, json={"moodle_course_id": 74}).status_code == 200
+
+
 def test_more_than_one_app_course_can_link_same_authorized_moodle_course(linked):
     headers, _ = linked
     for _ in range(2):

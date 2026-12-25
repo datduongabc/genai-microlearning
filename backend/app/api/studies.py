@@ -19,6 +19,7 @@ from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
 from app.generation.evaluation import (
     RUBRIC_VERSION,
+    DimensionScore,
     ExampleInput,
     ModuleContentInput,
     ModuleEvaluation,
@@ -206,6 +207,17 @@ def check_current_rubric(rubric_version: str) -> None:
             "Hãy tạo nghiên cứu mới."))
 
 
+def _require_comments(body: ModuleEvaluation | MediaEvaluation) -> None:
+    """A person's score comes with its reason. Checked here and not in the models, which the AI judge
+    also answers with: a blank there must not throw away an answer already paid for."""
+    scores = body.scores.values() if isinstance(body, MediaEvaluation) else [
+        value for name in ModuleEvaluation.model_fields if isinstance(value := getattr(body, name), DimensionScore)]
+    comments = [s.justification for s in scores] + [t for f in body.hallucination_findings for t in (f.claim, f.reason)]
+    if not all(comment.strip() for comment in comments):
+        raise HTTPException(status_code=422, detail=(
+            "Mỗi tiêu chí cần có nhận xét, mỗi khẳng định không có căn cứ cần có nội dung và lý do."))
+
+
 @router.get("/mine")
 def my_studies(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     return [dict(row) for row in db.execute(text("""
@@ -243,6 +255,7 @@ def save_rating(study_id: uuid.UUID, item_id: uuid.UUID, raw: dict = Body(...),
                 else MediaEvaluation.model_validate({**raw, "kind": kind}))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _require_comments(body)
     if body.anon_id != item["anon_code"]:
         raise HTTPException(status_code=422, detail="Anonymous code does not match item")
     # Upsert serializes competing saves; the ratings trigger takes loading's study lock and
@@ -491,6 +504,8 @@ def _authored_items(items: list[StudyItem], packets: list[AuthoredPacket]) -> li
 class AddPair(BaseModel):
     module_id: uuid.UUID
     reviewed: bool = False
+    # The admin agreed to a paid generation of the no-RAG control, when there is none yet.
+    generate: bool = False
 
 
 def _pair_states(db: Session, modules: list[Module]) -> dict[uuid.UUID, str]:
@@ -593,6 +608,9 @@ def add_pair(request: Request, study_id: uuid.UUID, body: AddPair, response: Res
     response.status_code = 202
     if state == "generating":
         return {"state": "generating"}
+    if not body.generate:
+        raise HTTPException(status_code=409, detail=(
+            "Mô-đun này chưa có bản đối chứng. Hãy xác nhận tạo bản đối chứng rồi thêm lại."))
     full_access = has_full_access(db, current_user)
     document = db.get(Document, module.document_id, with_for_update=True)
     generate_control(db, document, GenerateRequest(use_retrieval=False, paired_module_id=module.id),

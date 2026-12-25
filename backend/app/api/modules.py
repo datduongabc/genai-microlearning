@@ -21,6 +21,7 @@ from app.api.chat import (
 )
 from app.api.deletion import check_study_references, commit_deletion, refuse_running_jobs
 from app.api.deps import authored_document_job, get_current_user, is_course_author
+from app.api.media_common import require_ready
 from app.api.model_alias import usable_alias as _usable_alias
 from app.auth.rate_limit import limiter, user_or_address
 from app.chat.service import HISTORY_TURNS, QuizQuestionEdit, module_edit_count, propose_module_edit
@@ -203,8 +204,7 @@ def list_concepts(
     the module's from. The first call for a document and language asks the planner, which can take
     longer than the proxy waits; the dialog then generates without a pick, as it did before."""
     doc = _owned_document(db, document_id, current_user)
-    if not doc.raw_text:
-        raise HTTPException(status_code=422, detail="Tài liệu chưa xử lý xong.")
+    require_ready(doc)
     alias = current_user.default_model_alias
     try:
         with using_model(catalog.served_or_default(alias)):
@@ -231,8 +231,7 @@ def generate_module(
     # two requests for one document must not run them at the same moment or
     # both would pass and start the same work twice.
     doc = _owned_document(db, document_id, current_user, lock=True)
-    if not doc.raw_text:
-        raise HTTPException(status_code=422, detail="Tài liệu chưa xử lý xong.")
+    require_ready(doc)
 
     if body is not None and without_retrieval:
         return _generate_without_retrieval(db, doc, body, current_user, full_access)
@@ -626,6 +625,8 @@ def confirm_content_review(
 ):
     """The lecturer checked the content against its sources and keeps it as it is, which unblocks its exports."""
     module = _owned_module(db, module_id, current_user)
+    if is_control(db, module.id):
+        raise HTTPException(status_code=422, detail="Bản đối chứng không dùng tài liệu.")
     content = next((c for c in module.components if c.type == ComponentType.content), None)
     if content is None:
         raise HTTPException(status_code=404, detail="Component not found")

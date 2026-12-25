@@ -8,7 +8,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, is_course_author, require_author, require_authored_course
-from app.api.media_common import GenerateRequest, chunk_passages, owned_media, require_own_chunks
+from app.api.media_common import GenerateRequest, chunk_passages, owned_media, require_own_chunks, require_ready
 from app.api.model_alias import generation_alias
 from app.auth.rate_limit import limiter, user_or_address
 from app.db import get_db
@@ -79,8 +79,7 @@ def generate_flashcards(
     doc = db.get(Document, document_id, with_for_update=True)
     if doc is None or not is_course_author(db, doc.course, current_user):
         raise HTTPException(status_code=404, detail="Document not found")
-    if not doc.raw_text:
-        raise HTTPException(status_code=422, detail="Tài liệu chưa xử lý xong.")
+    require_ready(doc)
 
     # Only an identical request is a double submit: a lecturer may want several sets of one document
     # (arrays, then linked lists), each with its own focus.

@@ -70,6 +70,17 @@ def _ask(world, message, who="learner", session_id=None):
     return events[0][1]["session_id"], events[-1][1]
 
 
+def _refused(world, message, session_id=None):
+    """The learner's question when every document is closed to them."""
+    ids, _ = world
+    response = client.post(f"/courses/{ids['course']}/chat/stream", headers=_as(ids["learner"]),
+                           json={"message": message, "session_id": session_id})
+    return response.status_code, response.json()["detail"]
+
+
+NOTHING_OPEN = (409, "Giảng viên chưa mở tài liệu nào để hỏi đáp.")
+
+
 def _trace(message_id):
     with SessionLocal() as db:
         return db.get(ChatMessage, uuid.UUID(message_id)).trace
@@ -121,9 +132,8 @@ def test_opening_a_document_to_learners_changes_which_saved_answers_they_get(wor
     with SessionLocal() as db:
         db.get(Document, ids["document"]).learner_access = False
         db.commit()
-    _, closed = _ask(world, "Heap là gì?")
-    # Nothing to search in: not covered, without a model call and not from the saved answer.
-    assert closed["content"] == service.NOT_COVERED
+    # Nothing to search in: refused, without a model call and not from the saved answer.
+    assert _refused(world, "Heap là gì?") == NOTHING_OPEN
     assert len(calls) == 1
 
 
@@ -138,9 +148,7 @@ def test_a_closed_document_with_published_flashcards_never_reaches_a_learner_thr
         db.commit()
     _, lecturer = _ask(world, "Heap là gì?", who="owner")
     assert lecturer["content"] == "Heap là cây nhị phân [S1]."
-    _, learner = _ask(world, "Heap là gì?")
-    assert learner["content"] == service.NOT_COVERED
-    assert learner["citations"] == []
+    assert _refused(world, "Heap là gì?") == NOTHING_OPEN
     assert len(calls) == 1
 
 
@@ -202,10 +210,27 @@ def test_a_reply_that_cites_one_closed_document_among_open_ones_is_withheld(worl
     assert _saved_replies(world, session_id)[1]["withheld"] is True
 
 
-def test_a_follow_up_does_not_send_a_withheld_reply_to_the_model(world):
-    _, calls = world
+def test_a_follow_up_does_not_send_a_withheld_reply_to_the_model(world, monkeypatch):
+    ids, calls = world
     session_id, _ = _ask(world, "Heap là gì?")
     _set_access(world, False)
+    assert _refused(world, "Nó có mấy tính chất?", session_id) == NOTHING_OPEN
+    # Another document stays open, so the conversation goes on without the closed one.
+    with SessionLocal() as db:
+        other = Document(course_id=ids["course"], filename="stack.pdf", status=DocumentStatus.embedded,
+                         learner_access=True)
+        db.add(other)
+        db.flush()
+        db.add(Chunk(document_id=other.id, course_id=ids["course"], chunk_index=0, content="Stack là LIFO.",
+                     source_ref="p1", embedding=embed_texts(["Stack là LIFO."])[0]))
+        db.commit()
+
+    async def model(prompt, system_instruction=None, **_):
+        calls.append(prompt)
+        yield "Stack là LIFO [S1]."
+
+    # Another reply than the withheld one: the rewritten question is the model's too, and goes into the next prompt.
+    monkeypatch.setattr(service, "stream_text", model)
     calls.clear()
     _ask(world, "Nó có mấy tính chất?", session_id=session_id)
     assert calls

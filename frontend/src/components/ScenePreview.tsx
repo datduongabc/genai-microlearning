@@ -1,11 +1,17 @@
 import axios from 'axios'
 import { useEffect, useRef, useState } from 'react'
-import { getScenePreview } from '../api'
+import { getScenePreview, type SlideProblem } from '../api'
 import type { Limiter } from '../lib/limiter'
 
 // The server renders at most two slides at once and answers 503 when it is busy, so a busy slide
 // is asked for again after a pause, a little longer each time, rather than failing the editor.
 const PREVIEW_RETRY_DELAYS_MS = [2000, 3000, 5000]
+
+const PROBLEM_TEXT: Record<SlideProblem, string> = {
+  diagram: 'Sơ đồ sai cú pháp nên không vẽ được. Hãy sửa trước khi dựng video.',
+  formula: 'Công thức sai cú pháp nên không hiển thị được. Hãy sửa trước khi dựng video.',
+  'small-text': 'Slide có chữ quá nhỏ, sinh viên khó đọc. Hãy rút gọn hoặc tách thành hai cảnh.',
+}
 
 // A slide is fetched once it comes near the screen: ten slides at a second or more each would
 // otherwise queue behind each other and behind other lecturers' previews.
@@ -39,6 +45,7 @@ export function ScenePreview({ videoId, index, version, number, limiter }: {
   const [box, setBox] = useState<HTMLDivElement | null>(null)
   const near = useNearScreen(box)
   const [url, setUrl] = useState<string | null>(null)
+  const [problem, setProblem] = useState<SlideProblem | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   // The shown slide stays until the next one has arrived, so a save does not flash an empty box.
@@ -50,12 +57,13 @@ export function ScenePreview({ videoId, index, version, number, limiter }: {
     let timer: ReturnType<typeof setTimeout> | undefined
     const load = async (tries: number) => {
       try {
-        const blob = await limiter.run(() => getScenePreview(videoId, index, version), () => gone)
-        if (gone || !blob) return
-        const next = URL.createObjectURL(blob)
+        const slide = await limiter.run(() => getScenePreview(videoId, index, version), () => gone)
+        if (gone || !slide) return
+        const next = URL.createObjectURL(slide.image)
         if (shown.current) URL.revokeObjectURL(shown.current)
         shown.current = next
         setUrl(next)
+        setProblem(slide.problem)
         setFailed(false)
       } catch (err) {
         if (gone) return
@@ -94,6 +102,7 @@ export function ScenePreview({ videoId, index, version, number, limiter }: {
           <span className="video-slide-empty">Đang dựng slide…</span>
         )}
       </div>
+      {problem && <p className="doc-warning">{PROBLEM_TEXT[problem]}</p>}
     </figure>
   )
 }

@@ -14,6 +14,7 @@ import {
   renderVideo,
   reviseVideo,
   saveVideoScenes,
+  unpublishVideo,
   type VideoDetail,
   type VideoJob,
 } from '../api'
@@ -228,10 +229,26 @@ function VideoEditor({ id }: { id?: string }) {
     </Link>
   )
 
+  // The server refuses to render or give the video over these until the lecturer has agreed to them.
+  const { confirm_render: confirmRender, confirm_give: confirmGive } = saved
+
+  async function confirmGiving() {
+    return confirmGive.length === 0
+      || confirmAction({ title: 'Vẫn giao video?', description: confirmGive.join('\n'), action: 'Giao video' })
+  }
+
+  async function togglePublished() {
+    if (published) {
+      void act('publish', () => unpublishVideo(videoId), 'Ngừng giao thất bại')
+    } else if (await confirmGiving()) {
+      void act('publish', () => publishVideo(videoId, confirmGive.length > 0), 'Giao video thất bại')
+    }
+  }
+
   async function putOnMoodle(sectionId: number | null) {
     setBusy('moodle')
     try {
-      follow(await publishVideoToMoodle(videoId, sectionId))
+      follow(await publishVideoToMoodle(videoId, sectionId, confirmGive.length > 0))
       notifyDone('Đã có trên Moodle.')
     } finally {
       setBusy(null)
@@ -394,9 +411,9 @@ function VideoEditor({ id }: { id?: string }) {
   }
 
   async function startRender() {
-    if (saved && saved.render_warnings.length > 0
-      && !await confirmAction({ title: 'Vẫn dựng video?', description: saved.render_warnings.join('\n'), action: 'Dựng video' })) return
-    void startJob('render', 'video_render', () => renderVideo(videoId), 'Dựng video thất bại')
+    const asked = confirmRender.length > 0
+    if (asked && !await confirmAction({ title: 'Vẫn dựng video?', description: confirmRender.join('\n'), action: 'Dựng video' })) return
+    void startJob('render', 'video_render', () => renderVideo(videoId, asked), 'Dựng video thất bại')
   }
 
 
@@ -538,7 +555,7 @@ function VideoEditor({ id }: { id?: string }) {
             </button>
             <button
               type="button"
-              onClick={() => void act('publish', () => publishVideo(videoId, !published), published ? 'Ngừng giao thất bại' : 'Giao video thất bại')}
+              onClick={() => void togglePublished()}
               disabled={busy !== null || (!published && !canGive)}
               className="ui-button"
             >
@@ -546,7 +563,7 @@ function VideoEditor({ id }: { id?: string }) {
             </button>
             {deleteButton}
           </div>
-          <MediaMoodleSection key={videoId} item={saved} disabled={busy !== null || !canGive} onPublish={putOnMoodle} />
+          <MediaMoodleSection key={videoId} item={saved} disabled={busy !== null || !canGive} beforePublish={confirmGiving} onPublish={putOnMoodle} />
           {rendered !== null && (
             <>
               {(saved.draft_version > rendered || dirty) && (

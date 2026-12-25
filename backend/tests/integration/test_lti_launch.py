@@ -21,6 +21,7 @@ from app.jobs.maintenance import purge_old_records
 from app.lti import launch as lti
 from app.main import app
 from app.models import (
+    Chunk,
     Course,
     Document,
     DocumentStatus,
@@ -165,6 +166,18 @@ def test_a_launch_with_neither_role_is_refused(lms):
     assert response.status_code == 400
 
 
+def open_document(course: str) -> str:
+    """A document the course's learners may ask about; without one the chat takes no question."""
+    with SessionLocal() as db:
+        document = Document(course_id=uuid.UUID(course), filename="notes.pdf", status=DocumentStatus.embedded,
+                            learner_access=True)
+        db.add(document)
+        db.flush()
+        db.add(Chunk(document_id=document.id, course_id=document.course_id, chunk_index=0, content="Tiến trình."))
+        db.commit()
+        return str(document.id)
+
+
 def test_a_learner_joins_the_course_the_instructor_opened_and_can_only_chat(lms, monkeypatch):
     lecturer = trade(launch(lms)).json()
     response = launch(lms, **STUDENT)
@@ -178,19 +191,18 @@ def test_a_learner_joins_the_course_the_instructor_opened_and_can_only_chat(lms,
     # Nothing of authoring: no course list, no new course, nothing under the course.
     assert client.get("/courses", headers=headers).json() == []
     assert client.post("/courses", json={"name": "Mine"}, headers=headers).status_code == 403
-    with SessionLocal() as db:
-        document = Document(course_id=uuid.UUID(course), filename="notes.pdf", status=DocumentStatus.embedded)
-        db.add(document)
-        db.commit()
-        document_id = str(document.id)
+    chat, greeting = f"/courses/{course}/chat/stream", {"message": "Xin chào!"}
+    # A course with nothing open to its learners takes no question.
+    assert client.post(chat, json=greeting, headers=headers).status_code == 409
+    document_id = open_document(course)
     owner = _bearer(lecturer)
     for method, path in (("get", f"/documents?course_id={course}"), ("get", f"/modules?document_id={document_id}"),
                          ("post", f"/modules/generate?document_id={document_id}")):
         assert getattr(client, method)(path, headers=headers).status_code == 404, path
         # The lecturer reaches the same one, so the student's 404 is a refusal, not a wrong path.
         assert getattr(client, method)(path, headers=owner).status_code not in (404, 405), path
-    # The chat: a course with no material yet answers that it is not covered, without a model call.
-    answer = client.post(f"/courses/{course}/chat/stream", json={"message": "Tiến trình là gì?"}, headers=headers)
+    # A greeting is answered without a model call.
+    answer = client.post(chat, json=greeting, headers=headers)
     assert answer.status_code == 200, answer.text
     assert [name for name, _ in events(answer)][-1] == "done"
     latest = client.get(f"/courses/{course}/chat/latest", headers=headers).json()
@@ -216,12 +228,18 @@ def test_a_learner_has_a_daily_chat_limit(lms, monkeypatch):
     lecturer = trade(launch(lms)).json()
     student = trade(launch(lms, **STUDENT)).json()
     course = student["course_id"]
+    # Refused with nothing open to ask about, which must not use up the day's one message.
+    assert client.post(f"/courses/{course}/chat/stream", json={"message": "Xin chào!"},
+                       headers=_bearer(student)).status_code == 409
+    open_document(course)
 
-    assert client.post(f"/courses/{course}/chat/stream", json={"message": "a"}, headers=_bearer(student)).status_code == 200
-    refused = client.post(f"/courses/{course}/chat/stream", json={"message": "b"}, headers=_bearer(student))
+    # Greetings: counted like any message, and answered without a model.
+    assert client.post(f"/courses/{course}/chat/stream", json={"message": "Xin chào!"},
+                       headers=_bearer(student)).status_code == 200
+    refused = client.post(f"/courses/{course}/chat/stream", json={"message": "Cảm ơn"}, headers=_bearer(student))
     assert refused.status_code == 429
     # Lecturers are not counted.
-    for message in ("a", "b"):
+    for message in ("Xin chào!", "Cảm ơn"):
         assert client.post(f"/courses/{course}/chat/stream", json={"message": message},
                            headers=_bearer(lecturer)).status_code == 200
 
@@ -231,6 +249,7 @@ def test_a_learner_keeps_the_message_when_the_answer_fails(lms, monkeypatch):
     trade(launch(lms))
     student = trade(launch(lms, **STUDENT)).json()
     course = student["course_id"]
+    open_document(course)
 
     async def provider_down(*_args, **_kwargs):
         raise RuntimeError("provider down")
@@ -240,10 +259,10 @@ def test_a_learner_keeps_the_message_when_the_answer_fails(lms, monkeypatch):
         failed = client.post(f"/courses/{course}/chat/stream", json={"message": "a"}, headers=_bearer(student))
     assert [name for name, _ in events(failed)][-1] == "error"
 
-    answered = client.post(f"/courses/{course}/chat/stream", json={"message": "b"}, headers=_bearer(student))
+    answered = client.post(f"/courses/{course}/chat/stream", json={"message": "Xin chào!"}, headers=_bearer(student))
     assert answered.status_code == 200
     assert [name for name, _ in events(answered)][-1] == "done"
-    assert client.post(f"/courses/{course}/chat/stream", json={"message": "c"},
+    assert client.post(f"/courses/{course}/chat/stream", json={"message": "Cảm ơn"},
                        headers=_bearer(student)).status_code == 429
 
 

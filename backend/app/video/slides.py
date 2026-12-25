@@ -42,6 +42,8 @@ _ORIGIN = "http://slide.invalid"
 _PAGE_PATH = "/slide.html"
 _IMAGE_PATH = "/image"
 READY_TIMEOUT_MS = 20_000
+# On the 1280-pixel slide. Learners watch it about 800 pixels wide, where this is 9 pixels high.
+MIN_TEXT_PX = 14
 # /dev/shm is 64 MB in a container, too small for Chromium's shared memory, which then crashes.
 _CHROMIUM_ARGS = ["--disable-dev-shm-usage", "--disable-gpu"]
 
@@ -144,6 +146,18 @@ class SlideCapture:
     code_font: str | None
     fonts_loaded: dict[str, bool]
     blocked: list[str]
+    smallest_text: float | None = None
+
+    @property
+    def problem(self) -> str | None:
+        """What a learner could not read on this slide: a diagram or a formula shown as red code, or
+        text too small or cut off."""
+        if self.diagram_error:
+            return "diagram"
+        if self.tex_error:
+            return "formula"
+        small = self.smallest_text is not None and self.smallest_text < MIN_TEXT_PX
+        return "small-text" if small or self.overflows else None
 
 
 def _sniff(data: bytes) -> str:
@@ -163,6 +177,19 @@ _INSPECT = """() => ({
   overflows: document.body.dataset.overflows === '1',
   texError: document.body.dataset.texError || null,
   diagramError: document.body.dataset.diagramError || null,
+  // As drawn: a diagram's text shrinks with its SVG. A formula counts as its base size, not its exponents.
+  smallestText: (() => {
+    const sizes = [];
+    const walker = document.createTreeWalker(document.querySelector('.t') || document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const parent = walker.currentNode.parentElement;
+      if (!walker.currentNode.data.trim() || parent.closest('style, sub') || !parent.getClientRects().length) continue;
+      const element = parent.closest('.katex') || parent;
+      const svg = element.closest('svg');
+      sizes.push(parseFloat(getComputedStyle(element).fontSize) * (svg ? svg.getScreenCTM().a : 1));
+    }
+    return sizes.length ? Math.min(...sizes) : null;
+  })(),
   codeFont: document.querySelector('code') ? getComputedStyle(document.querySelector('code')).fontFamily : null,
   fonts: {
     'Be Vietnam Pro 400': document.fonts.check('400 28px "Be Vietnam Pro"', 'Tiến trình'),
@@ -247,18 +274,19 @@ class SlideRenderer:
             png=png, dom=info["dom"], visible_text=info["text"], layout=info["layout"],
             text_width=info["textWidth"], scale=info["scale"], overflows=info["overflows"],
             tex_error=info["texError"], diagram_error=info["diagramError"], code_font=info["codeFont"], fonts_loaded=info["fonts"], blocked=blocked,
+            smallest_text=info["smallestText"],
         )
 
 
-def render_slide(scene: Scene, image: bytes | None, size: tuple[int, int] = SIZE,
-                 lang: str = "vi") -> bytes:
-    """The PNG of one slide. To render several, open one SlideRenderer and call its render.
+def capture_slide(scene: Scene, image: bytes | None, size: tuple[int, int] = SIZE,
+                  lang: str = "vi") -> SlideCapture:
+    """One slide. To render several, open one SlideRenderer and call its methods.
 
     Runs in a thread of its own: Playwright's sync API refuses to start in a thread that already
     runs an event loop, which is the case inside an async route or next to another renderer."""
-    def render() -> bytes:
+    def capture() -> SlideCapture:
         with SlideRenderer() as renderer:
-            return renderer.render(scene, image, size, lang)
+            return renderer.capture(scene, image, size, lang)
 
     with ThreadPoolExecutor(max_workers=1) as pool:
-        return pool.submit(render).result()
+        return pool.submit(capture).result()

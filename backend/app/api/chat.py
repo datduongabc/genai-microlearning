@@ -150,6 +150,10 @@ def _start_turn(db: Session, course_id: uuid.UUID, payload: ChatRequest, user: U
         raise HTTPException(status_code=400, detail="message is required")
     count_learner_chat(db, user)
     session = _get_or_create_session(db, course_id, payload.session_id, message, user.id)
+    # Last, so another person's conversation answers 404 whatever the course holds. Nothing is
+    # committed yet: a refused question is neither saved nor counted.
+    if not _can_ask(db, course_id):
+        raise HTTPException(status_code=409, detail="Giảng viên chưa mở tài liệu nào để hỏi đáp.")
     question = ChatMessage(session_id=session.id, role=ChatRole.user, content=message, citations=[])
     db.add(question)
     db.flush()
@@ -165,6 +169,11 @@ def _start_turn(db: Session, course_id: uuid.UUID, payload: ChatRequest, user: U
     db.commit()
     db.close()
     return turn
+
+
+def _can_ask(db: Session, course_id: uuid.UUID) -> bool:
+    # Row level security decides which passages this reader may see, as it does for the search.
+    return bool(db.scalar(select(exists().where(Chunk.course_id == course_id))))
 
 
 def _user_session(user_id: uuid.UUID) -> Session:
@@ -397,9 +406,7 @@ def get_latest_chat(
     """The course chat this person used last, so that reloading the page or opening it on another
     machine continues it. Last used, not last created: by its newest message."""
     require_course_reader(db, db.get(Course, course_id), current_user)
-    # Through row level security, as the search is: it decides which passages this reader may see.
-    with _user_session(current_user.id) as reads:
-        can_ask = bool(reads.scalar(select(exists().where(Chunk.course_id == course_id))))
+    can_ask = _can_ask(db, course_id)
     session = _latest_session(db, course_id, current_user.id)
     if session is None:
         return LatestCourseChatResponse(session_id=None, messages=[], can_ask=can_ask)

@@ -595,7 +595,7 @@ def media_http(count: int, label: str, out: str, skip: int = 0) -> None:
                                 **_wait_job(account, drawn["job_id"], sent, t0)}
             if stages["images"]["status"] != "done":
                 return stages
-        rendered, sent, ack = timed_post(account, f"/videos/{body['id']}/render")
+        rendered, sent, ack = timed_post(account, f"/videos/{body['id']}/render", json={"confirmed": True})
         stages["render"] = {"ack": round(ack, 2), **_wait_job(account, rendered["job_id"], sent, t0)}
         stages["duration_seconds"] = account.call("GET", f"/videos/{body['id']}").json().get("duration_seconds")
         return stages

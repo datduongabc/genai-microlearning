@@ -1,9 +1,10 @@
 import { type MediaMoodlePublication } from '../api'
 import { PublishToMoodleSection } from './PublishToMoodleSection'
 
-export function MediaMoodleSection({ item, disabled, onPublish }: {
+export function MediaMoodleSection({ item, disabled, beforePublish, onPublish }: {
   item: MediaMoodlePublication & { course_id: string; published_at: string | null }
   disabled: boolean
+  beforePublish?: () => Promise<boolean>
   onPublish: (sectionId: number | null) => Promise<void>
 }) {
   const onMoodle = item.moodle !== null
@@ -12,6 +13,7 @@ export function MediaMoodleSection({ item, disabled, onPublish }: {
       title="Moodle"
       courseId={item.course_id}
       moodleCourseId={item.moodle_course_id}
+      beforePublish={beforePublish}
       onPublish={onPublish}
       disabled={disabled}
       inlineError

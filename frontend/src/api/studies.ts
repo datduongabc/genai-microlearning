@@ -80,8 +80,9 @@ export async function listPairCandidates(id: string) {
 }
 // 201 with the study's items once added; 202 while the module's no-RAG control is being made.
 // `reviewed` takes the module as its lecturer edited it instead of as first generated.
-export async function addPair(id: string, moduleId: string, reviewed = false) {
-  const response = await api.post(`/studies/${id}/pairs`, { module_id: moduleId, reviewed });
+// `generate`: the admin agreed to pay for making the control; without it the server refuses to.
+export async function addPair(id: string, moduleId: string, reviewed: boolean, generate: boolean) {
+  const response = await api.post(`/studies/${id}/pairs`, { module_id: moduleId, reviewed, generate });
   return response.status === 201 ? "added" as const : "generating" as const;
 }
 // The page to send to a lecturer: to write a module on the same topic, or to time editing this one.

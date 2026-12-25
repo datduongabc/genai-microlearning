@@ -18,7 +18,14 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, is_course_author, require_author, require_authored_course
-from app.api.media_common import NO_SOURCE_FLAG, GenerateRequest, chunk_passages, owned_media, require_own_chunks
+from app.api.media_common import (
+    NO_SOURCE_FLAG,
+    GenerateRequest,
+    chunk_passages,
+    owned_media,
+    require_own_chunks,
+    require_ready,
+)
 from app.api.model_alias import generation_alias
 from app.api.stored_files import download_link, send_stored
 from app.auth.rate_limit import limiter, user_or_address
@@ -52,7 +59,7 @@ from app.moodle.publishing import SectionRequest, media_moodle_detail, publish_m
 from app.storage import media_keys_for_video, media_store
 from app.video.illustrations import scenes_to_draw
 from app.video.render import lost_pictures, rendered_captions
-from app.video.slides import render_slide, slide_tag
+from app.video.slides import capture_slide, slide_tag
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["videos"], dependencies=[Depends(get_current_user)])
@@ -169,9 +176,42 @@ def _scene_out(scene: Scene, passages: dict[str, dict]) -> dict:
 
 
 def _render_warnings(scenes: list[Scene]) -> list[str]:
-    """What the lecturer may want to fix before rendering, without it stopping the render."""
+    """What the lecturer may want to fix before rendering, shown on the page and asked about (_confirm_render)."""
     return [f"Cảnh {n}: hình được vẽ theo mô tả cũ; bấm Vẽ lại nếu cần" for n, s in enumerate(scenes, 1)
             if s.kind == "illustration" and s.image_key is not None and s.image_prompt != s.image_prompt_used]
+
+
+def _to_review(scenes: list[Scene]) -> list[str]:
+    """The scenes with an open flag, as the editor shows them, in one line; none, no line."""
+    flagged = [str(n) for n, s in enumerate(scenes, 1) if _with_source_flags(s.flags, s.model_dump(), s.author)]
+    return [f"Còn {len(flagged)} cảnh cần xem lại: {', '.join(flagged)}. Hãy đọc ghi chú ở từng cảnh."] if flagged else []
+
+
+def _confirm_render(scenes: list[Scene]) -> list[str]:
+    return _to_review(scenes) + _render_warnings(scenes)
+
+
+def _confirm_give(video: Video, scenes: list[Scene]) -> list[str]:
+    """Empty once learners have the video: giving it again changes nothing for them."""
+    if video.published_at is not None:
+        return []
+    outdated = video.rendered_version is not None and video.draft_version > video.rendered_version
+    return _to_review(scenes) + (
+        ["Bản nháp đã sửa sau lần dựng gần nhất: sinh viên sẽ xem bản cũ."] if outdated else [])
+
+
+class Confirmation(BaseModel):
+    # The lecturer read what the detail lists under confirm_render or confirm_give, and goes ahead.
+    confirmed: bool = False
+
+
+class VideoSectionRequest(SectionRequest, Confirmation):
+    pass
+
+
+def _require_confirmation(warnings: list[str], body: Confirmation) -> None:
+    if warnings and not body.confirmed:
+        raise HTTPException(status_code=409, detail="Cần xác nhận trước khi tiếp tục. " + " ".join(warnings))
 
 
 def _detail(db: Session, video: Video) -> dict:
@@ -184,6 +224,9 @@ def _detail(db: Session, video: Video) -> dict:
         "max_seconds": MAX_SECONDS,
         "render_problems": prepare_for_render(scenes),
         "render_warnings": _render_warnings(scenes),
+        # What the editor asks about first, and the routes refuse without `confirmed`.
+        "confirm_render": _confirm_render(scenes),
+        "confirm_give": _confirm_give(video, scenes),
         "job": None if job is None else {"id": job.id, "job_type": job.job_type, "status": job.status},
         "cost": video.cost,
         "captions": rendered_captions(video),
@@ -399,6 +442,7 @@ def revise_script(
         raise HTTPException(status_code=409, detail="Lời thoại đang được viết. Hãy chờ xong rồi sửa.")
     if body.draft_version != video.draft_version:
         raise HTTPException(status_code=409, detail=_STALE)
+    _refuse_while_busy(db, video)
     reserve_edit(db, current_user)
     try:
         reply, scenes = revise_video_script(db, video, body.message)
@@ -448,8 +492,7 @@ def generate_video(
     doc = db.get(Document, document_id, with_for_update=True)
     if doc is None or not is_course_author(db, doc.course, current_user):
         raise HTTPException(status_code=404, detail="Document not found")
-    if not doc.raw_text:
-        raise HTTPException(status_code=422, detail="Tài liệu chưa xử lý xong.")
+    require_ready(doc)
 
     # Only an identical request is a double submit: a lecturer may want several videos of one document.
     duplicate = db.query(Video.id).filter(
@@ -483,7 +526,7 @@ def _video_for_job(db: Session, video_id: uuid.UUID, user: User) -> Video:
 
 
 def _refuse_while_busy(db: Session, video: Video) -> None:
-    # The video row is locked by the caller, so two clicks cannot both pass this.
+    # A caller that queues a job or deletes holds the video's row lock, so two clicks cannot both pass this.
     job = _job_in_flight(db, video)
     if job is not None:
         what = {JobType.video_script: "Lời thoại đang được sinh", JobType.video_images: "Hình đang được vẽ",
@@ -522,7 +565,10 @@ def queue_illustrations(
 
 
 @router.post("/videos/{video_id}/render")
-def queue_render(video_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def queue_render(
+    video_id: uuid.UUID, body: Confirmation | None = None, db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Queues a render of the draft as it is. What would fail the render at its start (too long, a
     picture missing) is refused here, before anything is counted."""
     video = _video_for_job(db, video_id, current_user)
@@ -531,6 +577,7 @@ def queue_render(video_id: uuid.UUID, db: Session = Depends(get_db), current_use
     problems = prepare_for_render(scenes) + lost_pictures(scenes)
     if problems:
         raise HTTPException(status_code=422, detail="Chưa dựng được video: " + "; ".join(problems) + ".")
+    _require_confirmation(_confirm_render(scenes), body or Confirmation())
 
     reserve_video_render(db, current_user)
     job = enqueue_job(db, job_type=JobType.video_render, step="render", document_id=video.document_id,
@@ -566,27 +613,31 @@ def get_video(video_id: uuid.UUID, db: Session = Depends(get_db), current_user: 
     return _detail(db, _owned_video(db, video_id, current_user))
 
 
-def _require_publishable(video: Video) -> None:
+def _require_publishable(video: Video, body: Confirmation) -> None:
     if video.rendered_version is None or video.video_key is None:
         raise HTTPException(status_code=409, detail="Chỉ giao được video đã dựng xong.")
+    _require_confirmation(_confirm_give(video, [Scene.model_validate(s) for s in video.scenes]), body)
 
 
 @router.post("/videos/{video_id}/publish-to-moodle")
 @limiter.limit("20/minute", key_func=user_or_address)
 def publish_video_to_moodle(
-    request: Request, video_id: uuid.UUID, payload: SectionRequest = SectionRequest(),
+    request: Request, video_id: uuid.UUID, payload: VideoSectionRequest = VideoSectionRequest(),
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
 ):
     video = owned_media(db, Video, video_id, current_user, not_found="Không tìm thấy nội dung này.", lock=True)
-    _require_publishable(video)
+    _require_publishable(video, payload)
     publish_media(db, current_user, video, payload.section_id)
     return _detail(db, video)
 
 
 @router.post("/videos/{video_id}/publish")
-def publish_video(video_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def publish_video(
+    video_id: uuid.UUID, body: Confirmation | None = None, db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     video = _owned_video(db, video_id, current_user, lock=True)
-    _require_publishable(video)
+    _require_publishable(video, body or Confirmation())
     if video.published_at is None:
         video.published_at = func.now()
     db.commit()
@@ -691,8 +742,11 @@ def scene_preview(video_id: uuid.UUID, index: int, request: Request, db: Session
         raise HTTPException(status_code=503, detail="Máy chủ đang bận dựng slide khác, vui lòng thử lại sau giây lát.",
                             headers={"Retry-After": "2"})
     try:
-        # A sync route already runs in the threadpool; render_slide adds a thread for Playwright.
-        png = render_slide(scene, image, lang=lang)
+        # A sync route already runs in the threadpool; capture_slide adds a thread for Playwright.
+        slide = capture_slide(scene, image, lang=lang)
     finally:
         PREVIEW_SLOTS.release()
-    return Response(content=png, media_type="image/png", headers=cache)
+    if slide.problem:
+        # A header, so it comes with the picture; the browser keeps it with the slide it caches.
+        cache["X-Slide-Problem"] = slide.problem
+    return Response(content=slide.png, media_type="image/png", headers=cache)

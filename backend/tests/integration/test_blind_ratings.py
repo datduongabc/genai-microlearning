@@ -254,3 +254,18 @@ def test_saving_the_invitations_alone_keeps_the_pairs_given(blind):
 
     assert kept.json()['assignments'] == {teacher: [pair]}
     assert dropped.json()['assignments'] == {}
+
+
+@pytest.mark.parametrize('blank', ['justification', 'claim', 'reason'])
+def test_a_rating_with_a_blank_comment_is_refused(blind, blank):
+    item = blind['items'][0]
+    body = evaluation(item['anon_code'])
+    if blank == 'justification':
+        body['accuracy']['justification'] = '  '
+    else:
+        body['hallucination_findings'][0][blank] = ''
+
+    response = client.put(f"/studies/mine/{blind['sid']}/items/{item['id']}/rating",
+                          headers=blind['teacher_headers'], json=body)
+
+    assert response.status_code == 422 and 'nhận xét' in response.json()['detail']

@@ -76,6 +76,13 @@ def test_control_publish_is_rejected_before_any_moodle_call(modules, monkeypatch
     call.assert_not_called()
 
 
+def test_a_control_has_no_sources_to_confirm_its_content_against(modules):
+    user, _, _, _, control = modules
+    response = client.post(f"/modules/{control}/content-review", json={"version": 1},
+                           headers={"Authorization": f"Bearer {create_access_token(str(user))}"})
+    assert (response.status_code, response.json()["detail"]) == (422, "Bản đối chứng không dùng tài liệu.")
+
+
 def test_detail_citations_resolve_within_document_and_require_owner(modules):
     user, course, doc, rag, control = modules
     saved = [{"claim": "Grounded", "locator": "lesson.pdf, trang 2"},
