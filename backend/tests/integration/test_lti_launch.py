@@ -491,7 +491,9 @@ def test_the_refusal_page_can_be_shown_inside_the_lms(lms):
     assert client.get("/health").headers["x-frame-options"] == "DENY"
 
 
-def test_the_tool_key_set_is_published():
+def test_the_tool_key_set_is_published(monkeypatch):
+    # A developer's devops/.env may hold a real key.
+    monkeypatch.setattr(settings, "lti_private_key", "")
     assert client.get("/lti/jwks").json() == {"keys": []}
 
 
