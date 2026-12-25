@@ -38,7 +38,7 @@ variable "worker" {
 }
 
 variable "renderer" {
-  # Video renders only (app/jobs/queue.py RENDER_JOB_TYPES), one per task: ffmpeg and Chromium hold
+  # Video renders only (app/jobs/kinds.py RENDER_JOB_TYPES), one per task: ffmpeg and Chromium hold
   # the CPU for minutes, which on a general worker slowed every job beside them, and two videos on
   # one vCPU each took twice as long. At zero when nothing renders; the general workers report the
   # renders waiting, which starts one task each.

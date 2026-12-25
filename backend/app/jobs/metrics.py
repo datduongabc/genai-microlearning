@@ -17,7 +17,7 @@ from sqlalchemy import func, select
 
 from app.config import settings
 from app.db import WorkerSessionLocal
-from app.jobs.queue import RENDER_JOB_TYPES
+from app.jobs.kinds import RENDER_JOB_TYPES
 from app.models import Job, JobStatus
 
 logger = logging.getLogger(__name__)

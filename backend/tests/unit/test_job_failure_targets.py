@@ -1,10 +1,12 @@
-"""Every job type says what becomes failed along with its job."""
+"""Every job type says what runs it and what becomes failed along with its job."""
 
 import uuid
+from importlib import import_module
 from types import SimpleNamespace
 
 import pytest
 
+from app.jobs.kinds import KINDS
 from app.jobs.queue import mark_target_failed
 from app.models import Job, JobType
 
@@ -15,8 +17,8 @@ WITHOUT_TARGET = {JobType.module_generation, JobType.study_judge}
 
 @pytest.mark.parametrize("job_type", list(JobType))
 def test_a_failed_job_fails_what_it_was_making(job_type):
-    """A job type missing from mark_target_failed raises nothing: the lecturer would only see a
-    spinner that never ends. So a new type must get a branch there or be listed above."""
+    """A job type without fail_target raises nothing: the lecturer would only see a spinner that
+    never ends. So a new type must name one in KINDS or be listed above."""
     target = SimpleNamespace(status="working", error=None)
     db = SimpleNamespace(get=lambda model, key: target)
     job = Job(
@@ -28,5 +30,12 @@ def test_a_failed_job_fails_what_it_was_making(job_type):
 
     expected = "working" if job_type in WITHOUT_TARGET else "failed"
     assert target.status == expected, (
-        f"{job_type.value}: add a branch to mark_target_failed, or list it in WITHOUT_TARGET if it makes nothing"
+        f"{job_type.value}: give it a fail_target in KINDS, or list it in WITHOUT_TARGET if it makes nothing"
     )
+
+
+@pytest.mark.parametrize("job_type", list(JobType))
+def test_every_job_type_names_a_step_that_exists(job_type):
+    """The step is a name, imported only when a job runs: a typing error would otherwise show up as a failed job."""
+    module, function = KINDS[job_type].step.split(":")
+    assert callable(getattr(import_module(module), function))

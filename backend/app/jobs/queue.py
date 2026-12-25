@@ -29,8 +29,8 @@ from sqlalchemy.orm import Session
 from app import log_context
 from app.config import settings
 from app.db import WorkerSessionLocal
-from app.jobs.failures import lecturer_message
 from app.jobs.file_deletions import drain_file_deletions
+from app.jobs.kinds import KINDS, RENDER_JOB_TYPES
 from app.jobs.maintenance import purge_old_records
 from app.llm.gateway import waiting_on_rate_limits
 from app.lti.roster import sync_rosters
@@ -169,10 +169,6 @@ def hold(db: Session, job: Job) -> Job:
     return current
 
 
-# Jobs held mostly by the CPU of the task (ffmpeg and Chromium), not by waiting on a provider.
-RENDER_JOB_TYPES = (JobType.video_render,)
-
-
 def queue_filter():
     """The jobs settings.worker_queue takes."""
     if settings.worker_queue == "render":
@@ -286,53 +282,13 @@ def _run_with_heartbeat(job: Job, worker_id: str) -> None:
         handle_job_error(job.id, failure, worker_id=worker_id)
 
 
-def _payload_id(job: Job, key: str) -> uuid.UUID | None:
-    try:
-        return uuid.UUID(str((job.payload or {}).get(key)))
-    except ValueError:
-        logger.error(f"[job_queue] job {job.id} has no usable {key}")
-        return None
-
-
 def mark_target_failed(db: Session, job: Job) -> None:
     """What a job was making is failed along with it, so the lecturer sees an error and not a spinner
     that never ends. The one place both a job that fails (handle_job_error) and one the sweeper gives
-    up on come through; a new job type that makes something adds its branch here. The caller commits."""
-    from app.models import Document, DocumentStatus, FlashcardSet, MediaStatus, ReviewSet, Video
-    if job.job_type == JobType.document_pipeline and job.document_id is not None:
-        doc = db.get(Document, job.document_id)
-        if doc is not None:
-            doc.status = DocumentStatus.failed
-    elif job.job_type == JobType.flashcard_generation:
-        set_id = _payload_id(job, "flashcard_set_id")
-        card_set = db.get(FlashcardSet, set_id) if set_id is not None else None
-        if card_set is not None:
-            card_set.status = MediaStatus.failed
-    elif job.job_type == JobType.review_generation:
-        set_id = _payload_id(job, "review_set_id")
-        review_set = db.get(ReviewSet, set_id) if set_id is not None else None
-        if review_set is not None:
-            review_set.status = MediaStatus.failed
-            review_set.error = lecturer_message(job)
-    elif job.job_type == JobType.video_script:
-        video_id = _payload_id(job, "video_id")
-        video = db.get(Video, video_id) if video_id is not None else None
-        if video is not None:
-            video.status = MediaStatus.failed
-            # The video page shows why, as the job's error is not on it; a system failure shows the
-            # safe message, as the document list does, since an exception's text is no help there.
-            video.error = lecturer_message(job)
-    elif job.job_type in (JobType.video_images, JobType.video_render):
-        video_id = _payload_id(job, "video_id")
-        video = db.get(Video, video_id) if video_id is not None else None
-        if video is not None:
-            video.status = MediaStatus.failed
-            # A run clears the error when it starts (app/video/illustrations.py, render.py), so one set
-            # now is this run's own, naming each scene it could not draw or voice; lecturer_message
-            # would cut it at 200 characters. A system failure may have come before that start, so it
-            # shows its own. A failed render leaves video_key alone: learners keep the video they had.
-            if job.system_failure or not video.error:
-                video.error = lecturer_message(job)
+    up on come through. The caller commits."""
+    fail_target = KINDS[job.job_type].fail_target
+    if fail_target is not None:
+        fail_target(db, job)
 
 
 def handle_job_error(job_id: uuid.UUID, err: Exception, *, worker_id: str | None = None) -> None:
@@ -420,34 +376,7 @@ def sweep_stuck_jobs() -> None:
 
 
 def execute_job_step(job: Job) -> None:
-    """Dispatch theo job_type -- import trong hàm để tránh vòng import
-    (tệp này là service tầng thấp, executor thật nằm ở tầng pipeline)."""
-    if job.job_type == JobType.document_pipeline:
-        from app.ingestion.document_pipeline import run_document_pipeline_step
-        run_document_pipeline_step(job)
-    elif job.job_type == JobType.module_generation:
-        from app.generation.module_generation_pipeline import run_module_generation_step
-        run_module_generation_step(job)
-    elif job.job_type == JobType.flashcard_generation:
-        from app.generation.flashcards import run_flashcard_step
-        run_flashcard_step(job)
-    elif job.job_type == JobType.review_generation:
-        from app.generation.review_questions import run_review_step
-        run_review_step(job)
-    elif job.job_type == JobType.video_script:
-        from app.generation.video_script import run_video_script_step
-        run_video_script_step(job)
-    elif job.job_type == JobType.video_images:
-        from app.video.illustrations import run_video_images_step
-        run_video_images_step(job)
-    elif job.job_type == JobType.video_render:
-        from app.video.render import run_video_render_step
-        run_video_render_step(job)
-    elif job.job_type == JobType.study_judge:
-        from app.study.judge import run_study_judge_step
-        run_study_judge_step(job)
-    else:
-        raise ValueError(f"Unknown job_type: {job.job_type}")
+    KINDS[job.job_type].run(job)
 
 
 _worker_threads: list[threading.Thread] = []
