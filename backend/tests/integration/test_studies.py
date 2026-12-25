@@ -556,7 +556,12 @@ def test_adding_a_module_without_its_control_asks_for_one_and_says_it_is_generat
     monkeypatch.setattr("app.api.modules._usable_alias", lambda alias: alias)
     sid = create_study(world)
 
-    first = client.post(f"/studies/{sid}/pairs", headers=world["headers"], json={"module_id": str(world["rag"])})
+    # The generation is paid, so it is not started before the admin agrees to it.
+    unasked = client.post(f"/studies/{sid}/pairs", headers=world["headers"], json={"module_id": str(world["rag"])})
+    assert unasked.status_code == 409 and "đối chứng" in unasked.json()["detail"]
+
+    first = client.post(f"/studies/{sid}/pairs", headers=world["headers"],
+                        json={"module_id": str(world["rag"]), "generate": True})
     again = client.post(f"/studies/{sid}/pairs", headers=world["headers"], json={"module_id": str(world["rag"])})
 
     assert first.status_code == 202 and first.json() == {"state": "generating"}

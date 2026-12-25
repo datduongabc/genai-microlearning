@@ -13,7 +13,7 @@ from app.auth.security import create_access_token
 from app.config import settings
 from app.db import SessionLocal
 from app.main import app
-from app.models import Course, Document, DocumentStatus, Module, User
+from app.models import Course, Document, DocumentStatus, Job, Module, User
 from tests.upload_helpers import upload_document
 
 client = TestClient(app)
@@ -190,3 +190,33 @@ def test_an_offset_larger_than_a_bigint_is_refused(world):
     )
 
     assert response.status_code == 422, response.text
+
+
+@pytest.mark.parametrize("status", [DocumentStatus.processing, DocumentStatus.failed])
+def test_nothing_is_generated_from_a_document_that_is_not_ready(world, monkeypatch, status):
+    """The text is saved before the passages are: a document still being read, or that failed half way, has the one
+    without the other."""
+    monkeypatch.setattr("app.api.flashcards.generation_alias", lambda alias, user: "gemini-flash")
+    monkeypatch.setattr("app.api.videos.generation_alias", lambda alias, user: "gemini-flash")
+    with SessionLocal() as db:
+        db.get(Document, world["document"]).status = status
+        db.commit()
+    params = {"document_id": str(world["document"])}
+
+    responses = [client.post(path, params=params, headers=world["headers"])
+                 for path in ("/modules/generate", "/flashcard-sets", "/videos")]
+    responses.append(client.get("/modules/concepts", params=params, headers=world["headers"]))
+
+    assert [(r.status_code, r.json()["detail"]) for r in responses] == [(422, "Tài liệu chưa xử lý xong.")] * 4
+    with SessionLocal() as db:
+        assert db.query(Job).filter(Job.document_id == world["document"]).count() == 0
+
+
+def test_the_chat_takes_no_question_when_no_document_is_open_to_the_reader(world):
+    path = f"/courses/{world['course']}/chat"
+    assert client.get(f"{path}/latest", headers=world["headers"]).json()["can_ask"] is False
+
+    response = client.post(f"{path}/stream", json={"message": "FCFS là gì?"}, headers=world["headers"])
+
+    assert (response.status_code, response.json()["detail"]) == (409, "Giảng viên chưa mở tài liệu nào để hỏi đáp.")
+    assert client.get(f"{path}/latest", headers=world["headers"]).json()["session_id"] is None

@@ -59,7 +59,7 @@ export function AddStudyContent({ studyId, version, onAdded }: { studyId: string
     try {
       let status: "added" | "generating";
       try {
-        status = await addPair(studyId, row.id, withLecturers);
+        status = await addPair(studyId, row.id, withLecturers, row.state !== "ready");
       } finally {
         inFlightAdds.current.delete(row.id);
       }

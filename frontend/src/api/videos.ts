@@ -71,6 +71,9 @@ export interface VideoDetail extends VideoSummary, MediaMoodlePublication {
   render_problems: string[]
   // What a render goes ahead with but the lecturer should know (a picture drawn from an older description).
   render_warnings: string[]
+  // What the server renders, or gives to learners, only once the lecturer has confirmed it.
+  confirm_render: string[]
+  confirm_give: string[]
   // The newest queued or running job of this video; poll while it is set.
   job: VideoJob | null
   // Of the rendered file, not the draft; empty before the first render.
@@ -97,7 +100,7 @@ export interface SceneEdit {
 }
 
 // app/generation/video_script.py and app/video/render.py.
-export const MAX_SCENES = 10
+export const MAX_SCENES = 9
 export const MAX_BULLETS = 4
 export const CHARS_PER_SECOND = 15
 
@@ -179,19 +182,25 @@ export async function drawIllustrations(id: string, sceneIndexes?: number[]) {
   return data
 }
 
-export async function renderVideo(id: string) {
-  const { data } = await api.post<{ job_id: string }>(`/videos/${id}/render`)
+// `confirmed`: the lecturer was asked about the video's confirm_render, or confirm_give, and went ahead.
+export async function renderVideo(id: string, confirmed: boolean) {
+  const { data } = await api.post<{ job_id: string }>(`/videos/${id}/render`, { confirmed })
   return data
 }
 
-export async function publishVideo(id: string, published: boolean) {
-  const { data } = await api.post<VideoDetail>(`/videos/${id}/${published ? 'publish' : 'unpublish'}`)
+export async function publishVideo(id: string, confirmed: boolean) {
+  const { data } = await api.post<VideoDetail>(`/videos/${id}/publish`, { confirmed })
   return data
 }
 
-export async function publishVideoToMoodle(id: string, sectionId: number | null) {
+export async function unpublishVideo(id: string) {
+  const { data } = await api.post<VideoDetail>(`/videos/${id}/unpublish`)
+  return data
+}
+
+export async function publishVideoToMoodle(id: string, sectionId: number | null, confirmed: boolean) {
   const { data } = await noticingRelink(
-    api.post<VideoDetail>(`/videos/${id}/publish-to-moodle`, { section_id: sectionId }),
+    api.post<VideoDetail>(`/videos/${id}/publish-to-moodle`, { section_id: sectionId, confirmed }),
   )
   return data
 }

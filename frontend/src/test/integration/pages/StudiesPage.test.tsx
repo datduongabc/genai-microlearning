@@ -471,13 +471,13 @@ it("adds ready/none module pairs and Video/Flashcard items within the same dialo
     const rows = await within(within(dialog).getByRole("list", { name: "Mô-đun có thể thêm" })).findAllByRole("listitem");
 
     await userEvent.click(within(rows[0]).getByRole("button", { name: "Thêm" }));
-    await waitFor(() => expect(api.addPair).toHaveBeenCalledWith("s1", "m1", false));
+    await waitFor(() => expect(api.addPair).toHaveBeenCalledWith("s1", "m1", false, false));
     // A twin already made costs nothing, so nothing is asked.
     expect(confirm).not.toHaveBeenCalled();
 
     await userEvent.click(within(rows[1]).getByRole("button", { name: "Thêm" }));
     expect(confirm).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(api.addPair).toHaveBeenLastCalledWith("s1", "m2", false));
+    await waitFor(() => expect(api.addPair).toHaveBeenLastCalledWith("s1", "m2", false, true));
 
     await userEvent.click(within(dialog).getByRole("tab", { name: "Video" }));
     expect(within(within(dialog).getByRole("list", { name: "Video có thể thêm" })).getByText("Đã thêm")).toBeInTheDocument();
@@ -510,7 +510,7 @@ it("adds a module as its lecturer edited it and downloads the two lecturer forms
   await userEvent.click(within(dialog).getByRole("button", { name: "Tải phiếu duyệt Tiến trình" }));
   expect(api.downloadLecturerForm).toHaveBeenLastCalledWith("s1", "m1", "review");
   await userEvent.click(within(dialog).getByRole("button", { name: "Thêm" }));
-  await waitFor(() => expect(api.addPair).toHaveBeenCalledWith("s1", "m1", true));
+  await waitFor(() => expect(api.addPair).toHaveBeenCalledWith("s1", "m1", true, false));
 });
 
 it("adds a lecturer-written module to its own topic only", async () => {

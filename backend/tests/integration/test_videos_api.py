@@ -783,6 +783,38 @@ def test_publish_needs_a_rendered_video(world):
     assert stored_video(rendered).published_at is None
 
 
+def test_a_render_with_open_warnings_needs_the_lecturers_confirmation(world):
+    video_id = make_video(world, [scene(world), scene(world, flags=["Câu 1: không có trong nguồn"])])
+    h = headers(world["owner"])
+    warning = "Còn 1 cảnh cần xem lại: 2. Hãy đọc ghi chú ở từng cảnh."
+    assert client.get(f"/videos/{video_id}", headers=h).json()["confirm_render"] == [warning]
+
+    for body in (None, {}, {"confirmed": False}):
+        refused = client.post(f"/videos/{video_id}/render", headers=h, json=body)
+        assert refused.status_code == 409 and warning in refused.json()["detail"]
+    with SessionLocal() as db:
+        assert db.get(User, world["owner"]).video_render_count == 0
+
+    assert client.post(f"/videos/{video_id}/render", headers=h, json={"confirmed": True}).status_code == 200
+
+
+def test_giving_a_flagged_or_outdated_video_needs_the_lecturers_confirmation(world):
+    h = headers(world["owner"])
+    done = {"status": MediaStatus.ready, "rendered_version": 1, "video_key": "videos/r/v1.mp4"}
+    # An uncited sentence of the model's is flagged when read, not stored: it counts as well.
+    flagged = make_video(world, [scene(world, narration_citations=[[], [world["chunk"]]])], **done)
+    outdated = make_video(world, draft_version=2, **done)
+
+    for video_id, reason in ((flagged, "Còn 1 cảnh cần xem lại: 1."), (outdated, "sinh viên sẽ xem bản cũ")):
+        for route in ("publish", "publish-to-moodle"):
+            refused = client.post(f"/videos/{video_id}/{route}", headers=h, json={})
+            assert refused.status_code == 409 and reason in refused.json()["detail"]
+        assert stored_video(video_id).published_at is None
+        assert client.post(f"/videos/{video_id}/publish", headers=h, json={"confirmed": True}).status_code == 200
+        # Already with the learners: asking again changes nothing, so nothing is left to confirm.
+        assert client.post(f"/videos/{video_id}/publish", headers=h).status_code == 200
+
+
 def test_the_rendered_file_is_sent_by_the_api_without_s3(world):
     h = headers(world["owner"])
     unrendered = make_video(world)
@@ -1113,6 +1145,19 @@ def test_a_revision_on_an_older_version_emptying_or_lengthening_the_video_is_ref
     with SessionLocal() as db:
         video = db.get(Video, video_id)
         assert (video.draft_version, [s["title"] for s in video.scenes]) == (1, ["FCFS"])
+
+
+@pytest.mark.parametrize("running", [JobType.video_images, JobType.video_render])
+def test_a_script_is_not_revised_while_a_job_runs(world, monkeypatch, running):
+    video_id = make_video(world)
+    add_job(world, video_id, running)
+    _revise_model(monkeypatch, [(None, "Mới", ["Ý một", "Ý hai"], ["Một câu."])])
+
+    response = client.post(f"/videos/{video_id}/revise", headers=headers(world["owner"]),
+                           json={"draft_version": 1, "message": "Viết lại"})
+
+    assert response.status_code == 409 and "vui lòng chờ xong" in response.json()["detail"]
+    assert stored_video(video_id).draft_version == 1
 
 
 def test_a_provider_refusal_keeps_the_video_script_and_charges_the_attempt(world, monkeypatch):

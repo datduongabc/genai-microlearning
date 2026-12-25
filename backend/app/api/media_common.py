@@ -16,7 +16,7 @@ from app.api.deps import is_course_author, require_author
 from app.citations import citation_label
 from app.generation.common import OutputLanguage
 from app.ingestion.chunker import context_line, document_title, locator_heading
-from app.models import Chunk, Course, Document, FlashcardSet, User, Video
+from app.models import Chunk, Course, Document, DocumentStatus, FlashcardSet, User, Video
 
 # What an item the lecturer wrote without a source is flagged with.
 NO_SOURCE_FLAG = "Chưa có nguồn"
@@ -42,6 +42,12 @@ def owned_media[Media: (FlashcardSet, Video)](
     if course is None or not is_course_author(db, course, user):
         raise HTTPException(status_code=404, detail=not_found)
     return item
+
+
+def require_ready(doc: Document) -> None:
+    """The text is saved before the passages and their vectors are, so it alone does not make a document ready."""
+    if doc.status != DocumentStatus.embedded or not doc.raw_text:
+        raise HTTPException(status_code=422, detail="Tài liệu chưa xử lý xong.")
 
 
 def require_own_chunks(db: Session, document_id: uuid.UUID, cited: set[uuid.UUID]) -> None:
