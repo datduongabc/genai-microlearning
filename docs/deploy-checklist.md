@@ -63,13 +63,6 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 | Sao lưu và khôi phục | Một phần | Sao lưu 7 ngày, production 14 ngày. Một lần khôi phục mất 16-18 phút, mất tối đa 7-8 phút dữ liệu, trong khi thiết kế đặt mức mất dữ liệu là 5 phút | SRE |
 | Đo tải | Một phần | Đọc với 4 task: 175 yêu cầu/giây thì p95 74 ms, 345 yêu cầu/giây thì p95 770 ms, vượt mục tiêu 500 ms. Mốc 30.000 người dùng là ước tính | GENPERF02-BP01 |
 
-## Checklist cũ của dự án đã lỗi thời ở đâu
-
-`docs/architecture/scalable-design.md` là bản thiết kế, không phải trạng thái hiện tại. Hai điểm dưới đây khác với mã:
-
-- Ghi GitHub Actions đăng nhập AWS bằng OIDC để deploy: hiện chỉ có `ci.yml`, deploy chạy tay bằng `deploy.sh`.
-- Ghi tệp trên S3 tự hết hạn sau 7 ngày: hiện tệp được giữ đến khi xóa tài liệu.
-
 ## Mỗi lần phát hành
 
 1. CI của commit trên `main` xanh. Nếu đổi câu lệnh hoặc model của chat, chạy `scripts/chat_release_check.py` rồi lưu kết quả bằng `--accept`. Nếu đổi cách tìm kiếm hoặc phần sinh module, chạy lại phép đo tương ứng trong [measurements](measurements/).
