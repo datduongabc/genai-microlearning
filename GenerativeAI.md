@@ -15,6 +15,12 @@
 Một microlearning module có thể bao gồm:
 `Learning Objective` → `Content` → `Slides` → `Example` → `Practice` → `Quiz` → `Explanation`.
 
+Ngoài 7 thành phần trên, hệ thống sinh thêm ba phần hỗ trợ người học từ cùng tài liệu môn học:
+
+* **Flashcard:** bộ thẻ ôn tập, mỗi thẻ gắn với đoạn nguồn trong tài liệu.
+* **Video bài giảng:** video có lời đọc và phụ đề, giảng viên duyệt và sửa kịch bản trước khi dựng.
+* **Chat hỏi đáp có guardrail:** người học hỏi về nội dung khóa học. Câu trả lời trích dẫn nguồn. Hệ thống từ chối câu hỏi ngoài tài liệu và chống chèn lệnh (prompt injection).
+
 Hệ thống được tích hợp với Moodle để giảng viên có thể tạo nhanh các bài học ngắn từ nội dung môn học.
 
 ### Yêu cầu
@@ -48,6 +54,7 @@ Hệ thống được tích hợp với Moodle để giảng viên có thể t�
 * Xây dựng RAG/knowledge retrieval.
 * Thiết kế prompt/template.
 * Sinh micro-module, sinh slides, sinh quiz.
+* Sinh flashcard và video bài giảng, xây dựng chat hỏi đáp có guardrail.
 * Xây dựng prototype.
 
 ### Giai đoạn 2 — Tích hợp và đánh giá (3 tháng - Luận văn tốt nghiệp)
