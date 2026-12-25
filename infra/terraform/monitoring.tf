@@ -150,7 +150,7 @@ resource "aws_cloudwatch_dashboard" "quality" {
   dashboard_name = "${local.name}-ai-quality"
   dashboard_body = jsonencode({
     widgets = [for i, w in [
-      { title = "Chat answers that refuse, cite nothing, or cite a made-up source (%)", parts = [
+      { title = "Chat answers that refuse, had a sentence without a source, or cite a made-up source (%)", parts = [
         ["refused", "ChatRefused", "ChatAnswers"], ["uncited", "ChatUncited", "ChatAnswers"],
       ["invented", "ChatInventedSources", "ChatAnswers"]] },
       { title = "Questions that failed their own check (%)", parts = [["failed", "QuestionsFailedCheck", "QuestionsChecked"]] },
