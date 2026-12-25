@@ -52,7 +52,7 @@ from app.moodle.publishing import SectionRequest, media_moodle_detail, publish_m
 from app.storage import media_keys_for_video, media_store
 from app.video.illustrations import scenes_to_draw
 from app.video.render import lost_pictures, rendered_captions
-from app.video.slides import render_slide, slide_tag
+from app.video.slides import capture_slide, slide_tag
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["videos"], dependencies=[Depends(get_current_user)])
@@ -691,8 +691,11 @@ def scene_preview(video_id: uuid.UUID, index: int, request: Request, db: Session
         raise HTTPException(status_code=503, detail="Máy chủ đang bận dựng slide khác, vui lòng thử lại sau giây lát.",
                             headers={"Retry-After": "2"})
     try:
-        # A sync route already runs in the threadpool; render_slide adds a thread for Playwright.
-        png = render_slide(scene, image, lang=lang)
+        # A sync route already runs in the threadpool; capture_slide adds a thread for Playwright.
+        slide = capture_slide(scene, image, lang=lang)
     finally:
         PREVIEW_SLOTS.release()
-    return Response(content=png, media_type="image/png", headers=cache)
+    if slide.problem:
+        # A header, so it comes with the picture; the browser keeps it with the slide it caches.
+        cache["X-Slide-Problem"] = slide.problem
+    return Response(content=slide.png, media_type="image/png", headers=cache)

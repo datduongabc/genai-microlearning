@@ -208,33 +208,25 @@ def _words(text: str) -> set[tuple[str, str]]:
 def bullet_focus(scene: Scene, spoken: str) -> list[int | None]:
     """For each sentence the voice says, the bullet it is about, which the slide lights while it is
     said. A sentence is matched by the word pairs it shares with a bullet, and a tie by the sources
-    they share. When that does not single out one bullet, the light stays where it was: no light is
-    better than a wrong one. A slide with fewer than two bullets has nothing to point at.
-    Sources alone never move it: the bullets of one slide mostly cite the same passages."""
+    they share. When that does not single out one bullet, none is lit: a light left on the bullet before
+    pointed at the wrong algorithm in a real script. A slide with fewer than two bullets has nothing to point at.
+    Sources alone never light one: the bullets of one slide mostly cite the same passages."""
     raw = scene.narration.split("\n")
     said = spoken.split("\n")
     if len(scene.bullets) < 2 or len(raw) != len(said):
         return [None] * sum(1 for line in said if line.strip())
     bullets = [(_words(b), set(scene.bullet_citations[j]) if j < len(scene.bullet_citations) else set())
                for j, b in enumerate(scene.bullets)]
-    current: int | None = None
-    out = []
+    out: list[int | None] = []
     for i, (line, voiced) in enumerate(zip(raw, said, strict=True)):
         if not voiced.strip():
             continue
         cites = set(scene.narration_citations[i]) if i < len(scene.narration_citations) else set()
         keys = [(len(_words(line) & words), len(cites & sources)) for words, sources in bullets]
         best = max(keys)
-        tied = [j for j, key in enumerate(keys) if key == best]
         # One shared pair ("thứ tự") is chance: in the four-model run's scripts it moved the light to
         # a bullet the sentence was not about.
-        if best[0] >= MIN_SHARED_PAIRS:
-            if len(tied) == 1:
-                current = tied[0]
-            elif current is not None and current not in tied:
-                # Narration walks the bullets in order: of the equal ones, the next after the lit one.
-                current = next((j for j in tied if j > current), current)
-        out.append(current)
+        out.append(keys.index(best) if best[0] >= MIN_SHARED_PAIRS and keys.count(best) == 1 else None)
     return out
 
 
@@ -251,13 +243,35 @@ def focus_segments(focus: Sequence[int | None], cues: Sequence[list], length: fl
     return [(lit, cuts[k + 1] - cuts[k]) for k, (lit, _) in enumerate(starts) if cuts[k + 1] > cuts[k]]
 
 
+_UNDRAWN = {"diagram": "sơ đồ sai cú pháp", "formula": "công thức sai cú pháp"}
+
+
+def undrawn_scenes(scenes: Sequence[Scene], lang: str) -> list[str]:
+    """The scenes whose diagram or formula the slide cannot draw: a learner would see its code in red.
+    Only the slide's own page can tell, so those scenes are drawn once here, before any voice is paid for."""
+    drawn = [(n, s) for n, s in enumerate(scenes, 1)
+             if s.formula or s.diagram or any("$" in text for text in
+                                              (s.title, *s.bullets, *(cell for row in s.table or [] for cell in row)))]
+    if not drawn:
+        return []
+
+    def run() -> list[str]:
+        with SlideRenderer() as renderer:
+            found = [(n, renderer.capture(s, None, SIZE, lang).problem) for n, s in drawn]
+        return [f"Cảnh {n}: {_UNDRAWN[problem]}, hãy sửa hoặc đổi loại cảnh" for n, problem in found if problem in _UNDRAWN]
+
+    # A thread of its own, as in _render_slides.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(run).result()
+
+
 def _render_slides(scenes: Sequence[Scene], images: dict[int, bytes], lang: str, work: Path,
                    segments: Sequence[Sequence[tuple[int | None, float]]]) -> list[tuple[Path, float]]:
     """Every slide in one Chromium, which costs a second to start and a tenth of one a slide, once
     for each bullet lit in it: the video's parts in order, as (slide, seconds).
 
     In a thread of its own: Playwright's sync API refuses to start in a thread that already runs an
-    event loop (app/video/slides.py, render_slide)."""
+    event loop (app/video/slides.py, capture_slide)."""
     def run() -> list[tuple[Path, float]]:
         parts = []
         with SlideRenderer() as renderer:
@@ -415,7 +429,7 @@ def render_video(
     final write, with the message the job fails with or None, each in the transaction that writes:
     the job queue checks there that its worker still holds the job, and `before_save` marks it done
     only when nothing failed (app/jobs/queue.py, hold). Raises ValueError with the message when the
-    script cannot be rendered, a voice could not be made, or the video would run over MAX_SECONDS."""
+    script or a slide cannot be rendered, a voice could not be made, or the video would run over MAX_SECONDS."""
     with values_kept_across_commits(db):
         video = db.get(Video, video_id)
         if video is None:
@@ -429,6 +443,10 @@ def render_video(
         alias, lang, version = video.voice_alias, video.output_language, video.draft_version
         # No transaction stays open while the voices are made and the video is encoded.
         db.commit()
+        if undrawn := undrawn_scenes(scenes, lang):
+            error = "Chưa dựng được video: " + "; ".join(undrawn) + "."
+            _fail_now(db, video_id, error, before_save)
+            raise ValueError(error)
 
         spoken = [normalize_narration(s.narration, lang) for s in scenes]
         with tempfile.TemporaryDirectory(dir=staging_dir(), prefix="render-") as work_dir:

@@ -211,13 +211,16 @@ export async function videoFileBlob(path: string) {
   return data
 }
 
+// What a learner could not read on a slide, as the server found when it drew it.
+export type SlideProblem = 'diagram' | 'formula' | 'small-text'
+
 // The slide as the render prints it. It needs the bearer token, so it comes down as a blob. The
 // browser keeps it and sends its ETag back, so an unchanged slide is a 304 rather than a new render
 // (app/api/videos.py); `version` changes the URL when the slide changes, to fetch it at once.
 export async function getScenePreview(id: string, index: number, version: string) {
-  const { data } = await api.get<Blob>(`/videos/${id}/scenes/${index}/preview.png`, {
+  const { data, headers } = await api.get<Blob>(`/videos/${id}/scenes/${index}/preview.png`, {
     responseType: 'blob',
     params: { v: version },
   })
-  return data
+  return { image: data, problem: (headers?.['x-slide-problem'] ?? null) as SlideProblem | null }
 }

@@ -926,6 +926,15 @@ def test_scene_preview_is_a_1280_by_720_png_for_the_owner_only(world):
     assert client.get(f"/videos/{video_id}/scenes/0/preview.png", headers=headers(world["learner"])).status_code == 403
 
 
+def test_the_preview_says_when_a_learner_could_not_read_the_slide(world):
+    video_id = make_video(world, [scene(world), scene(world, kind="diagram", diagram="flowchart LR\n  A[Đầu (vào] --> ")])
+
+    fine, broken = (client.get(f"/videos/{video_id}/scenes/{i}/preview.png", headers=headers(world["owner"])) for i in (0, 1))
+
+    assert "x-slide-problem" not in fine.headers
+    assert broken.status_code == 200 and broken.headers["x-slide-problem"] == "diagram"
+
+
 def test_an_unchanged_slide_is_answered_304_without_a_render_and_a_change_renders_it_again(world, monkeypatch):
     key = "videos/p/img-1.jpg"
     store_file(key, png())

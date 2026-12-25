@@ -543,9 +543,17 @@ LIT = Scene(kind="summary", title="FCFS", bullets=["Đến trước phục vụ 
             ), narration_citations=[["c1"], ["c1"], ["c1"], ["c1"]])
 
 
-def test_each_sentence_lights_the_bullet_it_talks_about_and_none_until_one_is_clear():
-    # The opening shares only a source with both bullets: no light rather than a guess.
-    assert render.bullet_focus(LIT, LIT.narration) == [None, 0, 1, 1]
+def test_each_sentence_lights_the_bullet_it_talks_about_and_none_when_that_is_not_clear():
+    # The opening and the closing share only a source with both bullets: no light rather than a guess.
+    assert render.bullet_focus(LIT, LIT.narration) == [None, 0, 1, None]
+    # From a real script: the second algorithm's sentences kept the first one's bullet lit.
+    recap = Scene(kind="summary", title="Ghi nhớ", bullets=["FCFS: theo thứ tự đến", "Round Robin: luân phiên theo q"],
+                  citations=[], narration="FCFS chạy theo thứ tự đến của tiến trình.\n"
+                                          "Round Robin cấp CPU theo từng lượng tử.")
+    assert render.bullet_focus(recap, recap.narration) == [0, None]
+    # Two bullets match as well: neither is lit.
+    same = LIT.model_copy(update={"bullets": ["Thời gian chờ ngắn", "Thời gian chờ dài"], "narration": "Thời gian chờ là gì."})
+    assert render.bullet_focus(same, same.narration) == [None]
     # A slide with one bullet, or none, has nothing to point at.
     assert render.bullet_focus(LIT.model_copy(update={"bullets": ["x"]}), LIT.narration) == [None] * 4
 
@@ -565,11 +573,29 @@ def test_the_video_lights_each_bullet_while_it_is_said(monkeypatch, store, slide
 
     path = _video_path(store, video.video_key)
     cues = render.caption_cues(normalize_narration(LIT.narration), 0.0, 4.0)
-    for (start, end, _), colour in zip(cues, [COLOURS[0], COLOURS[5], COLOURS[6], COLOURS[6]], strict=True):
+    for (start, end, _), colour in zip(cues, [COLOURS[0], COLOURS[5], COLOURS[6], COLOURS[0]], strict=True):
         assert _near(_frame_at(path, (start + end) / 2), colour), f"at {start:.2f}"
     # Each state drawn once, the scene's sound unchanged.
     assert len(slides.calls) == 3
     assert _probe(path)["duration"] == pytest.approx(video.duration_seconds, abs=0.05)
+
+
+def test_a_broken_diagram_or_formula_stops_the_render_before_any_voice_is_paid_for(monkeypatch, store):
+    calls = _fake_voices(monkeypatch)
+    video = _video(1, scenes=[
+        _scene(1), _scene(2, kind="diagram", diagram="flowchart LR\n  A[Đầu (vào] --> "),
+        _scene(3, kind="formula", formula=r"\frac{a}{b"), _scene(4, bullets=[r"Trung bình $\frac{a}{b}$", "b"]),
+        _scene(5, bullets=[r"Hỏng $\frac{a}$", "b"]),
+    ], video_key="videos/x/old.mp4", rendered_version=2)
+
+    with pytest.raises(ValueError, match="Cảnh 2: sơ đồ sai cú pháp") as error:
+        render_video(FakeDb(video), video.id)
+
+    assert "Cảnh 3: công thức sai cú pháp" in str(error.value) and "Cảnh 5: công thức" in str(error.value)
+    assert "Cảnh 1:" not in str(error.value) and "Cảnh 4:" not in str(error.value)
+    assert calls == [] and video.status == MediaStatus.failed and video.error == str(error.value)
+    # Learners keep the video they had.
+    assert video.video_key == "videos/x/old.mp4" and video.rendered_version == 2
 
 
 def test_the_log_says_why_a_scene_has_no_voice(monkeypatch, caplog):

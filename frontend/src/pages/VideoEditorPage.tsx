@@ -228,6 +228,27 @@ function VideoEditor({ id }: { id?: string }) {
     </Link>
   )
 
+  // What the lecturer has not dealt with yet, asked about before a render and before learners get the video.
+  const flagged = saved.scenes.flatMap((s, i) => (s.flags.length > 0 ? [i + 1] : []))
+  const flagWarnings = flagged.length > 0
+    ? [`Còn ${flagged.length} cảnh cần xem lại: ${flagged.join(', ')}. Hãy đọc ghi chú ở từng cảnh.`]
+    : []
+
+  function confirmGiving() {
+    const warnings = [
+      ...flagWarnings,
+      ...(rendered !== null && saved !== null && saved.draft_version > rendered
+        ? ['Bản nháp đã sửa sau lần dựng gần nhất: sinh viên sẽ xem bản cũ.'] : []),
+    ]
+    return warnings.length === 0
+      || confirmAction({ title: 'Vẫn giao video?', description: warnings.join('\n'), action: 'Giao video' })
+  }
+
+  async function togglePublished() {
+    if (!published && !await confirmGiving()) return
+    void act('publish', () => publishVideo(videoId, !published), published ? 'Ngừng giao thất bại' : 'Giao video thất bại')
+  }
+
   async function putOnMoodle(sectionId: number | null) {
     setBusy('moodle')
     try {
@@ -394,8 +415,9 @@ function VideoEditor({ id }: { id?: string }) {
   }
 
   async function startRender() {
-    if (saved && saved.render_warnings.length > 0
-      && !await confirmAction({ title: 'Vẫn dựng video?', description: saved.render_warnings.join('\n'), action: 'Dựng video' })) return
+    const warnings = [...flagWarnings, ...(saved?.render_warnings ?? [])]
+    if (warnings.length > 0
+      && !await confirmAction({ title: 'Vẫn dựng video?', description: warnings.join('\n'), action: 'Dựng video' })) return
     void startJob('render', 'video_render', () => renderVideo(videoId), 'Dựng video thất bại')
   }
 
@@ -538,7 +560,7 @@ function VideoEditor({ id }: { id?: string }) {
             </button>
             <button
               type="button"
-              onClick={() => void act('publish', () => publishVideo(videoId, !published), published ? 'Ngừng giao thất bại' : 'Giao video thất bại')}
+              onClick={() => void togglePublished()}
               disabled={busy !== null || (!published && !canGive)}
               className="ui-button"
             >
@@ -546,7 +568,7 @@ function VideoEditor({ id }: { id?: string }) {
             </button>
             {deleteButton}
           </div>
-          <MediaMoodleSection key={videoId} item={saved} disabled={busy !== null || !canGive} onPublish={putOnMoodle} />
+          <MediaMoodleSection key={videoId} item={saved} disabled={busy !== null || !canGive} beforePublish={async () => published || confirmGiving()} onPublish={putOnMoodle} />
           {rendered !== null && (
             <>
               {(saved.draft_version > rendered || dirty) && (

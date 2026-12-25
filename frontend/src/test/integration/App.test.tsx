@@ -34,7 +34,7 @@ beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:preview')
   URL.revokeObjectURL = vi.fn()
   vi.mocked(api.getVideo).mockResolvedValue(video)
-  vi.mocked(api.getScenePreview).mockResolvedValue(new Blob(['png'], { type: 'image/png' }))
+  vi.mocked(api.getScenePreview).mockResolvedValue({ image: new Blob(['png'], { type: 'image/png' }), problem: null })
   vi.mocked(api.getMediaModels).mockResolvedValue({ voices: [], images: [], default_voice: '', default_image: '' })
 })
 
