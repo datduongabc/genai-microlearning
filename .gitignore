@@ -31,9 +31,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Chi dua PDF nop hoi dong len git. Nguon LaTeX, slide va anh demo giu o may.
+# Chi dua PDF bao cao va PDF slide len git. Nguon LaTeX, PPTX co loi dan va anh demo giu o may.
 /report/*
 !/report/HK261-DAGD1-033_2352222.pdf
+!/report/HK261-DAGD1-033_2352222-Slide.pdf
 
 # docs/: chi giu so lieu do cho bao cao, hinh kien truc, va cac tai lieu ma README
 # hay ma nguon tro toi. Spec, plan, anh soat UI va tai lieu tham khao chi o may.

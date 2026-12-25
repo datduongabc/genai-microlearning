@@ -11,7 +11,7 @@ GENAILMS là công cụ cho giảng viên:
 Giảng viên và sinh viên mở công cụ từ Moodle qua LTI 1.3.
 Sinh viên có thể hỏi đáp trên tài liệu được chia sẻ và xem video, flashcard đã giao trong khóa học của mình.
 
-Báo cáo Giai đoạn 1: [`report/HK261-DAGD1-033_2352222.pdf`](report/HK261-DAGD1-033_2352222.pdf). Đề bài: [`GenerativeAI.md`](GenerativeAI.md).
+Báo cáo Giai đoạn 1: [`report/HK261-DAGD1-033_2352222.pdf`](report/HK261-DAGD1-033_2352222.pdf), [slide bảo vệ](report/HK261-DAGD1-033_2352222-Slide.pdf). Đề bài: [`GenerativeAI.md`](GenerativeAI.md).
 
 ## Tính năng chính
 
