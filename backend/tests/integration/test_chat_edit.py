@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import event, text
 
-from app.api import modules as modules_api
+from app.api import module_editing as modules_api
 from app.chat import service
 from app.db import SessionLocal, request_engine
 from app.llm import gateway

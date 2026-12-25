@@ -7,7 +7,7 @@ import { retryJob } from '../../../api/jobs'
 import * as learnApi from '../../../api/learn'
 import { listModels, setDefaultModel } from '../../../api/models'
 import { chatEditModule, deleteModule, generateModule, getLatestModuleChat, startNewModuleChat } from '../../../api/modules'
-import { linkMoodleCourse, MOODLE_ACCOUNT_CHANGED_EVENT, publishToMoodle } from '../../../api/moodle'
+import { linkMoodleCourse, MOODLE_ACCOUNT_CHANGED_EVENT, publishToMoodle, updateOnMoodle } from '../../../api/moodle'
 import * as reviewApi from '../../../api/reviewSets'
 import * as studiesApi from '../../../api/studies'
 import * as videosApi from '../../../api/videos'
@@ -161,6 +161,7 @@ describe('API wrappers and endpoints', () => {
 
   it.each([
     ['publishing', () => publishToMoodle('m', 0)],
+    ['updating the book', () => updateOnMoodle('m')],
     ['linking a course', () => linkMoodleCourse('c', 6)],
   ])('a 422 answer to %s says the Moodle account may have changed, and the error still reaches the caller', async (_name, send) => {
     vi.spyOn(api, 'post').mockRejectedValue(failure(422))

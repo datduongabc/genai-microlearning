@@ -26,7 +26,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import Route, sync_playwright
 
-from app.generation.video_script import Scene, diagram_as_drawn
+from app.generation.video_scene import Scene, diagram_as_drawn
 
 SIZE = (1280, 720)
 ASSETS = Path(__file__).parent / "assets"

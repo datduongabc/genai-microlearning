@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { MAX_BULLETS, type SceneKind, type VideoScene } from '../api'
+import { MAX } from '../api/contract'
 import type { Limiter } from '../lib/limiter'
 import {
   flagMessage,
@@ -241,7 +242,7 @@ export function VideoSceneEditor({ scene: s, number, count, slide, canDraw, next
         </label>
         <label className="flashcard-field">
           Tiêu đề
-          <input aria-label={`Tiêu đề cảnh ${number}`} aria-describedby={describedBy(sceneNotes)} value={s.title} maxLength={300}
+          <input aria-label={`Tiêu đề cảnh ${number}`} aria-describedby={describedBy(sceneNotes)} value={s.title} maxLength={MAX.SceneEdit.title}
             onChange={(e) => set({ title: e.target.value })} className="ui-input w-full" />
         </label>
       </div>
@@ -250,7 +251,7 @@ export function VideoSceneEditor({ scene: s, number, count, slide, canDraw, next
         Ý chính trên slide
         <ul className="video-items" aria-label={`Ý chính cảnh ${number}`}>
           {s.bullets.map((item, i) => (
-            <ItemEditor key={item.key} name={`ý ${i + 1} cảnh ${number}`} maxLength={500} {...itemProps('bullets', item)} />
+            <ItemEditor key={item.key} name={`ý ${i + 1} cảnh ${number}`} maxLength={MAX.SceneEdit.bullets_each} {...itemProps('bullets', item)} />
           ))}
         </ul>
         <button type="button" disabled={s.bullets.length >= MAX_BULLETS} onClick={() => addItem('bullets')}
@@ -262,21 +263,21 @@ export function VideoSceneEditor({ scene: s, number, count, slide, canDraw, next
       {s.kind === 'formula' && (
         <label className="flashcard-field">
           Công thức (LaTeX)
-          <AutoGrowTextarea aria-label={`Công thức cảnh ${number}`} aria-describedby={fieldNotes} value={s.formula} maxLength={2000} rows={2}
+          <AutoGrowTextarea aria-label={`Công thức cảnh ${number}`} aria-describedby={fieldNotes} value={s.formula} maxLength={MAX.SceneEdit.formula} rows={2}
             onChange={(e) => set({ formula: e.target.value })} className="ui-input w-full font-mono" />
         </label>
       )}
       {s.kind === 'code' && (
         <label className="flashcard-field">
           Code
-          <AutoGrowTextarea aria-label={`Mã nguồn cảnh ${number}`} aria-describedby={fieldNotes} value={s.code} maxLength={4000} rows={6} spellCheck={false}
+          <AutoGrowTextarea aria-label={`Mã nguồn cảnh ${number}`} aria-describedby={fieldNotes} value={s.code} maxLength={MAX.SceneEdit.code} rows={6} spellCheck={false}
             onChange={(e) => set({ code: e.target.value })} className="ui-input w-full font-mono" />
         </label>
       )}
       {s.kind === 'diagram' && (
         <label className="flashcard-field">
           Sơ đồ (mã Mermaid)
-          <AutoGrowTextarea aria-label={`Sơ đồ cảnh ${number}`} aria-describedby={fieldNotes} value={s.diagram} maxLength={4000} rows={6} spellCheck={false}
+          <AutoGrowTextarea aria-label={`Sơ đồ cảnh ${number}`} aria-describedby={fieldNotes} value={s.diagram} maxLength={MAX.SceneEdit.diagram} rows={6} spellCheck={false}
             onChange={(e) => set({ diagram: e.target.value })} className="ui-input w-full font-mono" />
         </label>
       )}
@@ -294,7 +295,7 @@ export function VideoSceneEditor({ scene: s, number, count, slide, canDraw, next
       {s.kind === 'illustration' && (
         <label className="flashcard-field">
           Mô tả hình minh họa
-          <AutoGrowTextarea aria-label={`Mô tả hình cảnh ${number}`} value={s.imagePrompt} maxLength={2000} rows={3}
+          <AutoGrowTextarea aria-label={`Mô tả hình cảnh ${number}`} value={s.imagePrompt} maxLength={MAX.SceneEdit.image_prompt} rows={3}
             onChange={(e) => set({ imagePrompt: e.target.value })} className="ui-input w-full" />
         </label>
       )}
@@ -303,7 +304,7 @@ export function VideoSceneEditor({ scene: s, number, count, slide, canDraw, next
         Lời thoại
         <ul className="video-items" aria-label={`Lời thoại cảnh ${number}`}>
           {s.sentences.map((item, i) => (
-            <ItemEditor key={item.key} name={`câu ${i + 1} cảnh ${number}`} maxLength={6000} {...itemProps('sentences', item)} />
+            <ItemEditor key={item.key} name={`câu ${i + 1} cảnh ${number}`} maxLength={MAX.SceneEdit.narration} {...itemProps('sentences', item)} />
           ))}
         </ul>
         <button type="button" onClick={() => addItem('sentences')} className="link-action small-action self-start">

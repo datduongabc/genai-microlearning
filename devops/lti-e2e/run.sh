@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # LTI 1.3 launch against a real Moodle (the repository's ./moodle, 5.2), end to end, and Names and
 # Role Provisioning: a student taken out of the Moodle course is taken out of the course here.
-# Also publishes a module, submits a quiz in Chromium, and verifies the imported answers and replay.
+# Also publishes a module, submits a quiz in Chromium, verifies the imported answers and replay, and writes a
+# corrected lesson over the published Book.
 #   bash devops/lti-e2e/run.sh
 #
 # Throwaway and isolated: its own network, a Postgres on tmpfs for both Moodle and the backend,
@@ -13,6 +14,8 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 WORK="$(mktemp -d)"
+# Moodle's source is not in git (see .gitignore); a worktree points at the main checkout's copy.
+MOODLE_SRC="${MOODLE_SRC:-$ROOT/moodle}"
 DB_PW=e2e-only-password
 MOODLE_TOKEN=e2etoken0000000000000000000000ab
 NET=lti-e2e
@@ -63,7 +66,7 @@ echo "== Moodle (installing, a few minutes)"
 FRONTEND_PID=$!
 docker build -q -t do-an-moodle -f "$ROOT/devops/moodle/Dockerfile" "$ROOT" >/dev/null
 docker run -d --name lti-e2e-moodle --network "$NET" -p 58081:80 \
-  -v "$ROOT/moodle:/var/www/html:ro" -v "$WORK/config.php:/var/www/html/config.php:ro" \
+  -v "$MOODLE_SRC:/var/www/html:ro" -v "$WORK/config.php:/var/www/html/config.php:ro" \
   -v "$ROOT/moodle-plugin/local_lms_bridge:/var/www/html/public/local/lms_bridge:ro" -v "$HERE:/e2e:ro" \
   --tmpfs /var/www/moodledata:uid=33,gid=33,mode=0777 \
   -e MOODLE_WWWROOT=http://localhost:58081 -e MOODLE_DB_HOST=lti-e2e-db -e MOODLE_DB_PORT=5432 -e MOODLE_DB_NAME=moodle \

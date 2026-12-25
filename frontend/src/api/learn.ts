@@ -1,5 +1,6 @@
 import type { CaptionCue } from '../lib/captions'
 import { api } from './client'
+import type { AnswerRequest } from './contract'
 
 interface LearnDocument {
   id: string
@@ -73,7 +74,7 @@ export async function getLearnReviewSet(id: string) {
 
 export async function answerLearnReviewQuestion(id: string, questionId: string, choice: number) {
   const { data } = await api.post<{ question: LearnReviewQuestion; concept: LearnReviewConcept }>(
-    `/learn/review-sets/${id}/answers`, { question_id: questionId, choice },
+    `/learn/review-sets/${id}/answers`, { question_id: questionId, choice } satisfies AnswerRequest,
   )
   return data
 }

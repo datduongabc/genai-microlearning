@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { MAX } from "../api/contract";
 import { listModuleConcepts, type MediaChoice, type ModuleConcept } from "../api";
 import { generateModuleSchema, type GenerateModuleFormValues } from "../lib/formSchemas";
 import { useMediaModels } from "../lib/useMediaModels";
@@ -225,7 +226,7 @@ function GenerateForm({
         )}
         <label className="mt-4 flex flex-col gap-2 text-sm">
           {text.field}
-          <textarea {...register("instructions")} maxLength={1000} rows={4} className="ui-input w-full" />
+          <textarea {...register("instructions")} maxLength={MAX.ModulesGenerateRequest.custom_instructions} rows={4} className="ui-input w-full" />
         </label>
         {errors.instructions && <p className="mt-1 text-sm danger-text">{text.tooLong || errors.instructions.message}</p>}
         <ModelPicker value={modelAlias} onChange={onModelAliasChange} />

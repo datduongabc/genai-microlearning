@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { DefaultModel } from './contract'
 
 export interface ModelChoice {
   alias: string
@@ -20,6 +21,6 @@ export async function listModels() {
 }
 
 export async function setDefaultModel(alias: string | null) {
-  const { data } = await api.put<ModelList>('/models/default', { alias })
+  const { data } = await api.put<ModelList>('/models/default', { alias } satisfies DefaultModel)
   return data
 }

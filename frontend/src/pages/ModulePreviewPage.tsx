@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { MAX } from '../api/contract'
 import { useCourseCrumbs } from '../lib/useCourseCrumbs'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -29,6 +30,7 @@ import {
   publishToMoodle,
   startNewModuleChat,
   updateModuleTitle,
+  updateOnMoodle,
   type ModuleChatMessage,
   type ModuleDetail,
 } from '../api'
@@ -229,6 +231,7 @@ function ModulePreview({ moduleId }: { moduleId?: string }) {
               courseId={module.course_id}
               moodleCourseId={module.moodle_course_id}
               publishedAt={module.moodle_published_at ?? null}
+              updatable={module.moodle_updatable ?? false}
               onRefresh={refresh}
               scorm={<ScormDownload moduleId={module.id} moduleTitle={module.title} />}
             /></div>}
@@ -376,7 +379,7 @@ function ModuleChatPanel({ module, onSaved }: { module: ModuleDetail; onSaved: (
     </div>
     {/* oxlint-disable-next-line react/refs -- handleSubmit is react-hook-form's submit wrapper, not a ref read during render */}
     <form onSubmit={handleSubmit(send)} noValidate className="chat-form">
-      <textarea id="module-chat-message" aria-labelledby="module-chat-title" maxLength={4000} rows={3} disabled={sending || starting}
+      <textarea id="module-chat-message" aria-labelledby="module-chat-title" maxLength={MAX.ChatRequest.message} rows={3} disabled={sending || starting}
         {...register('message')} className="ui-input w-full" />
       {errors.message && <p className="text-sm danger-text">{errors.message.message}</p>}
       <button type="submit" disabled={busy || blank}
@@ -392,6 +395,7 @@ function ModuleMoodleSection({
   courseId,
   moodleCourseId,
   publishedAt,
+  updatable,
   onRefresh,
   scorm,
 }: {
@@ -399,6 +403,7 @@ function ModuleMoodleSection({
   courseId: string
   moodleCourseId: number | null
   publishedAt: string | null
+  updatable: boolean
   onRefresh: () => Promise<void>
   // The other way out, for an LMS the system is not linked to: on the right of the publish action.
   scorm: React.ReactNode
@@ -428,10 +433,41 @@ function ModuleMoodleSection({
       action={complete ? 'Đã xuất bản lên Moodle' : publishedAt ? 'Xuất bản lại' : 'Xuất bản lên Moodle'}
       pendingAction="Đang xuất bản…"
       alternative={scorm}
-      footer={publishedAt && !complete && (
+      footer={publishedAt && !complete && <>
+        {updatable && <UpdateMoodleBook moduleId={moduleId} onUpdated={onRefresh} />}
         <p className="mt-3 text-sm muted">Đã xuất bản lên Moodle lúc {new Date(publishedAt).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}.</p>
-      )}
+      </>}
     />
+  )
+}
+
+// For a lesson corrected after it was published: learners keep the same Book, and their quiz answers.
+function UpdateMoodleBook({ moduleId, onUpdated }: { moduleId: string; onUpdated: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+  async function update() {
+    if (!await confirmAction({
+      title: 'Cập nhật sách nội dung trên Moodle?',
+      description: 'Nội dung mới thay cho nội dung cũ trong cùng cuốn sách. Bài luyện tập và quiz trên Moodle giữ nguyên, vì sinh viên có thể đã làm.',
+      action: 'Cập nhật',
+    })) return
+    setBusy(true)
+    try {
+      await updateOnMoodle(moduleId)
+      notifyDone('Đã cập nhật sách nội dung trên Moodle.')
+    } catch (err) {
+      notifyFailed(apiErrorMessage(err, 'Cập nhật trên Moodle thất bại'))
+    } finally {
+      setBusy(false)
+      await onUpdated().catch(() => {})
+    }
+  }
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <button type="button" className="ui-button" disabled={busy} onClick={() => void update()}>
+        {busy ? 'Đang cập nhật…' : 'Cập nhật sách nội dung'}
+      </button>
+      <span className="text-sm muted">Dùng khi bạn đã sửa bài học. Không tạo thêm bản mới.</span>
+    </div>
   )
 }
 

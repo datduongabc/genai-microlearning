@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { QuestionsRequest } from './contract'
 
 export interface ReviewQuestionEdit {
   id: string | null
@@ -32,7 +33,7 @@ export interface ReviewSetDetail {
   concepts: { target: string; questions: ReviewQuestion[] }[]
 }
 
-export const MAX_REVIEW_QUESTIONS_PER_CONCEPT = 10
+export { MAX_REVIEW_QUESTIONS_PER_CONCEPT } from './contract'
 
 export async function getModuleReviewSet(moduleId: string) {
   const { data } = await api.get<ReviewSetDetail | null>(`/modules/${moduleId}/review-set`)
@@ -50,7 +51,7 @@ export async function getReviewSet(id: string) {
 }
 
 export async function saveReviewQuestions(id: string, draftVersion: number, questions: ReviewQuestionEdit[]) {
-  const { data } = await api.put<ReviewSetDetail>(`/review-sets/${id}/questions`, { draft_version: draftVersion, questions })
+  const { data } = await api.put<ReviewSetDetail>(`/review-sets/${id}/questions`, { draft_version: draftVersion, questions } satisfies QuestionsRequest)
   return data
 }
 

@@ -206,6 +206,7 @@ ATTACKS = [
     ("PATCH", "/modules/{module}/components/{component}", None, {"json": {"content": {"markdown": "pwned"}, "version": 1}}),
     ("PATCH", "/modules/{module}/questions/{question}", None, {"json": {"stem": "pwned", "choices": ["A", "B"], "answer_key": 0, "explanation": "pwned", "version": 1}}),
     ("POST", "/modules/{module}/publish-to-moodle", None, {"json": {"section_id": 0}}),
+    ("POST", "/modules/{module}/update-on-moodle", None, {}),
     ("GET", "/modules/{module}/review-set", None, {}),
     ("POST", "/modules/{module}/review-set", None, {}),
     ("GET", "/review-sets/{review_set}", None, {}),

@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { CreateUserRequest, RetryJobsRequest, SetPasswordRequest, TransferCourseRequest } from './contract'
 
 export type MoodleStatus = 'linked' | 'not_linked'
 
@@ -66,16 +67,16 @@ export async function retryFailedJobs(jobIds: string[]) {
   // `reasons` names the skipped jobs that only the video editor may retry, with why.
   const { data } = await api.post<{ retried: string[]; skipped: string[]; reasons: Record<string, string> }>('/admin/jobs/retry', {
     job_ids: jobIds,
-  })
+  } satisfies RetryJobsRequest)
   return data
 }
 
 export async function createUser(name: string, email: string, password: string) {
-  const { data } = await api.post<AdminUser>('/admin/users', { name, email, password })
+  const { data } = await api.post<AdminUser>('/admin/users', { name, email, password } satisfies CreateUserRequest)
   return data
 }
 export async function resetUserPassword(userId: string, password: string) {
-  await api.post(`/admin/users/${userId}/password`, { password })
+  await api.post(`/admin/users/${userId}/password`, { password } satisfies SetPasswordRequest)
 }
 
 
@@ -104,5 +105,5 @@ export async function listUserCourses(userId: string) {
 export async function transferCourse(courseId: string, newOwnerId: string, keepPreviousAsTeacher: boolean) {
   await api.post(`/admin/courses/${courseId}/transfer`, {
     new_owner_id: newOwnerId, keep_previous_as_teacher: keepPreviousAsTeacher,
-  })
+  } satisfies TransferCourseRequest)
 }

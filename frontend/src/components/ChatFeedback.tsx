@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, FileWarning, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { MAX } from '../api/contract'
 import { giveChatFeedback, type ChatFeedback as Verdict, type ChatReply } from '../api'
 
 const LABEL: Record<Verdict, string> = {
@@ -74,7 +75,7 @@ export function ChatFeedback({ courseId, messageId, citationCount, given, givenC
         ))}
       </fieldset>}
       <label htmlFor={`feedback-note-${messageId}`} className="chat-label">Điều gì chưa đúng? (không bắt buộc)</label>
-      <textarea id={`feedback-note-${messageId}`} rows={2} maxLength={1000} value={note}
+      <textarea id={`feedback-note-${messageId}`} rows={2} maxLength={MAX.FeedbackRequest.note} value={note}
         onChange={(e) => setNote(e.target.value)} className="ui-input w-full" />
       <p className="chat-note">Câu hỏi và câu trả lời này được gửi cho giảng viên, không kèm tên bạn.</p>
       <div className="chat-feedback-actions">

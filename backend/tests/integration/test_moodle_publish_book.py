@@ -1142,3 +1142,67 @@ def test_content_review_is_refused_to_someone_outside_the_course(published):
         assert response.status_code == 404
     finally:
         other.cleanup()
+
+
+def _update(published, module_id):
+    return client.post(f"/modules/{module_id}/update-on-moodle", headers=published.headers)
+
+
+@pytest.fixture
+def updates(monkeypatch):
+    sent = []
+    monkeypatch.setattr(moodle_client, "update_book",
+                        lambda course_id, cmid, chapters, *, actor_user_id: sent.append((course_id, cmid, chapters)) or cmid)
+    return sent
+
+
+def test_a_corrected_lesson_is_written_over_the_published_book_only(published, moodle, updates):
+    module_id = full_module(published)
+    detail = f"/modules/{module_id}"
+    assert _update(published, module_id).status_code == 409  # nothing published yet
+    assert client.get(detail, headers=published.headers).json()["moodle_updatable"] is False
+    assert published.publish(module_id).status_code == 200
+    sent = len(moodle)
+    content = next(c for c in client.get(detail, headers=published.headers).json()["components"] if c["type"] == "content")
+    assert client.get(detail, headers=published.headers).json()["moodle_updatable"] is True
+
+    response = _update(published, module_id)
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"moodle_course_id": published.moodle_course_id, "book_cmid": 101}
+    assert [(course, cmid) for course, cmid, _ in updates] == [(published.moodle_course_id, 101)]
+    assert content["content"]["markdown"][:10] and updates[0][2] == moodle[0][1]["chapters"]
+    assert len(moodle) == sent  # no new Book, Practice or Quiz
+
+
+@pytest.mark.parametrize(("errorcode", "status", "reason", "still_updatable"), [
+    ("bookchanged", 409, "sửa trực tiếp trên Moodle", True),
+    ("publishactivitymissing", 409, "không còn trên Moodle", False),
+    ("somethingelse", 502, "thất bại", True),
+])
+def test_a_book_moodle_does_not_let_be_replaced_says_why(
+    published, moodle, monkeypatch, errorcode, status, reason, still_updatable,
+):
+    module_id = full_module(published)
+    assert published.publish(module_id).status_code == 200
+
+    def refuse(*args, **kwargs):
+        raise moodle_client.MoodleError("refused", errorcode)
+
+    monkeypatch.setattr(moodle_client, "update_book", refuse)
+    monkeypatch.setattr(moodle_client, "get_course", lambda course_id: {"id": course_id})
+    response = _update(published, module_id)
+
+    assert response.status_code == status and reason in response.json()["detail"]
+    detail = client.get(f"/modules/{module_id}", headers=published.headers).json()
+    assert detail["moodle_updatable"] is still_updatable and detail["moodle_published_at"] is not None
+
+
+def test_a_book_in_a_moodle_course_no_longer_linked_is_not_updated(published, moodle, updates):
+    module_id = full_module(published)
+    assert published.publish(module_id).status_code == 200
+    with SessionLocal() as db:
+        db.get(Course, published.course_id).moodle_course_id = published.moodle_course_id + 1
+        db.commit()
+
+    assert _update(published, module_id).status_code == 409 and updates == []

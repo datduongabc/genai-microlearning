@@ -1,5 +1,6 @@
 import type { CaptionCue } from '../lib/captions'
 import { api } from './client'
+import type { Confirmation, ReviseRequest, ScenesRequest, VideoRequest, VideoSectionRequest } from './contract'
 import { noticingRelink, type MediaMoodlePublication } from './moodle'
 import type { FlashcardSource } from './flashcards'
 import type { DownloadTarget } from './upload'
@@ -99,10 +100,7 @@ export interface SceneEdit {
   flags?: string[]
 }
 
-// app/generation/video_script.py and app/video/render.py.
-export const MAX_SCENES = 9
-export const MAX_BULLETS = 4
-export const CHARS_PER_SECOND = 15
+export { CHARS_PER_SECOND, MAX_BULLETS, MAX_SCENES } from './contract'
 
 export interface MediaChoice {
   alias: string
@@ -145,7 +143,7 @@ export async function generateVideo(
       ...(imageAlias ? { image_alias: imageAlias } : {}),
       ...(focus?.trim() ? { focus: focus.trim() } : {}),
       ...(modelAlias ? { model_alias: modelAlias } : {}),
-    },
+    } satisfies VideoRequest,
     { params: { document_id: documentId } },
   )
   return data
@@ -162,14 +160,14 @@ export async function getVideo(id: string) {
 }
 
 export async function saveVideoScenes(id: string, draftVersion: number, scenes: SceneEdit[]) {
-  const { data } = await api.put<VideoDetail>(`/videos/${id}/scenes`, { draft_version: draftVersion, scenes })
+  const { data } = await api.put<VideoDetail>(`/videos/${id}/scenes`, { draft_version: draftVersion, scenes } satisfies ScenesRequest)
   return data
 }
 
 // The script rewritten as the lecturer asks in words, with what was done; `changed` is false when nothing was.
 export async function reviseVideo(id: string, draftVersion: number, message: string) {
   const { data } = await api.post<VideoDetail & { reply: string; changed: boolean }>(
-    `/videos/${id}/revise`, { draft_version: draftVersion, message })
+    `/videos/${id}/revise`, { draft_version: draftVersion, message } satisfies ReviseRequest)
   return data
 }
 
@@ -184,12 +182,12 @@ export async function drawIllustrations(id: string, sceneIndexes?: number[]) {
 
 // `confirmed`: the lecturer was asked about the video's confirm_render, or confirm_give, and went ahead.
 export async function renderVideo(id: string, confirmed: boolean) {
-  const { data } = await api.post<{ job_id: string }>(`/videos/${id}/render`, { confirmed })
+  const { data } = await api.post<{ job_id: string }>(`/videos/${id}/render`, { confirmed } satisfies Confirmation)
   return data
 }
 
 export async function publishVideo(id: string, confirmed: boolean) {
-  const { data } = await api.post<VideoDetail>(`/videos/${id}/publish`, { confirmed })
+  const { data } = await api.post<VideoDetail>(`/videos/${id}/publish`, { confirmed } satisfies Confirmation)
   return data
 }
 
@@ -200,7 +198,7 @@ export async function unpublishVideo(id: string) {
 
 export async function publishVideoToMoodle(id: string, sectionId: number | null, confirmed: boolean) {
   const { data } = await noticingRelink(
-    api.post<VideoDetail>(`/videos/${id}/publish-to-moodle`, { section_id: sectionId, confirmed }),
+    api.post<VideoDetail>(`/videos/${id}/publish-to-moodle`, { section_id: sectionId, confirmed } satisfies VideoSectionRequest),
   )
   return data
 }

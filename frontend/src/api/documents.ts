@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { DocumentAccess, UploadRequest } from './contract'
 import { sendFile, type UploadTarget } from './upload'
 
 // A failed job that still needs the lecturer: the document itself (document_pipeline), one
@@ -32,7 +33,7 @@ export async function listDocuments(courseId: string) {
 }
 
 export async function setLearnerAccess(documentId: string, learnerAccess: boolean) {
-  await api.patch(`/documents/${documentId}`, { learner_access: learnerAccess })
+  await api.patch(`/documents/${documentId}`, { learner_access: learnerAccess } satisfies DocumentAccess)
 }
 
 export async function deleteDocument(documentId: string) {
@@ -50,7 +51,7 @@ export async function uploadDocument(
 ) {
   const { data: started } = await api.post<{ document_id: string; upload: UploadTarget }>(
     '/documents/uploads',
-    { filename: file.name, size: file.size, ...(allowExternalTranscription && { allow_external_transcription: true }) },
+    { filename: file.name, size: file.size, ...(allowExternalTranscription && { allow_external_transcription: true }) } satisfies UploadRequest,
     { params: { course_id: courseId } },
   )
   await sendFile(started.upload, file, onProgress)

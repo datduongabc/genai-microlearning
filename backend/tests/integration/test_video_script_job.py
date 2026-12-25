@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.db import SessionLocal
-from app.generation import claim_evaluation, media_common, video_script
+from app.generation import claim_evaluation, media_common, video_scene, video_script
 from app.jobs.failures import SYSTEM_FAILURE_MESSAGE
 from app.jobs.queue import enqueue_job, execute_job_step, handle_job_error, sweep_stuck_jobs
 from app.llm import catalog
@@ -62,7 +62,7 @@ def test_the_job_writes_the_script_and_finishes(world, monkeypatch):
         db.expunge(chunk)
     monkeypatch.setattr(media_common, "retrieve", lambda *a, **k: [chunk])
     monkeypatch.setattr(video_script, "complete_structured", lambda prompt, model, **kw: model(
-        scenes=[_scene(i) for i in range(video_script.MIN_SCENES)]))
+        scenes=[_scene(i) for i in range(video_scene.MIN_SCENES)]))
     monkeypatch.setattr(claim_evaluation, "complete_structured", lambda prompt, model, **k: model(verdicts=[
         {"number": n, "supported": True, "reason": ""} for n in range(1, 4)]))
     with SessionLocal() as db:
@@ -70,7 +70,7 @@ def test_the_job_writes_the_script_and_finishes(world, monkeypatch):
     with SessionLocal() as db:
         video = db.get(Video, video_id)
         assert video.status == MediaStatus.draft and video.draft_version == 1
-        assert len(video.scenes) == video_script.MIN_SCENES
+        assert len(video.scenes) == video_scene.MIN_SCENES
         assert video.scenes[0]["citations"] == [str(chunk_id)]
         assert video.cost["script"]["usd"] is None  # the faked model call is never priced
         assert video.cost["script"]["seconds"] >= 0
@@ -89,7 +89,7 @@ def test_a_video_made_with_an_alias_the_gateway_dropped_is_scripted_with_the_def
     writers = []
     monkeypatch.setattr(media_common, "retrieve", lambda *a, **k: [chunk])
     monkeypatch.setattr(video_script, "complete_structured", lambda prompt, model, **kw: writers.append(
-        requested_model()) or model(scenes=[_scene(i) for i in range(video_script.MIN_SCENES)]))
+        requested_model()) or model(scenes=[_scene(i) for i in range(video_scene.MIN_SCENES)]))
     monkeypatch.setattr(claim_evaluation, "complete_structured", lambda prompt, model, **k: model(verdicts=[
         {"number": n, "supported": True, "reason": ""} for n in range(1, 4)]))
     with SessionLocal() as db:

@@ -2,6 +2,7 @@
 
 import os
 import re
+import subprocess
 import sys
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
@@ -141,6 +142,43 @@ def check_learner_review(course_id: UUID, module_id: UUID, lti_cmid: int) -> Non
         print("Mục tiêu làm sai trên Moodle đứng đầu và lời giải hiện sau khi trả lời.")
 
 
+def check_book_update(module_id: UUID, teacher_id: UUID, book_cmid: int, attempt_id: int) -> None:
+    """A lesson corrected after publishing replaces the text of the same Book, and the attempt stays. A Book changed
+    on Moodle since is left alone."""
+    corrected = "Bộ lập lịch chọn tiến trình sẵn sàng."
+    with SessionLocal.begin() as db:
+        content = db.scalars(select(ModuleComponent).where(
+            ModuleComponent.module_id == module_id, ModuleComponent.type == ComponentType.content)).one()
+        content.content = {**content.content, "markdown": corrected}
+
+    def update() -> httpx.Response:
+        return httpx.post(f"{TOOL}/api/modules/{module_id}/update-on-moodle", headers=owner_headers(teacher_id), timeout=120)
+
+    def moodle_sql(statement: str) -> str:
+        return subprocess.run(["docker", "exec", "lti-e2e-db", "psql", "-U", "postgres", "-d", "moodle", "-tAc", statement],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    books = moodle_sql("select count(*) from mdl_book")
+    response = update()
+    assert response.status_code == 200 and response.json()["book_cmid"] == book_cmid, response.text
+    assert moodle_sql("select count(*) from mdl_book") == books, "The update made another Book"
+    assert moodle_sql(f"select state from mdl_quiz_attempts where id = {attempt_id}") == "finished"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        login(page)
+        page.goto(f"{os.environ['MOODLE_BASE_URL']}/mod/book/view.php?id={book_cmid}")
+        book = page.locator("#region-main")
+        expect(book).to_contain_text(corrected)
+        expect(book).not_to_contain_text("Khóa loại trừ bảo vệ vùng tới hạn.")
+
+    moodle_sql("update mdl_book_chapters set content = content || '<p>Ghi chú của giảng viên</p>' "
+               f"where bookid = (select instance from mdl_course_modules where id = {book_cmid})")
+    response = update()
+    assert response.status_code == 409 and "sửa trực tiếp trên Moodle" in response.json()["detail"], response.text
+    print("Sách đã xuất bản nhận nội dung sửa, bài làm còn nguyên; sách bị sửa trên Moodle thì không bị ghi đè.")
+
+
 def main(course_id: UUID, teacher_id: UUID, student_id: UUID, lti_cmid: int) -> None:
     module_id = seed_module(course_id)
     response = httpx.post(
@@ -168,6 +206,7 @@ def main(course_id: UUID, teacher_id: UUID, student_id: UUID, lti_cmid: int) -> 
     assert second["answers"] == 0, f"Second sync stored answers again: {second}"
     assert answers_for(student_id) == expected, "Second sync changed the stored answers"
     print(f"Second sync: {second}")
+    check_book_update(module_id, teacher_id, response.json()["book_cmid"], attempt_id)
     check_learner_review(course_id, module_id, lti_cmid)
 
     response = httpx.get(f"{TOOL}/api/courses/{course_id}/class-results", headers=owner_headers(teacher_id))

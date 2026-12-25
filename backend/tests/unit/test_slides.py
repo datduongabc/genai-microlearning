@@ -7,7 +7,7 @@ import re
 import pytest
 from PIL import Image, ImageDraw
 
-from app.generation.video_script import Scene
+from app.generation.video_scene import Scene
 from app.video.slides import SlideRenderer, capture_slide, slide_html
 
 

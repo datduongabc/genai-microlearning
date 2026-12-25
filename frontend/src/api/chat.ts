@@ -1,4 +1,5 @@
 import { fetchWithAuth } from './client'
+import type { ChatRequest, OpenedRequest } from './contract'
 
 export interface ChatCitation {
   chunk_id: string
@@ -70,7 +71,7 @@ export async function streamCourseChat(
   const response = await fetchWithAuth(`/courses/${courseId}/chat/stream`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, session_id: sessionId }),
+    body: JSON.stringify({ message, session_id: sessionId } satisfies ChatRequest),
     signal,
   })
   if (!response.ok) throw new Error(await refusalMessage(response))
@@ -133,7 +134,7 @@ export function markCitationOpened(courseId: string, messageId: string, citation
   fetchWithAuth(`/courses/${courseId}/chat/messages/${messageId}/opened`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ citation }),
+    body: JSON.stringify({ citation } satisfies OpenedRequest),
   }).catch(() => {})
 }
 

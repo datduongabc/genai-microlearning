@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { CardsRequest, MediaCommonGenerateRequest, ReviseRequest, SectionRequest } from './contract'
 import { noticingRelink, type MediaMoodlePublication } from './moodle'
 
 // A passage a card cites, as the server resolved it from the card's chunk id.
@@ -40,8 +41,7 @@ export interface FlashcardSetDetail extends FlashcardSetSummary, MediaMoodlePubl
   cards: FlashcardCard[]
 }
 
-// The server accepts at most this many cards in a set (app/generation/flashcards.py MAX_CARDS).
-export const MAX_FLASHCARDS = 15
+export { MAX_FLASHCARDS } from './contract'
 
 // An empty focus is left out so that the server sees "no focus" in one way only.
 export async function generateFlashcards(
@@ -54,7 +54,7 @@ export async function generateFlashcards(
       output_language: outputLanguage,
       ...(focus?.trim() ? { focus: focus.trim() } : {}),
       ...(modelAlias ? { model_alias: modelAlias } : {}),
-    },
+    } satisfies MediaCommonGenerateRequest,
     { params: { document_id: documentId } },
   )
   return data
@@ -71,14 +71,14 @@ export async function getFlashcardSet(id: string) {
 }
 
 export async function saveFlashcards(id: string, draftVersion: number, cards: FlashcardCardEdit[]) {
-  const { data } = await api.put<FlashcardSetDetail>(`/flashcard-sets/${id}/cards`, { draft_version: draftVersion, cards })
+  const { data } = await api.put<FlashcardSetDetail>(`/flashcard-sets/${id}/cards`, { draft_version: draftVersion, cards } satisfies CardsRequest)
   return data
 }
 
 // The set rewritten as the lecturer asks in words, with what was done; `changed` is false when nothing was.
 export async function reviseFlashcardSet(id: string, draftVersion: number, message: string) {
   const { data } = await api.post<FlashcardSetDetail & { reply: string; changed: boolean }>(
-    `/flashcard-sets/${id}/revise`, { draft_version: draftVersion, message })
+    `/flashcard-sets/${id}/revise`, { draft_version: draftVersion, message } satisfies ReviseRequest)
   return data
 }
 
@@ -89,7 +89,7 @@ export async function publishFlashcardSet(id: string, published: boolean) {
 
 export async function publishFlashcardSetToMoodle(id: string, sectionId: number | null) {
   const { data } = await noticingRelink(
-    api.post<FlashcardSetDetail>(`/flashcard-sets/${id}/publish-to-moodle`, { section_id: sectionId }),
+    api.post<FlashcardSetDetail>(`/flashcard-sets/${id}/publish-to-moodle`, { section_id: sectionId } satisfies SectionRequest),
   )
   return data
 }

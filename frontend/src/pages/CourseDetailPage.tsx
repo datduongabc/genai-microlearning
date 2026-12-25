@@ -1,12 +1,11 @@
 import { confirmAction } from "../lib/confirm";
-import { formatClock } from "../lib/duration";
 import { usePolling } from "../lib/usePolling";
 import { clearFailure, notifyDone, notifyFailed } from "../lib/notify";
 import { BookOpenText, ChevronDown, Clapperboard, Ellipsis, Layers, Pencil, Plus, Trash2, Unlink } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../components/ui/dropdown-menu";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -20,14 +19,10 @@ import {
   generateFlashcards,
   generateModule,
   generateVideo,
-  linkMoodleCourse,
-  listCourses,
   listDocuments,
   listFlashcardSets,
-  listModules,
   listVideos,
   retryJob,
-  listMoodleCourses,
   unlinkMoodleCourse,
   uploadDocument,
   type Course,
@@ -36,280 +31,42 @@ import {
   type FlashcardSetSummary,
   type ModuleConcept,
   type ModuleSummary,
-  type MoodleCourse,
   type VideoSummary,
 } from "../api";
 import { AppShell } from "../components/AppShell";
-import { openAccountMenu } from "../lib/accountMenu";
 import { CourseChat } from "../components/CourseChat";
 import { ChatFeedbackList } from "../components/ChatFeedbackList";
 import { RenameCourseForm } from "../components/RenameCourseForm";
 import { GenerateDialog, type GenerateKind, type GenerateChoice } from "../components/GenerateDialog";
 import { focusReturnTarget } from "../lib/focusReturn";
 import { createLimiter } from "../lib/limiter";
-import { useMoodleAccount } from "../lib/useMoodleAccount";
 import {
   isMediaUpload,
-  linkMoodleCourseSchema,
   uploadDocumentSchema,
-  type LinkMoodleCourseFormValues,
   type UploadDocumentFormValues,
 } from "../lib/formSchemas";
 import { ModuleListItem } from "../components/ModuleListItem";
-
-const STATUS_LABEL: Record<string, string> = {
-  uploaded: "Đã tải lên",
-  processing: "Đang xử lý",
-  chunked: "Đang xử lý",
-  embedded: "Sẵn sàng",
-  failed: "Lỗi",
-};
-
-// Server-side truth for "a document is still being processed" and "a module is
-// still being generated": survives a page refresh, navigation and other tabs,
-// unlike component or store state.
-const UPLOAD_TOAST = "document-upload";
-const DOCUMENT_POLL_INTERVAL_MS = 3000;
-const MODULE_LOAD_CONCURRENCY = 4;
-
-function isPipelineActive(doc: DocumentInfo): boolean {
-  return doc.status === "uploaded" || doc.status === "processing" || doc.status === "chunked";
-}
-
-// The list can be narrowed to what needs attention. "Lỗi" also catches a ready document whose
-// module generation failed: that failure is on its document, not in its status.
-type StatusFilter = "all" | "processing" | "ready" | "failed";
-
-const FILTER_LABEL: Record<StatusFilter, string> = {
-  all: "Tất cả",
-  processing: "Đang xử lý",
-  ready: "Sẵn sàng",
-  failed: "Lỗi",
-};
-
-function matchesFilter(doc: DocumentInfo, filter: StatusFilter): boolean {
-  switch (filter) {
-    case "processing":
-      return isPipelineActive(doc);
-    case "ready":
-      return doc.status === "embedded";
-    case "failed":
-      return doc.status === "failed" || doc.failures.length > 0;
-    default:
-      return true;
-  }
-}
-
-function failureTitle(failure: DocumentFailure): string {
-  if (failure.job_type === "document_pipeline") return "Xử lý tài liệu thất bại";
-  if (failure.job_type === "review_generation") return "Tạo câu hỏi ôn tập thất bại";
-  if (failure.job_type === "flashcard_generation") return "Tạo flashcard thất bại";
-  if (failure.job_type === "video_script") return "Viết lời thoại video thất bại";
-  return "Tạo mô-đun thất bại";
-}
-
-const WARNING_LABEL: Record<string, string> = {
-  ocr_failed: "Không nhận dạng được chữ ở",
-  formula_unverified: "Công thức có thể đọc chưa đúng ở",
-};
-
-const DEFAULT_WARNING_ADVICE = "Nội dung có thể thiếu. Hãy kiểm tra lại, hoặc tải lên bản PDF có lớp chữ.";
-const WARNING_ADVICE: Record<string, string> = {
-  formula_unverified: "Hãy soát lại công thức của các trang này trước khi dùng nội dung sinh ra.",
-};
-
-// Notes about the whole document carry page 0: they are said once, without pages.
-const DOCUMENT_NOTE: Record<string, (count: number) => string> = {
-  redacted: (count) => `Đã che ${count} thông tin nhạy cảm (khoá, mật khẩu, email, số điện thoại) trước khi lưu, `
-    + "nên chat và nội dung sinh ra không lặp lại chúng.",
-  same_name: () => "Môn học đã có tài liệu cùng tên. Nếu đây là bản mới, hãy xóa bản cũ để chat và nội dung mới không lấy từ bản cũ.",
-};
-
-function extractionWarningLines(warnings: DocumentInfo["extraction_warnings"]) {
-  const pagesByCode = new Map<string, number[]>();
-  const notes = [];
-  for (const w of warnings) {
-    // Redaction is done, not a problem: said as information. A second file of the same name may need action.
-    if (w.code === "audio_no_speech" && w.start_ms !== undefined && w.end_ms !== undefined) {
-      const range = `${formatClock(w.start_ms / 1000)}-${formatClock(w.end_ms / 1000)}`;
-      notes.push({ code: `${w.code}-${w.start_ms}`, info: false,
-        text: `Không nhận dạng được lời nói trong đoạn ${range}. Hãy kiểm tra âm thanh gốc.` });
-    } else if (w.page === 0) {
-      notes.push({ code: w.code, info: w.code === "redacted", text: DOCUMENT_NOTE[w.code]?.(w.count ?? 0) ?? w.code });
-    } else pagesByCode.set(w.code, [...(pagesByCode.get(w.code) ?? []), w.page]);
-  }
-  return [...[...pagesByCode].map(([code, pages]) => ({
-    code,
-    info: false,
-    text: `${WARNING_LABEL[code] ?? code} ${pages.length > 1 ? "các trang" : "trang"} ${pages.sort((a, b) => a - b).join(", ")}. `
-      + (WARNING_ADVICE[code] ?? DEFAULT_WARNING_ADVICE),
-  })), ...notes];
-}
-
-// A row says only what is not settled: a job running or failed. A ready item, of any kind, is just its name.
-function flashcardStatusText(set: FlashcardSetSummary): string | null {
-  if (set.status === "generating") return "Đang tạo…";
-  if (set.status === "failed") return "Tạo thất bại";
-  return null;
-}
-
-// The statuses a video has while one of its jobs runs in the worker.
-const VIDEO_JOB_TEXT: Partial<Record<VideoSummary["status"], string>> = {
-  generating: "Đang tạo…",
-  drawing: "Đang vẽ hình…",
-  rendering: "Đang dựng video…",
-};
-
-function videoStatusText(video: VideoSummary): string | null {
-  const running = VIDEO_JOB_TEXT[video.status];
-  if (running) return running;
-  // A failed picture or render leaves the scenes to edit; only a failed script leaves nothing.
-  if (video.status === "failed" && video.scene_count === 0) return "Tạo thất bại";
-  if (video.status === "failed") return "Có lỗi";
-  return null;
-}
-
-// What a list row's pill means: "processing" while a job runs, red when it failed.
-function mediaPillStatus(running: boolean, failed: boolean): string | undefined {
-  if (failed) return "failed";
-  if (running) return "processing";
-  return undefined;
-}
-
-type MediaKind = "Flashcard" | "Video";
-
-
-// When an item was made, as "tạo 00:20 16/11" in the lecturer's time: enough to tell two items of one
-// focus apart, which live run 2's page could only do by their card or scene counts.
-function createdText(iso: string): string {
-  const at = new Date(iso);
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `Tạo lúc ${two(at.getHours())}:${two(at.getMinutes())}, ${two(at.getDate())}/${two(at.getMonth() + 1)}`;
-}
-
-// The creation time of each item whose title another item of its document's list also has, by id.
-function sharedTitleDates(items: { id: string; document_id: string; focus: string | null; created_at: string }[]) {
-  const title = (item: (typeof items)[number]) => `${item.document_id}\n${item.focus ?? ""}`;
-  const count = new Map<string, number>();
-  items.forEach((item) => count.set(title(item), (count.get(title(item)) ?? 0) + 1));
-  return new Map(items.filter((item) => (count.get(title(item)) ?? 0) > 1).map((item) => [item.id, item.created_at]));
-}
-
-// The kind is written out because a set and a video made from the same focus carry the same title.
-function MediaListItem({ kind, to, focus, status, statusText, created, busy, deleting, onDelete }: {
-  kind: MediaKind; to: string; focus: string | null; status?: string; statusText: string | null; created?: string;
-  // A job is writing it: as for a module being made, it can be deleted once that is done (the
-  // server refuses before then).
-  busy: boolean; deleting: boolean; onDelete: () => void;
-}) {
-  const name = focus ?? "Toàn bộ tài liệu";
-  return (
-    <li className="module-item media-item">
-      <span className="media-kind">{kind}</span>
-      <Link to={to} className="module-link flashcard-link">
-        {name}
-      </Link>
-      {!busy && <button onClick={onDelete} disabled={deleting} aria-label={`Xóa ${kind.toLowerCase()} ${name}`}
-        className="link-action danger small-action media-delete">
-        {deleting ? "Đang xóa…" : "Xóa"}
-      </button>}
-      {(statusText || created) && (
-        <span className="media-meta">
-          {statusText && <span className="status-pill" data-status={status}>{statusText}</span>}
-          {created && <time className="media-created" dateTime={created}>{createdText(created)}</time>}
-        </span>
-      )}
-    </li>
-  );
-}
-
-// A request the server has not answered yet. It can take seconds (live run 2: 8 s), and until it
-// answered the page showed nothing, so the lecturer could not tell the click was taken.
-interface PendingMedia {
-  key: number;
-  documentId: string;
-  kind: MediaKind;
-  focus: string | null;
-}
-
-function PendingMediaItem({ item }: { item: PendingMedia }) {
-  return (
-    <li className="module-item media-item" aria-busy="true">
-      <span className="media-kind">{item.kind}</span>
-      <span className="module-link">{item.focus ?? "Toàn bộ tài liệu"}</span>
-      <span className="media-meta"><span className="status-pill" data-status="processing">Đang gửi yêu cầu…</span></span>
-    </li>
-  );
-}
-
-// A module being generated has no title yet, but it takes a row like a set or a video does.
-function PendingModuleItem() {
-  return (
-    <li className="module-item media-item" aria-busy="true">
-      <span className="media-kind">Mô-đun</span>
-      <span className="module-link">Mô-đun mới</span>
-      <span className="media-meta"><span className="status-pill" data-status="processing">Đang tạo…</span></span>
-    </li>
-  );
-}
-
-interface CoursePageSetters {
-  setCourse: (course: Course | null) => void;
-  setDocuments: (documents: DocumentInfo[]) => void;
-  setModulesByDoc: (modules: Record<string, ModuleSummary[]>) => void;
-  setFlashcardSets: (sets: FlashcardSetSummary[]) => void;
-  setVideos: (videos: VideoSummary[]) => void;
-  onCoreLoaded?: () => void;
-}
-
-// Shared course-load boundary for initial load and refreshes: releases the document list as soon
-// as core course data arrives, confirms idle zero-count snapshots before skipping listModules
-// (closing the backend module_count/generating race), shares one concurrency limiter, and drops
-// stale responses from superseded refreshes.
-async function loadCoursePage(
-  courseId: string,
-  limiter: ReturnType<typeof createLimiter>,
-  isStale: () => boolean,
-  apply: CoursePageSetters,
-) {
-  const [courses, initialDocs, sets, videos] = await Promise.all([
-    listCourses(), listDocuments(courseId), listFlashcardSets(courseId), listVideos(courseId),
-  ]);
-  if (isStale()) return;
-
-  apply.setCourse(courses.find((c) => c.id === courseId) ?? null);
-  apply.setDocuments(initialDocs);
-  apply.setFlashcardSets(sets);
-  apply.setVideos(videos);
-  apply.onCoreLoaded?.();
-
-  let docs = initialDocs;
-  if (docs.some((d) => d.status === "embedded" && d.module_count === 0 && !d.generating)) {
-    try {
-      const confirmed = await listDocuments(courseId);
-      if (isStale()) return;
-      docs = confirmed;
-      apply.setDocuments(docs);
-    } catch {
-      if (isStale()) return;
-    }
-  }
-
-  const withModules = docs.filter((d) => d.module_count > 0);
-  if (withModules.length === 0) {
-    if (!isStale()) apply.setModulesByDoc({});
-    return;
-  }
-  const results = await Promise.allSettled(
-    withModules.map((d) => limiter.run(async () => [d.id, await listModules(d.id)] as const, isStale)),
-  );
-  if (isStale()) return;
-  const entries = results.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
-  apply.setModulesByDoc(Object.fromEntries(entries));
-  if (results.some((r) => r.status === "rejected")) {
-    notifyFailed("Không tải được danh sách mô-đun của một số tài liệu.");
-  }
-}
+import { MediaListItem, PendingMediaItem, PendingModuleItem, type PendingMedia } from "../components/CourseMedia";
+import { MoodleLinkSection } from "../components/MoodleLinkSection";
+import {
+  DOCUMENT_POLL_INTERVAL_MS,
+  extractionWarningLines,
+  failureTitle,
+  FILTER_LABEL,
+  flashcardStatusText,
+  isPipelineActive,
+  loadCoursePage,
+  matchesFilter,
+  mediaPillStatus,
+  MODULE_LOAD_CONCURRENCY,
+  sharedTitleDates,
+  STATUS_LABEL,
+  UPLOAD_TOAST,
+  VIDEO_JOB_TEXT,
+  videoStatusText,
+  type MediaKind,
+  type StatusFilter,
+} from "../lib/coursePage";
 
 // Keyed by the course, so moving to another course starts fresh without keeping old state or errors.
 export function CourseDetailPage() {
@@ -991,135 +748,5 @@ function CourseDetail({ courseId }: { courseId?: string }) {
       </div>
       </div>
     </AppShell>
-  );
-}
-
-function MoodleLinkSection({ course, onLinked }: { course: Course; onLinked: () => void }) {
-  // The account is linked from the account menu; here we reflect all 4 lecturer states so it stays
-  // obvious why courses cannot be picked yet or which Moodle course is linked.
-  const { account: accountInfo, status: account } = useMoodleAccount();
-
-  const [courses, setCourses] = useState<MoodleCourse[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const linked = course.moodle_course_id !== null;
-  const { register, handleSubmit, control } = useForm<LinkMoodleCourseFormValues>({
-    resolver: zodResolver(linkMoodleCourseSchema),
-    defaultValues: { moodleCourseId: "" },
-  });
-  const chosen = useWatch({ control, name: "moodleCourseId" });
-
-  // The courses to pick from, once the account is linked. Sets state only from promise
-  // callbacks, and drops an answer that arrives after the effect was cleaned up.
-  useEffect(() => {
-    if (linked || account !== "linked") return;
-    let cancelled = false;
-    listMoodleCourses().then(
-      (list) => {
-        if (!cancelled) {
-          setCourses(list);
-          setError(null);
-        }
-      },
-      (err) => {
-        if (!cancelled) setError(apiErrorMessage(err, "Không tải được danh sách khóa học Moodle"));
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [linked, account]);
-
-  async function handleLink({ moodleCourseId }: LinkMoodleCourseFormValues) {
-    setBusy(true);
-    try {
-      await linkMoodleCourse(course.id, Number(moodleCourseId));
-      onLinked();
-      notifyDone(`Đã liên kết với khóa học Moodle #${moodleCourseId}.`);
-    } catch (err) {
-      notifyFailed(apiErrorMessage(err, "Liên kết khóa học thất bại"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  // Linked courses show their target in the page header subtitle + "⋯ -> Hủy liên kết Moodle";
-  // unavailable deployments without Moodle keep the page clean.
-  if (linked || account === "unknown" || account === "unavailable") return null;
-
-  const panel = (row: ReactNode) => (
-    <div className="moodle-panel">
-      <div className="moodle-course">{row}</div>
-      {error && <p className="moodle-error danger-text">{error}</p>}
-    </div>
-  );
-
-  if (account === "not_linked" || account === "rejected" || account === "expired") {
-    return panel(
-      <>
-        <p>
-          <span className="moodle-key">Khóa học Moodle:</span>{" "}
-          <span className="muted">
-            {account === "rejected"
-              ? "Yêu cầu liên kết tài khoản Moodle đã bị từ chối."
-              : account === "expired"
-                ? "Yêu cầu liên kết tài khoản Moodle đã hết hạn."
-                : "Chưa liên kết tài khoản Moodle."}
-          </span>
-        </p>
-        <button type="button" className="link-action" onClick={openAccountMenu}>
-          Liên kết trong menu Tài khoản
-        </button>
-      </>,
-    );
-  }
-
-  if (account === "pending") {
-    return panel(
-      <>
-        <p>
-          <span className="moodle-key">Tài khoản Moodle:</span>{" "}
-          <span className="muted">
-            Chờ xác nhận trong Moodle{accountInfo?.email ? ` (${accountInfo.email})` : ""}
-          </span>
-        </p>
-        {accountInfo?.confirmation_url ? (
-          <a href={accountInfo.confirmation_url} target="_blank" rel="noopener noreferrer" className="link-action">
-            Mở Moodle để xác nhận
-          </a>
-        ) : (
-          <button type="button" className="link-action" onClick={openAccountMenu}>
-            Xem trong menu Tài khoản
-          </button>
-        )}
-      </>,
-    );
-  }
-
-  return panel(
-    <form
-      onSubmit={handleSubmit(handleLink, (errors) => setError(errors.moodleCourseId?.message ?? null))}
-      noValidate
-      className="moodle-link-form"
-    >
-      <span className="moodle-key">Khóa học Moodle:</span>{" "}
-        <>
-          <select
-            aria-label="Khóa học Moodle"
-            {...register("moodleCourseId")}
-            className="ui-select min-w-0 flex-1 basis-56"
-          >
-            <option value="">Chọn khóa học Moodle</option>
-            {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.fullname} ({c.shortname})
-              </option>
-            ))}
-          </select>
-          <button type="submit" disabled={busy || !chosen} className="ui-button">
-            Liên kết
-          </button>
-        </>
-    </form>,
   );
 }

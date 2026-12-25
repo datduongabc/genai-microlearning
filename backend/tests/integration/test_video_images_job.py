@@ -8,7 +8,7 @@ import pytest
 from PIL import Image
 
 from app.db import SessionLocal
-from app.generation.video_script import Scene
+from app.generation.video_scene import Scene
 from app.jobs.failures import SYSTEM_FAILURE_MESSAGE
 from app.jobs.queue import enqueue_job, execute_job_step, handle_job_error, run_claimed_job
 from app.llm.media import GeneratedImage, MediaError

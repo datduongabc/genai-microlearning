@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { CourseCreate } from './contract'
 
 export interface Course {
   id: string
@@ -53,12 +54,12 @@ export async function listCourses() {
 }
 
 export async function createCourse(name: string) {
-  const { data } = await api.post<Course>('/courses', { name })
+  const { data } = await api.post<Course>('/courses', { name } satisfies CourseCreate)
   return data
 }
 
 export async function renameCourse(courseId: string, name: string) {
-  const { data } = await api.patch<Course>(`/courses/${courseId}`, { name })
+  const { data } = await api.patch<Course>(`/courses/${courseId}`, { name } satisfies CourseCreate)
   return data
 }
 

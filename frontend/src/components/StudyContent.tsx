@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Ellipsis, FilePlus2, Pencil, Trash2, UserPen } from "lucide-react";
+import { MAX } from "../api/contract";
 import { listUsers, type AdminUser } from "../api/admin";
 import {
   addAuthoredModule, deleteStudyFile, downloadStudyReference, getStudyItems, listStudyFiles, removeStudyItem, renameStudyItem, setItemReference, setRaters,
@@ -256,12 +257,12 @@ function RenameRow({ name, onCancel, onSave }: { name: string; onCancel: () => v
   const trimmed = value.trim();
   return <form className="rename-row" noValidate onSubmit={async (e) => {
     e.preventDefault();
-    if (!trimmed || trimmed.length > 200) return;
+    if (!trimmed || trimmed.length > MAX.ItemName.topic) return;
     if (trimmed === name) { onCancel(); return; }
     setBusy(true);
     try { await onSave(trimmed); } finally { setBusy(false); }
   }}>
-    <input className="ui-input" aria-label="Tên hiển thị cho người chấm" value={value} maxLength={200} autoFocus
+    <input className="ui-input" aria-label="Tên hiển thị cho người chấm" value={value} maxLength={MAX.ItemName.topic} autoFocus
       disabled={busy} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") onCancel(); }} />
     <button className="ui-button primary" disabled={busy || !trimmed}>{busy ? "Đang lưu…" : "Lưu"}</button>
     <button type="button" className="ui-button" disabled={busy} onClick={onCancel}>Hủy</button>

@@ -37,18 +37,17 @@ from app.generation.limits import (
     reserve_video_redraws,
     reserve_video_render,
 )
-from app.generation.video_script import (
+from app.generation.video_revision import RevisionRefused, revise_video_script
+from app.generation.video_scene import (
     MAX_BULLETS,
     MAX_ILLUSTRATIONS,
     MAX_SCENES,
     MAX_SECONDS,
-    RevisionRefused,
     Scene,
     SceneKind,
     estimated_seconds,
     labels_as_shown,
     prepare_for_render,
-    revise_video_script,
     text_words_in_formula,
 )
 from app.jobs.file_deletions import schedule_file_deletions
@@ -625,10 +624,12 @@ def publish_video_to_moodle(
     request: Request, video_id: uuid.UUID, payload: VideoSectionRequest = VideoSectionRequest(),
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
 ):
-    video = owned_media(db, Video, video_id, current_user, not_found="Không tìm thấy nội dung này.", lock=True)
-    _require_publishable(video, payload)
-    publish_media(db, current_user, video, payload.section_id)
-    return _detail(db, video)
+    def publishable() -> Video:
+        video = owned_media(db, Video, video_id, current_user, not_found="Không tìm thấy nội dung này.", lock=True)
+        _require_publishable(video, payload)
+        return video
+
+    return _detail(db, publish_media(db, current_user, publishable, payload.section_id))
 
 
 @router.post("/videos/{video_id}/publish")

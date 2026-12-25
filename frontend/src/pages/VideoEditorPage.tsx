@@ -1,3 +1,4 @@
+import { MAX } from '../api/contract'
 import { confirmAction } from '../lib/confirm'
 import { useCourseCrumbs } from '../lib/useCourseCrumbs'
 import axios from 'axios'
@@ -453,7 +454,7 @@ function VideoEditor({ id }: { id?: string }) {
 
         <section className="module-ai-edit flashcard-revise" aria-labelledby="video-revise-title">
           <h2 id="video-revise-title" className="module-part-title">Yêu cầu chỉnh sửa</h2>
-          <textarea aria-labelledby="video-revise-title" value={request} onChange={(e) => setRequest(e.target.value)} maxLength={2000} rows={3}
+          <textarea aria-labelledby="video-revise-title" value={request} onChange={(e) => setRequest(e.target.value)} maxLength={MAX.ReviseRequest.message} rows={3}
             disabled={busy !== null} className="ui-input mt-2 w-full" />
           {/* The request rewrites the saved draft, so it waits for a scene open for editing or not yet saved. */}
           <button type="button" onClick={() => void revise()}

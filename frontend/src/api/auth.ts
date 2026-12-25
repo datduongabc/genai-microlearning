@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { RegisterRequest } from './contract'
 
 export interface UserInfo {
   id: string
@@ -40,7 +41,7 @@ export async function logout(refreshToken: string) {
 }
 
 export async function register(name: string, email: string, password: string) {
-  const { data } = await api.post<UserInfo>('/auth/register', { name, email, password })
+  const { data } = await api.post<UserInfo>('/auth/register', { name, email, password } satisfies RegisterRequest)
   return data
 }
 
