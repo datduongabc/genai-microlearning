@@ -296,6 +296,33 @@ def test_a_refusal_is_counted_as_one_and_not_as_uncited(caplog):
     assert _chat_quality(caplog) == {"answers": 1, "refused": 1, "uncited": 0, "invented_sources": 0}
 
 
+@pytest.mark.parametrize("written, expected", [
+    # The reader never sees the second sentence; the metric must still say the model wrote it.
+    ("Heap là cây [S1]. Nó rất nhanh. Nó gần đầy đủ [S2].", {"refused": 0, "uncited": 1}),
+    ("Heap là cây. Nó rất nhanh.", {"refused": 1, "uncited": 1}),
+    ("Tài liệu môn học không đề cập nội dung này.", {"refused": 1, "uncited": 0}),
+    ("Heap là cây [S1]. Nó gần đầy đủ [S2].", {"refused": 0, "uncited": 0}),
+])
+def test_a_sentence_without_a_source_is_counted_although_the_filter_removes_it(monkeypatch, caplog, written, expected):
+    from types import SimpleNamespace
+
+    from app.chat import service
+
+    async def reply(prompt, system_instruction=None, **_):
+        yield written
+
+    monkeypatch.setattr(service, "stream_text", reply)
+    caplog.set_level("INFO", logger=service.__name__)
+    chunks = [SimpleNamespace(id=i, source_ref="trang 1", content="x", document_id=None, chunk_index=i) for i in (1, 2)]
+
+    async def run():
+        return [part async for part in service.stream_answer("Heap là gì?", chunks, [])]
+
+    answer = asyncio.run(run())[-1].answer
+    assert "rất nhanh" not in answer
+    assert _chat_quality(caplog) == {"answers": 1, "invented_sources": 0, **expected}
+
+
 def test_with_the_prompt_s_chunks_the_markers_become_the_numbers_the_reader_sees():
     # Numbered by first citation, so S3 cited first is [S1]; S9 names no passage and is dropped.
     from types import SimpleNamespace

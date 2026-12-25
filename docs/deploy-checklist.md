@@ -51,7 +51,7 @@ Ký hiệu: **Đạt**, **Một phần**, **Thiếu**.
 | AI không tự hành động | Đạt | Chat không có công cụ thay đổi dữ liệu. Giảng viên xem trước khi đưa bài sang Moodle | LLM03 |
 | Nói "không có trong tài liệu" thay vì đoán | Đạt | Ngưỡng điểm 0,05, đo trên 250 câu trong tài liệu và 200 câu ngoài lề | LLM07 |
 | Kiểm chất lượng bằng dữ liệu chuẩn | Một phần | Tìm kiếm 250 câu, chat 50 câu, 29 cặp module. Nhãn do AI chấm, chờ giảng viên: [TD-02, TD-03](measurements/module-study/audit/TECH_DEBT.md) | GENOPS01-BP01 |
-| Theo dõi chất lượng AI khi chạy | Một phần | Có biểu đồ tỷ lệ từ chối, thiếu trích dẫn, bịa nguồn. Chưa đặt ngưỡng cảnh báo vì chưa có số liệu lớp thật | GENOPS02-BP02 |
+| Theo dõi chất lượng AI khi chạy | Một phần | Có biểu đồ tỷ lệ từ chối, có câu thiếu trích dẫn (đếm trước khi bộ lọc xóa câu đó), bịa nguồn. Chưa đặt ngưỡng cảnh báo vì chưa có số liệu lớp thật | GENOPS02-BP02 |
 | Người dùng báo câu trả lời sai | Một phần | Có nút góp ý và công cụ biến góp ý thành câu kiểm tra. Bộ câu kiểm tra đó chưa được tạo | GENOPS01-BP02 |
 | Giữ khóa bí mật | Đạt | Parameter Store, chỉ gateway đọc được khóa OpenRouter và khóa Gemini. Không khởi động ở production với mật khẩu mặc định | GENSEC01-BP01, OpenAI |
 | Nhà cung cấp AI không giữ dữ liệu | Một phần | Đường chính đặt `data_collection: deny`. Đường dự phòng thẳng tới Google không có cam kết đó, đã tắt ở staging và production | LLM02 |

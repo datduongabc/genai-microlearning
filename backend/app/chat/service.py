@@ -201,13 +201,18 @@ def _invented(chunks: list[Chunk], written: list[str]) -> int:
     return len({s.strip().upper() for s in written if resolve_source_id(chunks, s) is None})
 
 
-def report_answer(answer: str, invented: int, cited: int) -> None:
+def _refuses(text: str) -> bool:
+    return NOT_COVERED in text or NOT_COVERED_EN in text
+
+
+def report_answer(answer: str, invented: int, uncited: bool) -> None:
     """One line per chat answer, which CloudWatch counts into the quality metrics
-    (infra/terraform/monitoring.tf): a refusal, an answer that cites nothing, and source numbers
-    the model wrote that are not among the passages it was given, which it made up."""
-    refused = NOT_COVERED in answer or NOT_COVERED_EN in answer
+    (infra/terraform/monitoring.tf): a refusal, an answer in which the model left something
+    without a source, and source numbers it wrote that are not among the passages it was given,
+    which it made up. `uncited` is about what the model wrote, not what the reader sees:
+    the stream removes such sentences, so an answer whose every sentence was removed is also a refusal."""
     logger.info("ai_quality chat", extra={
-        "answers": 1, "refused": int(refused), "uncited": int(not refused and cited == 0),
+        "answers": 1, "refused": int(_refuses(answer)), "uncited": int(uncited),
         "invented_sources": invented,
     })
 
@@ -216,7 +221,7 @@ def answer_question(query: str, context_chunks: list[Chunk], history: list[dict]
                     standalone: str | None = None) -> ChatAnswer:
     if not context_chunks:
         answer = ChatAnswer(answer=not_covered(question_language(query)), citations=[])
-        report_answer(answer.answer, 0, 0)
+        report_answer(answer.answer, 0, False)
         return answer
 
     context_chunks = edges_first(context_chunks)
@@ -231,7 +236,8 @@ def answer_question(query: str, context_chunks: list[Chunk], history: list[dict]
         chunk = resolve_source_id(context_chunks, source)
         if chunk is not None:
             cited[str(chunk.id)] = ChatCitation(chunk_id=str(chunk.id), source_ref=chunk.source_ref or "")
-    report_answer(draft.answer, _invented(context_chunks, draft.source_ids), len(cited))
+    report_answer(draft.answer, _invented(context_chunks, draft.source_ids),
+                  uncited=not cited and not _refuses(draft.answer))
     return ChatAnswer(answer=draft.answer, citations=list(cited.values()))
 
 
@@ -351,10 +357,10 @@ async def stream_answer(
     markers = MarkerFilter(context_chunks)
     pieces = []
     pending = observed = ""
-    dropped = False
+    dropped = uncited = False
 
     def cited_sentence(sentence: str) -> str:
-        nonlocal dropped
+        nonlocal dropped, uncited
         source_markers = list(prose_matches(CHAT_MARKER, sentence))
         text = replace_in_prose(CHAT_MARKER, sentence, lambda _: "")
         if not text.strip() or not any(char.isalnum() for char in text):
@@ -363,6 +369,8 @@ async def stream_answer(
                    for code in _SOURCE_NUMBER.findall(match[0])):
             markers.source_ids.extend(code for match in source_markers for code in _SOURCE_NUMBER.findall(match[0]))
             dropped = True
+            # "The materials do not cover this" has no source to cite.
+            uncited = uncited or not _refuses(text)
             return ""
         numbered = markers.rewrite(sentence)
         visible = SPACE_BEFORE_PUNCTUATION.sub(r"\1", numbered).strip()
@@ -388,7 +396,7 @@ async def stream_answer(
     if recites_instructions(observed):
         logger.info("ai_quality chat_instructions_withheld", extra={"instructions_withheld": 1})
         reply = INSTRUCTIONS_WITHHELD_EN if language == "en" else INSTRUCTIONS_WITHHELD
-        report_answer(reply, 0, 0)
+        report_answer(reply, 0, False)
         if not pieces:
             yield reply
         yield ChatAnswer(answer=reply)
@@ -402,7 +410,7 @@ async def stream_answer(
     if not pieces:
         reply = not_covered(language)
         invented = _invented(context_chunks, markers.source_ids)
-        report_answer(reply, invented, 0)
+        report_answer(reply, invented, uncited)
         yield reply
         yield ChatAnswer(answer=reply, invented=invented)
         return
@@ -411,7 +419,7 @@ async def stream_answer(
     cited = [ChatCitation(chunk_id=id_, source_ref=chunk.source_ref or "", content=chunk.content or "")
              for id_, chunk in markers.cited.items()]
     invented = _invented(context_chunks, markers.source_ids)
-    report_answer(answer, invented, len(cited))
+    report_answer(answer, invented, uncited)
     yield ChatAnswer(answer=answer, citations=cited, cacheable=not dropped, invented=invented)
 
 
