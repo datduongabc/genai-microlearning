@@ -4,6 +4,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy import update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -234,5 +235,48 @@ def publish_to_moodle(
                                "còn thiếu, nên đừng xóa các hoạt động này.")
         raise failure from e
 
-    _end_claim(db, module_id, attempt_id, moodle_partial_cmids=None, moodle_published_at=datetime.now(UTC))
+    _end_claim(db, module_id, attempt_id, moodle_partial_cmids=None, moodle_published_at=datetime.now(UTC),
+               moodle_course_id=course_id, moodle_cmid=cmids["book_cmid"])
     return {"moodle_course_id": course_id, **cmids}
+
+
+_BOOK_CHANGED = (
+    "Sách nội dung đã được sửa trực tiếp trên Moodle nên chưa cập nhật, để không làm mất phần sửa đó. "
+    "Hãy xuất bản lại để tạo một bản mới."
+)
+_BOOK_MISSING = "Sách nội dung của lần xuất bản trước không còn trên Moodle. Hãy xuất bản lại để tạo bản mới."
+
+
+@router.post("/{module_id}/update-on-moodle")
+@limiter.limit("20/minute", key_func=user_or_address)
+def update_on_moodle(
+    request: Request, module_id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+):
+    """Writes the module's lesson over the Book it published last. The Practice and the Quiz stay as they are: learners
+    may have answered them, and Moodle grades an attempt against the questions it was made with."""
+    module, course = _publishable(db, module_id, current_user, PublishRequest(republish=True))
+    course_id, cmid = module.moodle_course_id, module.moodle_cmid
+    if cmid is None or course_id != course.moodle_course_id:
+        raise HTTPException(status_code=409, detail="Mô-đun này chưa có sách nội dung nào trên khóa học Moodle đang liên kết.")
+    chapters = _chapters(module)
+    actor_user_id = require_moodle_user_id(current_user)
+    release_connection(db)
+    try:
+        moodle_client.update_book(course_id, cmid, chapters, actor_user_id=actor_user_id)
+    except MOODLE_FAILURES as e:
+        errorcode = getattr(e, "errorcode", None)
+        if errorcode == "bookchanged":
+            raise HTTPException(status_code=409, detail=_BOOK_CHANGED) from e
+        if errorcode == "publishactivitymissing":
+            _set_book(db, module_id, cmid, moodle_course_id=None, moodle_cmid=None)
+            raise HTTPException(status_code=409, detail=_BOOK_MISSING) from e
+        raise moodle_failure(e, db, course) from e
+    _set_book(db, module_id, cmid, moodle_published_at=datetime.now(UTC))
+    return {"moodle_course_id": course_id, "book_cmid": cmid}
+
+
+def _set_book(db: Session, module_id: uuid.UUID, cmid: int, **values) -> None:
+    """Nothing is written when another publish made a newer Book, or the module was deleted, meanwhile."""
+    db.execute(update(Module).where(Module.id == module_id, Module.moodle_cmid == cmid).values(**values)
+               .execution_options(synchronize_session=False))
+    db.commit()

@@ -1,6 +1,6 @@
 # Thiết kế kiến trúc cloud-native trên AWS
 
-Trạng thái: bản thiết kế, chưa triển khai. Cập nhật 2026-11-05.
+Trạng thái: bản thiết kế viết ngày 2026-11-05, rà lại ngày 2026-12-25 cho khớp với mã ở phần deploy, lưu tệp, cảnh báo và LTI.
 Bản đã triển khai khác thiết kế này (không có `reranker`, `embedder` hay `chat` riêng; có `renderer`): xem [HLD và LLD](hld-lld.md).
 
 Tài liệu trả lời phản hồi của giảng viên hướng dẫn: triển khai cloud-native trên AWS với $200 credit, scale được, bảo trì
@@ -22,9 +22,9 @@ scale ngang được, nhưng một người có thể dựng, giải thích và 
 | Mạng | Private subnet, NAT | Public subnet và security group, RDS và Valkey không mở ra Internet | Ít một lớp bảo vệ |
 | Deploy | Pipeline tự động qua OIDC | CI hiện có để test, deploy bằng script, circuit breaker của ECS để quay về | Deploy thủ công |
 | Terraform | Nhiều môi trường | Một thư mục, một môi trường, vẫn xóa được bằng một lệnh | Không tách môi trường |
-| Giám sát | Nhiều metric, cảnh báo qua SNS | Log CloudWatch, metric độ sâu hàng đợi, AWS Budgets | Không có thông báo khi lỗi |
+| Giám sát | Nhiều metric, cảnh báo qua SNS | Log và metric CloudWatch, cảnh báo qua SNS, AWS Budgets | Không theo dõi một request qua nhiều service |
 | Xuống cấp | Circuit breaker | Reranker lỗi thì chat dùng hybrid | Mỗi tin vẫn đợi hết lần thử |
-| LTI | Launch, Deep Linking, điểm, danh sách lớp | Launch và vai trò cho giảng viên | Sinh viên chưa chat được, tránh đổi RLS |
+| LTI | Launch, Deep Linking, điểm, danh sách lớp | Launch cho giảng viên và sinh viên, danh sách lớp. Kết quả quiz đọc qua plugin Moodle | Không có Deep Linking, không ghi điểm về Moodle |
 
 Giữ nguyên vì là cốt lõi của yêu cầu: ECS Fargate, ALB, RDS, S3, ElastiCache, CloudFront, Service Connect, autoscale cho `api` và `worker`, chat
 stream để đo TTFT, hàng đợi trên Postgres, RLS, không lưu bí mật trong code.
@@ -38,7 +38,7 @@ hình demo chỉ rẻ hơn khoảng 15% mỗi giờ so với kiến trúc đầy
 ## 1. Tóm tắt
 
 - **Chạy container trên ECS Fargate**, tự scale từng service theo tín hiệu riêng của nó. Dữ liệu nằm ở dịch vụ managed: RDS, S3,
-  ElastiCache. Hạ tầng viết bằng Terraform, deploy qua GitHub Actions.
+  ElastiCache. Hạ tầng viết bằng Terraform, deploy bằng `infra/scripts/deploy.sh`.
 - **Service không giữ state**, nên thay, thêm hoặc mất một task đều không mất dữ liệu.
 - **Tách theo đặc tính tải, không tách theo nghiệp vụ.** Một codebase, một image backend, chạy thành các service `api`, `chat`,
   `worker-generate`, `worker-ingest`. Không chia microservice, vì không có nhóm nào cần deploy độc lập.
@@ -230,7 +230,7 @@ dùng RDS Proxy vì tài liệu AWS không khẳng định `SET LOCAL` tránh đ
 | Valkey mất | Rate limit theo từng task; LTI không bị ảnh hưởng vì state nằm trong Postgres | Rate limit có sẵn |
 | RDS lỗi | Vận hành thật: Multi-AZ tự chuyển. Demo: khôi phục từ snapshot | Một tham số Terraform |
 | Một AZ mất | Tầng ứng dụng chạy trên 2 AZ, không có NAT nên không có điểm yếu một AZ ở đường ra. RDS và Valkey một node ở bản demo | Theo thiết kế |
-| Deploy lỗi | Circuit breaker của ECS tự quay về bản trước. Lần deploy đầu không có bản trước: `deploy.sh` chạy lại service sau migration | Đã cấu hình (`ecs.tf`), chưa chạy trên AWS |
+| Deploy lỗi | Circuit breaker của ECS tự quay về bản trước. Lần deploy đầu không có bản trước: `deploy.sh` chạy lại service sau migration | Đã cấu hình (`ecs.tf`), chưa có lần nào phải tự quay về trên AWS |
 | Migration lỗi | Migration chạy trước, không đổi service nếu lỗi. Dùng mẫu expand rồi contract | Cần quy ước |
 
 Quy tắc chung: mọi lệnh gọi mạng có timeout và retry có backoff, job phải idempotent, tách tài nguyên để lỗi ở một đường không lan sang đường khác.
@@ -238,10 +238,10 @@ Quy tắc chung: mọi lệnh gọi mạng có timeout và retry có backoff, jo
 ## 9. Bảo mật
 
 - **Mạng:** RDS và các task trong private subnet. Security group chỉ cho phép đúng từng cặp service. S3 chặn truy cập công khai, dùng gateway endpoint.
-- **Danh tính:** IAM role riêng cho từng task, quyền tối thiểu. GitHub Actions dùng OIDC, không lưu access key lâu dài. Không SSH, debug bằng ECS Exec khi cần.
+- **Danh tính:** IAM role riêng cho từng task, quyền tối thiểu. GitHub Actions chỉ chạy kiểm thử, không có quyền vào AWS; người deploy dùng phiên đăng nhập của mình. Không SSH, debug bằng ECS Exec khi cần.
 - **Bí mật:** Parameter Store, chỉ gateway đọc được khóa LLM, giữ nguyên nguyên tắc backend không thấy khóa.
 - **Dữ liệu:** mã hóa khi lưu bằng KMS khóa mặc định, TLS khi truyền. RLS tiếp tục là lớp phòng thủ thứ hai. Backend dùng role `app_runtime` và `app_worker`, không dùng owner.
-- **Upload:** qua api, chặn kích thước ngay khi đang nhận (tài liệu 25 MB, âm thanh 200 MB, video 1 GB), kiểm số trang và thời lượng trước khi tạo job. Tệp trên S3 tự hết hạn sau 7 ngày.
+- **Upload:** trên AWS trình duyệt gửi thẳng lên S3 bằng địa chỉ có chữ ký do api cấp, chặn kích thước ngay khi đang nhận (tài liệu 25 MB, âm thanh 200 MB, video 1 GB), kiểm số trang và thời lượng trước khi tạo job. Tệp trên S3 được giữ đến khi xóa tài liệu; lần tải lên bỏ dở thì worker dọn hằng giờ.
 - **Dữ liệu gửi cho LLM:** tài liệu môn học đi qua nhà cung cấp bên ngoài, cần nêu trong báo cáo và điều khoản sử dụng.
 
 ## 10. CI/CD và vận hành

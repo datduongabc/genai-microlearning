@@ -1,13 +1,13 @@
 import { z } from "zod";
+import { MAX, MAX_MODULE_TITLE_LENGTH } from "../api/contract";
 
 // The checks of the forms outside sign-in and account admin (those live in authSchemas.ts).
 // Each limit mirrors the one the server already enforces, so a mistake is pointed out before
 // the request is made. The server stays the judge.
 
-const MAX_COURSE_NAME_LENGTH = 200;
-const MAX_CUSTOM_INSTRUCTIONS_LENGTH = 1000;
-const MAX_CHAT_MESSAGE_LENGTH = 4000;
-const MAX_MODULE_TITLE_LENGTH = 200;
+const MAX_COURSE_NAME_LENGTH = MAX.CourseCreate.name;
+const MAX_CUSTOM_INSTRUCTIONS_LENGTH = MAX.ModulesGenerateRequest.custom_instructions;
+const MAX_CHAT_MESSAGE_LENGTH = MAX.ChatRequest.message;
 
 const MB = 1024 * 1024;
 const AUDIO_EXTENSIONS = [".mp3", ".wav", ".m4a", ".flac", ".ogg", ".aac"];

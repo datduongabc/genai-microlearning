@@ -203,6 +203,38 @@ describe('ModulePreviewPage - publish to Moodle', () => {
     await waitFor(() => expect(api.publishToMoodle).toHaveBeenCalledWith('module-1', 50, true))
   })
 
+  it('writes a corrected lesson over the published book once the lecturer confirms', async () => {
+    const published = { ...baseModule, moodle_course_id: 6, moodle_published_at: '2026-11-18T03:00:00Z', moodle_updatable: true }
+    vi.mocked(api.getModule).mockResolvedValue(published)
+    vi.mocked(api.getMoodleSections).mockResolvedValue([{ id: 50, sectionnum: 0, name: 'General' }])
+    const detail = 'Sách nội dung đã được sửa trực tiếp trên Moodle nên chưa cập nhật.'
+    vi.mocked(api.updateOnMoodle).mockResolvedValueOnce().mockRejectedValueOnce(new AxiosError('failed', 'ERR_BAD_REQUEST', undefined, null, {
+      status: 409, statusText: '', data: { detail }, headers: {}, config: {} as InternalAxiosRequestConfig,
+    } as AxiosResponse))
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
+    renderPage()
+
+    const button = await screen.findByRole('button', { name: 'Cập nhật sách nội dung' })
+    await userEvent.click(button)
+    expect(confirm.mock.calls[0][0]).toContain('quiz trên Moodle giữ nguyên')
+    expect(api.updateOnMoodle).not.toHaveBeenCalled()
+
+    await userEvent.click(button)
+    expect(await screen.findByText('Đã cập nhật sách nội dung trên Moodle.')).toBeInTheDocument()
+    expect(api.updateOnMoodle).toHaveBeenCalledWith('module-1')
+    await userEvent.click(await screen.findByRole('button', { name: 'Cập nhật sách nội dung' }))
+    expect(await screen.findByText(detail)).toBeInTheDocument()
+    expect(api.publishToMoodle).not.toHaveBeenCalled()
+  })
+
+  it('offers no update for a book in another Moodle course or published before it was kept', async () => {
+    vi.mocked(api.getModule).mockResolvedValue({ ...baseModule, moodle_course_id: 6, moodle_published_at: '2026-11-18T03:00:00Z', moodle_updatable: false })
+    vi.mocked(api.getMoodleSections).mockResolvedValue([{ id: 50, sectionnum: 0, name: 'General' }])
+    renderPage()
+    await screen.findByRole('button', { name: /^xuất bản lại$/i })
+    expect(screen.queryByRole('button', { name: 'Cập nhật sách nội dung' })).not.toBeInTheDocument()
+  })
+
   it('shows an error and hides publishing when access cannot be confirmed again after failure', async () => {
     vi.mocked(api.getModule).mockResolvedValue({ ...baseModule, moodle_course_id: 6 })
     vi.mocked(api.getMoodleSections).mockResolvedValueOnce([]).mockRejectedValue(new Error('no access'))

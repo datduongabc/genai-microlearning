@@ -1,12 +1,20 @@
 """OWASP A07 (Identification & Authentication Failures) — chống brute-force
 trên /auth/login bằng rate limit theo IP."""
 
+import inspect
+from types import SimpleNamespace
+
+import slowapi.extension
 from fastapi import Request
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
 from app.auth.security import decode_token, token_user_id
 from app.config import settings
+
+# slowapi 0.1.10, the latest, decides whether a route is async with asyncio.iscoroutinefunction, which Python 3.16
+# removes. That is the only thing it uses asyncio for.
+slowapi.extension.asyncio = SimpleNamespace(iscoroutinefunction=inspect.iscoroutinefunction)
 
 
 def build_limiter(storage_uri: str) -> Limiter:

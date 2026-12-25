@@ -1,4 +1,5 @@
 import { api } from "./client";
+import type { AddMedia, AddPair, FileRequest, ItemName, Raters as RatersBody, Reference } from "./contract";
 import { followDownload, sendFile, type DownloadTarget, type UploadTarget } from "./upload";
 import type { MediaRating, Rating } from "../lib/ratingSchema";
 
@@ -66,7 +67,7 @@ export async function getRaters(id: string) {
 }
 // Without `assignments` the server keeps the pairs already given to the raters that remain.
 export async function setRaters(id: string, emails: string[], assignments?: Assignments) {
-  return (await api.put<Raters>(`/studies/${id}/raters`, assignments ? { emails, assignments } : { emails })).data;
+  return (await api.put<Raters>(`/studies/${id}/raters`, assignments ? { emails, assignments } satisfies RatersBody : { emails } satisfies RatersBody)).data;
 }
 export interface PairCandidate {
   id: string;
@@ -82,7 +83,7 @@ export async function listPairCandidates(id: string) {
 // `reviewed` takes the module as its lecturer edited it instead of as first generated.
 // `generate`: the admin agreed to pay for making the control; without it the server refuses to.
 export async function addPair(id: string, moduleId: string, reviewed: boolean, generate: boolean) {
-  const response = await api.post(`/studies/${id}/pairs`, { module_id: moduleId, reviewed, generate });
+  const response = await api.post(`/studies/${id}/pairs`, { module_id: moduleId, reviewed, generate } satisfies AddPair);
   return response.status === 201 ? "added" as const : "generating" as const;
 }
 // The page to send to a lecturer: to write a module on the same topic, or to time editing this one.
@@ -107,7 +108,7 @@ export async function listMediaCandidates(id: string) {
   return (await api.get<MediaCandidate[]>(`/studies/${id}/media-candidates`)).data;
 }
 export async function addMedia(id: string, kind: MediaCandidate["kind"], sourceId: string) {
-  return (await api.post(`/studies/${id}/media`, { kind, id: sourceId })).data;
+  return (await api.post(`/studies/${id}/media`, { kind, id: sourceId } satisfies AddMedia)).data;
 }
 // Where a rater's player gets a video packet's MP4.
 export async function getPacketVideo(studyId: string, itemId: string) {
@@ -176,7 +177,7 @@ export async function getStudyItems(id: string) {
 }
 // The name raters see for a flashcard set or video; returns the study's items.
 export async function renameStudyItem(id: string, itemId: string, topic: string) {
-  return (await api.put<StudyItemSummary[]>(`/studies/${id}/items/${itemId}/topic`, { topic })).data;
+  return (await api.put<StudyItemSummary[]>(`/studies/${id}/items/${itemId}/topic`, { topic } satisfies ItemName)).data;
 }
 // Takes both packets of a pair out together, with their ratings; returns the items left.
 export async function removeStudyItem(id: string, itemId: string) {
@@ -188,7 +189,7 @@ export async function listStudyFiles(id: string) {
 // The same three steps as a course document: ask where, send, report it sent.
 export async function uploadStudyFile(id: string, file: File, onProgress?: (fraction: number) => void) {
   const { data: started } = await api.post<{ file_id: string; upload: UploadTarget }>(
-    `/studies/${id}/files`, { filename: file.name, size: file.size });
+    `/studies/${id}/files`, { filename: file.name, size: file.size } satisfies FileRequest);
   await sendFile(started.upload, file, onProgress);
   return (await api.post<StudyFile>(`/studies/${id}/files/${started.file_id}/complete`)).data;
 }
@@ -201,7 +202,7 @@ export async function downloadStudyReference(id: string, fileId: string) {
 // Sets the packet's file and, for a RAG/no-RAG pair, its partner's; answers every packet's file.
 export async function setItemReference(id: string, itemId: string, fileId: string | null) {
   return (await api.put<{ id: string; reference_file_id: string | null }[]>(
-    `/studies/${id}/items/${itemId}/reference`, { file_id: fileId })).data;
+    `/studies/${id}/items/${itemId}/reference`, { file_id: fileId } satisfies Reference)).data;
 }
 export async function downloadPacketReference(studyId: string, itemId: string) {
   await followDownload((await api.get<DownloadTarget>(`/studies/mine/${studyId}/items/${itemId}/reference`)).data);

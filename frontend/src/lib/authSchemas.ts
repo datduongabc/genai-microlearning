@@ -1,11 +1,10 @@
 import { z } from "zod";
+import { MAX, MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH } from "../api/contract";
 
 // Mirrors the server (app/auth/password_policy.py, app/api/admin.py) so a mistake is
 // pointed out before the request is made. The server stays the judge.
-const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_BYTES = 72;
-const MAX_NAME_LENGTH = 100;
-const MAX_LOGIN_PASSWORD_LENGTH = 1024;
+const MAX_NAME_LENGTH = MAX.RegisterRequest.name;
+const MAX_LOGIN_PASSWORD_LENGTH = MAX.LoginRequest.password;
 
 const utf8Length = (text: string) => new TextEncoder().encode(text).length;
 

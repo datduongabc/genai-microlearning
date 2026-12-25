@@ -1,6 +1,7 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.db import release_connection
 from app.models import User
 from app.moodle import client
 
@@ -24,7 +25,11 @@ def require_moodle_user_id(user: User) -> int:
 
 
 def teacher_courses(db: Session, user: User) -> list[dict]:
-    identity = client.teacher_courses(require_moodle_user_id(user))
+    """No database connection is held while Moodle answers. What the caller read before is as old as this call, and
+    a row it had locked is free: read it again before writing."""
+    actor_id = require_moodle_user_id(user)
+    release_connection(db)
+    identity = client.teacher_courses(actor_id)
     if not identity["exists"]:
         user.moodle_user_id = None
         db.commit()

@@ -117,21 +117,11 @@ class create_book extends external_api {
 
         $moduleinfo = add_moduleinfo($data, $course);
 
-        $pagenum = 1;
-        foreach ($params['chapters'] as $chapter) {
-            $row = new \stdClass();
-            $row->bookid = $moduleinfo->instance;
-            $row->pagenum = $pagenum++;
-            $row->subchapter = $chapter['subchapter'];
-            $row->title = $chapter['title'];
-            $row->content = clean_text($chapter['content'], FORMAT_HTML);
-            $row->contentformat = FORMAT_HTML;
-            $row->hidden = 0;
-            $row->timecreated = time();
-            $row->timemodified = time();
-            $row->importsrc = '';
-            $DB->insert_record('book_chapters', $row);
-        }
+        \local_lms_bridge\book_chapters::write(
+            $DB->get_record('book', ['id' => $moduleinfo->instance], '*', MUST_EXIST),
+            \context_module::instance($moduleinfo->coursemodule),
+            $params['chapters']
+        );
 
         return (int) $moduleinfo->coursemodule;
     }

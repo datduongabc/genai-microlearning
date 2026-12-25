@@ -5,8 +5,8 @@ from types import SimpleNamespace
 import pytest
 
 from app import timing
-from app.generation import claim_evaluation, media_common, video_script
-from app.generation.video_script import (
+from app.generation import claim_evaluation, media_common, video_scene, video_script
+from app.generation.video_scene import (
     CHARS_PER_SECOND,
     MAX_ILLUSTRATIONS,
     MAX_SECONDS,
@@ -253,7 +253,7 @@ def test_formula_words_use_text(monkeypatch):
 
 
 def test_formula_words_keep_commands_and_existing_text():
-    fix = video_script.text_words_in_formula
+    fix = video_scene.text_words_in_formula
     assert fix("\\text{Thời gian chờ} = \\frac{a}{b}") == "\\text{Thời gian chờ} = \\frac{a}{b}"
     assert fix("\\begin{aligned} W &= 0 \\end{aligned}") == "\\begin{aligned} W &= 0 \\end{aligned}"
     assert fix("Waiting = q \\times (n-1)") == "\\text{Waiting} = q \\times (n-1)"
@@ -357,7 +357,7 @@ def test_too_many_scenes_keep_the_closing_summary(monkeypatch):
     scenes[-1]["title"] = "closing"
     db, video, _ = _setup(monkeypatch, _chunks(), scenes)
     video_script.generate_video_script(db, video.id)
-    assert len(video.scenes) == video_script.MAX_SCENES
+    assert len(video.scenes) == video_scene.MAX_SCENES
     assert video.scenes[-1]["title"] == "closing"
 
 
@@ -490,12 +490,12 @@ def test_the_prompt_asks_each_scene_for_its_length_in_sentences_and_characters(m
     db, video, calls = _setup(monkeypatch, _chunks(), _script())
     video_script.generate_video_script(db, video.id)
     system = calls[0][2]["system_instruction"]
-    low, high = video_script.NARRATION_SENTENCES
+    low, high = video_scene.NARRATION_SENTENCES
     assert f"{low} to {high} sentences" in system
-    assert f"{video_script.NARRATION_MIN_CHARS} to {video_script.NARRATION_MAX_CHARS} characters" in system
-    assert f"at most {video_script.SENTENCE_MAX_WORDS} words" in system
+    assert f"{video_scene.NARRATION_MIN_CHARS} to {video_scene.NARRATION_MAX_CHARS} characters" in system
+    assert f"at most {video_scene.SENTENCE_MAX_WORDS} words" in system
     # The whole, and what too short and too long mean, in minutes the model can picture.
-    assert f"{video_script.TARGET_CHARS}" in system and "2 minutes" in system and "9 minutes" in system
+    assert f"{video_scene.TARGET_CHARS}" in system and "2 minutes" in system and "9 minutes" in system
 
 
 @pytest.mark.parametrize(("language", "named"), [("vi", "Vietnamese"), ("en", "English")])
@@ -524,8 +524,8 @@ def test_the_top_up_names_the_length_wanted_and_each_scenes_sources(monkeypatch)
     video_script.generate_video_script(db, video.id)
     asked, _, _ = calls[1]
     assert "SCENE 1: s0" in asked and "cites S2" in asked
-    low, high = video_script.NARRATION_SENTENCES
-    assert f"wanted: at least {video_script.NARRATION_MIN_CHARS} characters, {low} to {high} sentences" in asked
+    low, high = video_scene.NARRATION_SENTENCES
+    assert f"wanted: at least {video_scene.NARRATION_MIN_CHARS} characters, {low} to {high} sentences" in asked
 
 
 def test_the_length_at_each_step_is_recorded(monkeypatch):
@@ -673,7 +673,7 @@ def test_a_long_title_scene_is_shortened_to_a_framing_length(monkeypatch):
         {"text": "Hôm nay ta tìm hiểu chủ đề này.", "sources": ["S1"]}]}])
     video_script.generate_video_script(db, video.id)
     asked = calls[1][0]
-    assert "SCENE 1:" in asked and f"wanted: at most {video_script.FRAMING_MAX_CHARS} characters" in asked
+    assert "SCENE 1:" in asked and f"wanted: at most {video_scene.FRAMING_MAX_CHARS} characters" in asked
     assert "SCENE 2:" not in asked
     assert video.scenes[0]["narration"] == "Hôm nay ta tìm hiểu chủ đề này."
 
@@ -705,7 +705,7 @@ def test_a_long_title_scene_is_shortened_to_a_framing_length(monkeypatch):
     ("```mermaid\nflowchart LR\n  A --> B\n```", "flowchart LR\n  A --> B"),
 ])
 def test_a_diagram_is_drawn_as_mermaid_needs_it(code, drawn):
-    assert video_script.diagram_as_drawn(code) == drawn
+    assert video_scene.diagram_as_drawn(code) == drawn
 
 
 def test_an_image_prompt_true_to_its_sources_is_not_flagged(monkeypatch):

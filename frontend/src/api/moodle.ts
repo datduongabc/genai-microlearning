@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { api } from './client'
+import type { LinkMoodleCourse, LinkRequest, PublishRequest } from './contract'
 
 export interface MoodleCourse {
   id: number
@@ -31,7 +32,7 @@ export interface MoodleAccount {
 }
 
 export async function requestMoodleLink(email: string) {
-  const { data } = await api.post<MoodleAccount>('/moodle/account/link-requests', { email })
+  const { data } = await api.post<MoodleAccount>('/moodle/account/link-requests', { email } satisfies LinkRequest)
   return data
 }
 
@@ -58,7 +59,7 @@ export async function noticingRelink<T>(request: Promise<T>): Promise<T> {
 
 export async function linkMoodleCourse(courseId: string, moodleCourseId: number) {
   const { data } = await noticingRelink(
-    api.post<{ moodle_course_id: number }>(`/courses/${courseId}/link-moodle`, { moodle_course_id: moodleCourseId }),
+    api.post<{ moodle_course_id: number }>(`/courses/${courseId}/link-moodle`, { moodle_course_id: moodleCourseId } satisfies LinkMoodleCourse),
   )
   return data
 }
@@ -86,11 +87,15 @@ export interface PublishToMoodleResult {
 
 export async function publishToMoodle(moduleId: string, sectionId: number | null, republish = false) {
   const { data } = await noticingRelink(
-    api.post<PublishToMoodleResult>(`/modules/${moduleId}/publish-to-moodle`, { section_id: sectionId, republish }),
+    api.post<PublishToMoodleResult>(`/modules/${moduleId}/publish-to-moodle`, { section_id: sectionId, republish } satisfies PublishRequest),
   )
   return data
 }
 
+// Writes the lesson over the Book published last; the Practice and the Quiz on Moodle are left alone.
+export async function updateOnMoodle(moduleId: string) {
+  await noticingRelink(api.post(`/modules/${moduleId}/update-on-moodle`))
+}
 
 export async function unlinkMoodleAccount() {
   await api.delete('/moodle/account')

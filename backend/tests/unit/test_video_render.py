@@ -18,7 +18,7 @@ from typing import ClassVar
 import pytest
 from PIL import Image
 
-from app.generation.video_script import Scene, normalize_narration
+from app.generation.video_scene import Scene, normalize_narration
 from app.jobs.queue import LostJob
 from app.llm.media import VOICES, MediaError, Speech
 from app.models import MediaStatus

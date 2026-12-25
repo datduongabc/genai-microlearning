@@ -113,15 +113,18 @@ def link_moodle_course(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    course = _get_owned_course(course_id, db, current_user)
+    _get_owned_course(course_id, db, current_user)
     moodle_course_id = payload.moodle_course_id
-    if course.moodle_course_id not in (None, moodle_course_id):
-        raise HTTPException(status_code=409, detail=(
-            f"Môn học đang liên kết với khóa học Moodle #{course.moodle_course_id}. Hãy hủy liên kết trước."))
     try:
         require_course_author(db, current_user, moodle_course_id)
     except MOODLE_FAILURES as error:
         raise moodle_failure(error, db) from error
+    # Read again: it may have been linked, handed over or deleted while Moodle answered.
+    db.expire_all()
+    course = _get_owned_course(course_id, db, current_user)
+    if course.moodle_course_id not in (None, moodle_course_id):
+        raise HTTPException(status_code=409, detail=(
+            f"Môn học đang liên kết với khóa học Moodle #{course.moodle_course_id}. Hãy hủy liên kết trước."))
     course.moodle_course_id = moodle_course_id
     db.commit()
     return {"moodle_course_id": moodle_course_id}

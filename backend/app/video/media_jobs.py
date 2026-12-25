@@ -12,7 +12,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from app.generation.video_script import Scene
+from app.generation.video_scene import Scene
 from app.llm.catalog import out_of_credit
 from app.models import Video
 from app.storage import media_store, staging_dir

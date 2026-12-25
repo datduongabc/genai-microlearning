@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 
 from app.auth.security import create_access_token
-from app.db import SessionLocal
+from app.db import SessionLocal, request_engine
 from app.lti import launch as lti
 from app.models import (
     Course,
@@ -19,7 +19,6 @@ from app.models import (
     Video,
 )
 from app.moodle import client as moodle
-from app.moodle import publishing
 from tests.integration import test_lti_launch
 from tests.integration.test_lti_launch import DEPLOYMENT, STUDENT, client, launch, trade
 
@@ -194,27 +193,63 @@ def test_publish_checks_app_and_moodle_rights_and_the_media_state(media, monkeyp
     assert not calls
 
 
-def test_first_launch_winning_the_context_insert_prevents_publication_to_the_wrong_course(media, moodle_lms, monkeypatch):
-    ids, calls, _ = media
+def test_a_first_launch_while_moodle_makes_the_activity_prevents_publication_to_the_wrong_course(media, moodle_lms, monkeypatch):
+    ids, _, _ = media
     with SessionLocal() as db:
         db.get(Course, ids["other"]).moodle_course_id = 42
         db.commit()
+    create = moodle.create_lti
 
-    insert = publishing.insert
-
-    def insert_after_launch(model):
+    def create_during_launch(*args, **kwargs):
         response = launch(moodle_lms, sub="207008", **{
             lti.CLAIM + "deployment_id": "23", lti.CLAIM + "context": {"id": "42"},
         })
         assert response.status_code == 303, response.text
         assert response.headers["location"].endswith(f"&course={ids['other']}")
-        return insert(model)
+        return create(*args, **kwargs)
 
-    monkeypatch.setattr(publishing, "insert", insert_after_launch)
-    response = client.post(f"/videos/{ids['videos']}/publish-to-moodle", headers=headers(ids["owner"]), json={})
+    monkeypatch.setattr(moodle, "create_lti", create_during_launch)
+    path = f"/videos/{ids['videos']}"
+    response = client.post(path + "/publish-to-moodle", headers=headers(ids["owner"]), json={})
     assert response.status_code == 409, response.text
-    assert "một khóa học khác" in response.json()["detail"]
-    assert not calls
+    assert "một khóa học khác" in response.json()["detail"] and "xóa hoạt động" in response.json()["detail"]
+    detail = client.get(path, headers=headers(ids["owner"])).json()
+    assert detail["moodle"] is None and detail["published_at"] is None
+
+
+@pytest.mark.parametrize("route", ["flashcard-sets", "videos"])
+def test_no_database_connection_is_held_while_moodle_answers(media, monkeypatch, route):
+    ids, _, _ = media
+    held = []
+
+    def answering(answer):
+        def call(*args, **kwargs):
+            held.append(request_engine.pool.checkedout())
+            return answer(*args, **kwargs)
+        return call
+
+    for name in ("teacher_courses", "get_course_sections", "create_lti"):
+        monkeypatch.setattr(moodle, name, answering(getattr(moodle, name)))
+    response = client.post(f"/{route}/{ids[route]}/publish-to-moodle", headers=headers(ids["owner"]), json={})
+
+    assert response.status_code == 200, response.text
+    assert held == [0, 0, 0]
+
+
+def test_an_item_changed_while_moodle_answers_is_checked_again(media, monkeypatch):
+    ids, _, _ = media
+    create = moodle.create_lti
+
+    def emptied_meanwhile(*args, **kwargs):
+        with SessionLocal() as db:
+            db.get(FlashcardSet, ids["flashcard-sets"]).cards = []
+            db.commit()
+        return create(*args, **kwargs)
+
+    monkeypatch.setattr(moodle, "create_lti", emptied_meanwhile)
+    path = f"/flashcard-sets/{ids['flashcard-sets']}"
+    assert client.post(path + "/publish-to-moodle", headers=headers(ids["owner"]), json={}).status_code == 409
+    assert client.get(path, headers=headers(ids["owner"])).json()["published_at"] is None
 
 
 @pytest.mark.parametrize(("errorcode", "status_code"), [

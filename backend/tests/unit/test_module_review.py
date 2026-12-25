@@ -5,7 +5,7 @@ from types import SimpleNamespace as Obj
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api import modules
+from app.api import module_editing as modules
 from app.api.deps import get_current_user
 from app.db import get_db
 from app.generation import module_review
@@ -48,7 +48,7 @@ def review_client(monkeypatch):
     db = Obj(get=lambda *args, **kwargs: module, expire_on_commit=True, commit=lambda: None)
     monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: Obj())
     monkeypatch.setitem(app.dependency_overrides, get_db, lambda: db)
-    monkeypatch.setattr(modules, "is_course_author", lambda *_: True)
+    monkeypatch.setattr("app.api.modules.is_course_author", lambda *_: True)
     monkeypatch.setattr(modules, "is_control", lambda *_: False)
     monkeypatch.setattr(modules, "generation_payload_of", lambda *_: {"model_alias": "gemini-fast"})
     monkeypatch.setattr(modules, "reserve_evidence_check", lambda *_: None)
@@ -73,7 +73,7 @@ def test_review_current_version_and_evidence(review_client, monkeypatch):
     assert client.post(url, json={}).status_code == 409
     monkeypatch.setattr(modules, "is_control", lambda *_: True)
     assert client.post(url, json=versions).status_code == 422
-    monkeypatch.setattr(modules, "is_course_author", lambda *_: False)
+    monkeypatch.setattr("app.api.modules.is_course_author", lambda *_: False)
     assert client.post(url, json=versions).status_code == 404
 
 

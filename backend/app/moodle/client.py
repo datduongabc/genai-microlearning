@@ -123,6 +123,11 @@ def create_book(
     ))
 
 
+def update_book(course_id: int, cmid: int, chapters: list[dict[str, Any]], *, actor_user_id: int) -> int:
+    """Replaces the chapters of a Book made by create_book. Moodle refuses one a teacher changed there."""
+    return int(call("local_lms_bridge_update_book", courseid=course_id, cmid=cmid, chapters=chapters, actorid=actor_user_id))
+
+
 def create_lti(
     course_id: int, name: str, type_id: int, client_id: str, item: str,
     *, actor_user_id: int, section_id: int, request_id: str,

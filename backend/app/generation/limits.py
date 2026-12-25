@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.db import release_connection
 from app.models import Course, User
 from app.moodle import client
 from app.moodle.errors import MOODLE_FAILURES
@@ -23,16 +24,17 @@ def today() -> date:
 def has_full_access(db: Session, user: User) -> bool:
     """Whether the account generates without the daily limit: it is linked to a Moodle course its
     Moodle user may still teach. Asks Moodle, so the caller calls it before locking any row: Moodle
-    can take seconds (4 s when its host name does not resolve), and a row held meanwhile keeps the
-    lecturer's other requests waiting."""
+    can take seconds (4 s when its host name does not resolve). The connection goes back to the pool meanwhile."""
     if user.moodle_user_id is None:
         return False
     linked_ids = set(db.scalars(select(Course.moodle_course_id).where(
         Course.owner_id == user.id, Course.moodle_course_id.is_not(None))))
     if not linked_ids:
         return False
+    actor_id = user.moodle_user_id
+    release_connection(db)
     try:
-        identity = client.teacher_courses(user.moodle_user_id)
+        identity = client.teacher_courses(actor_id)
     except MOODLE_FAILURES:
         return False
     return bool(identity['exists'] and linked_ids.intersection(course['id'] for course in identity['courses']))

@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { ChatRequest, ComponentUpdate, ContentReview, ModulesGenerateRequest, QuestionUpdate } from './contract'
 
 export interface ModuleSummary {
   is_control: boolean
@@ -60,6 +61,8 @@ export interface ModuleDetail {
   moodle_course_id: number | null
   // Set once the module has gone to Moodle: publishing again adds a second copy there.
   moodle_published_at?: string | null
+  // The Book published last is in the linked Moodle course, so the lesson can be written over it.
+  moodle_updatable?: boolean
   components: ModuleComponentInfo[]
   chat_edit_count?: number
   // Why exports stay blocked until the lecturer checks the content against its sources; null when they are not.
@@ -105,7 +108,7 @@ export async function listModuleConcepts(documentId: string, outputLanguage: "vi
 
 // Without a concept the worker builds the module on the planner's first, as before the lecturer could pick.
 export async function generateModule(documentId: string, modelAlias?: string | null, outputLanguage: "vi" | "en" = "vi", customInstructions = "", concept?: ModuleConcept | null) {
-  const { data } = await api.post('/modules/generate', { ...modelBody(modelAlias), output_language: outputLanguage, ...(customInstructions.trim() ? { custom_instructions: customInstructions.trim() } : {}), ...(concept ? { concept } : {}) }, {
+  const { data } = await api.post('/modules/generate', { ...modelBody(modelAlias), output_language: outputLanguage, ...(customInstructions.trim() ? { custom_instructions: customInstructions.trim() } : {}), ...(concept ? { concept } : {}) } satisfies ModulesGenerateRequest, {
     params: { document_id: documentId },
   })
   return data as { job_id: string; status: string }
@@ -129,7 +132,7 @@ export async function updateModuleTitle(moduleId: string, title: string) {
 
 // The lecturer checked the content against its sources and keeps it as it is.
 export async function confirmContentReview(moduleId: string, version: number) {
-  const { data } = await api.post(`/modules/${moduleId}/content-review`, { version })
+  const { data } = await api.post(`/modules/${moduleId}/content-review`, { version } satisfies ContentReview)
   return data as { id: string; content: Record<string, unknown>; version: number }
 }
 
@@ -139,7 +142,7 @@ export async function updateComponentContent(
   content: Record<string, unknown>,
   version: number,
 ) {
-  const { data } = await api.patch(`/modules/${moduleId}/components/${componentId}`, { content, version })
+  const { data } = await api.patch(`/modules/${moduleId}/components/${componentId}`, { content, version } satisfies ComponentUpdate)
   return data as { id: string; content: Record<string, unknown>; version: number }
 }
 
@@ -149,7 +152,7 @@ export async function updateQuestion(
   question: { stem: string; choices: string[]; answer_key: number; explanation: string },
   version: number,
 ) {
-  const { data } = await api.patch(`/modules/${moduleId}/questions/${questionId}`, { ...question, version })
+  const { data } = await api.patch(`/modules/${moduleId}/questions/${questionId}`, { ...question, version } satisfies QuestionUpdate)
   return data as Omit<QuestionInfo, 'position'> & { version: number }
 }
 
@@ -176,7 +179,7 @@ export async function startNewModuleChat(moduleId: string) {
 
 export async function chatEditModule(moduleId: string, message: string, sessionId?: string) {
   const { data } = await api.post<{ session_id: string; reply: string; applied: boolean; edit_count: number }>(
-    `/modules/${moduleId}/chat-edit`, { message, session_id: sessionId },
+    `/modules/${moduleId}/chat-edit`, { message, session_id: sessionId } satisfies ChatRequest,
   )
   return data
 }

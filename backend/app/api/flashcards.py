@@ -205,10 +205,12 @@ def publish_flashcard_set_to_moodle(
     request: Request, set_id: uuid.UUID, payload: SectionRequest = SectionRequest(),
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
 ):
-    card_set = owned_media(db, FlashcardSet, set_id, current_user, not_found="Không tìm thấy nội dung này.", lock=True)
-    _require_publishable(card_set)
-    publish_media(db, current_user, card_set, payload.section_id)
-    return _detail(db, card_set)
+    def publishable() -> FlashcardSet:
+        card_set = owned_media(db, FlashcardSet, set_id, current_user, not_found="Không tìm thấy nội dung này.", lock=True)
+        _require_publishable(card_set)
+        return card_set
+
+    return _detail(db, publish_media(db, current_user, publishable, payload.section_id))
 
 
 @router.post("/flashcard-sets/{set_id}/publish")

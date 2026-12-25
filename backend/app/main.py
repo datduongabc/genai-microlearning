@@ -24,6 +24,8 @@ from app.api import (
     learn,
     lti,
     model_selection,
+    module_editing,
+    module_exports,
     modules,
     moodle,
     moodle_account,
@@ -166,6 +168,8 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     api.include_router(class_results.router)
     api.include_router(documents.router)
     api.include_router(modules.router)
+    api.include_router(module_exports.router)
+    api.include_router(module_editing.router)
     api.include_router(flashcards.router)
     api.include_router(review_sets.router)
     api.include_router(videos.router)

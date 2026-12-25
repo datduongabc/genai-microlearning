@@ -299,6 +299,9 @@ class Module(Base):
     # When the module last went to Moodle: publishing again adds a second Book and two more quizzes,
     # so the page asks first, even after a reload or from another tab.
     moodle_published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # The Book of the last publish: updated in place while the course is still linked to that Moodle course.
+    moodle_course_id: Mapped[int | None] = mapped_column(nullable=True)
+    moodle_cmid: Mapped[int | None] = mapped_column(nullable=True)
     # Pending publish attempt ID, Moodle destination, and acknowledged activity IDs.
     # Older checkpoints contain only activity IDs. NULL once a publish completes.
     moodle_partial_cmids: Mapped[dict | None] = mapped_column(JSONB, nullable=True)

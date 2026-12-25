@@ -1,3 +1,4 @@
+import { MAX } from '../api/contract'
 import { confirmAction } from '../lib/confirm'
 import { usePolling } from '../lib/usePolling'
 import { useCourseCrumbs } from '../lib/useCourseCrumbs'
@@ -238,12 +239,12 @@ function FlashcardEditor({ id }: { id?: string }) {
       <label className="flashcard-field">
         Mặt trước (câu hỏi)
         <AutoGrowTextarea aria-label={`Mặt trước thẻ ${number}`} value={open.front} autoFocus
-          onChange={(e) => setEditing({ ...open, front: e.target.value })} maxLength={1000} rows={2} className="ui-input w-full" />
+          onChange={(e) => setEditing({ ...open, front: e.target.value })} maxLength={MAX.CardEdit.front} rows={2} className="ui-input w-full" />
       </label>
       <label className="flashcard-field">
         Mặt sau (đáp án)
         <AutoGrowTextarea aria-label={`Mặt sau thẻ ${number}`} value={open.back}
-          onChange={(e) => setEditing({ ...open, back: e.target.value })} maxLength={4000} rows={3} className="ui-input w-full" />
+          onChange={(e) => setEditing({ ...open, back: e.target.value })} maxLength={MAX.CardEdit.back} rows={3} className="ui-input w-full" />
       </label>
       <div className="flashcard-actions">
         <button type="button" onClick={() => saveEditing(open)} className="ui-button primary"
@@ -303,7 +304,7 @@ function FlashcardEditor({ id }: { id?: string }) {
 
         <section className="module-ai-edit flashcard-revise" aria-labelledby="flashcard-revise-title">
           <h2 id="flashcard-revise-title" className="module-part-title">Yêu cầu chỉnh sửa</h2>
-          <textarea id="flashcard-revise" aria-labelledby="flashcard-revise-title" value={request} onChange={(e) => setRequest(e.target.value)} maxLength={2000} rows={3}
+          <textarea id="flashcard-revise" aria-labelledby="flashcard-revise-title" value={request} onChange={(e) => setRequest(e.target.value)} maxLength={MAX.ReviseRequest.message} rows={3}
             disabled={busy !== null}
             className="ui-input mt-2 w-full" />
           {/* The request rewrites the saved set, so it waits for the card open for editing. */}

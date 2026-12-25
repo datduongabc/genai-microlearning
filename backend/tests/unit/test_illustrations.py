@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image, ImageDraw
 
-from app.generation.video_script import Scene
+from app.generation.video_scene import Scene
 from app.jobs.queue import LostJob
 from app.llm.media import IMAGE_MODELS, RETRY_WAIT_SECONDS, GeneratedImage, MediaError
 from app.models import MediaStatus

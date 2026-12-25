@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 
-from app.api import modules
+from app.api import module_editing as modules
 from app.api.deletion import check_study_references, commit_deletion
 from app.api.studies import LoadItems
 from app.generation.study_packets import module_packet

@@ -14,7 +14,7 @@ from app.auth.rate_limit import limiter
 from app.auth.security import create_access_token
 from app.config import settings
 from app.db import SessionLocal
-from app.generation.video_script import MAX_ILLUSTRATIONS, Scene
+from app.generation.video_scene import MAX_ILLUSTRATIONS, Scene
 from app.jobs.file_deletions import drain_file_deletions
 from app.llm import catalog
 from app.main import app
@@ -1053,7 +1053,7 @@ def _revise_model(monkeypatch, scenes, reply="Đã sửa."):
     """The model returns `scenes`, each (from_scene, title, bullets, sentences) with every text citing S1;
     the judge flags a scene that says WRONG."""
     from app.generation import fact_check
-    from app.generation import video_script as generation
+    from app.generation import video_revision as generation
     seen = {}
 
     def complete(prompt, schema, **kwargs):

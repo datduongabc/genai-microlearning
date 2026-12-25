@@ -181,7 +181,10 @@ def fast_worker(monkeypatch):
         target = job_queue._maintenance_loop if maintenance else lambda: job_queue._worker_loop("test-worker")
         thread = threading.Thread(target=target, daemon=True)
         thread.start()
-        time.sleep(0.2)
+        # Until it ran twice, however slow a busy machine is; where it must not run, a moment is enough.
+        deadline = time.monotonic() + (5 if maintenance else 0.2)
+        while len(calls) < 2 and time.monotonic() < deadline:
+            time.sleep(0.01)
         job_queue._stop_event.set()
         thread.join(timeout=5)
         job_queue._stop_event.clear()

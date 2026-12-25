@@ -42,6 +42,13 @@ $functions = [
         'type'         => 'write',
         'capabilities' => 'local/lms_bridge:use',
     ],
+    'local_lms_bridge_update_book' => [
+        'classname' => 'local_lms_bridge\external\update_book',
+        'methodname' => 'execute',
+        'description' => 'Replace the chapters of a Book this plugin made',
+        'type' => 'write',
+        'capabilities' => 'local/lms_bridge:use',
+    ],
     'local_lms_bridge_quiz_results' => [
         'classname' => 'local_lms_bridge\external\quiz_results',
         'methodname' => 'execute',
@@ -65,6 +72,7 @@ $services = [
             'local_lms_bridge_request_link',
             'local_lms_bridge_link_status',
             'local_lms_bridge_create_book',
+            'local_lms_bridge_update_book',
             'local_lms_bridge_create_lti',
             'local_lms_bridge_create_quiz',
             'local_lms_bridge_quiz_results',

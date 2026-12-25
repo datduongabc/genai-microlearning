@@ -37,7 +37,7 @@ from sqlalchemy.orm import Session
 
 from app.db import WorkerSessionLocal
 from app.generation.media_common import values_kept_across_commits
-from app.generation.video_script import MAX_SECONDS, Scene, normalize_narration, prepare_for_render
+from app.generation.video_scene import MAX_SECONDS, Scene, normalize_narration, prepare_for_render
 from app.jobs.queue import LostJob, hold
 from app.llm.media import VOICES, MediaError, synthesize_speech, wait_before_retry
 from app.log_context import submit
